@@ -21,3 +21,4 @@
 ^vignettes/.*\.qmd$
 ^vignettes/.*\ old\..*$
 ^vignettes/independent_t_test_from_summary_stats\.Rmd$
+^man/figures/logo\.R$
