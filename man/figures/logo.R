@@ -8,8 +8,8 @@
 # analytic choices and printed every result on its tape. Like an adding
 # machine, it prints the total in red: not one number but an interval.
 
-background <- "#d9a43c"
-border <- "#8f6418"
+background <- "#a34a2c"
+border <- "#642b18"
 body_dark <- "#23272e"
 body_light <- "#3a404a"
 key <- "#efe6d2"
