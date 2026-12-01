@@ -1,12 +1,12 @@
 # This script draws man/figures/logo.png; run from the package root. It needs
 # recalc itself (or devtools, to load it from source). The keys are labelled in
-# Space Grotesk and the tape is printed in Ubuntu Mono, both open fonts. Before
-# drawing, install them, or the text falls back to generic fonts.
+# Space Grotesk, an open font. Before drawing, install it, or the labels fall
+# back to a generic font.
 #
 # A printing calculator, its display spelling the name in dot-matrix letters. It
 # has recalculated a reported Cohen's d across the multiverse of rounding and
-# analytic choices and printed every result on its tape. Like an adding
-# machine, it prints the total in red: not one number but an interval.
+# analytic choices and printed every result on its tape. The result is not one
+# number but the interval they span, shaded on the tape.
 
 background <- "#a34a2c"
 border <- "#642b18"
@@ -20,7 +20,6 @@ dot_on <- "#1f2619"
 dot_off <- "#b3c09c"
 paper <- "#fbf7ec"
 ink <- "#3a3a3a"
-red <- "#c0392b"
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 
@@ -47,25 +46,34 @@ d_all <- out$d_results$d_unrounded
 d_all <- round(d_all, 3)
 d_all <- unique(d_all)
 
-interval <- sprintf(
-  "[%.2f, %.2f]",
-  out$reproduced$min_d_rounded,
-  out$reproduced$max_d_rounded
-)
-
-# The tape runs from the printer slot up and off the top of the hex. The newest
-# line is printed last, just above the slot: the interval in red, under a rule.
-# Above it, recalculated values drawn at random from the multiverse.
+# The tape runs from the printer slot up and off the top of the hex. Digits
+# would be unreadable at sticker size, so it carries no text: it is a miniature
+# of plot_multiverse_d(). Each row is one set of analytic choices, a dot at its
+# recalculated d, with a faint line at the reported d. A band over the range of
+# d, the interval the package reports, gathers the rows and runs down into the
+# printer slot. It is tinted like the display; red would clash with the hex.
 tape_x <- 188
 tape_w <- 144
 slot_y <- 232
-line_h <- 17
-n_values <- 7
+line_h <- 13
+n_values <- 12
 
-set.seed(2)
+# Evenly spaced through the multiverse, so the extremes are always printed and
+# the dots span the band exactly, then printed in no particular order.
+set.seed(33) # an order with no trend down the tape
+values <- sort(d_all)
+values <- values[round(seq(1, length(values), length.out = n_values))]
+values <- sample(values)
+values_y <- 60 + line_h * 0:(n_values - 1)
 
-values <- sample(d_all, n_values)
-values_y <- slot_y - 26 - 2 * line_h - line_h * (n_values - 1):0
+scale_x <- function(d) {
+  lo <- 0.48
+  hi <- 0.60
+  tape_x + 18 + (d - lo) / (hi - lo) * (tape_w - 36)
+}
+
+band_x <- scale_x(min(d_all))
+band_w <- scale_x(max(d_all)) - band_x
 
 tape <- c(
   # a soft shadow on the background, cast to the right
@@ -82,35 +90,30 @@ tape <- c(
     slot_y + 10,
     paper
   ),
+  # the band over the range of d, as in plot_multiverse_d(), down to the slot
   sprintf(
-    paste(
-      '<g font-family="Ubuntu Mono, DejaVu Sans Mono, monospace"',
-      'font-size="16" text-anchor="end">'
-    )
+    '<rect x="%.1f" y="%g" width="%.1f" height="%g" fill="%s" fill-opacity="0.55"/>',
+    band_x,
+    min(values_y) - 8,
+    band_w,
+    slot_y - min(values_y) + 8,
+    lcd
   ),
+  # a faint line at the reported d
   sprintf(
-    '<text x="%g" y="%g" fill="%s">%.3f</text>',
-    tape_x + tape_w - 18,
-    values_y,
-    ink,
-    values
-  ),
-  sprintf(
-    '<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="1.5" stroke-dasharray="4 3"/>',
-    tape_x + 14,
-    slot_y - 26 - line_h - 4,
-    tape_x + tape_w - 14,
-    slot_y - 26 - line_h - 4,
+    '<line x1="%.1f" y1="%g" x2="%.1f" y2="%g" stroke="%s" stroke-opacity="0.3" stroke-width="1.5"/>',
+    scale_x(0.55),
+    min(values_y) - 8,
+    scale_x(0.55),
+    max(values_y) + 6,
     ink
   ),
   sprintf(
-    '<text x="%g" y="%g" fill="%s" font-weight="bold">%s</text>',
-    tape_x + tape_w - 18,
-    slot_y - 18,
-    red,
-    interval
-  ),
-  "</g>"
+    '<circle cx="%.1f" cy="%g" r="4.5" fill="%s"/>',
+    scale_x(values),
+    values_y,
+    ink
+  )
 )
 
 # The display is a 5x7 dot matrix, as on a character LCD, so it can spell the
@@ -278,7 +281,9 @@ svg <- c(
   "</svg>"
 )
 
-# Write logo to disk
+# Write logo to disk: logo.png at the size of usethis::use_logo(), which ships
+# with the package, and logo-large.png for print, which .Rbuildignore keeps out
 svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
-rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 1040)
+rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 240)
+rsvg::rsvg_png(svg_path, "man/figures/logo-large.png", width = 1040)
