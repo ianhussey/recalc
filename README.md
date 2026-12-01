@@ -1,6 +1,4 @@
-<img src="man/figures/logo.png" width="30%" alt="recalc logo" />
-
-# recalc
+# recalc <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/recalc/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/recalc/actions/workflows/R-CMD-check.yaml)
