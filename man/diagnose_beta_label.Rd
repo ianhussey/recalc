@@ -15,7 +15,7 @@ diagnose_beta_label(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

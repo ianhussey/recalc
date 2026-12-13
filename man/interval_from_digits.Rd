@@ -4,7 +4,13 @@
 \alias{interval_from_digits}
 \title{Rounding interval implied by a value reported to \code{digits} decimal places}
 \usage{
-interval_from_digits(value, digits, lo = -Inf, hi = Inf, rounding = "either")
+interval_from_digits(
+  value,
+  digits,
+  lo = -Inf,
+  hi = Inf,
+  rounding = "up_or_down"
+)
 }
 \arguments{
 \item{value}{Numeric. The reported value.}
@@ -13,8 +19,7 @@ interval_from_digits(value, digits, lo = -Inf, hi = Inf, rounding = "either")
 
 \item{lo, hi}{Numeric. Clamping bounds for naturally bounded quantities.}
 
-\item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"}, \code{"truncate"}.
-See \link{recalc_rounding}.}
+\item{rounding}{How the value was rounded; see \link{recalc_rounding}.}
 }
 \value{
 A length-2 numeric vector \code{c(lower, upper)}.

@@ -14,7 +14,7 @@ recalc_ci_from_b_se(
   se_digits = NULL,
   df_digits = Inf,
   ci_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

@@ -484,7 +484,7 @@ test_that("reproduced_p_summary exposes rounded bounds and uses them in p_inboun
     p = 0.01,
     p_digits = 2,
     p_op = "eq",
-    rounding = "half_up"
+    rounding = "up"
   )
   expect_true(all(
     c("min_p", "max_p", "min_p_rounded", "max_p_rounded", "p_inbounds") %in%
@@ -517,7 +517,7 @@ test_that("p ≈ 1 boundary report is in bounds after rounded comparison", {
     p = 1,
     p_digits = 3,
     p_op = "eq",
-    rounding = "half_up",
+    rounding = "up",
     alternative = c("two.sided", "less", "greater")
   )
   expect_true(multiverse(res)$reproduced$max_p < 1) # unrounded < 1
@@ -536,7 +536,7 @@ test_that("a reported d equal to the rounded max bound is in bounds", {
     n2 = s$n2,
     m_digits = s$m_digits,
     sd_digits = s$sd_digits,
-    rounding = "half_up",
+    rounding = "up",
     d_formulas = "pooled_df",
     hedges_correction = "none",
     ci_methods = "wald_t"
@@ -556,7 +556,7 @@ test_that("a reported d equal to the rounded max bound is in bounds", {
       n2 = s$n2,
       m_digits = s$m_digits,
       sd_digits = s$sd_digits,
-      rounding = "half_up",
+      rounding = "up",
       d = d_rep,
       d_digits = 2,
       d_formulas = "pooled_df",
@@ -584,7 +584,7 @@ test_that("truncate rounding of bounds uses round_trunc", {
     p = 0.01,
     p_digits = 3,
     p_op = "eq",
-    rounding = "truncate"
+    rounding = "trunc"
   )
   expect_equal(
     multiverse(res)$reproduced$min_p_rounded,

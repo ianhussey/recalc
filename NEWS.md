@@ -1,3 +1,15 @@
+# recalc 0.8.2
+
+## Breaking changes
+
+* The `rounding` argument now takes the mode names of 'roundwork', as in
+  `roundwork::unround()`: `"up_or_down"` (default; was `"either"`), `"up"`
+  (was `"half_up"`), `"even"` (was `"bankers"`) and `"trunc"` (was
+  `"truncate"`). The old names give an error that names the replacement.
+* New modes come with it: `"down"`, `"anti_trunc"`, `"ceiling"`, `"floor"`
+  and `"ceiling_or_floor"`. See `?recalc_rounding`.
+* The Shiny apps use the new names.
+
 # recalc 0.8.1
 
 ## Internal changes

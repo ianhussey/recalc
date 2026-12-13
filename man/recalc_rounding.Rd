@@ -8,22 +8,36 @@ Every check that propagates input rounding takes a \code{rounding} argument.
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from \code{\link[roundwork:unround]{roundwork::unround()}}, and
 recalculated bounds are rounded back to reporting precision with
-\code{\link[roundwork:reround]{roundwork::reround()}}.
+\code{\link[roundwork:reround]{roundwork::reround()}}. The accepted values are roundwork's names:
 }
 \details{
 \itemize{
-\item \code{"either"} (default): the value was rounded half up or half to even.
-Both give the closed interval \verb{[value - ULP/2, value + ULP/2]}
-(roundwork's \code{"up_or_down"}).
-\item \code{"half_up"}: round half up (roundwork's \code{"up"}). Same interval.
-\item \code{"bankers"}: round half to even (roundwork's \code{"even"}). Same interval.
-\item \code{"truncate"}: truncated toward zero (roundwork's \code{"trunc"}). The
-interval is asymmetric: \verb{[value, value + ULP]} for \code{value > 0},
-\verb{[value - ULP, value]} for \code{value < 0}, and \verb{[-ULP, ULP]} for 0.
+\item \code{"up_or_down"} (default): rounded to the nearest value, with ties going
+up or down. Covers round half up, half down and half to even, which all
+give the closed interval \verb{[value - ULP/2, value + ULP/2]}.
+\item \code{"up"}: round half up. Interval \verb{[value - ULP/2, value + ULP/2)}.
+\item \code{"down"}: round half down. Interval \verb{(value - ULP/2, value + ULP/2]}.
+\item \code{"even"}: round half to even ("bankers' rounding").
+\item \code{"trunc"}: truncated toward zero. The interval is asymmetric:
+\verb{[value, value + ULP)} for \code{value > 0}, \verb{(value - ULP, value]} for
+\code{value < 0}, and \verb{(-ULP, ULP)} for 0.
+\item \code{"anti_trunc"}: rounded away from zero.
+\item \code{"ceiling"}, \code{"floor"}: always rounded up or down.
+\item \code{"ceiling_or_floor"}: either of the two.
 }
 
 \code{ULP = 10^(-digits)} is the unit of least precision implied by the digit
-count. Values with \code{digits = Inf} (exact counts) have no interval.
+count. Values with \code{digits = Inf} (exact counts) have no interval. recalc
+treats every interval as closed, so the open or closed ends only matter
+for exact ties.
+
+Before 0.8.2 the values were \code{"either"}, \code{"half_up"}, \code{"bankers"} and
+\code{"truncate"}; use \code{"up_or_down"}, \code{"up"}, \code{"even"} and \code{"trunc"}.
+
+[value - ULP/2, value + ULP/2)`.
+\itemize{
+\item \code{"down"}: round half down. Interval \verb{(value - ULP/2, value + ULP/2]: R:value\%20-\%20ULP/2,\%20value\%20+\%20ULP/2)\%60.\%0A*\%20\%60\%22down\%22\%60:\%20round\%20half\%20down.\%20Interval\%20\%60(value\%20-\%20ULP/2,\%20value\%20+\%20ULP/2 [value, value + ULP)} for \code{value > 0}, `(value - ULP, value]: R:value,\%20value\%20+\%20ULP)\%60\%20for\%20\%60value\%20\%3E\%200\%60,\%20\%60(value\%20-\%20ULP,\%20value
+}
 }
 \seealso{
 Other helpers: 

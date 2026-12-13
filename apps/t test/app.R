@@ -131,12 +131,12 @@ ui <- fluidPage(
         "rounding",
         "Rounding mode for reported values",
         choices = c(
-          "Either half-up or bankers (default)" = "either",
-          "Round half up" = "half_up",
-          "Bankers (round half to even)" = "bankers",
-          "Truncated" = "truncate"
+          "Half up or half down (default)" = "up_or_down",
+          "Round half up" = "up",
+          "Round half to even" = "even",
+          "Truncated" = "trunc"
         ),
-        selected = "either"
+        selected = "up_or_down"
       ),
 
       numericInput(

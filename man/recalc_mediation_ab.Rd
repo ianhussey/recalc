@@ -11,7 +11,7 @@ recalc_mediation_ab(
   a_digits = NULL,
   b_digits = NULL,
   ab_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

@@ -200,12 +200,12 @@ ui <- fluidPage(
             "t1_rounding",
             "Rounding mode for reported values",
             choices = c(
-              "Either half-up or bankers (default)" = "either",
-              "Round half up" = "half_up",
-              "Bankers (round half to even)" = "bankers",
-              "Truncated" = "truncate"
+              "Half up or half down (default)" = "up_or_down",
+              "Round half up" = "up",
+              "Round half to even" = "even",
+              "Truncated" = "trunc"
             ),
-            selected = "either"
+            selected = "up_or_down"
           ),
 
           hr(),
@@ -309,12 +309,12 @@ ui <- fluidPage(
             "t2_rounding",
             "Rounding mode for reported values",
             choices = c(
-              "Either half-up or bankers (default)" = "either",
-              "Round half up" = "half_up",
-              "Bankers (round half to even)" = "bankers",
-              "Truncated" = "truncate"
+              "Half up or half down (default)" = "up_or_down",
+              "Round half up" = "up",
+              "Round half to even" = "even",
+              "Truncated" = "trunc"
             ),
-            selected = "either"
+            selected = "up_or_down"
           ),
 
           hr(),
@@ -823,7 +823,7 @@ server <- function(input, output, session) {
   }
 
   # Build the Settings sheet. Shared across tabs; Tab 2 additionally writes
-  # the scale-bound entries. Character type so "either"/"half_up"/etc. survive
+  # the scale-bound entries. Character type so "up_or_down"/"up"/etc. survive
   # alongside the numeric digit values when openxlsx writes the column.
   build_settings_df <- function(tab) {
     stats_common <- c("Digits N", "Digits Mean", "Digits SD", "Rounding")

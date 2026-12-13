@@ -16,7 +16,7 @@
 #' @param check The check to run: a function such as
 #'   [recalc_independent_t] or its name as a string.
 #' @param ... Arguments passed to every call, for values that are the same
-#'   in every row (e.g. `m_digits = 2` or `rounding = "half_up"`). A column
+#'   in every row (e.g. `m_digits = 2` or `rounding = "up"`). A column
 #'   of `data` with the same name takes precedence.
 #' @param stop_on_error If `FALSE` (default), a row whose check fails (for
 #'   example, an input out of range) gives one output row with the error

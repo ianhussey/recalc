@@ -53,7 +53,7 @@ recalc_total_from_subgroups <- function(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("n", "m", "sd"))
   subgroup_ns <- n
@@ -248,7 +248,7 @@ recalc_missing_subgroup <- function(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("n", "m", "sd"))
   reported_ns <- n
@@ -559,7 +559,7 @@ recalc_sd_concentration <- function(
   sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("n", "sd"))
   subgroup_ns <- n

@@ -27,7 +27,7 @@ recalc_f_from_r2 <- function(
   n_digits = Inf,
   k_digits = Inf,
   f_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .need_digits(
@@ -82,7 +82,7 @@ recalc_r2_from_f <- function(
   n_digits = Inf,
   k_digits = Inf,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .need_digits(
@@ -144,7 +144,7 @@ recalc_p_from_f <- function(
   df1_digits = Inf,
   df2_digits = Inf,
   p_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .need_digits(
@@ -204,7 +204,7 @@ recalc_adj_r2 <- function(
   n_digits = Inf,
   k_digits = Inf,
   adj_r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .need_digits(
@@ -261,7 +261,7 @@ recalc_r2_from_betas_corrs <- function(
   betas_digits = NULL,
   r_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("betas", "r_y"))
   .need_digits(
@@ -327,7 +327,7 @@ recalc_r2_from_blocks <- function(
   r2 = NULL,
   delta_r2_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("delta_r2"))
   .need_digits(

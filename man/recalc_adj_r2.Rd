@@ -13,7 +13,7 @@ recalc_adj_r2(
   n_digits = Inf,
   k_digits = Inf,
   adj_r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

@@ -18,7 +18,7 @@ are copied to the output to identify each row.}
 \link{recalc_independent_t} or its name as a string.}
 
 \item{...}{Arguments passed to every call, for values that are the same
-in every row (e.g. \code{m_digits = 2} or \code{rounding = "half_up"}). A column
+in every row (e.g. \code{m_digits = 2} or \code{rounding = "up"}). A column
 of \code{data} with the same name takes precedence.}
 
 \item{stop_on_error}{If \code{FALSE} (default), a row whose check fails (for

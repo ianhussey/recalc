@@ -13,7 +13,7 @@ recalc_prepost_r(
   sd_post_digits = NULL,
   sd_change_digits = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -28,8 +28,8 @@ each SD was reported to. Required.}
 \item{r_digits}{Integer. Decimal places \code{r} was reported to; required
 only when \code{r} is supplied.}
 
-\item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
-\code{"truncate"}. See \code{\link{recalc_rounding}}.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble with the standard columns (see

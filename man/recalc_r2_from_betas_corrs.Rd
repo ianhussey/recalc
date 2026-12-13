@@ -11,7 +11,7 @@ recalc_r2_from_betas_corrs(
   betas_digits = NULL,
   r_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

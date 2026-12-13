@@ -9,7 +9,7 @@ recalc_sd_concentration(
   sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
