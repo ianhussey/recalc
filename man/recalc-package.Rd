@@ -28,7 +28,8 @@ reported value could have been rounded from), \code{recalculated_lower} and
 overlap, \code{NA} when nothing was reported to compare). Some checks add
 columns after these (e.g. \code{predictor}, \code{method}). Printing a result shows
 how many reported values were consistent; \code{summary()} lists the
-inconsistent ones (see \link{recalc_summary}). The multiverse checks
+inconsistent ones (see \link{recalc_summary}). Each check takes one reported
+result; \code{\link[=recalc_batch]{recalc_batch()}} runs a check on every row of a data frame. The multiverse checks
 (\code{\link[=recalc_independent_t]{recalc_independent_t()}}, \code{\link[=recalc_chisq]{recalc_chisq()}}, \code{\link[=recalc_oddsratio]{recalc_oddsratio()}}) attach
 their full multiverse, which \code{\link[=multiverse]{multiverse()}} returns.
 

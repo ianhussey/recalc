@@ -21,7 +21,8 @@
 #' overlap, `NA` when nothing was reported to compare). Some checks add
 #' columns after these (e.g. `predictor`, `method`). Printing a result shows
 #' how many reported values were consistent; `summary()` lists the
-#' inconsistent ones (see [recalc_summary]). The multiverse checks
+#' inconsistent ones (see [recalc_summary]). Each check takes one reported
+#' result; [recalc_batch()] runs a check on every row of a data frame. The multiverse checks
 #' ([recalc_independent_t()], [recalc_chisq()], [recalc_oddsratio()]) attach
 #' their full multiverse, which [multiverse()] returns.
 #'

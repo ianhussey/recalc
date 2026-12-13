@@ -21,6 +21,11 @@
 
 ## New
 
+* `recalc_batch()` runs any check on every row of a data frame (one row per
+  reported result, columns named after the check's arguments) and stacks
+  the results, keeping study or paper id columns. `NA` means "not
+  reported", list-columns pass vectors such as subgroup Ns, and a row that
+  fails records its error instead of stopping the batch.
 * Results print a one-line verdict in their header ("3 of 4 reported values
   consistent, 1 inconsistent"), and `summary()` lists only the inconsistent
   rows with the reported value next to the recalculated range. Results are

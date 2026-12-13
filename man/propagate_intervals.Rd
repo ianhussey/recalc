@@ -33,6 +33,7 @@ propagate_intervals(
 Other helpers: 
 \code{\link{interval_from_digits}()},
 \code{\link{multiverse}()},
+\code{\link{recalc_batch}()},
 \code{\link{recalc_rounding}},
 \code{\link{recalc_summary}},
 \code{\link{reported_interval}()}

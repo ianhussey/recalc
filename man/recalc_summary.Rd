@@ -20,8 +20,9 @@
 }
 \value{
 \code{summary()} returns a list of class \code{summary_recalc_tbl} with the
-counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}) and the
-inconsistent rows (\code{inconsistent_rows}). \code{print()} returns its input
+counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \code{errors}), the
+inconsistent rows (\code{inconsistent_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
+results, the rows that failed (\code{failed_rows}). \code{print()} returns its input
 invisibly.
 }
 \description{
@@ -49,6 +50,7 @@ Other helpers:
 \code{\link{interval_from_digits}()},
 \code{\link{multiverse}()},
 \code{\link{propagate_intervals}()},
+\code{\link{recalc_batch}()},
 \code{\link{recalc_rounding}},
 \code{\link{reported_interval}()}
 }

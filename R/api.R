@@ -178,7 +178,8 @@ multiverse <- function(x) {
     if (!vec_allowed && length(x) > 1L) {
       stop(
         "`", nm, "` must be a single value, not ", length(x), " values. ",
-        fn_name, "() checks one reported result per call.",
+        fn_name, "() checks one reported result per call; use recalc_batch() ",
+        "to check several.",
         call. = FALSE
       )
     }
