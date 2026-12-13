@@ -188,13 +188,11 @@ recalc_total_from_subgroups <- function(
 #'         `TRUE` if the leftover sum of squares can be exactly 0, which a
 #'         single participant requires. When `scale_min`
 #'         and `scale_max` are supplied, additionally `FALSE` if the implied
-#'         SD exceeds the maximum Bhatia-Davis bound
-#'         \eqn{\sqrt{n_\star/(n_\star - 1)\,(M_\star - a)(b - M_\star)}}
-#'         attainable over the rounding box (with `a = scale_min`,
-#'         `b = scale_max`). The bound is the largest sample SD physically
-#'         attainable by any \eqn{n_\star}-sample on \eqn{[a, b]} with mean
-#'         \eqn{M_\star} (Bhatia & Davis, 2000), Bessel-corrected for the
-#'         sample variance.}
+#'         SD exceeds the largest SD attainable over the rounding box by any
+#'         sample of \eqn{n_\star} values on `[scale_min, scale_max]` with
+#'         mean \eqn{M_\star}, as computed by [strait::sd_bounds()]. This
+#'         bound is sharper than the Bhatia-Davis bound (Bhatia & Davis, 2000)
+#'         used before recalc 0.8.4. It needs the 'strait' package.}
 #' }
 #'
 #' @param n,m Numeric vectors. Statistics for the
@@ -205,8 +203,9 @@ recalc_total_from_subgroups <- function(
 #' @param scale_min,scale_max Numeric. Optional logical endpoints of the
 #'   measurement scale (e.g. `1` and `7` for a 7-point Likert). When supplied,
 #'   the `M_miss` row is checked against `[scale_min, scale_max]` and the
-#'   `SD_miss` row is additionally checked against the Bhatia-Davis bound. Both
-#'   must be supplied together.
+#'   `SD_miss` row is additionally checked against the largest attainable SD
+#'   from [strait::sd_bounds()], which needs the 'strait' package. Both must
+#'   be supplied together.
 #' @param n_digits,m_digits,sd_digits Integer. Number of decimal places each
 #'   value was reported to. `m_digits` and `sd_digits` have no defaults:
 #'   the caller must specify the precision of every value they supply.
@@ -224,15 +223,17 @@ recalc_total_from_subgroups <- function(
 #'   Bhatia, R., & Davis, C. (2000). A better bound on the variance.
 #'   *American Mathematical Monthly*, 107(4), 353-357.
 #' @examples
-#' # 7-point Likert: bound checks via Bhatia-Davis and scale endpoints
-#' recalc_missing_subgroup(
-#'   n    = 50,
-#'   m = 3.50,
-#'   sd   = 1.40,
-#'   overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
-#'   scale_min = 1, scale_max = 7,
-#'   n_digits = Inf, m_digits = 2, sd_digits = 2
-#' )
+#' # 7-point Likert: bound checks via the scale endpoints (needs 'strait')
+#' if (requireNamespace("strait", quietly = TRUE)) {
+#'   recalc_missing_subgroup(
+#'     n = 50,
+#'     m = 3.50,
+#'     sd = 1.40,
+#'     overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
+#'     scale_min = 1, scale_max = 7,
+#'     n_digits = Inf, m_digits = 2, sd_digits = 2
+#'   )
+#' }
 #' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
@@ -441,16 +442,20 @@ recalc_missing_subgroup <- function(
     # SD_miss feasibility:
     #   - variance negative everywhere (NaN bounds) -> FALSE, unless a missing
     #     group of one participant is possible
-    #   - scale supplied -> additionally check against max Bhatia-Davis bound
+    #   - scale supplied -> additionally check against the largest attainable
+    #     SD from strait::sd_bounds()
     sd_lo <- recomp_sd[["lower"]]
     if (!var_feasible) {
       out$consistent[3] <- single_feasible
     } else if (single_feasible) {
       out$consistent[3] <- TRUE
     } else if (has_scale) {
-      # Max Bhatia-Davis bound over the rounding box. Corners where the
-      # implied missing group is itself infeasible (n_miss < 2 or m_miss
-      # outside the scale) contribute 0 and so do not raise the max.
+      # Largest attainable SD over the rounding box, from strait::sd_bounds()
+      # (scale limits, n and mean). Corners where the implied missing group is
+      # itself infeasible (n_miss < 2 or m_miss outside the scale) contribute
+      # 0 and so do not raise the max; corners with a non-whole n_miss are not
+      # real group sizes and are skipped.
+      .need_strait()
       bd_recomp <- propagate_intervals(
         fn = function(...) {
           args <- list(...)
@@ -463,6 +468,9 @@ recalc_missing_subgroup <- function(
           if (!is.finite(n_miss) || n_miss < 2) {
             return(0)
           }
+          if (abs(n_miss - round(n_miss)) > 1e-8) {
+            return(NA_real_)
+          }
           if (
             !is.finite(m_miss) ||
               m_miss < scale_min ||
@@ -470,14 +478,18 @@ recalc_missing_subgroup <- function(
           ) {
             return(0)
           }
-          sqrt(
-            n_miss / (n_miss - 1) * (m_miss - scale_min) * (scale_max - m_miss)
-          )
+          strait::sd_bounds(
+            l = scale_min,
+            u = scale_max,
+            n = round(n_miss),
+            mean = m_miss
+          )$max_sd
         },
-        inputs = inputs_nm
+        inputs = inputs_nm,
+        na.rm = TRUE
       )
       bd_max <- bd_recomp[["upper"]]
-      out$consistent[3] <- isTRUE(sd_lo <= bd_max)
+      out$consistent[3] <- if (is.na(bd_max)) NA else sd_lo <= bd_max
     } else {
       out$consistent[3] <- TRUE
     }

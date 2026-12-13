@@ -267,3 +267,17 @@ multiverse <- function(x) {
   }
   x
 }
+
+# Internal: stop with an install hint when 'strait' (in Suggests) is needed.
+.has_strait <- function() requireNamespace("strait", quietly = TRUE)
+
+.need_strait <- function() {
+  if (!.has_strait()) {
+    stop(
+      "Checking an SD against `scale_min` and `scale_max` needs the 'strait' ",
+      "package. Install it with remotes::install_github(\"ianhussey/strait\").",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}

@@ -109,7 +109,8 @@ test_that("recalc_sd_concentration flags identical SDs and passes varied ones", 
                "At least 2 subgroups")
 })
 
-test_that("recalc_missing_subgroup uses the scale's Bhatia-Davis bound", {
+test_that("recalc_missing_subgroup bounds the SD with strait::sd_bounds()", {
+  skip_if_not_installed("strait")
   res <- recalc_missing_subgroup(
     n = 50, m = 4.00, sd = 0.50,
     overall_n = 100, overall_m = 4.00, overall_sd = 1.50,
@@ -122,6 +123,28 @@ test_that("recalc_missing_subgroup uses the scale's Bhatia-Davis bound", {
     scale_min = 1, scale_max = 7, m_digits = 2, sd_digits = 2
   )
   expect_true(all(ok$consistent))
+  # strait's bound is sharper than Bhatia-Davis: a missing group of 3 with
+  # mean 2 on [1, 7] can reach an SD of 1.73, not the Bhatia-Davis 2.74
+  sharp <- recalc_missing_subgroup(
+    n = 7, m = 4.00, sd = 2.00,
+    overall_n = 10, overall_m = 3.40, overall_sd = 2.20,
+    scale_min = 1, scale_max = 7, m_digits = 2, sd_digits = 2
+  )
+  bd <- sqrt(3 / 2 * (2 - 1) * (7 - 2))
+  expect_lt(sharp$recalculated_upper[3], bd)
+  expect_false(sharp$consistent[3])
+})
+
+test_that("the strait-based SD check asks for strait when it is missing", {
+  local_mocked_bindings(.has_strait = function() FALSE)
+  expect_error(
+    recalc_missing_subgroup(
+      n = 50, m = 4.00, sd = 0.50,
+      overall_n = 100, overall_m = 4.00, overall_sd = 0.70,
+      scale_min = 1, scale_max = 7, m_digits = 2, sd_digits = 2
+    ),
+    "needs the 'strait' package"
+  )
 })
 
 test_that("recalc_f_from_betas_corrs agrees with lm()", {

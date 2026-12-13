@@ -31,8 +31,9 @@ recalc_missing_subgroup(
 \item{scale_min, scale_max}{Numeric. Optional logical endpoints of the
 measurement scale (e.g. \code{1} and \code{7} for a 7-point Likert). When supplied,
 the \code{M_miss} row is checked against \verb{[scale_min, scale_max]} and the
-\code{SD_miss} row is additionally checked against the Bhatia-Davis bound. Both
-must be supplied together.}
+\code{SD_miss} row is additionally checked against the largest attainable SD
+from \code{\link[strait:sd_bounds]{strait::sd_bounds()}}, which needs the 'strait' package. Both must
+be supplied together.}
 
 \item{n_digits, m_digits, sd_digits}{Integer. Number of decimal places each
 value was reported to. \code{m_digits} and \code{sd_digits} have no defaults:
@@ -85,25 +86,25 @@ group of exactly one participant has no SD (bounds \code{NA}); it is
 \code{TRUE} if the leftover sum of squares can be exactly 0, which a
 single participant requires. When \code{scale_min}
 and \code{scale_max} are supplied, additionally \code{FALSE} if the implied
-SD exceeds the maximum Bhatia-Davis bound
-\eqn{\sqrt{n_\star/(n_\star - 1)\,(M_\star - a)(b - M_\star)}}
-attainable over the rounding box (with \code{a = scale_min},
-\code{b = scale_max}). The bound is the largest sample SD physically
-attainable by any \eqn{n_\star}-sample on \eqn{[a, b]} with mean
-\eqn{M_\star} (Bhatia & Davis, 2000), Bessel-corrected for the
-sample variance.}
+SD exceeds the largest SD attainable over the rounding box by any
+sample of \eqn{n_\star} values on \verb{[scale_min, scale_max]} with
+mean \eqn{M_\star}, as computed by \code{\link[strait:sd_bounds]{strait::sd_bounds()}}. This
+bound is sharper than the Bhatia-Davis bound (Bhatia & Davis, 2000)
+used before recalc 0.8.4. It needs the 'strait' package.}
 }
 }
 \examples{
-# 7-point Likert: bound checks via Bhatia-Davis and scale endpoints
-recalc_missing_subgroup(
-  n    = 50,
-  m = 3.50,
-  sd   = 1.40,
-  overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
-  scale_min = 1, scale_max = 7,
-  n_digits = Inf, m_digits = 2, sd_digits = 2
-)
+# 7-point Likert: bound checks via the scale endpoints (needs 'strait')
+if (requireNamespace("strait", quietly = TRUE)) {
+  recalc_missing_subgroup(
+    n = 50,
+    m = 3.50,
+    sd = 1.40,
+    overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
+    scale_min = 1, scale_max = 7,
+    n_digits = Inf, m_digits = 2, sd_digits = 2
+  )
+}
 }
 \references{
 Bhatia, R., & Davis, C. (2000). A better bound on the variance.
