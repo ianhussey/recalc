@@ -1202,52 +1202,48 @@ plot_multiverse_p <- function(res) {
 #' to both bounds.
 #' @noRd
 .ci_nct <- function(t_obs, df, n1, n2, alpha, J = 1, max_ncp = 1000) {
-  if (is.na(t_obs) || is.na(df)) {
-    return(c(lower = NA_real_, upper = NA_real_))
-  }
-
-  suppress_nct_warning <- function(expr) {
-    withCallingHandlers(
-      expr,
-      warning = function(w) {
-        if (
-          grepl(
-            "full precision may not have been achieved in 'pnt\\{final\\}'",
-            conditionMessage(w)
-          )
-        ) {
-          invokeRestart("muffleWarning")
-        }
-      }
-    )
-  }
-
-  f_upper <- function(delta) {
-    suppress_nct_warning(
-      pt(t_obs, df = df, ncp = delta) - alpha / 2
-    )
-  }
-  f_lower <- function(delta) {
-    suppress_nct_warning(
-      pt(t_obs, df = df, ncp = delta, lower.tail = FALSE) - alpha / 2
-    )
-  }
-
-  delta_upper <- tryCatch(
-    uniroot(f_upper, lower = -max_ncp, upper = max_ncp)$root,
-    error = function(e) NA_real_
-  )
-  delta_lower <- tryCatch(
-    uniroot(f_lower, lower = -max_ncp, upper = max_ncp)$root,
-    error = function(e) NA_real_
-  )
-
-  if (is.na(delta_lower) || is.na(delta_upper)) {
-    return(c(lower = NA_real_, upper = NA_real_))
-  }
-
+  ncp <- .nct_ncp_bounds(t_obs, df, alpha, max_ncp)
   fac_d <- sqrt(1 / n1 + 1 / n2)
-  c(lower = J * delta_lower * fac_d, upper = J * delta_upper * fac_d)
+  c(lower = J * ncp[["lower"]] * fac_d, upper = J * ncp[["upper"]] * fac_d)
+}
+
+#' Noncentrality-parameter bounds for the noncentral-t CI.
+#'
+#' The expensive part of .ci_nct(): two uniroot() searches over pt(). They
+#' depend only on the observed t, df and alpha, so the d multiverse computes
+#' them once per distinct t and reuses them across d formulas and Hedges
+#' corrections. pt()'s "full precision may not have been achieved" warning is
+#' muffled with one handler around both searches rather than one per call.
+#' @noRd
+.nct_ncp_bounds <- function(t_obs, df, alpha, max_ncp = 1000) {
+  na <- c(lower = NA_real_, upper = NA_real_)
+  if (is.na(t_obs) || is.na(df)) {
+    return(na)
+  }
+  f_upper <- function(delta) pt(t_obs, df = df, ncp = delta) - alpha / 2
+  f_lower <- function(delta) {
+    pt(t_obs, df = df, ncp = delta, lower.tail = FALSE) - alpha / 2
+  }
+  root <- function(f) {
+    tryCatch(
+      uniroot(f, lower = -max_ncp, upper = max_ncp)$root,
+      error = function(e) NA_real_
+    )
+  }
+  out <- withCallingHandlers(
+    c(lower = root(f_lower), upper = root(f_upper)),
+    warning = function(w) {
+      if (
+        grepl(
+          "full precision may not have been achieved in 'pnt\\{final\\}'",
+          conditionMessage(w)
+        )
+      ) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+  if (anyNA(out)) na else out
 }
 
 
@@ -1331,7 +1327,7 @@ plot_multiverse_p <- function(res) {
           }
 
           for (alt in alternative) {
-            rows[[length(rows) + 1L]] <- data.frame(
+            rows[[length(rows) + 1L]] <- list(
               source = "summary",
               direction = dir_mode,
               p_method = p_method,
@@ -1340,8 +1336,7 @@ plot_multiverse_p <- function(res) {
               sd_interpretation = sd_mode,
               t_used = tt,
               df_used = dd,
-              p_unrounded = .p_from_t(tt, dd, alt),
-              stringsAsFactors = FALSE
+              p_unrounded = .p_from_t(tt, dd, alt)
             )
           }
         }
@@ -1364,7 +1359,7 @@ plot_multiverse_p <- function(res) {
     ))
   }
 
-  out <- do.call(rbind, rows)
+  out <- .rows_to_df(rows)
   out[order(out$p_unrounded), ]
 }
 
@@ -1403,6 +1398,10 @@ plot_multiverse_p <- function(res) {
   }
 
   rows <- vector("list", 0L)
+  # NCT bounds depend only on (t, df): cache them across d formulas, Hedges
+  # corrections and corners that give the same t.
+  nct_cache <- new.env(hash = TRUE, parent = emptyenv())
+  fac_d <- sqrt(1 / n1 + 1 / n2)
 
   for (i in seq_len(nrow(g$grid))) {
     row <- g$grid[i, ]
@@ -1436,6 +1435,13 @@ plot_multiverse_p <- function(res) {
       # Pre-compute Welch stats once per (corner, sd_mode); reused below.
       stat_w <- .welch_t(m1_star, m2_star, sd1_eff, sd2_eff, n1, n2)
       df_pooled <- n1 + n2 - 2
+      stat_s <- .student_t(m1_star, m2_star, sd1_eff, sd2_eff, n1, n2)
+      welch_ok <- !is.na(stat_w$df) && is.finite(stat_w$df)
+      crit_of <- list(
+        wald_t = qt(1 - alpha / 2, df = df_pooled),
+        wald_z = qnorm(1 - alpha / 2),
+        welch_t = if (welch_ok) qt(1 - alpha / 2, df = stat_w$df) else NA_real_
+      )
 
       for (dir_mode in dir_modes) {
         sign_factor <- if (dir_mode == "m1_minus_m2") 1 else -1
@@ -1459,86 +1465,77 @@ plot_multiverse_p <- function(res) {
             }
             es <- J * d_raw
 
-            for (ci_method in ci_methods) {
+            # One chunk per (corner, SD reading, direction, d formula, Hedges
+            # correction): every CI method and SE formula at once, as vectors.
+            ci_parts <- lapply(ci_methods, function(ci_method) {
               if (ci_method == "nct") {
                 # NCT inverts the t-distribution of the test statistic.
                 # Use the Student pooled t for symmetry with the rest of d.
-                stat_s_for_nct <- .student_t(
-                  m1_star,
-                  m2_star,
-                  sd1_eff,
-                  sd2_eff,
-                  n1,
-                  n2
-                )
-                t_for_nct <- stat_s_for_nct$t * sign_factor
-                ci <- .ci_nct(t_for_nct, df_pooled, n1, n2, alpha, J = J)
-                rows[[length(rows) + 1L]] <- list(
-                  source = "summary",
-                  direction = dir_mode,
-                  d_formula = d_formula,
-                  hedges_correction = hc_type,
+                t_for_nct <- stat_s$t * sign_factor
+                key <- sprintf("%.17g|%.17g", t_for_nct, df_pooled)
+                ncp <- nct_cache[[key]]
+                if (is.null(ncp)) {
+                  ncp <- .nct_ncp_bounds(t_for_nct, df_pooled, alpha)
+                  nct_cache[[key]] <- ncp
+                }
+                ci <- J * ncp * fac_d
+                return(list(
                   ci_method = ci_method,
                   se_formula = NA_character_,
-                  input_adj_stats = adj_label,
-                  sd_interpretation = sd_mode,
                   t_used = t_for_nct,
                   df_used = df_pooled,
-                  d_unrounded = es,
-                  ci_lower_unrounded = unname(ci["lower"]),
-                  ci_upper_unrounded = unname(ci["upper"])
-                )
-              } else {
-                # Wald methods: pick df + critical-distribution combo, and
-                # iterate over SE formulae.
-                df_use <- switch(
-                  ci_method,
-                  wald_t = df_pooled,
-                  wald_z = NA_real_, # z critical doesn't use df
-                  welch_t = stat_w$df
-                )
-                crit_method <- switch(
-                  ci_method,
-                  wald_t = "t",
-                  wald_z = "z",
-                  welch_t = "t"
-                )
-                if (
-                  ci_method == "welch_t" &&
-                    (is.na(stat_w$df) || !is.finite(stat_w$df))
-                ) {
-                  next
-                }
-
-                for (se_form in se_formulas) {
-                  se_d <- .se_of_d(es, n1, n2, se_form)
-                  if (!is.finite(se_d)) {
-                    next
-                  }
-                  ci <- .ci_wald(
-                    es,
-                    se_d,
-                    df = if (is.na(df_use)) Inf else df_use,
-                    crit_method = crit_method,
-                    alpha = alpha
-                  )
-                  rows[[length(rows) + 1L]] <- list(
-                    source = "summary",
-                    direction = dir_mode,
-                    d_formula = d_formula,
-                    hedges_correction = hc_type,
-                    ci_method = ci_method,
-                    se_formula = se_form,
-                    input_adj_stats = adj_label,
-                    sd_interpretation = sd_mode,
-                    t_used = NA_real_,
-                    df_used = df_use,
-                    d_unrounded = es,
-                    ci_lower_unrounded = unname(ci["lower"]),
-                    ci_upper_unrounded = unname(ci["upper"])
-                  )
-                }
+                  lower = unname(ci[["lower"]]),
+                  upper = unname(ci[["upper"]])
+                ))
               }
+              # Wald methods: a df and critical distribution, crossed with
+              # every SE formula.
+              if (ci_method == "welch_t" && !welch_ok) {
+                return(NULL)
+              }
+              df_use <- switch(
+                ci_method,
+                wald_t = df_pooled,
+                wald_z = NA_real_, # z critical doesn't use df
+                welch_t = stat_w$df
+              )
+              crit <- crit_of[[ci_method]]
+              se_d <- vapply(
+                se_formulas,
+                function(f) .se_of_d(es, n1, n2, f),
+                numeric(1),
+                USE.NAMES = FALSE
+              )
+              ok <- is.finite(se_d)
+              se_d <- se_d[ok]
+              list(
+                ci_method = rep(ci_method, length(se_d)),
+                se_formula = se_formulas[ok],
+                t_used = rep(NA_real_, length(se_d)),
+                df_used = rep(df_use, length(se_d)),
+                lower = es - crit * se_d,
+                upper = es + crit * se_d
+              )
+            })
+            ci_parts <- ci_parts[!vapply(ci_parts, is.null, logical(1))]
+            k <- sum(vapply(ci_parts, function(x) length(x$lower), integer(1)))
+            if (k > 0L) {
+              part_col <- function(nm) unlist(lapply(ci_parts, `[[`, nm))
+              rows[[length(rows) + 1L]] <- list(
+                source = rep("summary", k),
+                direction = rep(dir_mode, k),
+                d_formula = rep(d_formula, k),
+                hedges_correction = rep(hc_type, k),
+                ci_method = part_col("ci_method"),
+                se_formula = part_col("se_formula"),
+                input_adj_stats = rep(adj_label, k),
+                sd_interpretation = rep(sd_mode, k),
+                t_used = part_col("t_used"),
+                df_used = part_col("df_used"),
+                d_unrounded = rep(es, k),
+                ci_lower_unrounded = part_col("lower"),
+                ci_upper_unrounded = part_col("upper")
+              )
             }
           }
         }
@@ -1565,17 +1562,22 @@ plot_multiverse_p <- function(res) {
     ))
   }
 
-  # Each row is collected as a list and the data frame is built once, column by
-  # column: building and binding one data frame per row dominated the run time.
+  out <- .rows_to_df(rows)
+  out[order(out$d_unrounded), ]
+}
+
+# Internal: a list of equal-shape row lists to one data frame, built once
+# column by column. Building and binding one data frame per row dominated the
+# multiverse run time.
+.rows_to_df <- function(rows) {
   cols <- names(rows[[1L]])
-  out <- as.data.frame(
+  as.data.frame(
     stats::setNames(
       lapply(cols, function(col) unlist(lapply(rows, `[[`, col))),
       cols
     ),
     stringsAsFactors = FALSE
   )
-  out[order(out$d_unrounded), ]
 }
 
 
