@@ -20,11 +20,12 @@ recalc_mediation(
   p_a_op = "eq",
   p_b_op = "eq",
   p_op = "eq",
-  two_tailed = TRUE,
+  alternative = "two.sided",
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 )
 }
 \arguments{
@@ -45,8 +46,8 @@ caller must specify the precision of every value they supply.
 \item{p_a_op, p_b_op, p_op}{Comparison operator for the corresponding
 reported p-value; see \code{recalc_mediation_p()}.}
 
-\item{two_tailed}{Logical. Whether the reported per-path p-values are
-two-tailed (default \code{TRUE}).}
+\item{alternative}{\code{"two.sided"} (default) or \code{"one.sided"}:
+whether the reported per-path p-values are two- or one-tailed.}
 
 \item{df_t}{Numeric vector or \code{NULL}. Reference distributions for
 the Sobel rows; see \code{recalc_mediation_p()}.}
@@ -58,12 +59,18 @@ all three.}
 \item{label}{Optional string included as a \code{label} column.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+
+\item{...}{Deprecated argument names (\code{two_tailed}), accepted with a
+warning.}
 }
 \value{
 Tibble: one M1 row plus one M2 row per method \eqn{\times}
 reference distribution.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Convenience wrapper that binds the row from \code{recalc_mediation_ab()}
 (the \eqn{ab = a \cdot b} identity check) with the rows from
 \code{recalc_mediation_p()} (the Sobel p-value check across reference
@@ -81,3 +88,9 @@ recalc_mediation(a = 0.268, p_a = 0.038,
                  ab_digits = 3, p_digits = 3,
                  label = "HAM-D")
 }
+\seealso{
+Other mediation: 
+\code{\link{recalc_mediation_ab}()},
+\code{\link{recalc_mediation_p}()}
+}
+\concept{mediation}

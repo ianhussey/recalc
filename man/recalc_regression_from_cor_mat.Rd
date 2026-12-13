@@ -8,60 +8,64 @@ recalc_regression_from_cor_mat(
   formula,
   cor_mat,
   n,
-  sd_vector = NULL,
-  reported_betas = NULL,
-  reported_b = NULL,
+  sd = NULL,
+  betas = NULL,
+  b = NULL,
   cor_mat_digits = NULL,
   n_digits = Inf,
-  sd_vector_digits = NULL,
-  reported_betas_digits = NULL,
-  reported_b_digits = NULL,
-  level = 0.95,
-  rounding = "either"
+  sd_digits = NULL,
+  betas_digits = NULL,
+  b_digits = NULL,
+  conf_level = 0.95,
+  rounding = "either",
+  ...
 )
 }
 \arguments{
 \item{formula}{A Wilkinson-notation regression formula, e.g. \code{y ~ x1 + x2}.
 Variables must appear as row and column names of \code{cor_mat} (and of
-\code{sd_vector} when supplied).}
+\code{sd} when supplied).}
 
 \item{cor_mat}{Numeric. A symmetric correlation matrix with row and column
 names. May contain extra variables not used in \code{formula}.}
 
 \item{n}{Integer. Sample size.}
 
-\item{sd_vector}{Optional named numeric vector of variable SDs. When
+\item{sd}{Optional named numeric vector of variable SDs. When
 supplied, unstandardized regression coefficients and their CIs are also
 recalculated. Must include all variables in \code{formula}.}
 
-\item{reported_betas}{Optional named numeric vector of reported standardized
+\item{betas}{Optional named numeric vector of reported standardized
 regression coefficients, one per predictor. When supplied, each value is
 compared against the recalculated \code{Std.Beta} interval and \code{consistent} is
 filled in for those rows.}
 
-\item{reported_b}{Optional named numeric vector of reported unstandardized
+\item{b}{Optional named numeric vector of reported unstandardized
 regression coefficients, one per predictor. Compared against the
-recalculated \code{b} interval. Only meaningful when \code{sd_vector} is supplied
+recalculated \code{b} interval. Only meaningful when \code{sd} is supplied
 (otherwise the function does not return \code{b} rows).}
 
-\item{cor_mat_digits, n_digits, sd_vector_digits, reported_betas_digits, reported_b_digits}{Integer.
-Number of decimal places each value was reported to. \code{cor_mat_digits} has
-no default - the caller must state the precision of the reported
-correlations. \code{sd_vector_digits}, \code{reported_betas_digits}, and
-\code{reported_b_digits} are required only when their corresponding inputs
-are provided.}
+\item{cor_mat_digits, n_digits, sd_digits, betas_digits, b_digits}{Integer.
+Number of decimal places each value was reported to. Required for every
+value supplied (no defaults), except \code{n_digits}, which defaults to \code{Inf}
+(counts are exact).}
 
-\item{level}{Numeric. CI level. Default 0.95.}
+\item{conf_level}{Numeric. Confidence level of the CIs. Default 0.95.}
 
-\item{rounding}{See \link{recalc_rounding}.}
+\item{rounding}{How the reported values were rounded; see
+\link{recalc_rounding}.}
+
+\item{...}{Deprecated argument names (\code{sd_vector}, \code{sd_vector_digits},
+\code{reported_betas}, \code{reported_betas_digits}, \code{reported_b},
+\code{reported_b_digits}, \code{level}), accepted with a warning.}
 }
 \value{
 A long-format tibble with one row per (predictor x quantity). The
 \code{check} column names the identity recomputed (e.g. \code{"Std.Beta"},
 \code{"Std.Beta CI lower"}, \code{"p"}, \code{"b"}); \code{predictor} is the predictor name
 from \code{formula}. \code{reported}, \code{reported_lower}, \code{reported_upper}, and
-\code{consistent} are populated for \code{Std.Beta} rows when \code{reported_betas} is
-supplied, and for \code{b} rows when \code{reported_b} is supplied; \code{NA} otherwise.
+\code{consistent} are populated for \code{Std.Beta} rows when \code{betas} is
+supplied, and for \code{b} rows when \code{b} is supplied; \code{NA} otherwise.
 }
 \description{
 Fits an OLS regression \code{Y ~ X1 + X2 + ...} directly from a reported
@@ -101,3 +105,29 @@ recalc_regression_from_cor_mat(
   cor_mat_digits = 2
 )
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

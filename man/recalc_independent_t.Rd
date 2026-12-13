@@ -13,10 +13,9 @@ recalc_independent_t(
   n2,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
   p = NULL,
   p_digits = NULL,
-  p_operator = "equals",
+  p_op = "eq",
   p_methods = NULL,
   alternative = "two.sided",
   mu = 0,
@@ -28,9 +27,11 @@ recalc_independent_t(
   hedges_correction = NULL,
   ci_methods = NULL,
   se_formulas = NULL,
-  alpha = 0.05,
+  conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = FALSE,
+  rounding = "either",
+  ...
 )
 }
 \arguments{
@@ -43,18 +44,14 @@ recalc_independent_t(
 \item{m_digits, sd_digits}{Integer. Number of decimal places to which the
 means / SDs were reported. Required.}
 
-\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
-\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.}
-
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
 \item{p_digits}{Integer. Number of decimal places the reported p uses.
 Required if \code{p} is non-NULL.}
 
-\item{p_operator}{Character. Relationship between the reported p and the
-actual calculated value. One of \code{"equals"}, \code{"less_than"},
-\code{"greater_than"}, \code{"less_than_or_equal_to"},
-\code{"greater_than_or_equal_to"}. Default \code{"equals"}.}
+\item{p_op}{Character. How the reported p relates to the true value: one
+of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
+\code{"gt"} or \code{"ge"}.}
 
 \item{p_methods}{Character vector. Subset of \code{c("student_t",
 "welch_t")}. NULL (default) uses both.}
@@ -92,15 +89,24 @@ Required if \code{d} is non-NULL.}
   "cumming", "uncorrected")}. NULL (default) uses all three. Only used
 by the Wald CI methods.}
 
-\item{alpha}{Numeric. CI significance level. Default 0.05.}
+\item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, \code{"both"}.}
 
 \item{include_se_sd_confusion}{Logical. Default FALSE.}
+
+\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
+\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.}
+
+\item{...}{Deprecated argument names (\code{p_operator}, \code{alpha}),
+accepted with a warning.}
 }
 \value{
-A list with elements \code{reproduced} (one row, combining the d and
+A tibble with the rows of \code{\link{recalc_independent_t_p}} and
+\code{\link{recalc_independent_t_d}} and the standard columns. The full
+multiverse returned by \code{\link{multiverse}()} is a list with elements
+\code{reproduced} (one row, combining the d and
 p summaries, where \code{d_inbounds} / \code{p_inbounds} are the default
 union decisions and \code{d_inbounds_hull} / \code{p_inbounds_hull} the
 convex-hull fallbacks, and \code{ci_inbounds} the CI decision described
@@ -120,5 +126,13 @@ res <- recalc_independent_t(
   p = 0.012, p_digits = 3,
   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
 )
-res$reproduced
+res
 }
+\seealso{
+Other t-tests: 
+\code{\link{plot_multiverse_d}()},
+\code{\link{plot_multiverse_p}()},
+\code{\link{recalc_independent_t_d}()},
+\code{\link{recalc_independent_t_p}()}
+}
+\concept{t-tests}

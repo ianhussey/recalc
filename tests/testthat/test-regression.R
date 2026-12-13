@@ -8,30 +8,33 @@ test_that("model-level identities accept correctly rounded values", {
   adj <- 1 - (1 - r2) * (n - 1) / (n - k - 1)
 
   expect_true(recalc_f_from_r2(r2 = round(r2, 2), n = n, k = k,
-                               f = round(f, 2))$consistent)
+                               f = round(f, 2), r2_digits = 2, f_digits = 2)$consistent)
   expect_true(recalc_r2_from_f(f = round(f, 2), n = n, k = k,
-                               r2 = round(r2, 2))$consistent)
+                               r2 = round(r2, 2), f_digits = 2, r2_digits = 2)$consistent)
   expect_true(recalc_adj_r2(r2 = round(r2, 2), n = n, k = k,
-                            adj_r2 = round(adj, 2))$consistent)
+                            adj_r2 = round(adj, 2), r2_digits = 2,
+                            adj_r2_digits = 2)$consistent)
 
   p <- stats::pf(f, k, n - k - 1, lower.tail = FALSE)
   expect_true(recalc_p_from_f(f = round(f, 2), df1 = k, df2 = n - k - 1,
-                              p = round(p, 3))$consistent)
-  expect_true(recalc_p_model_from_r2(r2 = round(r2, 2), n = n, k = k,
-                                     p_model = 0.001, p_op = "lt")$consistent)
+                              p = round(p, 3), f_digits = 2, p_digits = 3)$consistent)
+  expect_true(recalc_p_from_r2(r2 = round(r2, 2), n = n, k = k,
+                               r2_digits = 2, p = 0.001, p_op = "lt")$consistent)
 })
 
 test_that("model-level identities flag wrong values", {
-  expect_false(recalc_f_from_r2(r2 = 0.25, n = 150, k = 3, f = 20)$consistent)
+  expect_false(recalc_f_from_r2(r2 = 0.25, n = 150, k = 3, f = 20,
+                                r2_digits = 2, f_digits = 0)$consistent)
   expect_false(recalc_adj_r2(r2 = 0.25, n = 150, k = 3,
-                             adj_r2 = 0.30)$consistent)
+                             adj_r2 = 0.30, r2_digits = 2, adj_r2_digits = 2)$consistent)
   expect_false(recalc_p_from_f(f = 2.10, df1 = 3, df2 = 146,
-                               p = 0.01)$consistent)
+                               p = 0.01, f_digits = 2, p_digits = 2)$consistent)
 })
 
 test_that("sample sizes are exact by default", {
-  exact <- recalc_f_from_r2(r2 = 0.25, n = 150, k = 3)
-  rounded <- recalc_f_from_r2(r2 = 0.25, n = 150, k = 3, n_digits = 0)
+  exact <- recalc_f_from_r2(r2 = 0.25, n = 150, k = 3, r2_digits = 2)
+  rounded <- recalc_f_from_r2(r2 = 0.25, n = 150, k = 3, r2_digits = 2,
+                              n_digits = 0)
   width <- function(x) x$recalculated_upper - x$recalculated_lower
   expect_lt(width(exact), width(rounded))
 })
@@ -41,19 +44,25 @@ test_that("R^2 from betas and correlations and from blocks", {
   betas <- c(r_y[1] - r_y[2] * r_12, r_y[2] - r_y[1] * r_12) / (1 - r_12^2)
   r2 <- sum(betas * r_y)
   expect_true(recalc_r2_from_betas_corrs(betas = round(betas, 2), r_y = r_y,
-                                         r2 = round(r2, 2))$consistent)
+                                         r2 = round(r2, 2), betas_digits = 2,
+                                         r_y_digits = 2, r2_digits = 2)$consistent)
   expect_false(recalc_r2_from_betas_corrs(betas = round(betas, 2), r_y = r_y,
-                                          r2 = 0.40)$consistent)
+                                          r2 = 0.40, betas_digits = 2,
+                                          r_y_digits = 2, r2_digits = 2)$consistent)
 
   expect_true(recalc_r2_from_blocks(delta_r2 = c(0.18, 0.23),
-                                    r2 = 0.41)$consistent)
+                                    r2 = 0.41, delta_r2_digits = 2,
+                                    r2_digits = 2)$consistent)
   expect_false(recalc_r2_from_blocks(delta_r2 = c(0.18, 0.23),
-                                     r2 = 0.45)$consistent)
+                                     r2 = 0.45, delta_r2_digits = 2,
+                                     r2_digits = 2)$consistent)
 
   expect_true(recalc_r2_floor_from_correlations(r_y = r_y,
-                                                r2 = round(r2, 2))$consistent)
+                                                r2 = round(r2, 2),
+                                                r_y_digits = 2, r2_digits = 2)$consistent)
   expect_false(recalc_r2_floor_from_correlations(r_y = c(0.70, 0.10),
-                                                 r2 = 0.30)$consistent)
+                                                 r2 = 0.30, r_y_digits = 2,
+                                                 r2_digits = 2)$consistent)
 })
 
 test_that("single-coefficient identities", {
@@ -63,19 +72,23 @@ test_that("single-coefficient identities", {
   ci <- b + c(-1, 1) * stats::qt(0.975, df) * se
 
   expect_true(recalc_t_from_b_se(b = round(b, 2), se = round(se, 2),
-                                 t = round(t, 2))$consistent)
-  expect_false(recalc_t_from_b_se(b = 0.42, se = 0.15, t = 3.50)$consistent)
+                                 t = round(t, 2), b_digits = 2, se_digits = 2,
+                                 t_digits = 2)$consistent)
+  expect_false(recalc_t_from_b_se(b = 0.42, se = 0.15, t = 3.50,
+                                  b_digits = 2, se_digits = 2, t_digits = 2)$consistent)
 
   expect_true(recalc_p_from_t_df(t = round(t, 2), df = df,
-                                 p = round(p, 3))$consistent)
-  expect_false(recalc_p_from_t_df(t = 2.79, df = 96, p = 0.050)$consistent)
+                                 p = round(p, 3), t_digits = 2, p_digits = 3)$consistent)
+  expect_false(recalc_p_from_t_df(t = 2.79, df = 96, p = 0.050,
+                                  t_digits = 2, p_digits = 3)$consistent)
 
   res_ci <- recalc_ci_from_b_se(b = round(b, 2), se = round(se, 2), df = df,
-                                ci = round(ci, 2))
+                                ci = round(ci, 2), b_digits = 2,
+                                se_digits = 2, ci_digits = 2)
   expect_equal(nrow(res_ci), 2)
   expect_true(all(res_ci$consistent))
 
-  se_back <- recalc_se_from_ci(ci = round(ci, 2), df = df)
+  se_back <- recalc_se_from_ci(ci = round(ci, 2), df = df, ci_digits = 2)
   expect_true(se_back$recalculated_lower <= se &&
                 se <= se_back$recalculated_upper)
 })
@@ -84,23 +97,31 @@ test_that("standardised coefficient, t bound and semipartial R^2", {
   b <- 2.10; sd_x <- 1.50; sd_y <- 6.00
   beta <- b * sd_x / sd_y
   expect_true(recalc_beta_from_b(b = b, sd_x = sd_x, sd_y = sd_y,
-                                 beta = round(beta, 2))$consistent)
+                                 beta = round(beta, 2), b_digits = 2,
+                                 sd_x_digits = 2, sd_y_digits = 2,
+                                 beta_digits = 2)$consistent)
   expect_false(recalc_beta_from_b(b = b, sd_x = sd_x, sd_y = sd_y,
-                                  beta = 0.70)$consistent)
+                                  beta = 0.70, b_digits = 2,
+                                  sd_x_digits = 2, sd_y_digits = 2,
+                                  beta_digits = 2)$consistent)
 
   # sr^2 = t^2 (1 - R^2) / df
   t <- 3.50; r2 <- 0.40; df <- 200
   sr2 <- t^2 * (1 - r2) / df
   expect_true(recalc_semipartial_r2_from_t(t = t, r2 = r2, df = df,
-                                           sr2 = round(sr2, 3))$consistent)
+                                           sr2 = round(sr2, 3), t_digits = 2,
+                                           r2_digits = 2, sr2_digits = 3)$consistent)
   expect_false(recalc_semipartial_r2_from_t(t = t, r2 = r2, df = df,
-                                            sr2 = 0.10)$consistent)
+                                            sr2 = 0.10, t_digits = 2,
+                                            r2_digits = 2, sr2_digits = 2)$consistent)
 
   # |t| can never exceed |beta| sqrt((N - k - 1) / (1 - R^2))
   expect_false(recalc_t_bound_from_beta(beta = 0.10, r2 = 0.20, n = 100, k = 2,
-                                        t = 5.00)$consistent)
+                                        t = 5.00, beta_digits = 2,
+                                        r2_digits = 2, t_digits = 2)$consistent)
   expect_true(recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3,
-                                       t = 4.20)$consistent)
+                                       t = 4.20, beta_digits = 2,
+                                       r2_digits = 2, t_digits = 2)$consistent)
 })
 
 test_that("cross-equation checks for two predictors", {
@@ -109,15 +130,21 @@ test_that("cross-equation checks for two predictors", {
   b2 <- (r_y2 - r_y1 * r_12) / (1 - r_12^2)
 
   res <- recalc_betas_from_corrs_k2(r_y1 = r_y1, r_y2 = r_y2, r_12 = r_12,
-                                    betas = round(c(b1, b2), 2))
+                                    betas = round(c(b1, b2), 2),
+                                    r_y1_digits = 2, r_y2_digits = 2,
+                                    r_12_digits = 2, betas_digits = 2)
   expect_true(all(res$consistent))
   res_bad <- recalc_betas_from_corrs_k2(r_y1 = r_y1, r_y2 = r_y2, r_12 = r_12,
-                                        betas = c(0.30, 0.30))
+                                        betas = c(0.30, 0.30),
+                                        r_y1_digits = 2, r_y2_digits = 2,
+                                        r_12_digits = 2, betas_digits = 2)
   expect_false(all(res_bad$consistent))
 
-  r12_back <- recalc_r12_from_normal_eqs(beta1 = round(b1, 2),
-                                         beta2 = round(b2, 2),
-                                         r_y1 = r_y1, r_y2 = r_y2)
+  r12_back <- recalc_r12_from_betas_corrs(beta1 = round(b1, 2),
+                                          beta2 = round(b2, 2),
+                                          r_y1 = r_y1, r_y2 = r_y2,
+                                          beta1_digits = 2, beta2_digits = 2,
+                                          r_y1_digits = 2, r_y2_digits = 2)
   expect_true(any(r12_back$recalculated_lower <= r_12 &
                     r_12 <= r12_back$recalculated_upper))
 
@@ -126,10 +153,14 @@ test_that("cross-equation checks for two predictors", {
   df <- ((r2_full - r2_red) / delta_k) / ((1 - r2_full) / (n - k_full - 1))
   expect_true(recalc_delta_f(r2_full = r2_full, r2_reduced = r2_red,
                              delta_k = delta_k, n = n, k_full = k_full,
-                             delta_f = round(df, 2))$consistent)
+                             delta_f = round(df, 2), r2_full_digits = 2,
+                             r2_reduced_digits = 2,
+                             delta_f_digits = 2)$consistent)
   expect_false(recalc_delta_f(r2_full = r2_full, r2_reduced = r2_red,
                               delta_k = delta_k, n = n, k_full = k_full,
-                              delta_f = 40)$consistent)
+                              delta_f = 40, r2_full_digits = 2,
+                              r2_reduced_digits = 2,
+                              delta_f_digits = 0)$consistent)
 })
 
 test_that("regression from a correlation matrix recovers known betas", {
@@ -146,7 +177,7 @@ test_that("regression from a correlation matrix recovers known betas", {
 
   res_rep <- recalc_regression_from_cor_mat(
     formula = y ~ x1 + x2, cor_mat = R, n = 200, cor_mat_digits = 2,
-    reported_betas = c(x1 = 0.46, x2 = 0.60), reported_betas_digits = 2
+    betas = c(x1 = 0.46, x2 = 0.60), betas_digits = 2
   )
   rep_rows <- res_rep[res_rep$check == "Std.Beta", ]
   expect_equal(unname(rep_rows$consistent), c(TRUE, FALSE))
@@ -166,12 +197,13 @@ test_that("audit_regression runs every applicable check", {
     n = 1923, k = 2, r2 = 0.41,
     beta = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
     sd_y = 1.4, sd_x = c(1.2, 0.5),
+    r2_digits = 2, beta_digits = 2, r_y_digits = 2,
     sd_y_digits = 1, sd_x_digits = 1
   )
   expect_s3_class(a, "tbl_df")
   expect_true(all(c("check", "consistent", "predictor") %in% names(a)))
   expect_true(any(grepl("^B4", a$check)))
-  report <- summarise_audit(a, verbose = FALSE)
+  report <- summarise_audit(a, quiet = TRUE)
   expect_type(report, "character")
-  expect_silent(summarise_audit(a, verbose = FALSE))
+  expect_silent(summarise_audit(a, quiet = TRUE))
 })

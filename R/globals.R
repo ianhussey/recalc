@@ -23,5 +23,6 @@ utils::globalVariables(c(
   "max_ci_upper",
   "ci_lower_inbounds",
   "ci_upper_inbounds",
-  "ci_inbounds"
+  "ci_inbounds",
+  "p_operator"
 ))

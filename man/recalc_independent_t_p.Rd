@@ -13,16 +13,16 @@ recalc_independent_t_p(
   n2,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
   p = NULL,
   p_digits = NULL,
-  p_operator = c("equals", "less_than", "greater_than", "less_than_or_equal_to",
-    "greater_than_or_equal_to"),
+  p_op = "eq",
   p_methods = NULL,
   alternative = "two.sided",
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = FALSE,
+  rounding = "either",
+  ...
 )
 }
 \arguments{
@@ -35,18 +35,14 @@ recalc_independent_t_p(
 \item{m_digits, sd_digits}{Integer. Number of decimal places to which the
 means / SDs were reported. Required.}
 
-\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
-\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.}
-
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
 \item{p_digits}{Integer. Number of decimal places the reported p uses.
 Required if \code{p} is non-NULL.}
 
-\item{p_operator}{Character. Relationship between the reported p and the
-actual calculated value. One of \code{"equals"}, \code{"less_than"},
-\code{"greater_than"}, \code{"less_than_or_equal_to"},
-\code{"greater_than_or_equal_to"}. Default \code{"equals"}.}
+\item{p_op}{Character. How the reported p relates to the true value: one
+of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
+\code{"gt"} or \code{"ge"}.}
 
 \item{p_methods}{Character vector. Subset of \code{c("student_t",
 "welch_t")}. NULL (default) uses both.}
@@ -65,9 +61,21 @@ for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 
 \item{include_se_sd_confusion}{Logical. Default FALSE.}
+
+\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
+\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.}
+
+\item{...}{Deprecated argument names (\code{p_operator}), accepted with a
+warning.}
 }
 \value{
-A list with elements \code{reproduced}, \code{p_results}, and
+A tibble with one row (\code{"t-test: p"}) and the standard
+columns \code{check}, \code{reported}, \code{reported_lower},
+\code{reported_upper}, \code{recalculated_lower},
+\code{recalculated_upper} and \code{consistent}. \code{consistent} is the
+gap-aware union decision described below. The full multiverse is attached
+and returned by \code{\link{multiverse}()}: a list with elements
+\code{reproduced}, \code{p_results}, and
 \code{method_intervals}. In \code{reproduced}, \code{p_inbounds} is the
 \strong{default, gap-aware union decision} (whether the reported \emph{p} falls
 inside the union of the per-method intervals rather than merely their
@@ -113,5 +121,13 @@ res <- recalc_independent_t_p(
   m_digits = 1, sd_digits = 1,
   p = 0.012, p_digits = 3
 )
-res$reproduced
+res
 }
+\seealso{
+Other t-tests: 
+\code{\link{plot_multiverse_d}()},
+\code{\link{plot_multiverse_p}()},
+\code{\link{recalc_independent_t}()},
+\code{\link{recalc_independent_t_d}()}
+}
+\concept{t-tests}

@@ -19,7 +19,7 @@
 #' Where `ULP = 10^(-digits)` is the unit of least precision implied by
 #' the digit count.
 #' @name recalc_rounding
-#' @keywords internal
+#' @family helpers
 NULL
 
 # Internal: valid rounding modes.
@@ -52,7 +52,16 @@ NULL
 #' @param lo,hi Numeric. Clamping bounds for naturally bounded quantities.
 #' @param rounding One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`.
 #'   See [recalc_rounding].
-#' @keywords internal
+#' @return A length-2 numeric vector `c(lower, upper)`.
+#' @family helpers
+#' @examples
+#' # 0.42 reported to 2 decimals could be anything in [0.415, 0.425]
+#' interval_from_digits(0.42, 2)
+#' # Counts are exact
+#' interval_from_digits(120, Inf)
+#' # A p-value cannot go below 0
+#' interval_from_digits(0.001, 2, lo = 0)
+#' @export
 interval_from_digits <- function(
   value,
   digits,
@@ -75,7 +84,15 @@ interval_from_digits <- function(
 #' @param fn Function of the named inputs, returning a single number.
 #' @param inputs Named list of `c(lower, upper)` intervals.
 #' @param na.rm Logical. Leave out corners where `fn` returns `NA`.
-#' @keywords internal
+#' @return A named numeric vector `c(lower = , upper = )`.
+#' @family helpers
+#' @examples
+#' # Range of a / b when a = 1.2 and b = 0.4 were each reported to 1 decimal
+#' propagate_intervals(
+#'   function(a, b) a / b,
+#'   list(a = interval_from_digits(1.2, 1), b = interval_from_digits(0.4, 1))
+#' )
+#' @export
 propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
   # An input with a degenerate interval (e.g. an exact count, digits = Inf)
   # contributes one corner, not two. Duplicate corners cannot change the min
@@ -110,7 +127,13 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 #' @param op One of `"eq"`, `"lt"`, `"le"`, `"gt"`, `"ge"`.
 #' @param rounding One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`.
 #'   See [recalc_rounding].
-#' @keywords internal
+#' @return A length-2 numeric vector `c(lower, upper)`; `c(NA, NA)` when
+#'   `value` is `NULL` or `NA`.
+#' @family helpers
+#' @examples
+#' reported_interval(0.042, 3)
+#' reported_interval(0.001, 3, op = "lt")
+#' @export
 reported_interval <- function(value, digits, op = "eq", rounding = "either") {
   if (is.null(value) || is.na(value)) {
     return(c(NA_real_, NA_real_))
@@ -305,7 +328,7 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
 }
 
 #' Standard return shape: tibble with reported and recalculated intervals
-#' @keywords internal
+#' @noRd
 recalc_result <- function(
   check,
   reported_value,

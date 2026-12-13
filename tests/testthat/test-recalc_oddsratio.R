@@ -3,7 +3,7 @@ helper_tab <- function() {
 }
 
 or_row <- function(res, estimator, ci_method, orientation = "as_is") {
-  d <- res$or_results
+  d <- multiverse(res)$or_results
   d[
     d$estimator == estimator &
       d$ci_method == ci_method &
@@ -17,7 +17,7 @@ or_row <- function(res, estimator, ci_method, orientation = "as_is") {
 
 test_that("unconditional MLE is ad/bc and conditional MLE matches fisher.test", {
   tab <- helper_tab()
-  res <- recalc_oddsratio_p(counts = tab, or_orientation = "as_is")
+  res <- recalc_oddsratio(counts = tab, or_orientation = "as_is")
   expect_equal(
     or_row(res, "uncond_mle", "wald_logor")$or_unrounded,
     (20 * 40) / (30 * 10)
@@ -32,7 +32,7 @@ test_that("unconditional MLE is ad/bc and conditional MLE matches fisher.test", 
 
 test_that("Cornfield CI equals fisher.test conf.int", {
   tab <- helper_tab()
-  res <- recalc_oddsratio_p(
+  res <- recalc_oddsratio(
     counts = tab,
     or_estimators = "uncond_mle",
     or_orientation = "as_is"
@@ -47,7 +47,7 @@ test_that("Wald CI and p equal the closed-form log-OR normal approximation", {
   tab <- helper_tab()
   logor <- log((20 * 40) / (30 * 10))
   se <- sqrt(1 / 20 + 1 / 30 + 1 / 10 + 1 / 40)
-  res <- recalc_oddsratio_p(
+  res <- recalc_oddsratio(
     counts = tab,
     or_estimators = "uncond_mle",
     or_orientation = "as_is"
@@ -66,7 +66,7 @@ test_that("profile-likelihood CI equals confint() on a logistic glm", {
   )
   ci_coef <- suppressMessages(confint(fit, 2L))
   expected <- exp(-rev(ci_coef)) # grp coef is -log(OR_native)
-  res <- recalc_oddsratio_p(
+  res <- recalc_oddsratio(
     counts = tab,
     or_estimators = "uncond_mle",
     or_orientation = "as_is"
@@ -78,7 +78,7 @@ test_that("profile-likelihood CI equals confint() on a logistic glm", {
 
 test_that("mid-p CI sits inside the Cornfield exact CI and contains the OR", {
   tab <- helper_tab()
-  res <- recalc_oddsratio_p(
+  res <- recalc_oddsratio(
     counts = tab,
     or_estimators = "uncond_mle",
     or_orientation = "as_is"
@@ -96,10 +96,10 @@ test_that("mid-p CI sits inside the Cornfield exact CI and contains the OR", {
 
 test_that("orientation 'both' carries the reciprocal; 'as_is' does not", {
   tab <- helper_tab()
-  both <- recalc_oddsratio_p(counts = tab, or_orientation = "both")
-  asis <- recalc_oddsratio_p(counts = tab, or_orientation = "as_is")
-  expect_true(all(c("as_is", "reciprocal") %in% both$or_results$orientation))
-  expect_setequal(asis$or_results$orientation, "as_is")
+  both <- recalc_oddsratio(counts = tab, or_orientation = "both")
+  asis <- recalc_oddsratio(counts = tab, or_orientation = "as_is")
+  expect_true(all(c("as_is", "reciprocal") %in% multiverse(both)$or_results$orientation))
+  expect_setequal(multiverse(asis)$or_results$orientation, "as_is")
 
   recip <- or_row(both, "uncond_mle", "wald_logor", "reciprocal")
   native <- or_row(both, "uncond_mle", "wald_logor", "as_is")
@@ -115,17 +115,17 @@ test_that("orientation 'both' carries the reciprocal; 'as_is' does not", {
 
 test_that("continuity correction follows the on_zero/always/never policy", {
   z <- matrix(c(0, 10, 8, 12), nrow = 2, byrow = TRUE)
-  on_zero <- recalc_chisq_p(
+  on_zero <- recalc_chisq(
     counts = z,
     include_or = TRUE,
     or_estimators = "uncond_mle",
     or_ci_methods = "wald_logor",
     or_orientation = "as_is"
   )
-  expect_true(all(on_zero$or_results$cc_label == "cc:+0.5"))
-  expect_true(is.finite(on_zero$or_results$or_unrounded[1]))
+  expect_true(all(multiverse(on_zero)$or_results$cc_label == "cc:+0.5"))
+  expect_true(is.finite(multiverse(on_zero)$or_results$or_unrounded[1]))
 
-  never <- recalc_chisq_p(
+  never <- recalc_chisq(
     counts = z,
     include_or = TRUE,
     or_estimators = "uncond_mle",
@@ -133,21 +133,21 @@ test_that("continuity correction follows the on_zero/always/never policy", {
     or_orientation = "as_is",
     or_cc_apply = "never"
   )
-  expect_true(all(never$or_results$cc_label == "cc:none"))
-  expect_true(is.na(never$or_results$p_unrounded[1]))
+  expect_true(all(multiverse(never)$or_results$cc_label == "cc:none"))
+  expect_true(is.na(multiverse(never)$or_results$p_unrounded[1]))
 
   # No zero cell + on_zero => no correction applied.
-  nz <- recalc_chisq_p(
+  nz <- recalc_chisq(
     counts = helper_tab(),
     include_or = TRUE,
     or_estimators = "uncond_mle",
     or_ci_methods = "wald_logor",
     or_orientation = "as_is"
   )
-  expect_true(all(nz$or_results$cc_label == "cc:none"))
+  expect_true(all(multiverse(nz)$or_results$cc_label == "cc:none"))
 
   # always with cc = 1 adds 1 to every cell.
-  one <- recalc_chisq_p(
+  one <- recalc_chisq(
     counts = helper_tab(),
     include_or = TRUE,
     or_estimators = "uncond_mle",
@@ -156,32 +156,33 @@ test_that("continuity correction follows the on_zero/always/never policy", {
     or_cc = 1,
     or_cc_apply = "always"
   )
-  expect_true(all(one$or_results$cc_label == "cc:+1"))
-  expect_equal(one$or_results$or_unrounded[1], (21 * 41) / (31 * 11))
+  expect_true(all(multiverse(one)$or_results$cc_label == "cc:+1"))
+  expect_equal(multiverse(one)$or_results$or_unrounded[1], (21 * 41) / (31 * 11))
 })
 
 # --- opt-in / invariance -----------------------------------------------------
 
 test_that("the OR track is off by default and leaves the p output untouched", {
   tab <- helper_tab()
-  off <- recalc_chisq_p(counts = tab, p = 0.02, p_digits = 2)
-  expect_setequal(names(off), c("reproduced", "p_results", "method_intervals"))
-  expect_false(any(grepl("^or_|odds_ratio", names(off$reproduced))))
+  off <- recalc_chisq(counts = tab, p = 0.02, p_digits = 2)
+  expect_setequal(names(multiverse(off)), c("reproduced", "p_results", "method_intervals"))
+  expect_equal(off$check, "chi-squared: p")
+  expect_false(any(grepl("^or_|odds_ratio", names(multiverse(off)$reproduced))))
 
-  on <- recalc_chisq_p(counts = tab, p = 0.02, p_digits = 2, include_or = TRUE)
-  expect_equal(on$p_results, off$p_results)
-  expect_true(all(c("or_results", "or_method_intervals") %in% names(on)))
+  on <- recalc_chisq(counts = tab, p = 0.02, p_digits = 2, include_or = TRUE)
+  expect_equal(multiverse(on)$p_results, multiverse(off)$p_results)
+  expect_true(all(c("or_results", "or_method_intervals") %in% names(multiverse(on))))
 })
 
 test_that("supplying a reported OR auto-activates the track", {
-  res <- recalc_chisq_p(counts = helper_tab(), odds_ratio = 2.67, or_digits = 2)
-  expect_true("or_results" %in% names(res))
-  expect_equal(res$reproduced$odds_ratio, 2.67)
+  res <- recalc_chisq(counts = helper_tab(), odds_ratio = 2.67, or_digits = 2)
+  expect_true("or_results" %in% names(multiverse(res)))
+  expect_equal(multiverse(res)$reproduced$odds_ratio, 2.67)
 })
 
 test_that("statistic and df are surfaced in method_intervals", {
-  res <- recalc_chisq_p(counts = helper_tab())
-  mi <- res$method_intervals
+  res <- recalc_chisq(counts = helper_tab())
+  mi <- multiverse(res)$method_intervals
   expect_true(all(c("statistic_min", "statistic_max", "df") %in% names(mi)))
   expect_equal(mi$df[mi$method == "pearson"], 1)
   expect_true(is.na(mi$statistic_min[mi$method == "fisher"]))
@@ -192,11 +193,11 @@ test_that("statistic and df are surfaced in method_intervals", {
 test_that("union OR decision covers both native and reciprocal clusters", {
   tab <- helper_tab()
   native <- (20 * 40) / (30 * 10)
-  res <- recalc_oddsratio_p(counts = tab, odds_ratio = round(native, 2))
-  expect_true(res$reproduced$or_inbounds)
+  res <- recalc_oddsratio(counts = tab, odds_ratio = round(native, 2), or_digits = 2)
+  expect_true(multiverse(res)$reproduced$or_inbounds)
   # reported as 1/OR is still reproducible under orientation 'both'
-  res2 <- recalc_oddsratio_p(counts = tab, odds_ratio = round(1 / native, 2))
-  expect_true(res2$reproduced$or_inbounds)
+  res2 <- recalc_oddsratio(counts = tab, odds_ratio = round(1 / native, 2), or_digits = 2)
+  expect_true(multiverse(res2)$reproduced$or_inbounds)
 })
 
 test_that("or_p_inbounds reflects the Wald-log-OR p, not the chi-square p", {
@@ -204,15 +205,15 @@ test_that("or_p_inbounds reflects the Wald-log-OR p, not the chi-square p", {
   logor <- log((20 * 40) / (30 * 10))
   se <- sqrt(1 / 20 + 1 / 30 + 1 / 10 + 1 / 40)
   wald_p <- 2 * pnorm(-abs(logor / se))
-  res <- recalc_oddsratio_p(
+  res <- recalc_oddsratio(
     counts = tab,
     p = round(wald_p, 3),
     p_digits = 3
   )
-  expect_true(res$reproduced$or_p_inbounds)
+  expect_true(multiverse(res)$reproduced$or_p_inbounds)
   # a p the Wald test cannot produce is out of the OR-p bounds
-  res2 <- recalc_oddsratio_p(counts = tab, p = 0.001, p_digits = 3)
-  expect_false(res2$reproduced$or_p_inbounds)
+  res2 <- recalc_oddsratio(counts = tab, p = 0.001, p_digits = 3)
+  expect_false(multiverse(res2)$reproduced$or_p_inbounds)
 })
 
 # --- guards / wrapper --------------------------------------------------------
@@ -220,27 +221,27 @@ test_that("or_p_inbounds reflects the Wald-log-OR p, not the chi-square p", {
 test_that("OR track is skipped with a message for tables larger than 2x2", {
   big <- matrix(c(10, 20, 30, 15, 25, 5), nrow = 2, byrow = TRUE)
   expect_message(
-    res <- recalc_chisq_p(counts = big, include_or = TRUE),
+    res <- recalc_chisq(counts = big, include_or = TRUE),
     "only defined for a 2x2"
   )
-  expect_false("or_results" %in% names(res))
+  expect_false("or_results" %in% names(multiverse(res)))
 })
 
-test_that("recalc_oddsratio_p equals include_or = TRUE and orders OR first", {
+test_that("recalc_oddsratio equals include_or = TRUE and orders OR first", {
   tab <- helper_tab()
-  w <- recalc_oddsratio_p(counts = tab)
-  e <- recalc_chisq_p(counts = tab, include_or = TRUE)
-  expect_equal(w$or_results, e$or_results)
-  expect_equal(names(w$reproduced)[1], "odds_ratio")
+  w <- recalc_oddsratio(counts = tab)
+  e <- recalc_chisq(counts = tab, include_or = TRUE)
+  expect_equal(multiverse(w)$or_results, multiverse(e)$or_results)
+  expect_equal(names(multiverse(w)$reproduced)[1], "odds_ratio")
 })
 
 test_that("invalid OR method names error", {
   expect_error(
-    recalc_chisq_p(counts = helper_tab(), include_or = TRUE, or_estimators = "bogus"),
+    recalc_chisq(counts = helper_tab(), include_or = TRUE, or_estimators = "bogus"),
     "or_estimators"
   )
   expect_error(
-    recalc_chisq_p(counts = helper_tab(), include_or = TRUE, or_ci_methods = "bogus"),
+    recalc_chisq(counts = helper_tab(), include_or = TRUE, or_ci_methods = "bogus"),
     "or_ci_methods"
   )
 })
@@ -248,7 +249,7 @@ test_that("invalid OR method names error", {
 # --- proportion route --------------------------------------------------------
 
 test_that("the OR track works through the proportion-reconstruction route", {
-  res <- recalc_oddsratio_p(
+  res <- recalc_oddsratio(
     prop1 = 0.40,
     prop2 = 0.20,
     n1 = 50,
@@ -256,9 +257,9 @@ test_that("the OR track works through the proportion-reconstruction route", {
     prop_digits = 2,
     or_orientation = "as_is"
   )
-  expect_true("or_results" %in% names(res))
-  expect_true(nrow(res$or_results) > 0)
-  expect_true(all(is.finite(res$or_results$or_unrounded)))
+  expect_true("or_results" %in% names(multiverse(res)))
+  expect_true(nrow(multiverse(res)$or_results) > 0)
+  expect_true(all(is.finite(multiverse(res)$or_results$or_unrounded)))
 })
 
 test_that("profile-likelihood CI has a finite limit and an infinite one with a zero cell", {
@@ -284,9 +285,9 @@ test_that("profile-likelihood CI has a finite limit and an infinite one with a z
 
   # through the multiverse
   res <- recalc_oddsratio(counts = c(4, 11, 0, 15), n_rows = 2, n_cols = 2)
-  prof <- res$or_results[
-    res$or_results$ci_method == "profile_likelihood" &
-      res$or_results$orientation == "as_is",
+  prof <- multiverse(res)$or_results[
+    multiverse(res)$or_results$ci_method == "profile_likelihood" &
+      multiverse(res)$or_results$orientation == "as_is",
   ]
   expect_true(all(abs(prof$ci_lower_unrounded - 1.972033) < 1e-5))
 })

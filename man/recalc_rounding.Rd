@@ -26,4 +26,11 @@ The preimage interval is \strong{asymmetric}: \verb{[value, value + ULP]} for
 Where \code{ULP = 10^(-digits)} is the unit of least precision implied by
 the digit count.
 }
-\keyword{internal}
+\seealso{
+Other helpers: 
+\code{\link{interval_from_digits}()},
+\code{\link{multiverse}()},
+\code{\link{propagate_intervals}()},
+\code{\link{reported_interval}()}
+}
+\concept{helpers}

@@ -27,27 +27,28 @@ audit_regression(
   predictor_names = NULL,
   r_12 = NULL,
   delta_r2_blocks = NULL,
-  level = 0.95,
+  conf_level = 0.95,
   diagnostics = TRUE,
   n_digits = Inf,
   k_digits = Inf,
-  r2_digits = 2,
-  adj_r2_digits = 2,
-  f_digits = 2,
-  p_model_digits = 3,
-  sd_y_digits = 2,
-  b_digits = 2,
-  se_digits = 2,
-  t_digits = 2,
-  p_digits = 3,
-  beta_digits = 2,
-  ci_digits = 2,
-  r_y_digits = 2,
-  sd_x_digits = 2,
-  sr2_digits = 3,
-  r_12_digits = 2,
-  delta_r2_blocks_digits = 2,
-  rounding = "either"
+  r2_digits = NULL,
+  adj_r2_digits = NULL,
+  f_digits = NULL,
+  p_model_digits = NULL,
+  sd_y_digits = NULL,
+  b_digits = NULL,
+  se_digits = NULL,
+  t_digits = NULL,
+  p_digits = NULL,
+  beta_digits = NULL,
+  ci_digits = NULL,
+  r_y_digits = NULL,
+  sd_x_digits = NULL,
+  sr2_digits = NULL,
+  r_12_digits = NULL,
+  delta_r2_blocks_digits = NULL,
+  rounding = "either",
+  ...
 )
 }
 \arguments{
@@ -75,26 +76,25 @@ audit_regression(
 
 \item{delta_r2_blocks}{Numeric vector (optional, B5 only).}
 
-\item{level}{Numeric. CI level. Default 0.95.}
+\item{conf_level}{Numeric. Confidence level of the reported CIs. Default
+0.95.}
 
 \item{diagnostics}{Logical. If TRUE (default), run E1, E2, E3 diagnostics
 where their inputs are available.}
 
-\item{n_digits, k_digits}{Integer.}
+\item{n_digits, k_digits}{Integer. Decimal places of N and k. Default
+\code{Inf}: counts are exact.}
 
-\item{r2_digits, adj_r2_digits, f_digits, p_model_digits}{Integer.}
+\item{r2_digits, adj_r2_digits, f_digits, p_model_digits, sd_y_digits, b_digits, se_digits, t_digits, p_digits, beta_digits, ci_digits, r_y_digits, sd_x_digits, sr2_digits, r_12_digits, delta_r2_blocks_digits}{Integer. Number of decimal places each value was reported to. Required
+for every value supplied (no defaults); \code{p_digits} and
+\code{p_model_digits} are not needed when the p is reported as an
+inequality.}
 
-\item{sd_y_digits}{Integer.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 
-\item{b_digits, se_digits, t_digits, p_digits}{Integer.}
-
-\item{beta_digits, ci_digits}{Integer.}
-
-\item{r_y_digits, sd_x_digits, sr2_digits}{Integer.}
-
-\item{r_12_digits, delta_r2_blocks_digits}{Integer.}
-
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{...}{Deprecated argument names (\code{level}), accepted with a
+warning.}
 }
 \value{
 Tibble of every applicable check, with an extra \code{predictor}
@@ -120,7 +120,34 @@ audit_regression(
   n = 1923, k = 2, r2 = 0.41,
   beta = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
   sd_y = 1.4, sd_x = c(1.2, 0.5),
+  r2_digits = 2, beta_digits = 2, r_y_digits = 2,
   sd_y_digits = 1, sd_x_digits = 1,
   predictor_names = c("AI_reliance", "override_freq")
 )
 }
+\seealso{
+Other regression: 
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

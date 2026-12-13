@@ -9,26 +9,33 @@ recalc_p_from_t_df(
   df,
   p = NULL,
   p_op = "eq",
-  two_tailed = TRUE,
-  t_digits = 2,
+  alternative = "two.sided",
+  t_digits = NULL,
   df_digits = Inf,
-  p_digits = 3,
-  rounding = "either"
+  p_digits = NULL,
+  rounding = "either",
+  ...
 )
 }
 \arguments{
-\item{t, df}{Numeric.}
+\item{t, df}{Numeric. Reported t and its degrees of freedom.}
 
-\item{p}{Numeric.}
+\item{p}{Numeric. Reported p (optional).}
 
 \item{p_op}{One of \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"},
 \code{"ge"}.}
 
-\item{two_tailed}{Logical.}
+\item{alternative}{\code{"two.sided"} (default) or \code{"one.sided"}
+(p from |t| in one tail).}
 
-\item{t_digits, df_digits, p_digits}{Integer.}
+\item{t_digits, df_digits, p_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{df_digits} defaults to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
+
+\item{...}{Deprecated argument names (\code{two_tailed}), accepted with a warning.}
 }
 \value{
 One-row tibble.
@@ -39,5 +46,34 @@ Identity: \eqn{p_i = 2(1 - F_t(|t_i|; \text{df}))}. Use
 \code{recalc_t_from_b_se()} to recover t first if only b and SE are reported.
 }
 \examples{
-recalc_p_from_t_df(t = -9.56, df = 30, p = 0.001, p_op = "lt")
+recalc_p_from_t_df(t = -9.56, df = 30, t_digits = 2,
+                   p = 0.001, p_op = "lt")
+recalc_p_from_t_df(t = 2.10, df = 48, t_digits = 2,
+                   p = 0.041, p_digits = 3)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

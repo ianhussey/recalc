@@ -8,25 +8,32 @@ recalc_ci_from_b_se(
   b,
   se,
   df,
-  level = 0.95,
+  conf_level = 0.95,
   ci = NULL,
-  b_digits = 2,
-  se_digits = 2,
+  b_digits = NULL,
+  se_digits = NULL,
   df_digits = Inf,
-  ci_digits = 2,
-  rounding = "either"
+  ci_digits = NULL,
+  rounding = "either",
+  ...
 )
 }
 \arguments{
-\item{b, se, df}{Numeric.}
+\item{b, se, df}{Numeric. Reported unstandardised coefficient, its
+standard error, and the residual degrees of freedom.}
 
-\item{level}{Numeric. Default 0.95.}
+\item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
 \item{ci}{Optional length-2 numeric \code{c(lower, upper)}.}
 
-\item{b_digits, se_digits, df_digits, ci_digits}{Integer.}
+\item{b_digits, se_digits, df_digits, ci_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{df_digits} defaults to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
+
+\item{...}{Deprecated argument names (\code{level}), accepted with a warning.}
 }
 \value{
 Two-row tibble.
@@ -39,5 +46,32 @@ it from the CI, which then feeds \code{recalc_t_from_b_se()} and
 }
 \examples{
 recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30,
-                    ci = c(-6.49, -4.20))
+                    ci = c(-6.49, -4.20),
+                    b_digits = 2, se_digits = 2, ci_digits = 2)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

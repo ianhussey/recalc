@@ -9,20 +9,21 @@ diagnose_p_tails(
   df,
   p,
   p_op = "eq",
-  t_digits = 2,
+  t_digits = NULL,
   df_digits = Inf,
-  p_digits = 3,
+  p_digits = NULL,
   rounding = "either"
 )
 }
 \arguments{
-\item{t, df}{Numeric.}
+\item{t, df}{Numeric. Reported t and its degrees of freedom.}
 
 \item{p}{Numeric. Reported p.}
 
 \item{p_op, t_digits, df_digits, p_digits}{As in \code{recalc_p_from_t_df()}.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 Two-row tibble.
@@ -34,5 +35,11 @@ reports both intervals; if exactly one is consistent, the tail convention
 is the issue.
 }
 \examples{
-diagnose_p_tails(t = 1.85, df = 200, p = 0.033)
+diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
 }
+\seealso{
+Other diagnostics: 
+\code{\link{diagnose_beta_label}()},
+\code{\link{diagnose_r2_label}()}
+}
+\concept{diagnostics}

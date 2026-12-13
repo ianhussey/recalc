@@ -2,21 +2,144 @@
 % Please edit documentation in R/recalc_chisq.R
 \name{recalc_oddsratio}
 \alias{recalc_oddsratio}
-\title{Multiverse of 2x2 odds-ratio statistics (alias)}
+\title{Multiverse of 2x2 odds-ratio estimates, CIs and p-values}
 \usage{
-recalc_oddsratio(...)
+recalc_oddsratio(
+  counts = NULL,
+  n_rows = NULL,
+  n_cols = NULL,
+  prop1 = NULL,
+  prop2 = NULL,
+  n1 = NULL,
+  n2 = NULL,
+  prop_digits = NULL,
+  p = NULL,
+  p_digits = NULL,
+  p_op = "eq",
+  p_methods = NULL,
+  fisher_simulate = FALSE,
+  fisher_B = 1e+05,
+  odds_ratio = NULL,
+  or_ci_lower = NULL,
+  or_ci_upper = NULL,
+  or_digits = NULL,
+  or_estimators = NULL,
+  or_ci_methods = NULL,
+  or_orientation = c("both", "as_is"),
+  conf_level = 0.95,
+  or_cc = 0.5,
+  or_cc_apply = c("on_zero", "always", "never"),
+  rounding = "either",
+  quiet = FALSE,
+  ...
+)
 }
 \arguments{
-\item{...}{Arguments passed to \code{\link{recalc_oddsratio_p}}.}
+\item{counts}{A contingency table of cell counts: a numeric matrix, or a
+numeric vector in row-major order together with \code{n_rows} and
+\code{n_cols}. Supply this \emph{or} the proportion arguments, not both.}
+
+\item{n_rows, n_cols}{Integer. Dimensions, required only when \code{counts}
+is supplied as a flat vector.}
+
+\item{prop1, prop2}{Numeric in \verb{[0, 1]}. Reported proportion in the first
+outcome level for group 1 and group 2 (the 2x2 reconstruction route).}
+
+\item{n1, n2}{Integer. Group totals for the 2x2 reconstruction route.}
+
+\item{prop_digits}{Integer. Number of decimal places \code{prop1}/\code{prop2}
+were reported to. Required for the proportion route. (For percentages
+reported to whole numbers, pass proportions to 2 dp with
+\code{prop_digits = 2}.)}
+
+\item{p}{Numeric. Reported p-value to compare against (optional).}
+
+\item{p_digits}{Integer. Number of decimal places the reported p uses.
+Required if \code{p} is non-NULL; otherwise defaults to 3 for the
+rounded-bound output.}
+
+\item{p_op}{Character. How the reported p relates to the true value: one
+of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
+\code{"ge"}.}
+
+\item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
+"likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
+"fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.}
+
+\item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
+larger than 2x2 are obtained by Monte-Carlo simulation
+(\code{simulate.p.value = TRUE}). Default FALSE.}
+
+\item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
+TRUE. Default 1e5.}
+
+\item{odds_ratio}{Numeric. Reported odds ratio to check against (optional).}
+
+\item{or_ci_lower, or_ci_upper}{Numeric. Reported CI bounds for the odds ratio
+to check against (optional).}
+
+\item{or_digits}{Integer. Decimal places the OR / its CI were reported to.
+Required if \code{odds_ratio} or a CI bound is supplied.}
+
+\item{or_estimators}{Character vector. Subset of \code{c("uncond_mle",
+  "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
+(noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
+uses both.}
+
+\item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
+  "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
+uses all four. \code{profile_likelihood} is the default CI from
+\code{confint()} on a logistic \code{glm} and from SAS
+\code{PROC LOGISTIC CLODDS=PL}.}
+
+\item{or_orientation}{One of \code{"both"} (default) or \code{"as_is"}.
+\code{"both"} also carries the reciprocal (1/OR) so a reported OR expressed
+against the other reference group is not flagged as non-reproducible.}
+
+\item{conf_level}{Numeric. Confidence level of the odds-ratio CI. Default
+0.95.}
+
+\item{or_cc}{Numeric. Continuity-correction constant added to each cell
+(set to 1 for the less-common +1 variant). Default 0.5.}
+
+\item{or_cc_apply}{One of \code{"on_zero"} (default; correct only when a cell
+is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
+the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
+mid-p) CIs are computed on the raw integer table.}
+
+\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
+\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.
+Only relevant on the proportion route.}
+
+\item{quiet}{Logical. If \code{TRUE}, suppress the messages that say a
+2x2-only method or the odds-ratio track was skipped for a larger table.
+Default \code{FALSE}.}
+
+\item{...}{Deprecated argument names, accepted with a warning; see
+\code{\link{recalc_chisq}}.}
 }
 \value{
-See \code{\link{recalc_oddsratio_p}}.
+The same tibble as \code{\link{recalc_chisq}}, with the
+odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
+\code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first. The
+attached \code{\link{multiverse}()} list also has \code{or_results} and
+\code{or_method_intervals}, and the odds-ratio columns come first in its
+\code{reproduced}.
 }
 \description{
-Convenience alias for \code{\link{recalc_oddsratio_p}}.
+Calls \code{\link{recalc_chisq}} with the odds-ratio track switched on
+(\code{include_or = TRUE}). It is the natural entry point when the reported
+statistic of interest is an odds ratio (with or without a CI and p) from a
+2x2 table; the chi-square p multiverse is still computed, so the
+association p-value is checked alongside.
 }
 \examples{
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
-recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)$reproduced
+recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
 }
+\seealso{
+Other contingency tables: 
+\code{\link{recalc_chisq}()}
+}
+\concept{contingency tables}

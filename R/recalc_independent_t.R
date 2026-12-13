@@ -37,10 +37,9 @@
 #' @param p Numeric. Reported p-value to compare against (optional).
 #' @param p_digits Integer. Number of decimal places the reported p uses.
 #'   Required if \code{p} is non-NULL.
-#' @param p_operator Character. Relationship between the reported p and the
-#'   actual calculated value. One of \code{"equals"}, \code{"less_than"},
-#'   \code{"greater_than"}, \code{"less_than_or_equal_to"},
-#'   \code{"greater_than_or_equal_to"}. Default \code{"equals"}.
+#' @param p_op Character. How the reported p relates to the true value: one
+#'   of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
+#'   \code{"gt"} or \code{"ge"}.
 #' @param p_methods Character vector. Subset of \code{c("student_t",
 #'   "welch_t")}. NULL (default) uses both.
 #' @param alternative Character vector. Subset of \code{c("two.sided",
@@ -54,8 +53,16 @@
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
 #' @param include_se_sd_confusion Logical. Default FALSE.
+#' @param ... Deprecated argument names (\code{p_operator}), accepted with a
+#'   warning.
 #'
-#' @return A list with elements \code{reproduced}, \code{p_results}, and
+#' @return A tibble with one row (\code{"t-test: p"}) and the standard
+#'   columns \code{check}, \code{reported}, \code{reported_lower},
+#'   \code{reported_upper}, \code{recalculated_lower},
+#'   \code{recalculated_upper} and \code{consistent}. \code{consistent} is the
+#'   gap-aware union decision described below. The full multiverse is attached
+#'   and returned by \code{\link{multiverse}()}: a list with elements
+#'   \code{reproduced}, \code{p_results}, and
 #'   \code{method_intervals}. In \code{reproduced}, \code{p_inbounds} is the
 #'   \strong{default, gap-aware union decision} (whether the reported *p* falls
 #'   inside the union of the per-method intervals rather than merely their
@@ -71,13 +78,14 @@
 #' @importFrom stats pt qt qnorm uniroot
 #' @importFrom dplyr summarise mutate case_when between bind_cols select rename
 #' @importFrom tibble tibble
+#' @family t-tests
 #' @examples
 #' res <- recalc_independent_t_p(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
 #'   m_digits = 1, sd_digits = 1,
 #'   p = 0.012, p_digits = 3
 #' )
-#' res$reproduced
+#' res
 #' @export
 recalc_independent_t_p <- function(
   m1,
@@ -88,24 +96,26 @@ recalc_independent_t_p <- function(
   n2,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
   p = NULL,
   p_digits = NULL,
-  p_operator = c(
-    "equals",
-    "less_than",
-    "greater_than",
-    "less_than_or_equal_to",
-    "greater_than_or_equal_to"
-  ),
+  p_op = "eq",
   p_methods = NULL,
   alternative = "two.sided",
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = FALSE,
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(p_operator = list(new = "p_op", fun = .p_operator_to_op)),
+    environment(),
+    "recalc_independent_t_p"
+  )
   direction <- match.arg(direction)
-  p_operator <- match.arg(p_operator)
+  p_op <- match.arg(p_op, .p_op_choices)
+  p_operator <- .op_to_p_operator(p_op)
 
   .validate_msd_inputs(m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits)
   m_digits <- as.integer(m_digits)
@@ -126,10 +136,10 @@ recalc_independent_t_p <- function(
     "p_methods"
   )
 
-  if (!is.null(p)) {
-    if (is.null(p_digits)) {
-      stop("You supplied 'p' but not 'p_digits'.")
-    }
+  if (!is.null(p) && is.null(p_digits) && p_op == "eq") {
+    stop("You supplied 'p' but not 'p_digits'.")
+  }
+  if (!is.null(p_digits)) {
     .validate_digits(p_digits, "p_digits", min_val = 1L)
   }
   if (is.null(p_digits)) {
@@ -186,10 +196,14 @@ recalc_independent_t_p <- function(
     value_prefix = "p"
   )
 
-  list(
+  detail <- list(
     reproduced = applied$reproduced,
     p_results = p_results,
     method_intervals = applied$method_intervals
+  )
+  .attach_multiverse(
+    .t_p_rows(detail$reproduced, p, p_digits, p_op, rounding),
+    detail
   )
 }
 
@@ -279,10 +293,18 @@ recalc_independent_t_p <- function(
 #' @param se_formulas Character vector. Subset of \code{c("hedges_olkin",
 #'   "cumming", "uncorrected")}. NULL (default) uses all three. Only used
 #'   by the Wald CI methods.
-#' @param alpha Numeric. CI significance level. Default 0.05.
+#' @param conf_level Numeric. Confidence level of the CI. Default 0.95.
+#' @param ... Deprecated argument names (\code{alpha}, where
+#'   \code{conf_level = 1 - alpha}), accepted with a warning.
 #'
-#' @return A list with elements \code{reproduced}, \code{d_results}, and
-#'   \code{method_intervals}. In \code{reproduced}, \code{d_inbounds} is the
+#' @return A tibble with the standard columns (see
+#'   \code{\link{recalc_independent_t_p}}) and rows \code{"t-test: d"},
+#'   \code{"t-test: d CI lower"} and \code{"t-test: d CI upper"}, plus
+#'   \code{"t-test: d CI (both bounds from one combination)"} when both CI
+#'   bounds are reported. The full multiverse is attached and returned by
+#'   \code{\link{multiverse}()}: a list with elements \code{reproduced},
+#'   \code{d_results}, \code{method_intervals} and
+#'   \code{ci_method_intervals}. In \code{reproduced}, \code{d_inbounds} is the
 #'   \strong{default, gap-aware union decision} for the point estimate;
 #'   \code{d_inbounds_hull} keeps the convex-hull decision for legibility. The
 #'   hull bounds (\code{min_d}, \code{max_d}, and rounded versions) are retained,
@@ -305,13 +327,14 @@ recalc_independent_t_p <- function(
 #' @importFrom stats pt qt qnorm uniroot
 #' @importFrom dplyr summarise mutate case_when between bind_cols select rename
 #' @importFrom tibble tibble
+#' @family t-tests
 #' @examples
 #' res <- recalc_independent_t_d(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
 #'   m_digits = 1, sd_digits = 1,
 #'   d = 0.54, d_digits = 2
 #' )
-#' res$reproduced
+#' res
 #' @export
 recalc_independent_t_d <- function(
   m1,
@@ -322,7 +345,6 @@ recalc_independent_t_d <- function(
   n2,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
   d = NULL,
   d_ci_lower = NULL,
   d_ci_upper = NULL,
@@ -331,10 +353,20 @@ recalc_independent_t_d <- function(
   hedges_correction = NULL,
   ci_methods = NULL,
   se_formulas = NULL,
-  alpha = 0.05,
+  conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = FALSE,
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(alpha = list(new = "conf_level", fun = function(x) 1 - x)),
+    environment(),
+    "recalc_independent_t_d"
+  )
+  .validate_conf_level(conf_level)
+  alpha <- 1 - conf_level
   direction <- match.arg(direction)
 
   .validate_msd_inputs(m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits)
@@ -342,8 +374,9 @@ recalc_independent_t_d <- function(
   sd_digits <- as.integer(sd_digits)
   rounding <- match.arg(rounding, .recalc_rounding_choices)
 
-  if (!is.null(d) && is.null(d_digits)) {
-    stop("You supplied 'd' but not 'd_digits'.")
+  if (is.null(d_digits) &&
+      (!is.null(d) || !is.null(d_ci_lower) || !is.null(d_ci_upper))) {
+    stop("You supplied 'd' or its CI but not 'd_digits'.")
   }
   if (!is.null(d_digits)) {
     .validate_digits(d_digits, "d_digits", min_val = 0L)
@@ -440,11 +473,16 @@ recalc_independent_t_d <- function(
     rounding = rounding
   )
 
-  list(
+  detail <- list(
     reproduced = dplyr::bind_cols(applied$reproduced, ci_out$summary),
     d_results = d_results,
     method_intervals = applied$method_intervals,
     ci_method_intervals = ci_out$method_intervals
+  )
+  .attach_multiverse(
+    .t_d_rows(detail$reproduced, d, d_ci_lower, d_ci_upper, d_digits,
+              rounding),
+    detail
   )
 }
 
@@ -459,7 +497,13 @@ recalc_independent_t_d <- function(
 #' @inheritParams recalc_independent_t_p
 #' @inheritParams recalc_independent_t_d
 #'
-#' @return A list with elements \code{reproduced} (one row, combining the d and
+#' @param ... Deprecated argument names (\code{p_operator}, \code{alpha}),
+#'   accepted with a warning.
+#'
+#' @return A tibble with the rows of \code{\link{recalc_independent_t_p}} and
+#'   \code{\link{recalc_independent_t_d}} and the standard columns. The full
+#'   multiverse returned by \code{\link{multiverse}()} is a list with elements
+#'   \code{reproduced} (one row, combining the d and
 #'   p summaries, where \code{d_inbounds} / \code{p_inbounds} are the default
 #'   union decisions and \code{d_inbounds_hull} / \code{p_inbounds_hull} the
 #'   convex-hull fallbacks, and \code{ci_inbounds} the CI decision described
@@ -467,6 +511,7 @@ recalc_independent_t_d <- function(
 #'   \code{p_results}, \code{d_method_intervals}, \code{p_method_intervals},
 #'   and \code{ci_method_intervals}.
 #'
+#' @family t-tests
 #' @examples
 #' res <- recalc_independent_t(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
@@ -474,7 +519,7 @@ recalc_independent_t_d <- function(
 #'   p = 0.012, p_digits = 3,
 #'   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
 #' )
-#' res$reproduced
+#' res
 #' @export
 recalc_independent_t <- function(
   m1,
@@ -485,10 +530,9 @@ recalc_independent_t <- function(
   n2,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
   p = NULL,
   p_digits = NULL,
-  p_operator = "equals",
+  p_op = "eq",
   p_methods = NULL,
   alternative = "two.sided",
   mu = 0,
@@ -500,10 +544,21 @@ recalc_independent_t <- function(
   hedges_correction = NULL,
   ci_methods = NULL,
   se_formulas = NULL,
-  alpha = 0.05,
+  conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = FALSE,
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(
+      p_operator = list(new = "p_op", fun = .p_operator_to_op),
+      alpha = list(new = "conf_level", fun = function(x) 1 - x)
+    ),
+    environment(),
+    "recalc_independent_t"
+  )
   direction <- match.arg(direction)
 
   res_p <- recalc_independent_t_p(
@@ -515,15 +570,15 @@ recalc_independent_t <- function(
     n2 = n2,
     m_digits = m_digits,
     sd_digits = sd_digits,
-    rounding = rounding,
     p = p,
     p_digits = p_digits,
-    p_operator = p_operator,
+    p_op = p_op,
     p_methods = p_methods,
     alternative = alternative,
     mu = mu,
     direction = direction,
-    include_se_sd_confusion = include_se_sd_confusion
+    include_se_sd_confusion = include_se_sd_confusion,
+    rounding = rounding
   )
 
   res_d <- recalc_independent_t_d(
@@ -535,7 +590,6 @@ recalc_independent_t <- function(
     n2 = n2,
     m_digits = m_digits,
     sd_digits = sd_digits,
-    rounding = rounding,
     d = d,
     d_ci_lower = d_ci_lower,
     d_ci_upper = d_ci_upper,
@@ -544,13 +598,16 @@ recalc_independent_t <- function(
     hedges_correction = hedges_correction,
     ci_methods = ci_methods,
     se_formulas = se_formulas,
-    alpha = alpha,
+    conf_level = conf_level,
     direction = direction,
-    include_se_sd_confusion = include_se_sd_confusion
+    include_se_sd_confusion = include_se_sd_confusion,
+    rounding = rounding
   )
+  mv_p <- multiverse(res_p)
+  mv_d <- multiverse(res_d)
 
   reproduced_out <- dplyr::bind_cols(
-    res_d$reproduced |>
+    mv_d$reproduced |>
       dplyr::select(
         d,
         min_d,
@@ -569,7 +626,7 @@ recalc_independent_t <- function(
         ci_upper_inbounds,
         ci_inbounds
       ),
-    res_p$reproduced |>
+    mv_p$reproduced |>
       dplyr::select(
         p_operator,
         p,
@@ -584,24 +641,106 @@ recalc_independent_t <- function(
 
   # Carry the union-region "covered fraction" with d_/p_ prefixes (both families
   # have identically-named descriptor columns, so prefix to avoid a clash).
-  reproduced_out$d_covered_fraction <- res_d$reproduced$covered_fraction
-  reproduced_out$p_covered_fraction <- res_p$reproduced$covered_fraction
+  reproduced_out$d_covered_fraction <- mv_d$reproduced$covered_fraction
+  reproduced_out$p_covered_fraction <- mv_p$reproduced$covered_fraction
 
-  list(
+  detail <- list(
     reproduced = reproduced_out,
-    d_results = res_d$d_results,
-    p_results = res_p$p_results,
-    d_method_intervals = res_d$method_intervals,
-    p_method_intervals = res_p$method_intervals,
-    ci_method_intervals = res_d$ci_method_intervals
+    d_results = mv_d$d_results,
+    p_results = mv_p$p_results,
+    d_method_intervals = mv_d$method_intervals,
+    p_method_intervals = mv_p$method_intervals,
+    ci_method_intervals = mv_d$ci_method_intervals
+  )
+  rows <- dplyr::bind_rows(
+    tibble::as_tibble(res_p),
+    tibble::as_tibble(res_d)
+  )
+  .attach_multiverse(rows, detail)
+}
+
+
+
+# === Standard rows ============================================================
+
+#' @noRd
+.t_p_rows <- function(reproduced, p, p_digits, p_op, rounding) {
+  rep_int <- if (is.null(p)) {
+    c(NA_real_, NA_real_)
+  } else {
+    reported_interval(p, p_digits, op = p_op, rounding = rounding)
+  }
+  .standard_row(
+    "t-test: p",
+    p,
+    rep_int,
+    reproduced$min_p,
+    reproduced$max_p,
+    reproduced$p_inbounds
   )
 }
 
+#' @noRd
+.t_d_rows <- function(reproduced, d, d_ci_lower, d_ci_upper, d_digits,
+                      rounding) {
+  rep_int <- function(x) {
+    if (is.null(x)) {
+      c(NA_real_, NA_real_)
+    } else {
+      reported_interval(x, d_digits, rounding = rounding)
+    }
+  }
+  rows <- list(
+    .standard_row(
+      "t-test: d",
+      d,
+      rep_int(d),
+      reproduced$min_d,
+      reproduced$max_d,
+      reproduced$d_inbounds
+    ),
+    .standard_row(
+      "t-test: d CI lower",
+      d_ci_lower,
+      rep_int(d_ci_lower),
+      reproduced$min_ci_lower,
+      reproduced$max_ci_lower,
+      reproduced$ci_lower_inbounds
+    ),
+    .standard_row(
+      "t-test: d CI upper",
+      d_ci_upper,
+      rep_int(d_ci_upper),
+      reproduced$min_ci_upper,
+      reproduced$max_ci_upper,
+      reproduced$ci_upper_inbounds
+    )
+  )
+  if (!is.null(d_ci_lower) && !is.null(d_ci_upper)) {
+    # Joint check: one combination of choices reproduces both bounds. The
+    # reported interval is the reported CI itself.
+    joint <- .standard_row(
+      "t-test: d CI (both bounds from one combination)",
+      NA_real_,
+      c(d_ci_lower, d_ci_upper),
+      NA_real_,
+      NA_real_,
+      reproduced$ci_inbounds
+    )
+    joint$consistent <- as.logical(reproduced$ci_inbounds)
+    rows <- c(rows, list(joint))
+  }
+  dplyr::bind_rows(rows)
+}
 
 # === Plotting =================================================================
 
 # ggplot2 and scales are only needed for plotting, so they are suggested
 # rather than imported.
+.multiverse_or_list <- function(res) {
+  if (is.data.frame(res)) multiverse(res) else res
+}
+
 .check_plot_packages <- function() {
   needed <- c("ggplot2", "scales")
   missing <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
@@ -618,10 +757,11 @@ recalc_independent_t <- function(
 
 #' Plot multiverse of Cohen's d / Hedges' g and 95% CIs
 #'
-#' @param res A list returned by \code{\link{recalc_independent_t_d}} or
+#' @param res A result returned by \code{\link{recalc_independent_t_d}} or
 #'   \code{\link{recalc_independent_t}}.
 #'
 #' @return A ggplot object.
+#' @family t-tests
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)
 #' res <- recalc_independent_t(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
@@ -632,6 +772,7 @@ recalc_independent_t <- function(
 #' @export
 plot_multiverse_d <- function(res) {
   .check_plot_packages()
+  res <- .multiverse_or_list(res)
   if (is.null(res$d_results) || nrow(res$d_results) == 0) {
     stop("`res` must include a non-empty `d_results` data frame.")
   }
@@ -694,10 +835,11 @@ plot_multiverse_d <- function(res) {
 
 #' Plot multiverse of p-values
 #'
-#' @param res A list returned by \code{\link{recalc_independent_t_p}} or
+#' @param res A result returned by \code{\link{recalc_independent_t_p}} or
 #'   \code{\link{recalc_independent_t}}.
 #'
 #' @return A ggplot object.
+#' @family t-tests
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)
 #' res <- recalc_independent_t(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
@@ -708,6 +850,7 @@ plot_multiverse_d <- function(res) {
 #' @export
 plot_multiverse_p <- function(res) {
   .check_plot_packages()
+  res <- .multiverse_or_list(res)
   if (is.null(res$p_results) || nrow(res$p_results) == 0) {
     stop("`res` must include a non-empty `p_results` data frame.")
   }

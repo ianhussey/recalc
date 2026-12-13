@@ -7,26 +7,45 @@
 #'
 #' @param beta1,beta2 Numeric. Standardized regression coefficients.
 #' @param r_y1,r_y2 Numeric. Zero-order correlations with Y.
-#' @param beta1_digits,beta2_digits,r_y1_digits,r_y2_digits Integer.
+#' @param beta1_digits,beta2_digits,r_y1_digits,r_y2_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble: one row per derivation of r_12. The second row uses
 #'   the first derivation's interval as its reference to show whether both
 #'   derivations agree.
 #' @examples
-#' recalc_r12_from_normal_eqs(beta1 = -0.39, beta2 = 0.47,
-#'                            r_y1 = -0.53, r_y2 = 0.61)
+#' recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
+#'                             r_y1 = -0.53, r_y2 = 0.61,
+#'                             beta1_digits = 2, beta2_digits = 2,
+#'                             r_y1_digits = 2, r_y2_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
-recalc_r12_from_normal_eqs <- function(
+recalc_r12_from_betas_corrs <- function(
   beta1,
   beta2,
   r_y1,
   r_y2,
-  beta1_digits = 2,
-  beta2_digits = 2,
-  r_y1_digits = 2,
-  r_y2_digits = 2,
+  beta1_digits = NULL,
+  beta2_digits = NULL,
+  r_y1_digits = NULL,
+  r_y2_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      beta1,
+      beta2,
+      r_y1,
+      r_y2
+    ),
+    list(
+      beta1_digits = beta1_digits,
+      beta2_digits = beta2_digits,
+      r_y1_digits = r_y1_digits,
+      r_y2_digits = r_y2_digits
+    )
+  )
   inputs <- list(
     beta1 = interval_from_digits(beta1, beta1_digits, rounding = rounding),
     beta2 = interval_from_digits(beta2, beta2_digits, rounding = rounding),
@@ -68,24 +87,43 @@ recalc_r12_from_normal_eqs <- function(
 #' @param r_y1,r_y2 Numeric. Zero-order correlations with Y.
 #' @param r_12 Numeric. Predictor inter-correlation.
 #' @param betas Optional length-2 numeric. Reported standardized betas.
-#' @param r_y1_digits,r_y2_digits,r_12_digits,betas_digits Integer.
+#' @param r_y1_digits,r_y2_digits,r_12_digits,betas_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble: one row per beta.
 #' @examples
 #' recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
-#'                            betas = c(-0.39, 0.47))
+#'                            betas = c(-0.39, 0.47),
+#'                            r_y1_digits = 2, r_y2_digits = 2,
+#'                            r_12_digits = 2, betas_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_betas_from_corrs_k2 <- function(
   r_y1,
   r_y2,
   r_12,
   betas = NULL,
-  r_y1_digits = 2,
-  r_y2_digits = 2,
-  r_12_digits = 2,
-  betas_digits = 2,
+  r_y1_digits = NULL,
+  r_y2_digits = NULL,
+  r_12_digits = NULL,
+  betas_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      r_y1,
+      r_y2,
+      r_12,
+      betas
+    ),
+    list(
+      r_y1_digits = r_y1_digits,
+      r_y2_digits = r_y2_digits,
+      r_12_digits = r_12_digits,
+      betas_digits = betas_digits
+    )
+  )
   inputs <- list(
     r_y1 = interval_from_digits(r_y1, r_y1_digits, rounding = rounding),
     r_y2 = interval_from_digits(r_y2, r_y2_digits, rounding = rounding),
@@ -131,19 +169,33 @@ recalc_betas_from_corrs_k2 <- function(
 #'
 #' @param r_y Numeric vector. Zero-order correlations with Y.
 #' @param r2 Numeric. Reported model R^2 (optional).
-#' @param r_y_digits,r2_digits Integer.
+#' @param r_y_digits,r2_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
-#' recalc_r2_floor_from_correlations(r_y = c(-0.53, 0.61), r2 = 0.41)
+#' recalc_r2_floor_from_correlations(r_y = c(-0.53, 0.61), r2 = 0.41,
+#'                                   r_y_digits = 2, r2_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_r2_floor_from_correlations <- function(
   r_y,
   r2 = NULL,
-  r_y_digits = 2,
-  r2_digits = 2,
+  r_y_digits = NULL,
+  r2_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      r_y,
+      r2
+    ),
+    list(
+      r_y_digits = r_y_digits,
+      r2_digits = r2_digits
+    )
+  )
   k <- length(r_y)
   inputs <- setNames(
     lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
@@ -170,17 +222,25 @@ recalc_r2_floor_from_correlations <- function(
 #' Composes with \code{recalc_p_from_f()} to recalculate the p-value for the
 #' increment on (Delta k, N - k_2 - 1) df.
 #'
-#' @param r2_full,r2_reduced Numeric.
+#' @param r2_full,r2_reduced Numeric. Reported R^2 of the full and the
+#'   reduced model.
 #' @param delta_k Numeric. Number of predictors added.
-#' @param n,k_full Numeric.
+#' @param n,k_full Numeric. Sample size and number of predictors in the full
+#'   model.
 #' @param delta_f Numeric. Reported Delta F (optional).
-#' @param r2_full_digits,r2_reduced_digits,delta_k_digits,n_digits,k_full_digits,delta_f_digits Integer.
+#' @param r2_full_digits,r2_reduced_digits,delta_k_digits,n_digits,k_full_digits,delta_f_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{delta_k_digits}, \code{n_digits}, \code{k_full_digits} default to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
 #' recalc_delta_f(r2_full = 0.41, r2_reduced = 0.18, delta_k = 1,
-#'               n = 1923, k_full = 2, delta_f = 750.1)
+#'                n = 1923, k_full = 2, delta_f = 750.1,
+#'                r2_full_digits = 2, r2_reduced_digits = 2,
+#'                delta_f_digits = 1)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_delta_f <- function(
   r2_full,
   r2_reduced,
@@ -188,14 +248,26 @@ recalc_delta_f <- function(
   n,
   k_full,
   delta_f = NULL,
-  r2_full_digits = 2,
-  r2_reduced_digits = 2,
+  r2_full_digits = NULL,
+  r2_reduced_digits = NULL,
   delta_k_digits = Inf,
   n_digits = Inf,
   k_full_digits = Inf,
-  delta_f_digits = 2,
+  delta_f_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      r2_full,
+      r2_reduced,
+      delta_f
+    ),
+    list(
+      r2_full_digits = r2_full_digits,
+      r2_reduced_digits = r2_reduced_digits,
+      delta_f_digits = delta_f_digits
+    )
+  )
   recomp <- propagate_intervals(
     fn = function(r2_full, r2_reduced, delta_k, n, k_full) {
       ((r2_full - r2_reduced) / delta_k) / ((1 - r2_full) / (n - k_full - 1))
@@ -236,27 +308,44 @@ recalc_delta_f <- function(
 #'
 #' @param betas Numeric vector. Standardized regression coefficients.
 #' @param r_y Numeric vector. Zero-order correlations with Y.
-#' @param f,n,k Numeric.
-#' @param betas_digits,r_y_digits,f_digits,n_digits,k_digits Integer.
+#' @param f,n,k Numeric. Reported F, sample size, and number of predictors.
+#' @param betas_digits,r_y_digits,f_digits,n_digits,k_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
-#' recalc_betar_from_f(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
-#'                    f = 665.4, n = 1923, k = 2)
+#' recalc_f_from_betas_corrs(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
+#'                           f = 665.4, n = 1923, k = 2,
+#'                           betas_digits = 2, r_y_digits = 2, f_digits = 1)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
-recalc_betar_from_f <- function(
+recalc_f_from_betas_corrs <- function(
   betas,
   r_y,
   f,
   n,
   k,
-  betas_digits = 2,
-  r_y_digits = 2,
-  f_digits = 2,
+  betas_digits = NULL,
+  r_y_digits = NULL,
+  f_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      betas,
+      r_y,
+      f
+    ),
+    list(
+      betas_digits = betas_digits,
+      r_y_digits = r_y_digits,
+      f_digits = f_digits
+    )
+  )
   stopifnot(length(betas) == length(r_y))
   k_pred <- length(betas)
   rep_int <- propagate_intervals(
@@ -290,4 +379,30 @@ recalc_betar_from_f <- function(
     c(rep_int[["lower"]], rep_int[["upper"]]),
     recomp
   )
+}
+
+#' Deprecated cross-equation function names
+#'
+#' \code{recalc_r12_from_normal_eqs()} is now
+#' \code{\link{recalc_r12_from_betas_corrs}()}, and
+#' \code{recalc_betar_from_f()} is now \code{\link{recalc_f_from_betas_corrs}()}.
+#'
+#' @param ... Arguments passed to the new function.
+#' @return See the new function.
+#' @keywords internal
+#' @name cross_equation_deprecated
+NULL
+
+#' @rdname cross_equation_deprecated
+#' @export
+recalc_r12_from_normal_eqs <- function(...) {
+  .deprecated_fn("recalc_r12_from_normal_eqs", "recalc_r12_from_betas_corrs")
+  recalc_r12_from_betas_corrs(...)
+}
+
+#' @rdname cross_equation_deprecated
+#' @export
+recalc_betar_from_f <- function(...) {
+  .deprecated_fn("recalc_betar_from_f", "recalc_f_from_betas_corrs")
+  recalc_f_from_betas_corrs(...)
 }

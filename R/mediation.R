@@ -103,6 +103,8 @@ require_digits <- function(...) {
 
 #' Verify a reported indirect effect against the product of path coefficients
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Identity: \eqn{ab = a \cdot b}. Catches transcription errors in the
 #' reported indirect effect by checking whether the rounding interval of
 #' the reported \eqn{ab} overlaps the interval implied by the rounding
@@ -118,6 +120,7 @@ require_digits <- function(...) {
 #' @examples
 #' recalc_mediation_ab(a = 0.268, b = -0.279, ab = -0.075,
 #'                     a_digits = 3, b_digits = 3, ab_digits = 3)
+#' @family mediation
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_mediation_ab <- function(
@@ -150,6 +153,8 @@ recalc_mediation_ab <- function(
 
 #' Recalculate the Sobel-family p-value for an indirect effect
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Identity: \eqn{p = 2(1 - F(|ab| / SE_{ab}))} with
 #' \eqn{SE_{ab}^2 = b^2 SE_a^2 + a^2 SE_b^2} (Sobel; \code{method}
 #' chooses Aroian or Goodman variants). Each path's SE is recovered by
@@ -174,8 +179,10 @@ recalc_mediation_ab <- function(
 #' @param p_a_op,p_b_op,p_op One of \code{"eq"}, \code{"lt"}, \code{"le"},
 #'   \code{"gt"}, \code{"ge"}. Use \code{"lt"} for reports of the form
 #'   \code{p < .001}.
-#' @param two_tailed Logical. Whether the reported per-path p-values are
-#'   two-tailed (default \code{TRUE}).
+#' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}:
+#'   whether the reported per-path p-values are two- or one-tailed.
+#' @param ... Deprecated argument names (\code{two_tailed}), accepted with a
+#'   warning.
 #' @param df_t Numeric vector or \code{NULL}. If \code{NULL}, only the
 #'   z-based row is returned. Otherwise the z row plus one t-based row per
 #'   element of \code{df_t}.
@@ -192,6 +199,7 @@ recalc_mediation_ab <- function(
 #'                    a_digits = 3, p_a_digits = 3,
 #'                    b_digits = 3, p_b_digits = 3, p_digits = 3,
 #'                    label = "HAM-D")
+#' @family mediation
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_mediation_p <- function(
@@ -208,19 +216,27 @@ recalc_mediation_p <- function(
   p_a_op = "eq",
   p_b_op = "eq",
   p_op = "eq",
-  two_tailed = TRUE,
+  alternative = "two.sided",
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(two_tailed = list(new = "alternative", fun = .two_tailed_to_alternative)),
+    environment(),
+    "recalc_mediation_p"
+  )
+  two_sided <- .match_tails(alternative)
   require_digits(
     a_digits = a_digits,
     p_a_digits = p_a_digits,
     b_digits = b_digits,
     p_b_digits = p_b_digits
   )
-  if (!is.null(p)) {
+  if (!is.null(p) && identical(p_op, "eq")) {
     require_digits(p_digits = p_digits)
   }
   all_methods <- c("sobel", "aroian", "goodman")
@@ -239,7 +255,7 @@ recalc_mediation_p <- function(
 
   one_row <- function(df_val, m) {
     fn <- function(a, b, p_a, p_b) {
-      sobel_p(a, b, p_a, p_b, df = df_val, two_tailed = two_tailed, method = m)
+      sobel_p(a, b, p_a, p_b, df = df_val, two_tailed = two_sided, method = m)
     }
     recomp <- propagate_intervals(fn, inputs)
     out <- recalc_result(
@@ -270,6 +286,8 @@ recalc_mediation_p <- function(
 
 #' Recalculate a mediation indirect effect and its Sobel-family p-value
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Convenience wrapper that binds the row from \code{recalc_mediation_ab()}
 #' (the \eqn{ab = a \cdot b} identity check) with the rows from
 #' \code{recalc_mediation_p()} (the Sobel p-value check across reference
@@ -287,8 +305,10 @@ recalc_mediation_p <- function(
 #'   \code{p_digits} only when \code{p} is provided.
 #' @param p_a_op,p_b_op,p_op Comparison operator for the corresponding
 #'   reported p-value; see \code{recalc_mediation_p()}.
-#' @param two_tailed Logical. Whether the reported per-path p-values are
-#'   two-tailed (default \code{TRUE}).
+#' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}:
+#'   whether the reported per-path p-values are two- or one-tailed.
+#' @param ... Deprecated argument names (\code{two_tailed}), accepted with a
+#'   warning.
 #' @param df_t Numeric vector or \code{NULL}. Reference distributions for
 #'   the Sobel rows; see \code{recalc_mediation_p()}.
 #' @param method Character vector of methods to run, any subset of
@@ -307,6 +327,7 @@ recalc_mediation_p <- function(
 #'                  b_digits = 3, p_b_digits = 3,
 #'                  ab_digits = 3, p_digits = 3,
 #'                  label = "HAM-D")
+#' @family mediation
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_mediation <- function(
@@ -325,12 +346,20 @@ recalc_mediation <- function(
   p_a_op = "eq",
   p_b_op = "eq",
   p_op = "eq",
-  two_tailed = TRUE,
+  alternative = "two.sided",
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(two_tailed = list(new = "alternative", fun = .two_tailed_to_alternative)),
+    environment(),
+    "recalc_mediation"
+  )
+  two_sided <- .match_tails(alternative)
   row_ab <- recalc_mediation_ab(
     a,
     b,
@@ -357,7 +386,7 @@ recalc_mediation <- function(
     p_a_op = p_a_op,
     p_b_op = p_b_op,
     p_op = p_op,
-    two_tailed = two_tailed,
+    alternative = alternative,
     df_t = df_t,
     method = method,
     label = NULL,

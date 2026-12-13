@@ -9,21 +9,25 @@ recalc_semipartial_r2_from_t(
   r2,
   df,
   sr2 = NULL,
-  t_digits = 2,
-  r2_digits = 2,
+  t_digits = NULL,
+  r2_digits = NULL,
   df_digits = Inf,
-  sr2_digits = 3,
+  sr2_digits = NULL,
   rounding = "either"
 )
 }
 \arguments{
-\item{t, r2, df}{Numeric.}
+\item{t, r2, df}{Numeric. Reported t of the coefficient, model R^2, and
+residual degrees of freedom.}
 
 \item{sr2}{Numeric. Reported squared semipartial (optional).}
 
-\item{t_digits, r2_digits, df_digits, sr2_digits}{Integer.}
+\item{t_digits, r2_digits, df_digits, sr2_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{df_digits} defaults to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble.
@@ -34,5 +38,32 @@ semipartial equals Delta R^2 for adding X_i to the model. Useful in
 hierarchical regressions that report per-step Delta R^2.
 }
 \examples{
-recalc_semipartial_r2_from_t(t = 3.50, r2 = 0.40, df = 200, sr2 = 0.037)
+recalc_semipartial_r2_from_t(t = 3.50, r2 = 0.40, df = 200, sr2 = 0.037,
+                             t_digits = 2, r2_digits = 2, sr2_digits = 3)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

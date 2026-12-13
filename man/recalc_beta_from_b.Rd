@@ -9,21 +9,24 @@ recalc_beta_from_b(
   sd_x,
   sd_y,
   beta = NULL,
-  b_digits = 2,
-  sd_x_digits = 2,
-  sd_y_digits = 2,
-  beta_digits = 2,
+  b_digits = NULL,
+  sd_x_digits = NULL,
+  sd_y_digits = NULL,
+  beta_digits = NULL,
   rounding = "either"
 )
 }
 \arguments{
-\item{b, sd_x, sd_y}{Numeric.}
+\item{b, sd_x, sd_y}{Numeric. Reported unstandardised coefficient, SD of
+the predictor, and SD of the outcome.}
 
-\item{beta}{Numeric.}
+\item{beta}{Numeric. Reported standardised coefficient (optional).}
 
-\item{b_digits, sd_x_digits, sd_y_digits, beta_digits}{Integer.}
+\item{b_digits, sd_x_digits, sd_y_digits, beta_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble.
@@ -33,5 +36,33 @@ Identity: \eqn{\beta_i = b_i \cdot \text{SD}_{X_i} / \text{SD}_Y}. The
 diagnostic for b/beta label confusion; see \code{diagnose_beta_label()}.
 }
 \examples{
-recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87)
+recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87,
+                   b_digits = 2, sd_x_digits = 2, sd_y_digits = 2,
+                   beta_digits = 2)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}
