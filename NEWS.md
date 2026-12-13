@@ -1,3 +1,14 @@
+# recalc 0.6.8
+
+## Tests
+
+* New tests for the regression checks (model-level, single-coefficient,
+  cross-equation, regression from a correlation matrix, `audit_regression()`),
+  the mislabel diagnostics, mediation, coefficient alpha, and the rounding
+  helpers. Each check is tested on values computed from known population
+  quantities: correctly rounded values must be consistent and clearly wrong
+  ones must not be.
+
 # recalc 0.6.7
 
 ## Breaking changes
