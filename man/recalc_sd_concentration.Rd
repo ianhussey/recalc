@@ -5,17 +5,18 @@
 \title{Test for insufficient variance among subgroup SDs (Bartlett, lower tail)}
 \usage{
 recalc_sd_concentration(
-  subgroup_ns,
-  subgroup_sds,
+  n,
+  sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 )
 }
 \arguments{
-\item{subgroup_ns}{Integer vector.}
+\item{n}{Integer vector.}
 
-\item{subgroup_sds}{Numeric vector (same length as \code{subgroup_ns}, at least
+\item{sd}{Numeric vector (same length as \code{n}, at least
 2 entries).}
 
 \item{n_digits, sd_digits}{Integer. Number of decimal places each value was
@@ -27,6 +28,10 @@ nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 number of rounding corners per n.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+
+\item{...}{Deprecated argument names (the 0.6 names, e.g.
+\code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
+with a warning.}
 }
 \value{
 One-row tibble. \code{recalculated_lower} / \code{recalculated_upper} bracket the
@@ -34,6 +39,9 @@ lower-tail p-value over the rounding box. Small values (e.g. < 0.05) are
 the forensic flag - subject to the caveats in "Limitations".
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 \strong{Status: exploratory.} This function is offered as a candidate forensic
 signal, not as a calibrated hypothesis test. The chi^2(k-1) approximation
 underlying Bartlett's K^2 is documented for the upper tail; lower-tail
@@ -41,8 +49,7 @@ calibration in the regimes psychology papers actually use (k = 2-5,
 n_g = 20-100, mild non-normality) has not been validated. Use the output
 as a flag for closer inspection of a table, not as evidence on its own.
 See "Limitations" below.
-}
-\details{
+
 Bartlett's homogeneity-of-variance test, interpreted as a forensic check:
 \deqn{K^2 = \big(\ln(s^2_\text{pooled}) \sum_g (n_g - 1)
                 - \sum_g (n_g - 1) \ln(s_g^2)\big) \,/\, C}
@@ -83,7 +90,13 @@ resolved by simulation.
 }
 
 \examples{
-recalc_sd_concentration(subgroup_ns  = c(40, 40, 40, 40),
-                        subgroup_sds = c(2.40, 2.40, 2.40, 2.40),
+recalc_sd_concentration(n  = c(40, 40, 40, 40),
+                        sd = c(2.40, 2.40, 2.40, 2.40),
                         n_digits = Inf, sd_digits = 2)
 }
+\seealso{
+Other subgroups: 
+\code{\link{recalc_missing_subgroup}()},
+\code{\link{recalc_total_from_subgroups}()}
+}
+\concept{subgroups}

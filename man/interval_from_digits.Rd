@@ -16,8 +16,26 @@ interval_from_digits(value, digits, lo = -Inf, hi = Inf, rounding = "either")
 \item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"}, \code{"truncate"}.
 See \link{recalc_rounding}.}
 }
+\value{
+A length-2 numeric vector \code{c(lower, upper)}.
+}
 \description{
 Optional \code{lo}/\code{hi} clamping is useful for naturally bounded quantities
 (e.g. \code{p} values reported to 3 dp near 0 or 1).
 }
-\keyword{internal}
+\examples{
+# 0.42 reported to 2 decimals could be anything in [0.415, 0.425]
+interval_from_digits(0.42, 2)
+# Counts are exact
+interval_from_digits(120, Inf)
+# A p-value cannot go below 0
+interval_from_digits(0.001, 2, lo = 0)
+}
+\seealso{
+Other helpers: 
+\code{\link{multiverse}()},
+\code{\link{propagate_intervals}()},
+\code{\link{recalc_rounding}},
+\code{\link{reported_interval}()}
+}
+\concept{helpers}

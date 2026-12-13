@@ -18,11 +18,12 @@ recalc_mediation_p(
   p_a_op = "eq",
   p_b_op = "eq",
   p_op = "eq",
-  two_tailed = TRUE,
+  alternative = "two.sided",
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 )
 }
 \arguments{
@@ -41,8 +42,8 @@ is required only when \code{p} is provided.}
 \code{"gt"}, \code{"ge"}. Use \code{"lt"} for reports of the form
 \code{p < .001}.}
 
-\item{two_tailed}{Logical. Whether the reported per-path p-values are
-two-tailed (default \code{TRUE}).}
+\item{alternative}{\code{"two.sided"} (default) or \code{"one.sided"}:
+whether the reported per-path p-values are two- or one-tailed.}
 
 \item{df_t}{Numeric vector or \code{NULL}. If \code{NULL}, only the
 z-based row is returned. Otherwise the z row plus one t-based row per
@@ -55,11 +56,17 @@ all three.}
 \item{label}{Optional string included as a \code{label} column.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+
+\item{...}{Deprecated argument names (\code{two_tailed}), accepted with a
+warning.}
 }
 \value{
 Tibble, one row per method \eqn{\times} reference distribution.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Identity: \eqn{p = 2(1 - F(|ab| / SE_{ab}))} with
 \eqn{SE_{ab}^2 = b^2 SE_a^2 + a^2 SE_b^2} (Sobel; \code{method}
 chooses Aroian or Goodman variants). Each path's SE is recovered by
@@ -67,8 +74,7 @@ inverting its reported p-value, so this is a consistency check on what
 the original paper would have computed under Sobel - not an endorsement
 over bootstrap or Monte-Carlo CIs, which are now the field standard for
 indirect-effect inference.
-}
-\details{
+
 Bounds on the recalculated p-value are obtained by corner enumeration of
 the joint rounding intervals of \eqn{a}, \eqn{p_a}, \eqn{b}, \eqn{p_b}
 (via \code{propagate_intervals()}). For each requested reference
@@ -84,3 +90,9 @@ recalc_mediation_p(a = 0.268, p_a = 0.038,
                    b_digits = 3, p_b_digits = 3, p_digits = 3,
                    label = "HAM-D")
 }
+\seealso{
+Other mediation: 
+\code{\link{recalc_mediation}()},
+\code{\link{recalc_mediation_ab}()}
+}
+\concept{mediation}

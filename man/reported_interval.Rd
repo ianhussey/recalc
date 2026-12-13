@@ -16,9 +16,24 @@ reported_interval(value, digits, op = "eq", rounding = "either")
 \item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"}, \code{"truncate"}.
 See \link{recalc_rounding}.}
 }
+\value{
+A length-2 numeric vector \code{c(lower, upper)}; \code{c(NA, NA)} when
+\code{value} is \code{NULL} or \code{NA}.
+}
 \description{
 Use \code{op = "lt"} for reports of the form \code{p < .001}. The \code{rounding}
 argument is honored only when \code{op == "eq"}; for the inequality operators,
 the threshold is taken at face value.
 }
-\keyword{internal}
+\examples{
+reported_interval(0.042, 3)
+reported_interval(0.001, 3, op = "lt")
+}
+\seealso{
+Other helpers: 
+\code{\link{interval_from_digits}()},
+\code{\link{multiverse}()},
+\code{\link{propagate_intervals}()},
+\code{\link{recalc_rounding}}
+}
+\concept{helpers}

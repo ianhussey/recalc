@@ -3,23 +3,40 @@
 #' Identity: \eqn{t_i = b_i / \text{SE}_i}. Catches transcription errors and
 #' sign flips. Composes with \code{recalc_p_from_t_df()} to recover p.
 #'
-#' @param b,se Numeric.
+#' @param b,se Numeric. Reported unstandardised coefficient and its standard
+#'   error.
 #' @param t Numeric. Reported t (optional).
-#' @param b_digits,se_digits,t_digits Integer.
+#' @param b_digits,se_digits,t_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
-#' recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56)
+#' recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
+#'                    b_digits = 2, se_digits = 2, t_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_t_from_b_se <- function(
   b,
   se,
   t = NULL,
-  b_digits = 2,
-  se_digits = 2,
-  t_digits = 2,
+  b_digits = NULL,
+  se_digits = NULL,
+  t_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      b,
+      se,
+      t
+    ),
+    list(
+      b_digits = b_digits,
+      se_digits = se_digits,
+      t_digits = t_digits
+    )
+  )
   recomp <- propagate_intervals(
     fn = function(b, se) b / se,
     inputs = list(
@@ -41,30 +58,57 @@ recalc_t_from_b_se <- function(
 #' \code{p_op = "lt"} for reports of the form \code{p < .001}. Composes with
 #' \code{recalc_t_from_b_se()} to recover t first if only b and SE are reported.
 #'
-#' @param t,df Numeric.
-#' @param p Numeric.
+#' @param t,df Numeric. Reported t and its degrees of freedom.
+#' @param p Numeric. Reported p (optional).
 #' @param p_op One of \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"},
 #'   \code{"ge"}.
-#' @param two_tailed Logical.
-#' @param t_digits,df_digits,p_digits Integer.
+#' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}
+#'   (p from |t| in one tail).
+#' @param ... Deprecated argument names (\code{two_tailed}), accepted with a warning.
+#' @param t_digits,df_digits,p_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{df_digits} defaults to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
-#' recalc_p_from_t_df(t = -9.56, df = 30, p = 0.001, p_op = "lt")
+#' recalc_p_from_t_df(t = -9.56, df = 30, t_digits = 2,
+#'                    p = 0.001, p_op = "lt")
+#' recalc_p_from_t_df(t = 2.10, df = 48, t_digits = 2,
+#'                    p = 0.041, p_digits = 3)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_p_from_t_df <- function(
   t,
   df,
   p = NULL,
   p_op = "eq",
-  two_tailed = TRUE,
-  t_digits = 2,
+  alternative = "two.sided",
+  t_digits = NULL,
   df_digits = Inf,
-  p_digits = 3,
-  rounding = "either"
+  p_digits = NULL,
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(two_tailed = list(new = "alternative", fun = .two_tailed_to_alternative)),
+    environment(),
+    "recalc_p_from_t_df"
+  )
+  two_sided <- .match_tails(alternative)
+  .need_digits(
+    list(
+      t,
+      if (identical(p_op, "eq")) p
+    ),
+    list(
+      t_digits = t_digits,
+      p_digits = p_digits
+    )
+  )
   fn <- function(t, df) {
-    factor <- if (two_tailed) 2 else 1
+    factor <- if (two_sided) 2 else 1
     factor * stats::pt(abs(t), df = df, lower.tail = FALSE)
   }
   recomp <- propagate_intervals(
@@ -89,29 +133,56 @@ recalc_p_from_t_df <- function(
 #' it from the CI, which then feeds \code{recalc_t_from_b_se()} and
 #' \code{recalc_p_from_t_df()}.
 #'
-#' @param b,se,df Numeric.
-#' @param level Numeric. Default 0.95.
+#' @param b,se,df Numeric. Reported unstandardised coefficient, its
+#'   standard error, and the residual degrees of freedom.
+#' @param conf_level Numeric. Confidence level of the CI. Default 0.95.
+#' @param ... Deprecated argument names (\code{level}), accepted with a warning.
 #' @param ci Optional length-2 numeric \code{c(lower, upper)}.
-#' @param b_digits,se_digits,df_digits,ci_digits Integer.
+#' @param b_digits,se_digits,df_digits,ci_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{df_digits} defaults to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble.
 #' @examples
 #' recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30,
-#'                     ci = c(-6.49, -4.20))
+#'                     ci = c(-6.49, -4.20),
+#'                     b_digits = 2, se_digits = 2, ci_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_ci_from_b_se <- function(
   b,
   se,
   df,
-  level = 0.95,
+  conf_level = 0.95,
   ci = NULL,
-  b_digits = 2,
-  se_digits = 2,
+  b_digits = NULL,
+  se_digits = NULL,
   df_digits = Inf,
-  ci_digits = 2,
-  rounding = "either"
+  ci_digits = NULL,
+  rounding = "either",
+  ...
 ) {
-  alpha <- 1 - level
+  .renamed_args(
+    list(...),
+    list(level = "conf_level"),
+    environment(),
+    "recalc_ci_from_b_se"
+  )
+  .need_digits(
+    list(
+      b,
+      se,
+      ci
+    ),
+    list(
+      b_digits = b_digits,
+      se_digits = se_digits,
+      ci_digits = ci_digits
+    )
+  )
+  .validate_conf_level(conf_level)
+  alpha <- 1 - conf_level
   fn_lower <- function(b, se, df) b - stats::qt(1 - alpha / 2, df) * se
   fn_upper <- function(b, se, df) b + stats::qt(1 - alpha / 2, df) * se
   inputs <- list(
@@ -150,25 +221,45 @@ recalc_ci_from_b_se <- function(
 #' Identity: \eqn{\beta_i = b_i \cdot \text{SD}_{X_i} / \text{SD}_Y}. The
 #' diagnostic for b/beta label confusion; see \code{diagnose_beta_label()}.
 #'
-#' @param b,sd_x,sd_y Numeric.
-#' @param beta Numeric.
-#' @param b_digits,sd_x_digits,sd_y_digits,beta_digits Integer.
+#' @param b,sd_x,sd_y Numeric. Reported unstandardised coefficient, SD of
+#'   the predictor, and SD of the outcome.
+#' @param beta Numeric. Reported standardised coefficient (optional).
+#' @param b_digits,sd_x_digits,sd_y_digits,beta_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
-#' recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87)
+#' recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87,
+#'                    b_digits = 2, sd_x_digits = 2, sd_y_digits = 2,
+#'                    beta_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_beta_from_b <- function(
   b,
   sd_x,
   sd_y,
   beta = NULL,
-  b_digits = 2,
-  sd_x_digits = 2,
-  sd_y_digits = 2,
-  beta_digits = 2,
+  b_digits = NULL,
+  sd_x_digits = NULL,
+  sd_y_digits = NULL,
+  beta_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      b,
+      sd_x,
+      sd_y,
+      beta
+    ),
+    list(
+      b_digits = b_digits,
+      sd_x_digits = sd_x_digits,
+      sd_y_digits = sd_y_digits,
+      beta_digits = beta_digits
+    )
+  )
   recomp <- propagate_intervals(
     fn = function(b, sd_x, sd_y) b * sd_x / sd_y,
     inputs = list(
@@ -191,28 +282,46 @@ recalc_beta_from_b <- function(
 #' \eqn{\text{VIF}_i = 1}. A reported |t| above this bound is incompatible with
 #' the reported beta, R^2, N, and k.
 #'
-#' @param beta,r2,n,k Numeric.
+#' @param beta,r2,n,k Numeric. Reported standardised coefficient, model R^2,
+#'   sample size, and number of predictors.
 #' @param t Numeric. Reported t (compared in absolute value).
-#' @param beta_digits,r2_digits,n_digits,k_digits,t_digits Integer.
+#' @param beta_digits,r2_digits,n_digits,k_digits,t_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble. \code{consistent} is TRUE iff |reported t| does not
 #'   exceed the upper bound on |t|.
 #' @examples
-#' recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3, t = 4.20)
+#' recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3, t = 4.20,
+#'                          beta_digits = 2, r2_digits = 2, t_digits = 2)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_t_bound_from_beta <- function(
   beta,
   r2,
   n,
   k,
   t = NULL,
-  beta_digits = 2,
-  r2_digits = 2,
+  beta_digits = NULL,
+  r2_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  t_digits = 2,
+  t_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      beta,
+      r2,
+      t
+    ),
+    list(
+      beta_digits = beta_digits,
+      r2_digits = r2_digits,
+      t_digits = t_digits
+    )
+  )
   recomp <- propagate_intervals(
     fn = function(beta, r2, n, k) abs(beta) * sqrt((n - k - 1) / (1 - r2)),
     inputs = list(
@@ -244,25 +353,43 @@ recalc_t_bound_from_beta <- function(
 #' semipartial equals Delta R^2 for adding X_i to the model. Useful in
 #' hierarchical regressions that report per-step Delta R^2.
 #'
-#' @param t,r2,df Numeric.
+#' @param t,r2,df Numeric. Reported t of the coefficient, model R^2, and
+#'   residual degrees of freedom.
 #' @param sr2 Numeric. Reported squared semipartial (optional).
-#' @param t_digits,r2_digits,df_digits,sr2_digits Integer.
+#' @param t_digits,r2_digits,df_digits,sr2_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{df_digits} defaults to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble.
 #' @examples
-#' recalc_semipartial_r2_from_t(t = 3.50, r2 = 0.40, df = 200, sr2 = 0.037)
+#' recalc_semipartial_r2_from_t(t = 3.50, r2 = 0.40, df = 200, sr2 = 0.037,
+#'                              t_digits = 2, r2_digits = 2, sr2_digits = 3)
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_semipartial_r2_from_t <- function(
   t,
   r2,
   df,
   sr2 = NULL,
-  t_digits = 2,
-  r2_digits = 2,
+  t_digits = NULL,
+  r2_digits = NULL,
   df_digits = Inf,
-  sr2_digits = 3,
+  sr2_digits = NULL,
   rounding = "either"
 ) {
+  .need_digits(
+    list(
+      t,
+      r2,
+      sr2
+    ),
+    list(
+      t_digits = t_digits,
+      r2_digits = r2_digits,
+      sr2_digits = sr2_digits
+    )
+  )
   recomp <- propagate_intervals(
     fn = function(t, r2, df) t^2 * (1 - r2) / df,
     inputs = list(

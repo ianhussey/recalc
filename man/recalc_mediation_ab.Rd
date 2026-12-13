@@ -30,6 +30,9 @@ when \code{ab} is provided.}
 One-row tibble.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Identity: \eqn{ab = a \cdot b}. Catches transcription errors in the
 reported indirect effect by checking whether the rounding interval of
 the reported \eqn{ab} overlaps the interval implied by the rounding
@@ -39,3 +42,9 @@ intervals of \eqn{a} and \eqn{b}.
 recalc_mediation_ab(a = 0.268, b = -0.279, ab = -0.075,
                     a_digits = 3, b_digits = 3, ab_digits = 3)
 }
+\seealso{
+Other mediation: 
+\code{\link{recalc_mediation}()},
+\code{\link{recalc_mediation_p}()}
+}
+\concept{mediation}

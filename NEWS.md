@@ -1,3 +1,87 @@
+# recalc 0.7.0
+
+This release makes the API consistent across the package. Old argument and
+function names still work in this release, with a deprecation warning, and
+will be removed in a later one. `?recalc` summarises the conventions.
+
+## Breaking changes
+
+* **One result shape.** `recalc_independent_t()`, `recalc_independent_t_p()`,
+  `recalc_independent_t_d()`, `recalc_chisq()` and `recalc_oddsratio()` now
+  return the same tibble as every other check: one row per checked quantity
+  with the columns `check`, `reported`, `reported_lower`, `reported_upper`,
+  `recalculated_lower`, `recalculated_upper` and `consistent`. The list they
+  returned before (`reproduced`, `p_results`, `d_results`, the method
+  intervals) is attached to the result and returned by the new
+  `multiverse()`: replace `res$reproduced` with `multiverse(res)$reproduced`.
+  `plot_multiverse_p()` and `plot_multiverse_d()` accept the new results.
+* **Digits are required for every value supplied.** The regression checks
+  (`recalc_t_from_b_se()`, `recalc_f_from_r2()`, `audit_regression()`, and the
+  others) used to default to 2 or 3 decimals; like the rest of the package,
+  they now ask for the precision of every value you pass. Counts keep their
+  exact default. Digits are not needed for a p reported as an inequality
+  (`p_op = "lt"`). `recalc_chisq()` and `recalc_oddsratio()` no longer
+  default `or_digits` to 2.
+* `rounding` moves to the end of the argument list in the t-test and
+  contingency-table checks. Calls that pass arguments by name are unaffected.
+
+## Renamed arguments
+
+* `p_operator` (`"equals"`, `"less_than"`, ...) is now `p_op` (`"eq"`, `"lt"`,
+  `"le"`, `"gt"`, `"ge"`) in the t-test and contingency-table checks, as in
+  the other checks.
+* `two_tailed` is now `alternative` (`"two.sided"` or `"one.sided"`) in
+  `recalc_p_from_t_df()`, `recalc_mediation()` and `recalc_mediation_p()`.
+* The CI level is now `conf_level` (default 0.95) everywhere: it replaces
+  `level` (`recalc_ci_from_b_se()`, `recalc_se_from_ci()`,
+  `recalc_regression_from_cor_mat()`, `audit_regression()`), `alpha`
+  (`recalc_independent_t_d()`, `recalc_independent_t()`) and `or_alpha`
+  (`recalc_chisq()`).
+* Means, SDs and sample sizes are `m`, `sd` and `n`:
+  `recalc_total_from_subgroups()`, `recalc_missing_subgroup()` and
+  `recalc_sd_concentration()` take `n`, `m`, `sd`, `overall_m` and `m_digits`
+  (were `subgroup_ns`/`reported_ns`, `subgroup_means`/`reported_means`,
+  `subgroup_sds`/`reported_sds`, `overall_mean`, `mean_digits`);
+  `recalc_prepost_r_from_f()` takes `m_pre1`, `sd_pre1`, `m_post1`,
+  `sd_post1` and the same for group 2 (were `m1b`, `sd1b`, `m1p`, `sd1p`, ...);
+  `recalc_alpha_from_cor_sd()` takes `sd` and `sd_digits` (were `sd_vector`,
+  `sd_vector_digits`).
+* Reported values use the bare name of the quantity:
+  `recalc_regression_from_cor_mat()` takes `betas`, `b` and `sd` (were
+  `reported_betas`, `reported_b`, `sd_vector`), `diagnose_beta_label()` takes
+  `coef` (was `coef_reported`) and `diagnose_r2_label()` takes `r2` (was
+  `r2_reported`).
+* `summarise_audit()` takes `quiet` (was `verbose`).
+
+## Renamed functions
+
+* `recalc_chisq_p()` is now `recalc_chisq()`, and `recalc_oddsratio_p()` is
+  now `recalc_oddsratio()`; both have full argument lists instead of `...`.
+* `recalc_p_model_from_r2()` is now `recalc_p_from_r2()` (with `p` and
+  `p_digits` instead of `p_model` and `p_model_digits`).
+* `recalc_partial_eta_from_f()` is now `recalc_partial_eta2_from_f()` (with
+  `partial_eta2` instead of `eta`).
+* `recalc_r12_from_normal_eqs()` is now `recalc_r12_from_betas_corrs()`, and
+  `recalc_betar_from_f()` is now `recalc_f_from_betas_corrs()`.
+
+## New
+
+* `multiverse()` returns the full multiverse behind a t-test, chi-squared or
+  odds-ratio result.
+* `interval_from_digits()`, `reported_interval()` and `propagate_intervals()`
+  are exported, so you can build your own rounding-aware checks.
+* The mediation checks and `recalc_sd_concentration()` are marked
+  experimental on their help pages.
+* Help pages are grouped into families (t-tests, contingency tables,
+  regression, diagnostics, mediation, reliability, pre-post designs,
+  subgroups, helpers), and the regression checks' arguments are documented
+  in full.
+
+## Bug fixes
+
+* `diagnose_beta_label()` and `diagnose_p_tails()` ignored `rounding`; they
+  now pass it on.
+
 # recalc 0.6.8
 
 ## Tests

@@ -58,7 +58,8 @@ res <- recalc_independent_t(
   p = 0.0024, p_digits = 4
 )
 
-res$reproduced          # p_inbounds / d_inbounds verdicts + interval bounds
+res                     # one row per checked quantity, with a `consistent` verdict
+multiverse(res)         # every combination of choices behind it
 plot_multiverse_p(res)  # every recalculated p against the reported one
 plot_multiverse_d(res)
 ```
@@ -71,8 +72,11 @@ Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in whic
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 
-recalc_chisq(counts = counts, p = 0.002, p_digits = 3)$reproduced
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
 ```
+
+All checks share the same conventions (argument names, required digits, and a
+result tibble with a `consistent` column); see `?recalc`.
 
 ## Function reference
 
@@ -84,26 +88,32 @@ recalc_chisq(counts = counts, p = 0.002, p_digits = 3)$reproduced
 | `recalc_independent_t_d()` | Cohen's *d* / Hedges' *g* and CI multiverse only |
 | `plot_multiverse_p()`, `plot_multiverse_d()` | plot the *p* / *d* multiverse against the reported value |
 | **Contingency tables** | |
-| `recalc_chisq()` / `recalc_chisq_p()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
+| `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
+| `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |
 | **Regression** | |
 | `recalc_regression_from_cor_mat()` | refit a linear regression from a reported correlation matrix |
 | `audit_regression()`, `summarise_audit()` | run every applicable regression check and summarise it |
 | `recalc_r2_from_f()`, `recalc_f_from_r2()`, `recalc_adj_r2()`, `recalc_delta_f()` | convert between R², *F*, adjusted R², and ΔF |
 | `recalc_r2_from_betas_corrs()`, `recalc_r2_from_blocks()`, `recalc_r2_floor_from_correlations()` | recompute / bound R² from betas, correlations, or hierarchical blocks |
 | `recalc_beta_from_b()`, `recalc_t_from_b_se()`, `recalc_ci_from_b_se()`, `recalc_se_from_ci()`, `recalc_p_from_t_df()` | coefficient-level conversions |
-| `recalc_semipartial_r2_from_t()`, `recalc_partial_eta_from_f()`, `recalc_p_from_f()`, `recalc_p_model_from_r2()` | effect-size and model-level recalculations |
+| `recalc_semipartial_r2_from_t()`, `recalc_p_from_f()`, `recalc_p_from_r2()` | effect-size and model-level recalculations |
 | `diagnose_beta_label()`, `diagnose_r2_label()`, `diagnose_p_tails()` | flag mislabeled coefficients / R² / tail conventions |
 | **Mediation** | |
+| `recalc_r12_from_betas_corrs()`, `recalc_betas_from_corrs_k2()`, `recalc_f_from_betas_corrs()`, `recalc_delta_f()` | cross-equation checks |
+| **Mediation** (experimental) | |
 | `recalc_mediation()`, `recalc_mediation_ab()`, `recalc_mediation_p()` | recalculate an indirect effect and its Sobel-family *p*-value |
 | **Reliability** | |
 | `recalc_alpha_from_cor_sd()` | recalculate Cronbach's alpha from a correlation matrix and SDs |
 | **Within-person / pre-post** | |
 | `recalc_prepost_r()`, `recalc_prepost_r_from_f()`, `recalc_change_sd_from_r()` | implied pre-post correlation / change-score SD |
+| `recalc_partial_eta2_from_f()` | partial eta-squared from *F* |
 | **Subgroups** | |
 | `recalc_total_from_subgroups()`, `recalc_missing_subgroup()` | recover overall or missing-subgroup N / M / SD |
-| `recalc_sd_concentration()` | test for insufficient variance among subgroup SDs (exploratory) |
+| `recalc_sd_concentration()` | test for insufficient variance among subgroup SDs (experimental) |
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
+| `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
+| `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
 
 ## Related projects
 

@@ -6,41 +6,49 @@
 \usage{
 recalc_prepost_r_from_f(
   f,
-  m1b,
-  sd1b,
-  m1p,
-  sd1p,
+  m_pre1,
+  sd_pre1,
+  m_post1,
+  sd_post1,
   n1,
-  m2b,
-  sd2b,
-  m2p,
-  sd2p,
+  m_pre2,
+  sd_pre2,
+  m_post2,
+  sd_post2,
   n2,
+  r = NULL,
   f_digits = NULL,
   m_digits = NULL,
   sd_digits = NULL,
-  r = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 )
 }
 \arguments{
 \item{f}{Numeric. Reported Group x Time interaction F.}
 
-\item{m1b, sd1b, m1p, sd1p, n1}{Group 1 baseline/post means and SDs, and n.}
+\item{m_pre1, sd_pre1, m_post1, sd_post1, n1}{Numeric. Group 1 pre (baseline)
+and post means and SDs, and its n.}
 
-\item{m2b, sd2b, m2p, sd2p, n2}{Group 2 baseline/post means and SDs, and n.}
+\item{m_pre2, sd_pre2, m_post2, sd_post2, n2}{Numeric. Group 2 pre and post
+means and SDs, and its n.}
+
+\item{r, r_digits}{Optional reported r to check, and its decimal places.}
 
 \item{f_digits, m_digits, sd_digits}{Integer. Decimal places F, the means, and
 the SDs were reported to. Required. \code{n1}, \code{n2} are treated as
 exact.}
 
-\item{r, r_digits}{Optional reported r to check, and its decimal places.}
-
 \item{rounding}{See \code{\link{recalc_rounding}}.}
+
+\item{...}{Deprecated argument names (\code{m1b}, \code{sd1b}, \code{m1p},
+\code{sd1p}, \code{m2b}, \code{sd2b}, \code{m2p}, \code{sd2p}),
+accepted with a warning.}
 }
 \value{
-One-row tibble (see \code{\link{recalc_result}}).
+One-row tibble with the standard columns (see
+\code{\link{recalc}}).
 }
 \description{
 For two timepoints the Group x Time interaction \eqn{F} of a 2 (group) x 2
@@ -57,7 +65,16 @@ linear in \eqn{r} and is solved in closed form. As with
 # Pu et al. (2026) HAMD-17: F(1,76) = 117.055 -> r ~ 0.885
 recalc_prepost_r_from_f(
   f = 117.055,
-  m1b = 24.71, sd1b = 4.137, m1p = 8.96,  sd1p = 5.237, n1 = 52,
-  m2b = 24.81, sd2b = 3.774, m2p = 15.95, sd2p = 5.714, n2 = 26,
+  m_pre1 = 24.71, sd_pre1 = 4.137, m_post1 = 8.96,  sd_post1 = 5.237,
+  n1 = 52,
+  m_pre2 = 24.81, sd_pre2 = 3.774, m_post2 = 15.95, sd_post2 = 5.714,
+  n2 = 26,
   f_digits = 3, m_digits = 2, sd_digits = 3)
 }
+\seealso{
+Other pre-post designs: 
+\code{\link{recalc_change_sd_from_r}()},
+\code{\link{recalc_partial_eta2_from_f}()},
+\code{\link{recalc_prepost_r}()}
+}
+\concept{pre-post designs}

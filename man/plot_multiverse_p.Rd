@@ -7,7 +7,7 @@
 plot_multiverse_p(res)
 }
 \arguments{
-\item{res}{A list returned by \code{\link{recalc_independent_t_p}} or
+\item{res}{A result returned by \code{\link{recalc_independent_t_p}} or
 \code{\link{recalc_independent_t}}.}
 }
 \value{
@@ -26,3 +26,11 @@ res <- recalc_independent_t(
 plot_multiverse_p(res)
 \dontshow{\}) # examplesIf}
 }
+\seealso{
+Other t-tests: 
+\code{\link{plot_multiverse_d}()},
+\code{\link{recalc_independent_t}()},
+\code{\link{recalc_independent_t_d}()},
+\code{\link{recalc_independent_t_p}()}
+}
+\concept{t-tests}

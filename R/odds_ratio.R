@@ -1,4 +1,4 @@
-# === Odds-ratio multiverse engine (used by recalc_chisq_p / recalc_oddsratio_p)
+# === Odds-ratio multiverse engine (used by recalc_chisq / recalc_oddsratio)
 #
 # The odds-ratio track is an OPT-IN companion to the chi-square p-value
 # multiverse. It reuses the same candidate-table grid (exact counts, or the
@@ -13,7 +13,7 @@
 # and the "native" odds ratio is (a * d) / (b * c): the odds of level 1 in
 # group 1 relative to group 2.
 #
-# Design notes (see also the roxygen on `recalc_chisq_p`):
+# Design notes (see also the roxygen on `recalc_chisq`):
 #   * Score / likelihood-ratio / exact-conditional tests of OR != 1 coincide
 #     exactly with the `pearson`, `likelihood_ratio` and `fisher` methods
 #     already in the chi-square p track, so the only genuinely new OR p-value
@@ -481,7 +481,7 @@
 }
 
 
-#' Run the full odds-ratio track and return the pieces that `recalc_chisq_p`
+#' Run the full odds-ratio track and return the pieces that `recalc_chisq`
 #' folds into its result list.
 #'
 #' Returns a list with `reproduced` (one row, OR-prefixed columns incl. the

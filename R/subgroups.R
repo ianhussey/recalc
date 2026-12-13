@@ -16,44 +16,63 @@
 #' the same observations as the overall statistics, a subgroup is missing or
 #' misreported, or rounding was applied differently across rows.
 #'
-#' @param subgroup_ns Integer vector of subgroup sample sizes.
-#' @param subgroup_means Numeric vector of subgroup means.
-#' @param subgroup_sds Numeric vector of subgroup SDs (optional; if `NULL`
+#' @param n Integer vector of subgroup sample sizes.
+#' @param m Numeric vector of subgroup means.
+#' @param sd Numeric vector of subgroup SDs (optional; if `NULL`
 #'   the SD row is omitted).
-#' @param overall_n,overall_mean,overall_sd Reported overall values (optional).
-#' @param n_digits,mean_digits,sd_digits Integer. Number of decimal places each
-#'   value was reported to. `mean_digits` and `sd_digits` have no defaults:
+#' @param overall_n,overall_m,overall_sd Reported overall values (optional).
+#' @param n_digits,m_digits,sd_digits Integer. Number of decimal places each
+#'   value was reported to. `m_digits` and `sd_digits` have no defaults:
 #'   the caller must specify the precision of every value they supply.
 #'   `sd_digits` is required only when
-#'   `subgroup_sds` is provided.
+#'   `sd` is provided.
 #'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
 #'   zero-width interval). `n_digits = 0` treats each n as rounded to the
 #'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
+#' @param ... Deprecated argument names (the 0.6 names, e.g.
+#'   \code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
+#'   with a warning.
 #' @return Tibble with one row per checked quantity.
 #' @examples
 #' recalc_total_from_subgroups(
-#'   subgroup_ns    = c(16, 16),
-#'   subgroup_means = c(4.50, 4.90),
-#'   subgroup_sds   = c(2.30, 2.50),
-#'   overall_n = 32, overall_mean = 4.70, overall_sd = 2.42,
-#'   n_digits = Inf, mean_digits = 2, sd_digits = 2
+#'   n    = c(16, 16),
+#'   m = c(4.50, 4.90),
+#'   sd   = c(2.30, 2.50),
+#'   overall_n = 32, overall_m = 4.70, overall_sd = 2.42,
+#'   n_digits = Inf, m_digits = 2, sd_digits = 2
 #' )
+#' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_total_from_subgroups <- function(
-  subgroup_ns,
-  subgroup_means,
-  subgroup_sds = NULL,
+  n,
+  m,
+  sd = NULL,
   overall_n = NULL,
-  overall_mean = NULL,
+  overall_m = NULL,
   overall_sd = NULL,
   n_digits = Inf,
-  mean_digits = NULL,
+  m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(
+      subgroup_ns = "n", subgroup_means = "m", subgroup_sds = "sd",
+      overall_mean = "overall_m", mean_digits = "m_digits"
+    ),
+    environment(),
+    "recalc_total_from_subgroups"
+  )
+  subgroup_ns <- n
+  subgroup_means <- m
+  subgroup_sds <- sd
+  overall_mean <- overall_m
+  mean_digits <- m_digits
   require_digits(mean_digits = mean_digits)
   if (!is.null(subgroup_sds)) {
     require_digits(sd_digits = sd_digits)
@@ -192,26 +211,29 @@ recalc_total_from_subgroups <- function(
 #'         sample variance.}
 #' }
 #'
-#' @param reported_ns,reported_means Numeric vectors. Statistics for the
+#' @param n,m Numeric vectors. Statistics for the
 #'   \eqn{k - 1} reported subgroups.
-#' @param reported_sds Numeric vector (optional).
-#' @param overall_n,overall_mean,overall_sd Numeric. Reported overall values.
+#' @param sd Numeric vector (optional).
+#' @param overall_n,overall_m,overall_sd Numeric. Reported overall values.
 #'   `overall_sd` is required to derive the SD row.
 #' @param scale_min,scale_max Numeric. Optional logical endpoints of the
 #'   measurement scale (e.g. `1` and `7` for a 7-point Likert). When supplied,
 #'   the `M_miss` row is checked against `[scale_min, scale_max]` and the
 #'   `SD_miss` row is additionally checked against the Bhatia-Davis bound. Both
 #'   must be supplied together.
-#' @param n_digits,mean_digits,sd_digits Integer. Number of decimal places each
-#'   value was reported to. `mean_digits` and `sd_digits` have no defaults:
+#' @param n_digits,m_digits,sd_digits Integer. Number of decimal places each
+#'   value was reported to. `m_digits` and `sd_digits` have no defaults:
 #'   the caller must specify the precision of every value they supply.
 #'   `sd_digits` is required only when
-#'   `reported_sds` and `overall_sd` are provided.
+#'   `sd` and `overall_sd` are provided.
 #'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
 #'   zero-width interval). `n_digits = 0` treats each n as rounded to the
 #'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
+#' @param ... Deprecated argument names (the 0.6 names, e.g.
+#'   \code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
+#'   with a warning.
 #' @return Tibble with one row per derived quantity. The `consistent` column
 #'   reports the feasibility verdicts described in Details; `reported`
 #'   columns remain `NA` (there is no reported missing-group value).
@@ -221,29 +243,45 @@ recalc_total_from_subgroups <- function(
 #' @examples
 #' # 7-point Likert: bound checks via Bhatia-Davis and scale endpoints
 #' recalc_missing_subgroup(
-#'   reported_ns    = 50,
-#'   reported_means = 3.50,
-#'   reported_sds   = 1.40,
-#'   overall_n = 100, overall_mean = 4.50, overall_sd = 1.50,
+#'   n    = 50,
+#'   m = 3.50,
+#'   sd   = 1.40,
+#'   overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
 #'   scale_min = 1, scale_max = 7,
-#'   n_digits = Inf, mean_digits = 2, sd_digits = 2
+#'   n_digits = Inf, m_digits = 2, sd_digits = 2
 #' )
+#' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_missing_subgroup <- function(
-  reported_ns,
-  reported_means,
-  reported_sds = NULL,
+  n,
+  m,
+  sd = NULL,
   overall_n,
-  overall_mean,
+  overall_m,
   overall_sd = NULL,
   scale_min = NULL,
   scale_max = NULL,
   n_digits = Inf,
-  mean_digits = NULL,
+  m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(
+      reported_ns = "n", reported_means = "m", reported_sds = "sd",
+      overall_mean = "overall_m", mean_digits = "m_digits"
+    ),
+    environment(),
+    "recalc_missing_subgroup"
+  )
+  reported_ns <- n
+  reported_means <- m
+  reported_sds <- sd
+  overall_mean <- overall_m
+  mean_digits <- m_digits
   require_digits(mean_digits = mean_digits)
   if (!is.null(reported_sds) && !is.null(overall_sd)) {
     require_digits(sd_digits = sd_digits)
@@ -477,6 +515,8 @@ recalc_missing_subgroup <- function(
 
 #' Test for insufficient variance among subgroup SDs (Bartlett, lower tail)
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' **Status: exploratory.** This function is offered as a candidate forensic
 #' signal, not as a calibrated hypothesis test. The chi^2(k-1) approximation
 #' underlying Bartlett's K^2 is documented for the upper tail; lower-tail
@@ -522,8 +562,8 @@ recalc_missing_subgroup <- function(
 #'     resolved by simulation.
 #' }
 #'
-#' @param subgroup_ns Integer vector.
-#' @param subgroup_sds Numeric vector (same length as `subgroup_ns`, at least
+#' @param n Integer vector.
+#' @param sd Numeric vector (same length as `n`, at least
 #'   2 entries).
 #' @param n_digits,sd_digits Integer. Number of decimal places each value was
 #'   reported to. `sd_digits` has no default: the caller must specify the
@@ -532,22 +572,35 @@ recalc_missing_subgroup <- function(
 #'   zero-width interval). `n_digits = 0` treats each n as rounded to the
 #'   nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 #'   number of rounding corners per n.
+#' @param ... Deprecated argument names (the 0.6 names, e.g.
+#'   \code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
+#'   with a warning.
 #' @return One-row tibble. `recalculated_lower` / `recalculated_upper` bracket the
 #'   lower-tail p-value over the rounding box. Small values (e.g. < 0.05) are
 #'   the forensic flag - subject to the caveats in "Limitations".
 #' @examples
-#' recalc_sd_concentration(subgroup_ns  = c(40, 40, 40, 40),
-#'                         subgroup_sds = c(2.40, 2.40, 2.40, 2.40),
+#' recalc_sd_concentration(n  = c(40, 40, 40, 40),
+#'                         sd = c(2.40, 2.40, 2.40, 2.40),
 #'                         n_digits = Inf, sd_digits = 2)
+#' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_sd_concentration <- function(
-  subgroup_ns,
-  subgroup_sds,
+  n,
+  sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "either",
+  ...
 ) {
+  .renamed_args(
+    list(...),
+    list(subgroup_ns = "n", subgroup_sds = "sd"),
+    environment(),
+    "recalc_sd_concentration"
+  )
+  subgroup_ns <- n
+  subgroup_sds <- sd
   require_digits(sd_digits = sd_digits)
 
   k <- length(subgroup_ns)

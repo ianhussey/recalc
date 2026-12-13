@@ -129,15 +129,15 @@ test_that("recalc_change_sd_from_r inverts recalc_prepost_r", {
 test_that("recalc_prepost_r_from_f reproduces Pu et al. (2026)", {
   res <- recalc_prepost_r_from_f(
     f = 117.055,
-    m1b = 24.71,
-    sd1b = 4.137,
-    m1p = 8.96,
-    sd1p = 5.237,
+    m_pre1 = 24.71,
+    sd_pre1 = 4.137,
+    m_post1 = 8.96,
+    sd_post1 = 5.237,
     n1 = 52,
-    m2b = 24.81,
-    sd2b = 3.774,
-    m2p = 15.95,
-    sd2p = 5.714,
+    m_pre2 = 24.81,
+    sd_pre2 = 3.774,
+    m_post2 = 15.95,
+    sd_post2 = 5.714,
     n2 = 26,
     f_digits = 3,
     m_digits = 2,
@@ -151,15 +151,15 @@ test_that("recalc_prepost_r_from_f reproduces Pu et al. (2026)", {
 test_that("recalc_prepost_r_from_f flags an F incompatible with the SDs", {
   res <- recalc_prepost_r_from_f(
     f = 10000,
-    m1b = 24.71,
-    sd1b = 4.137,
-    m1p = 8.96,
-    sd1p = 5.237,
+    m_pre1 = 24.71,
+    sd_pre1 = 4.137,
+    m_post1 = 8.96,
+    sd_post1 = 5.237,
     n1 = 52,
-    m2b = 24.81,
-    sd2b = 3.774,
-    m2p = 15.95,
-    sd2p = 5.714,
+    m_pre2 = 24.81,
+    sd_pre2 = 3.774,
+    m_post2 = 15.95,
+    sd_post2 = 5.714,
     n2 = 26,
     f_digits = 1,
     m_digits = 2,
@@ -168,14 +168,14 @@ test_that("recalc_prepost_r_from_f flags an F incompatible with the SDs", {
   expect_true(res$recalculated_lower > 1) # implied r > 1 -> impossible
 })
 
-test_that("recalc_partial_eta_from_f reproduces F <-> partial eta^2", {
-  res <- recalc_partial_eta_from_f(
+test_that("recalc_partial_eta2_from_f reproduces F <-> partial eta^2", {
+  res <- recalc_partial_eta2_from_f(
     117.055,
     df_effect = 1,
     df_error = 76,
     f_digits = 3,
-    eta = 0.606,
-    eta_digits = 3
+    partial_eta2 = 0.606,
+    partial_eta2_digits = 3
   )
   mid <- (res$recalculated_lower + res$recalculated_upper) / 2
   expect_equal(mid, 0.606, tolerance = 1e-3)
@@ -184,14 +184,37 @@ test_that("recalc_partial_eta_from_f reproduces F <-> partial eta^2", {
   Fv <- c(32.713, 51.214, 25.263)
   eta <- c(0.301, 0.403, 0.249)
   for (i in seq_along(Fv)) {
-    r <- recalc_partial_eta_from_f(
+    r <- recalc_partial_eta2_from_f(
       Fv[i],
       1,
       76,
       f_digits = 3,
-      eta = eta[i],
-      eta_digits = 3
+      partial_eta2 = eta[i],
+      partial_eta2_digits = 3
     )
     expect_true(r$consistent)
   }
+})
+
+test_that("0.6 argument and function names still work, with a warning", {
+  suppressWarnings(expect_warning(
+    res <- recalc_prepost_r_from_f(
+      f = 117.055,
+      m1b = 24.71, sd1b = 4.137, m1p = 8.96, sd1p = 5.237, n1 = 52,
+      m2b = 24.81, sd2b = 3.774, m2p = 15.95, sd2p = 5.714, n2 = 26,
+      f_digits = 3, m_digits = 2, sd_digits = 3
+    ),
+    "deprecated"
+  ))
+  expect_equal(
+    (res$recalculated_lower + res$recalculated_upper) / 2, 0.885,
+    tolerance = 0.01
+  )
+  suppressWarnings(expect_warning(
+    old <- recalc_partial_eta_from_f(117.055, df_effect = 1, df_error = 76,
+                                     f_digits = 3, eta = 0.606,
+                                     eta_digits = 3),
+    "deprecated"
+  ))
+  expect_true(old$consistent)
 })

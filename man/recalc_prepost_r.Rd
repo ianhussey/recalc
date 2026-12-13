@@ -32,7 +32,8 @@ only when \code{r} is supplied.}
 \code{"truncate"}. See \code{\link{recalc_rounding}}.}
 }
 \value{
-One-row tibble (see \code{\link{recalc_result}}): the recalculated
+One-row tibble with the standard columns (see
+\code{\link{recalc}}): the recalculated
 \code{[lower, upper]} interval for the implied \eqn{r}, and-if \code{r} is
 supplied-whether it is consistent with that interval.
 }
@@ -71,3 +72,10 @@ recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
 recalc_prepost_r(sd_pre = 14.58, sd_post = 7.79, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
 }
+\seealso{
+Other pre-post designs: 
+\code{\link{recalc_change_sd_from_r}()},
+\code{\link{recalc_partial_eta2_from_f}()},
+\code{\link{recalc_prepost_r_from_f}()}
+}
+\concept{pre-post designs}
