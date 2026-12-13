@@ -151,7 +151,7 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
 #' Returns a data frame with columns `method`, `v_min`, `v_max`,
 #' `v_min_rounded`, `v_max_rounded` (callers rename the `v_*` columns), or NULL
 #' if there is nothing to summarise.
-#' @keywords internal
+#' @noRd
 .method_intervals <- function(
   results,
   value_col,
@@ -202,7 +202,7 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
 #' hull is mostly gap). Widths are measured at reporting resolution: each
 #' disjoint interval also covers its own ULP cell. For the inequality operators
 #' the union adds no sharpness (a half-line), so the hull rule is used.
-#' @keywords internal
+#' @noRd
 .union_summary <- function(method_intervals, value_num, operator, digits) {
   ulp <- 10^(-digits)
   tol <- ulp * 1e-6
@@ -271,7 +271,7 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
 #' Attach the union (default) decision + hull fallback + descriptors to a
 #' one-row reproduced summary, and rename a method-intervals frame's value
 #' columns. `inbounds_col` is e.g. "p_inbounds" or "d_inbounds".
-#' @keywords internal
+#' @noRd
 .apply_union_default <- function(
   reproduced,
   method_intervals,

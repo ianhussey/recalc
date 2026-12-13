@@ -166,6 +166,11 @@
 #' @importFrom stats glm binomial confint setNames
 #' @importFrom dplyr summarise mutate case_when between bind_cols select
 #' @importFrom tibble tibble
+#' @examples
+#' counts <- matrix(c(30, 20,
+#'                    15, 35), nrow = 2, byrow = TRUE)
+#' res <- recalc_chisq_p(counts = counts, p = 0.002, p_digits = 3)
+#' res$reproduced
 #' @export
 recalc_chisq_p <- function(
   counts = NULL,
@@ -387,7 +392,7 @@ recalc_chisq_p <- function(
 #' `method_intervals` has one row per test method; `p_results` carries the
 #' per-table `statistic`/`df`. Exact tests (Fisher family) have no statistic/df
 #' and stay NA.
-#' @keywords internal
+#' @noRd
 .attach_chisq_statistic <- function(method_intervals, p_results) {
   if (is.null(method_intervals) || nrow(method_intervals) == 0) {
     return(method_intervals)
@@ -426,6 +431,10 @@ recalc_chisq_p <- function(
 #'
 #' @return A list with elements \code{reproduced}, \code{p_results}, and
 #'   \code{method_intervals}; see \code{\link{recalc_chisq_p}}.
+#' @examples
+#' counts <- matrix(c(30, 20,
+#'                    15, 35), nrow = 2, byrow = TRUE)
+#' recalc_chisq(counts = counts, p = 0.002, p_digits = 3)$reproduced
 #' @export
 recalc_chisq <- function(...) {
   recalc_chisq_p(...)
@@ -454,6 +463,13 @@ recalc_chisq <- function(...) {
 #'   active: \code{reproduced} (odds-ratio columns ordered first), plus
 #'   \code{p_results}, \code{method_intervals}, \code{or_results} and
 #'   \code{or_method_intervals}.
+#' @examples
+#' counts <- matrix(c(30, 20,
+#'                    15, 35), nrow = 2, byrow = TRUE)
+#' res <- recalc_oddsratio_p(
+#'   counts = counts, odds_ratio = 3.5, or_digits = 1
+#' )
+#' res$reproduced
 #' @export
 recalc_oddsratio_p <- function(...) {
   res <- recalc_chisq_p(..., include_or = TRUE)
@@ -488,6 +504,10 @@ recalc_oddsratio_p <- function(...) {
 #' @description Convenience alias for \code{\link{recalc_oddsratio_p}}.
 #' @param ... Arguments passed to \code{\link{recalc_oddsratio_p}}.
 #' @return See \code{\link{recalc_oddsratio_p}}.
+#' @examples
+#' counts <- matrix(c(30, 20,
+#'                    15, 35), nrow = 2, byrow = TRUE)
+#' recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)$reproduced
 #' @export
 recalc_oddsratio <- function(...) {
   recalc_oddsratio_p(...)
@@ -501,7 +521,7 @@ recalc_oddsratio <- function(...) {
 #' Returns a list with `tables` (a list of integer count matrices), `labels`
 #' (a character label per table describing the input adjustment), and
 #' `is_2x2`.
-#' @keywords internal
+#' @noRd
 .build_chisq_grid <- function(
   counts,
   n_rows,
@@ -592,7 +612,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Coerce a count input to an integer-valued matrix.
-#' @keywords internal
+#' @noRd
 .as_count_matrix <- function(counts, n_rows, n_cols) {
   if (is.matrix(counts) || is.table(counts)) {
     tab <- matrix(as.numeric(counts), nrow = nrow(counts), ncol = ncol(counts))
@@ -635,7 +655,7 @@ recalc_oddsratio <- function(...) {
 #' Uses the same rounding-preimage interval machinery as the rest of the
 #' package (see [interval_from_digits]) on the proportion, then keeps the
 #' integer counts that fall inside.
-#' @keywords internal
+#' @noRd
 .feasible_events <- function(prop, n, prop_digits, rounding) {
   int_p <- interval_from_digits(
     prop,
@@ -657,12 +677,12 @@ recalc_oddsratio <- function(...) {
 
 # === Internal: chi-square / exact-test math ===================================
 
-#' @keywords internal
+#' @noRd
 .expected_counts <- function(tab) {
   outer(rowSums(tab), colSums(tab)) / sum(tab)
 }
 
-#' @keywords internal
+#' @noRd
 .chisq_pearson <- function(tab) {
   N <- sum(tab)
   if (N <= 0 || any(rowSums(tab) == 0) || any(colSums(tab) == 0)) {
@@ -679,7 +699,7 @@ recalc_oddsratio <- function(...) {
 #' Matches \code{stats::chisq.test(correct = TRUE)}: the correction subtracts
 #' \code{min(0.5, |O - E|)} from each absolute deviation, preventing
 #' over-correction when the deviation is itself below 0.5.
-#' @keywords internal
+#' @noRd
 .chisq_yates <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(list(statistic = NA_real_, df = NA_real_, p = NA_real_))
@@ -695,7 +715,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Likelihood-ratio (G^2) chi-square.
-#' @keywords internal
+#' @noRd
 .chisq_lr <- function(tab) {
   N <- sum(tab)
   if (N <= 0 || any(rowSums(tab) == 0) || any(colSums(tab) == 0)) {
@@ -709,7 +729,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Point (hypergeometric) probability of an observed 2x2 table.
-#' @keywords internal
+#' @noRd
 .hyper_point <- function(tab) {
   r1 <- sum(tab[1, ])
   r2 <- sum(tab[2, ])
@@ -718,7 +738,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Fisher's exact two-sided p-value.
-#' @keywords internal
+#' @noRd
 .fisher_p <- function(tab, simulate = FALSE, B = 1e5) {
   out <- tryCatch(
     suppressWarnings(
@@ -739,7 +759,7 @@ recalc_oddsratio <- function(...) {
 #' Halves the point probability off each one-sided exact tail, then doubles
 #' the smaller one-sided mid-p (the conventional "central" two-sided mid-p
 #' used by StatXact / OpenEpi / epitools).
-#' @keywords internal
+#' @noRd
 .fisher_midp <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(NA_real_)
@@ -764,7 +784,7 @@ recalc_oddsratio <- function(...) {
 #' Two-sided Fisher exact p minus half the point probability of the observed
 #' table, matching SAS \code{PROC FREQ} EXACT mid-p output. Reproduces the
 #' value implemented in the \code{reappraised} package as \code{midp.sas}.
-#' @keywords internal
+#' @noRd
 .fisher_midp_sas <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(NA_real_)
@@ -784,7 +804,7 @@ recalc_oddsratio <- function(...) {
 #' single-stratum SAS \code{PROC FREQ} Mantel-Haenszel chi-square ((N-1) r^2).
 #' Increasingly recommended as the asymptotic test, and a clean signature
 #' because it is usually reported only by grabbing the wrong output panel row.
-#' @keywords internal
+#' @noRd
 .chisq_n1 <- function(tab) {
   pr <- .chisq_pearson(tab)
   if (is.na(pr$statistic)) {
@@ -806,7 +826,7 @@ recalc_oddsratio <- function(...) {
 #' (and \code{"fisher"} here) use for asymmetric tables, and equal to the
 #' "double the smaller one-sided p" convention used by some SPSS / Prism paths.
 #' This is the non-mid-p analogue of \code{fisher_midp}.
-#' @keywords internal
+#' @noRd
 .fisher_central <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(NA_real_)
@@ -831,7 +851,7 @@ recalc_oddsratio <- function(...) {
 #' \code{pearson}), the unpooled / Wald form gives a different p and will not
 #' reproduce Pearson. Proportions are of outcome level 1 (column 1) within each
 #' group (row).
-#' @keywords internal
+#' @noRd
 .wald_z <- function(tab) {
   na_out <- list(statistic = NA_real_, df = NA_real_, p = NA_real_)
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
@@ -853,7 +873,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Dispatch a single test method on a single table.
-#' @keywords internal
+#' @noRd
 .chisq_one <- function(tab, method, fisher_simulate, fisher_B) {
   switch(
     method,
@@ -889,7 +909,7 @@ recalc_oddsratio <- function(...) {
 
 # === Internal: p multiverse ===================================================
 
-#' @keywords internal
+#' @noRd
 .multiverse_chisq_p_results <- function(
   grid,
   p_methods,

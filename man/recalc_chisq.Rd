@@ -18,3 +18,8 @@ Convenience wrapper around \code{\link{recalc_chisq_p}} that returns the
 same result list. Provided for naming symmetry with the other
 \code{recalc_*} families.
 }
+\examples{
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)$reproduced
+}

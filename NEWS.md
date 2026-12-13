@@ -1,3 +1,19 @@
+# recalc 0.6.6
+
+## CRAN preparation
+
+* Every exported function now has a runnable example, including
+  `recalc_independent_t()`, `recalc_independent_t_p()`,
+  `recalc_independent_t_d()`, `recalc_chisq()`, `recalc_chisq_p()`,
+  `recalc_oddsratio()`, `recalc_oddsratio_p()`, `plot_multiverse_p()` and
+  `plot_multiverse_d()`.
+* Internal helpers are no longer given help pages.
+* `citation("recalc")` now works (new `inst/CITATION`); `CITATION.cff` is
+  excluded from the build.
+* DESCRIPTION: title case, `cph` role, GitHub URL, and references with DOIs.
+* Declared the column names used by the d CI checks, removing an
+  `R CMD check` NOTE.
+
 # recalc 0.6.5
 
 ## Bug fixes

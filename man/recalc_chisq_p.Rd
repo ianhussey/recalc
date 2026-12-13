@@ -219,3 +219,9 @@ instead, there is a single table and no input-rounding multiverse.
 Chi-square tests of association are inherently two-sided, so there is no
 \code{alternative}/\code{direction} axis as in the t-test functions.
 }
+\examples{
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+res <- recalc_chisq_p(counts = counts, p = 0.002, p_digits = 3)
+res$reproduced
+}

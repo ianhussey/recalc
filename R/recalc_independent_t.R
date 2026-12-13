@@ -71,6 +71,13 @@
 #' @importFrom stats pt qt qnorm uniroot
 #' @importFrom dplyr summarise mutate case_when between bind_cols select rename
 #' @importFrom tibble tibble
+#' @examples
+#' res <- recalc_independent_t_p(
+#'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+#'   m_digits = 1, sd_digits = 1,
+#'   p = 0.012, p_digits = 3
+#' )
+#' res$reproduced
 #' @export
 recalc_independent_t_p <- function(
   m1,
@@ -298,6 +305,13 @@ recalc_independent_t_p <- function(
 #' @importFrom stats pt qt qnorm uniroot
 #' @importFrom dplyr summarise mutate case_when between bind_cols select rename
 #' @importFrom tibble tibble
+#' @examples
+#' res <- recalc_independent_t_d(
+#'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+#'   m_digits = 1, sd_digits = 1,
+#'   d = 0.54, d_digits = 2
+#' )
+#' res$reproduced
 #' @export
 recalc_independent_t_d <- function(
   m1,
@@ -453,6 +467,14 @@ recalc_independent_t_d <- function(
 #'   \code{p_results}, \code{d_method_intervals}, \code{p_method_intervals},
 #'   and \code{ci_method_intervals}.
 #'
+#' @examples
+#' res <- recalc_independent_t(
+#'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+#'   m_digits = 1, sd_digits = 1,
+#'   p = 0.012, p_digits = 3,
+#'   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
+#' )
+#' res$reproduced
 #' @export
 recalc_independent_t <- function(
   m1,
@@ -584,6 +606,13 @@ recalc_independent_t <- function(
 #'   \code{\link{recalc_independent_t}}.
 #'
 #' @return A ggplot object.
+#' @examples
+#' res <- recalc_independent_t(
+#'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+#'   m_digits = 1, sd_digits = 1,
+#'   d = 0.54, d_digits = 2
+#' )
+#' plot_multiverse_d(res)
 #' @export
 plot_multiverse_d <- function(res) {
   if (is.null(res$d_results) || nrow(res$d_results) == 0) {
@@ -652,6 +681,13 @@ plot_multiverse_d <- function(res) {
 #'   \code{\link{recalc_independent_t}}.
 #'
 #' @return A ggplot object.
+#' @examples
+#' res <- recalc_independent_t(
+#'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+#'   m_digits = 1, sd_digits = 1,
+#'   p = 0.012, p_digits = 3
+#' )
+#' plot_multiverse_p(res)
 #' @export
 plot_multiverse_p <- function(res) {
   if (is.null(res$p_results) || nrow(res$p_results) == 0) {
@@ -697,7 +733,7 @@ plot_multiverse_p <- function(res) {
 
 # === Internal: validation =====================================================
 
-#' @keywords internal
+#' @noRd
 .get_digits <- function(x) {
   if (is.null(x) || length(x) == 0 || is.na(x)) {
     return(0L)
@@ -709,7 +745,7 @@ plot_multiverse_p <- function(res) {
   nchar(sub("^[^.]*\\.", "", sx))
 }
 
-#' @keywords internal
+#' @noRd
 .validate_digits <- function(value, name, min_val = 0L) {
   if (
     !is.numeric(value) ||
@@ -737,7 +773,7 @@ plot_multiverse_p <- function(res) {
   invisible(as.integer(value))
 }
 
-#' @keywords internal
+#' @noRd
 .validate_msd_inputs <- function(
   m1,
   m2,
@@ -815,7 +851,7 @@ plot_multiverse_p <- function(res) {
   invisible(TRUE)
 }
 
-#' @keywords internal
+#' @noRd
 .validate_methods <- function(input, allowed, name) {
   if (is.null(input)) {
     return(allowed)
@@ -833,7 +869,7 @@ plot_multiverse_p <- function(res) {
   input
 }
 
-#' @keywords internal
+#' @noRd
 .validate_alternative <- function(alternative) {
   allowed <- c("two.sided", "less", "greater")
   if (is.null(alternative)) {
@@ -851,7 +887,7 @@ plot_multiverse_p <- function(res) {
   alternative
 }
 
-#' @keywords internal
+#' @noRd
 .validate_hedges <- function(hc) {
   allowed <- c("none", "approx", "exact")
   if (is.null(hc)) {
@@ -894,7 +930,7 @@ plot_multiverse_p <- function(res) {
 # === Internal: grid ===========================================================
 
 #' Build the 3^4 corner grid over (m1, m2, sd1, sd2) implied by the rounding.
-#' @keywords internal
+#' @noRd
 .build_msd_grid <- function(m1, m2, sd1, sd2, m_digits, sd_digits, rounding) {
   m1_int <- interval_from_digits(m1, m_digits, rounding = rounding)
   m2_int <- interval_from_digits(m2, m_digits, rounding = rounding)
@@ -929,7 +965,7 @@ plot_multiverse_p <- function(res) {
 
 # === Internal: t-test math ====================================================
 
-#' @keywords internal
+#' @noRd
 .pooled_sd <- function(sd1, sd2, n1, n2, formula) {
   switch(
     formula,
@@ -940,7 +976,7 @@ plot_multiverse_p <- function(res) {
   )
 }
 
-#' @keywords internal
+#' @noRd
 .welch_t <- function(m1, m2, sd1, sd2, n1, n2) {
   diff_mean <- m1 - m2
   var1 <- sd1^2
@@ -953,7 +989,7 @@ plot_multiverse_p <- function(res) {
   list(t = t_val, df = df_w, se = se_welch)
 }
 
-#' @keywords internal
+#' @noRd
 .student_t <- function(m1, m2, sd1, sd2, n1, n2) {
   # Always uses pooled_df SD for the t-test (the standard form).
   sp <- .pooled_sd(sd1, sd2, n1, n2, "pooled_df")
@@ -964,7 +1000,7 @@ plot_multiverse_p <- function(res) {
 #' Numerically stable p-value from a t statistic.
 #'
 #' Uses the precise tail forms so very small p-values do not underflow.
-#' @keywords internal
+#' @noRd
 .p_from_t <- function(t, df, alternative) {
   if (is.na(t) || is.na(df)) {
     return(NA_real_)
@@ -981,7 +1017,7 @@ plot_multiverse_p <- function(res) {
 
 # === Internal: Hedges, SE-of-d, CIs ==========================================
 
-#' @keywords internal
+#' @noRd
 .hedges_J <- function(df, type) {
   if (!is.finite(df) || df <= 1) {
     return(NA_real_)
@@ -996,7 +1032,7 @@ plot_multiverse_p <- function(res) {
   )
 }
 
-#' @keywords internal
+#' @noRd
 .se_of_d <- function(d, n1, n2, formula) {
   N <- n1 + n2
   switch(
@@ -1009,7 +1045,7 @@ plot_multiverse_p <- function(res) {
 }
 
 #' Wald CI for d: d +/- crit * SE(d).
-#' @keywords internal
+#' @noRd
 .ci_wald <- function(d, se_d, df, crit_method, alpha) {
   crit <- switch(
     crit_method,
@@ -1030,7 +1066,7 @@ plot_multiverse_p <- function(res) {
 #'     P(T_ncp(df) >= t_obs) = alpha/2  (lower.tail = FALSE).
 #' Then d_bound = delta_bound * sqrt(1/n1 + 1/n2), and Hedges' J is applied
 #' to both bounds.
-#' @keywords internal
+#' @noRd
 .ci_nct <- function(t_obs, df, n1, n2, alpha, J = 1, max_ncp = 1000) {
   if (is.na(t_obs) || is.na(df)) {
     return(c(lower = NA_real_, upper = NA_real_))
@@ -1083,7 +1119,7 @@ plot_multiverse_p <- function(res) {
 
 # === Internal: p multiverse ===================================================
 
-#' @keywords internal
+#' @noRd
 .multiverse_p_results <- function(
   m1,
   m2,
@@ -1201,7 +1237,7 @@ plot_multiverse_p <- function(res) {
 
 # === Internal: d multiverse ==================================================
 
-#' @keywords internal
+#' @noRd
 .multiverse_d_results <- function(
   m1,
   m2,
@@ -1426,7 +1462,7 @@ plot_multiverse_p <- function(res) {
 #' interval is the symmetric +/-1/2-ULP, so half-up is used as the canonical
 #' rounding for the bound. For `"truncate"` the preimage is asymmetric
 #' and we use `round_trunc` (toward zero) to match.
-#' @keywords internal
+#' @noRd
 .round_for_report <- function(x, digits, rounding) {
   fn <- switch(
     rounding,
@@ -1439,7 +1475,7 @@ plot_multiverse_p <- function(res) {
   ifelse(is.na(x) | !is.finite(x), x, fn(x))
 }
 
-#' @keywords internal
+#' @noRd
 .reproduced_p_summary <- function(
   p_results,
   p_num,
@@ -1504,7 +1540,7 @@ plot_multiverse_p <- function(res) {
 #' a single method contains both of its bounds. Each bound's range is taken
 #' separately within a method, so the joint check allows the two bounds to be
 #' matched at different roundings of the inputs.
-#' @keywords internal
+#' @noRd
 .reproduced_ci_summary <- function(
   d_results,
   d_ci_lower_num,
@@ -1606,7 +1642,7 @@ plot_multiverse_p <- function(res) {
   )
 }
 
-#' @keywords internal
+#' @noRd
 .reproduced_d_summary <- function(
   d_results,
   d_num,

@@ -113,3 +113,12 @@ Convenience wrapper that calls both \code{\link{recalc_independent_t_p}}
 and \code{\link{recalc_independent_t_d}} and merges their outputs into a
 single result list.
 }
+\examples{
+res <- recalc_independent_t(
+  m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+  m_digits = 1, sd_digits = 1,
+  p = 0.012, p_digits = 3,
+  d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
+)
+res$reproduced
+}

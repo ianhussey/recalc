@@ -16,5 +16,12 @@ utils::globalVariables(c(
   "d_inbounds",
   "d_inbounds_hull",
   "p_inbounds",
-  "p_inbounds_hull"
+  "p_inbounds_hull",
+  "min_ci_lower",
+  "max_ci_lower",
+  "min_ci_upper",
+  "max_ci_upper",
+  "ci_lower_inbounds",
+  "ci_upper_inbounds",
+  "ci_inbounds"
 ))
