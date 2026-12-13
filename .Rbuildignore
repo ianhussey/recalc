@@ -17,8 +17,8 @@
 ^LICENSE\.md$
 ^doc$
 ^Meta$
-^vignettes/.*\.html$
-^vignettes/.*\.qmd$
-^vignettes/.*\ old\..*$
-^vignettes/independent_t_test_from_summary_stats\.Rmd$
 ^CITATION\.cff$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$

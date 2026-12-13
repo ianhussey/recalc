@@ -1,27 +1,13 @@
 ---
-title: "{recalc}: Find the bounds of an independent t-test's p-value and Cohen's d from M/SD/N"
-author: "Ian Hussey"
-date: "`r format(Sys.time(), '%d %B %Y')`"
-output:
-  html_document:
-    code_folding: show
-    highlight: haddock
-    theme: flatly
-    toc: yes
-    toc_float: yes
+title: "Independent t-test: p and Cohen's d from M, SD and N"
 ---
 
-```{r setup, include = FALSE}
-knitr::opts_chunk$set(message = FALSE, warning = FALSE)
-options(scipen = 999)
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 120)
 ```
 
-# Dependencies
-
-```{r}
-library(knitr)
-library(kableExtra)
-# devtools::install_github("ianhussey/recalc")
+```{r setup}
 library(recalc)
 ```
 
@@ -29,13 +15,13 @@ library(recalc)
 
 The package exposes three entry points for the independent-samples *t*-test consistency check:
 
-- **`recalc_independent_t_p()`** — *p*-value multiverse only.
-- **`recalc_independent_t_d()`** — Cohen's *d* / Hedges' *g* and CI multiverse only.
-- **`recalc_independent_t()`** — convenience wrapper that calls both and returns the merged result.
+- **`recalc_independent_t_p()`**: *p*-value multiverse only.
+- **`recalc_independent_t_d()`**: Cohen's *d* / Hedges' *g* and CI multiverse only.
+- **`recalc_independent_t()`**: calls both and returns all the rows together.
 
 Each function takes the reported summary statistics (M, SD, *N* per group), the reporting precision (`m_digits`, `sd_digits`, and `p_digits` / `d_digits`), and a description of the rounding convention. The functions iterate over the analytic choices the user does *not* know — e.g. Student's vs Welch's *t*, alternative hypothesis, Hedges correction variant, SE-of-*d* formula — and return the full range of *p* and *d* values that any combination of those choices could have produced.
 
-The output contains both the **unrounded** multiverse bounds (`min_p`, `max_p`, `min_d`, `max_d`) and the **rounded** bounds (`min_p_rounded`, `max_p_rounded`, etc.). The `p_inbounds` / `d_inbounds` flags compare the *reported* value against the **rounded** bounds, so the comparison is apples-to-apples even when the analytic value sits within half a ULP of 0 or 1.
+Like every `recalc_*()` check, they return a tibble with one row per reported value: `reported`, the interval the reported value could have come from given its rounding (`reported_lower`, `reported_upper`), the range the multiverse can produce (`recalculated_lower`, `recalculated_upper`) and a `consistent` flag. The full multiverse (every combination of analytic choices, with unrounded and rounded bounds) is attached to the result and can be pulled out with `multiverse()`.
 
 # Recalculate p and d together
 
@@ -60,8 +46,7 @@ res <- recalc_independent_t(
   # ---- reported p-value (optional) -------------------------------------
   p          = 0.01,
   p_digits   = 2,
-  p_operator = "less_than",       # "equals", "less_than", "greater_than",
-                                  # "less_than_or_equal_to", "greater_than_or_equal_to"
+  p_op       = "lt",             # "eq", "lt", "le", "gt" or "ge"
   # The set of t-test variants and alternatives the original analyst could
   # plausibly have used. Pass NULL on p_methods to iterate over both
   # Student's pooled and Welch's. Pass a single string on alternative if
@@ -97,7 +82,7 @@ res <- recalc_independent_t(
   #   "cumming"       — sqrt((n1+n2)/(n1*n2) + d^2/(2*(n1+n2-2)))
   #   "uncorrected"   — sqrt((n1+n2)/(n1*n2))   (drops the d^2 bias term)
   se_formulas       = NULL,         # NULL = all three
-  alpha             = 0.05,
+  conf_level        = 0.95,
 
   # ---- direction and the SE / SD confusion branch ----------------------
   direction               = "m1_minus_m2",   # or "m2_minus_m1", "both"
@@ -105,14 +90,18 @@ res <- recalc_independent_t(
 )
 ```
 
-## Reproduced summary
-
-The `reproduced` data frame is a one-row summary containing both the unrounded and rounded multiverse bounds for both *p* and *d*, along with the `inbounds` flags that say whether the reported values are consistent with what the multiverse can produce. For the reported CI, `ci_lower_inbounds` and `ci_upper_inbounds` say whether each bound can be produced by some combination of the analytic choices, and `ci_inbounds` whether a single combination produces both, which is the stricter and more meaningful check. The ranges and verdicts for each combination are in `res$ci_method_intervals`.
+## Reading the result
 
 ```{r}
-res$reproduced |>
-  kable() |>
-  kable_classic(full_width = FALSE)
+res
+```
+
+The reported *p* and *d* are consistent with the summary statistics, but neither bound of the reported CI is: no combination of *d* formula, Hedges correction, CI method and SE formula produces a lower bound of .20 or an upper bound of .90 from these M, SD and N. The last row asks the stricter question of whether one combination produces both bounds at once.
+
+The full multiverse is attached to the result. `multiverse(res)$reproduced` is a one-row summary with the unrounded and rounded bounds, and `multiverse(res)$ci_method_intervals` gives the CI range for each combination of analytic choices:
+
+```{r}
+multiverse(res)$ci_method_intervals
 ```
 
 ## Multiverse of *p*-values
@@ -121,24 +110,10 @@ res$reproduced |>
 plot_multiverse_p(res)
 ```
 
-```{r}
-# res$p_results |>
-#   head() |>
-#   kable() |>
-#   kable_classic(full_width = FALSE)
-```
-
 ## Multiverse of *d* and 95% CIs
 
 ```{r}
 plot_multiverse_d(res)
-```
-
-```{r}
-# res$d_results |>
-#   head() |>
-#   kable() |>
-#   kable_classic(full_width = FALSE)
 ```
 
 # Use only the *p*-value check
@@ -149,15 +124,13 @@ If you only have a reported *p* (or only care about *p*), use the focused entry 
 res_p <- recalc_independent_t_p(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
-  p = 0.01, p_digits = 2, p_operator = "less_than",
+  p = 0.01, p_digits = 2, p_op = "lt",
   rounding     = "either",
   p_methods    = NULL,            # both Student's and Welch's
   alternative  = "two.sided"      # what the paper says
 )
 
-res_p$reproduced |>
-  kable() |>
-  kable_classic(full_width = FALSE)
+res_p
 ```
 
 # Use only the *d* check
@@ -174,13 +147,11 @@ res_d <- recalc_independent_t_d(
   hedges_correction = NULL,
   ci_methods        = NULL,
   se_formulas       = NULL,
-  alpha             = 0.05,
+  conf_level        = 0.95,
   direction         = "m1_minus_m2"
 )
 
-res_d$reproduced |>
-  kable() |>
-  kable_classic(full_width = FALSE)
+res_d
 ```
 
 # Narrowing the multiverse
@@ -191,15 +162,13 @@ Each axis the user knows from the report can be passed as a single string to tig
 res_narrow <- recalc_independent_t_p(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
-  p = 0.01, p_digits = 2, p_operator = "less_than",
+  p = 0.01, p_digits = 2, p_op = "lt",
   rounding    = "half_up",        # the actual reporting convention
   p_methods   = "welch_t",        # the actual test used
   alternative = "two.sided"       # the actual alternative
 )
 
-res_narrow$reproduced |>
-  kable() |>
-  kable_classic(full_width = FALSE)
+res_narrow
 ```
 
 Each constraint narrows the multiverse and makes any inconsistency easier to detect; conversely, when the report doesn't disclose one of these choices, leaving the corresponding argument at its default (or `NULL`) widens the interval to cover all of the choices the analyst could have made.

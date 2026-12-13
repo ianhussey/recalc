@@ -39,7 +39,10 @@ remotes::install_github("ianhussey/recalc")
 
 ## Usage
 
-See the vignette (`vignette("recalc")`) for a worked introduction.
+See `vignette("recalc")` for a worked introduction. The documentation website,
+<https://ianhussey.github.io/recalc/>, has the full function reference and
+worked examples for the t-test, regression, correlation-matrix and subgroup
+checks.
 
 ### Independent-samples *t*-test
 
