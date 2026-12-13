@@ -1,3 +1,15 @@
+# recalc 0.8.3
+
+## Performance
+
+* The t-test multiverse (`recalc_independent_t()`, `recalc_independent_t_d()`,
+  `recalc_independent_t_p()`) is about 3.6 times faster, with bit-identical
+  results: a full multiverse with `direction = "both"` takes about 0.3 s
+  instead of 1 s. The noncentral-t CI bounds are computed once per distinct
+  t statistic and reused across d formulas and Hedges corrections, each
+  combination's CI methods and SE formulas are computed as vectors, and the
+  p multiverse no longer builds one data frame per row.
+
 # recalc 0.8.2
 
 ## Breaking changes
