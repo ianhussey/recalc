@@ -94,6 +94,11 @@
 #'   (\code{simulate.p.value = TRUE}). Default FALSE.
 #' @param fisher_B Integer. Number of replicates when \code{fisher_simulate} is
 #'   TRUE. Default 1e5.
+#' @param fisher_seed Integer or \code{NULL}. Seed for the simulated Fisher
+#'   p-values, so the result is the same on every run. The random-number
+#'   state is restored afterwards. \code{NULL} (default) uses the current
+#'   state, so simulated p-values vary between runs unless you call
+#'   \code{set.seed()} first.
 #' @param include_or Logical. If TRUE, additionally run the opt-in odds-ratio
 #'   track (2x2 only). Switched on automatically if any of \code{odds_ratio},
 #'   \code{or_ci_lower} or \code{or_ci_upper} is supplied. Default FALSE, in
@@ -203,6 +208,7 @@ recalc_chisq <- function(
   p_methods = NULL,
   fisher_simulate = FALSE,
   fisher_B = 1e5,
+  fisher_seed = NULL,
   include_or = FALSE,
   odds_ratio = NULL,
   or_ci_lower = NULL,
@@ -217,6 +223,10 @@ recalc_chisq <- function(
   rounding = "either",
   quiet = FALSE
 ) {
+  .validate_inputs(vector_ok = c("counts"))
+  if (isTRUE(fisher_simulate) && !is.null(fisher_seed)) {
+    .local_seed(fisher_seed)
+  }
   p_op <- match.arg(p_op, .p_op_choices)
   p_operator <- .op_to_p_operator(p_op)
   .validate_conf_level(conf_level)
@@ -526,6 +536,7 @@ recalc_oddsratio <- function(
   p_methods = NULL,
   fisher_simulate = FALSE,
   fisher_B = 1e5,
+  fisher_seed = NULL,
   odds_ratio = NULL,
   or_ci_lower = NULL,
   or_ci_upper = NULL,
@@ -539,12 +550,13 @@ recalc_oddsratio <- function(
   rounding = "either",
   quiet = FALSE
 ) {
+  .validate_inputs(vector_ok = c("counts"))
   res <- recalc_chisq(
     counts = counts, n_rows = n_rows, n_cols = n_cols,
     prop1 = prop1, prop2 = prop2, n1 = n1, n2 = n2,
     prop_digits = prop_digits, p = p, p_digits = p_digits, p_op = p_op,
     p_methods = p_methods, fisher_simulate = fisher_simulate,
-    fisher_B = fisher_B, include_or = TRUE, odds_ratio = odds_ratio,
+    fisher_B = fisher_B, fisher_seed = fisher_seed, include_or = TRUE, odds_ratio = odds_ratio,
     or_ci_lower = or_ci_lower, or_ci_upper = or_ci_upper,
     or_digits = or_digits, or_estimators = or_estimators,
     or_ci_methods = or_ci_methods, or_orientation = or_orientation,

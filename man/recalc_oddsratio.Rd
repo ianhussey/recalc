@@ -19,6 +19,7 @@ recalc_oddsratio(
   p_methods = NULL,
   fisher_simulate = FALSE,
   fisher_B = 1e+05,
+  fisher_seed = NULL,
   odds_ratio = NULL,
   or_ci_lower = NULL,
   or_ci_upper = NULL,
@@ -71,6 +72,12 @@ larger than 2x2 are obtained by Monte-Carlo simulation
 
 \item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
 TRUE. Default 1e5.}
+
+\item{fisher_seed}{Integer or \code{NULL}. Seed for the simulated Fisher
+p-values, so the result is the same on every run. The random-number
+state is restored afterwards. \code{NULL} (default) uses the current
+state, so simulated p-values vary between runs unless you call
+\code{set.seed()} first.}
 
 \item{odds_ratio}{Numeric. Reported odds ratio to check against (optional).}
 

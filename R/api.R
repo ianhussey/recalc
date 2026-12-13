@@ -131,3 +131,129 @@ multiverse <- function(x) {
   }
   invisible(TRUE)
 }
+
+# Input checks ------------------------------------------------------------------
+
+# Range rules, chosen by argument name, so every check validates the same
+# quantity the same way.
+#' @noRd
+.input_rule <- function(nm) {
+  if (grepl("_digits$", nm)) return("digits")
+  if (nm %in% c("p", "p_model", "p_a", "p_b")) return("prob")
+  if (nm %in% c("r2", "r2_full", "r2_reduced", "sr2", "delta_r2",
+                "delta_r2_blocks", "partial_eta2", "prop1", "prop2")) {
+    return("prob")
+  }
+  if (nm %in% c("r", "r_y", "r_y1", "r_y2", "r_12", "cor_mat")) return("cor")
+  if (nm %in% c("n", "n1", "n2", "overall_n", "k", "k_full", "delta_k",
+                "fisher_B")) {
+    return("positive")
+  }
+  if (nm %in% c("df", "df1", "df2", "df_effect", "df_error", "df_t")) {
+    return("df")
+  }
+  if (grepl("^(sd|se)(_|[0-9]|$)", nm) || nm == "overall_sd") {
+    return("nonneg")
+  }
+  if (nm == "counts") return("count")
+  "any"
+}
+
+# Check the numeric arguments of the calling function: each must be a single
+# finite number (unless listed in `vector_ok`), inside the range its name
+# implies. NULL and NA mean "not reported" and are skipped.
+#' @noRd
+.validate_inputs <- function(vector_ok = character(), env = parent.frame()) {
+  fn <- sys.function(sys.parent())
+  fn_name <- deparse(sys.call(sys.parent())[[1]])
+  for (nm in setdiff(names(formals(fn)), c("...", "rounding"))) {
+    if (eval(call("missing", as.name(nm)), env)) next
+    x <- get(nm, envir = env)
+    if (is.null(x) || !(is.numeric(x) || is.logical(x) && all(is.na(x)))) next
+    if (!is.numeric(x)) next
+    rule <- .input_rule(nm)
+    base <- sub("_digits$", "", nm)
+    vec_allowed <- nm %in% vector_ok || (rule == "digits" && base %in% vector_ok)
+    if (!vec_allowed && length(x) > 1L) {
+      stop(
+        "`", nm, "` must be a single value, not ", length(x), " values. ",
+        fn_name, "() checks one reported result per call.",
+        call. = FALSE
+      )
+    }
+    v <- if (is.matrix(x)) as.vector(x) else x
+    v <- v[!is.na(v)]
+    if (length(v) == 0L) next
+    bad <- switch(rule,
+      digits = any(v < 0 | (is.finite(v) & v != round(v))),
+      prob = any(!is.finite(v) | v < 0 | v > 1),
+      cor = any(!is.finite(v) | v < -1 | v > 1),
+      positive = any(!is.finite(v) | v <= 0),
+      df = any(is.nan(v) | v <= 0),
+      nonneg = any(!is.finite(v) | v < 0),
+      count = any(!is.finite(v) | v < 0 | v != round(v)),
+      any = any(is.nan(v) | is.infinite(v))
+    )
+    if (bad) {
+      what <- switch(rule,
+        digits = "a whole number of 0 or more (or Inf for an exact value)",
+        prob = "between 0 and 1",
+        cor = "between -1 and 1",
+        positive = "greater than 0",
+        df = "greater than 0",
+        nonneg = "0 or more",
+        count = "whole numbers of 0 or more",
+        any = "finite"
+      )
+      stop("`", nm, "` must be ", what, ".", call. = FALSE)
+    }
+  }
+  invisible(NULL)
+}
+
+# Vectors that describe the same items (subgroups, predictors) must match in
+# length. Pass them named, e.g. .same_length(n = n, m = m).
+#' @noRd
+.same_length <- function(...) {
+  x <- list(...)
+  x <- x[!vapply(x, is.null, logical(1))]
+  lens <- lengths(x)
+  if (length(unique(lens)) > 1L) {
+    stop(
+      paste0("`", names(x), "`", collapse = ", "),
+      " must have the same length (one value per item); got lengths ",
+      paste(lens, collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
+#' @noRd
+.need_at_least <- function(k, min, what) {
+  if (k < min) {
+    stop("At least ", min, " ", what, " are needed; got ", k, ".",
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+# Set the RNG seed for the rest of the calling function, and restore the
+# previous random-number state when it exits.
+#' @noRd
+.local_seed <- function(seed, env = parent.frame()) {
+  if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
+    stop("`fisher_seed` must be a single number.", call. = FALSE)
+  }
+  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old <- if (had_seed) get(".Random.seed", envir = globalenv()) else NULL
+  set.seed(seed)
+  do.call(on.exit, list(substitute({
+    if (HAD) {
+      assign(".Random.seed", OLD, envir = globalenv())
+    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+      rm(".Random.seed", envir = globalenv())
+    }
+  }, list(HAD = had_seed, OLD = old)), add = TRUE), envir = env)
+  invisible(NULL)
+}

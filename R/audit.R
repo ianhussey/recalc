@@ -100,6 +100,9 @@ audit_regression <- function(
   delta_r2_blocks_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(
+    vector_ok = c("b", "se", "t", "p", "beta", "ci_lower", "ci_upper", "r_y", "sd_x", "sr2", "r_12", "delta_r2_blocks")
+  )
   .validate_conf_level(conf_level)
   .need_digits(
     list(

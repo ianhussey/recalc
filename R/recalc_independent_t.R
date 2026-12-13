@@ -104,6 +104,7 @@ recalc_independent_t_p <- function(
   include_se_sd_confusion = FALSE,
   rounding = "either"
 ) {
+  .validate_inputs()
   direction <- match.arg(direction)
   p_op <- match.arg(p_op, .p_op_choices)
   p_operator <- .op_to_p_operator(p_op)
@@ -347,6 +348,7 @@ recalc_independent_t_d <- function(
   include_se_sd_confusion = FALSE,
   rounding = "either"
 ) {
+  .validate_inputs()
   .validate_conf_level(conf_level)
   alpha <- 1 - conf_level
   direction <- match.arg(direction)
@@ -529,6 +531,7 @@ recalc_independent_t <- function(
   include_se_sd_confusion = FALSE,
   rounding = "either"
 ) {
+  .validate_inputs()
   direction <- match.arg(direction)
 
   res_p <- recalc_independent_t_p(

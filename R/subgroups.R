@@ -55,6 +55,7 @@ recalc_total_from_subgroups <- function(
   sd_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("n", "m", "sd"))
   subgroup_ns <- n
   subgroup_means <- m
   subgroup_sds <- sd
@@ -66,10 +67,8 @@ recalc_total_from_subgroups <- function(
   }
 
   k <- length(subgroup_ns)
-  stopifnot(length(subgroup_means) == k, k >= 2)
-  if (!is.null(subgroup_sds)) {
-    stopifnot(length(subgroup_sds) == k)
-  }
+  .same_length(n = subgroup_ns, m = subgroup_means, sd = subgroup_sds)
+  .need_at_least(k, 2, "subgroups")
 
   n_names <- paste0("n", seq_len(k))
   m_names <- paste0("m", seq_len(k))
@@ -251,6 +250,7 @@ recalc_missing_subgroup <- function(
   sd_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("n", "m", "sd"))
   reported_ns <- n
   reported_means <- m
   reported_sds <- sd
@@ -272,10 +272,8 @@ recalc_missing_subgroup <- function(
   }
 
   k <- length(reported_ns)
-  stopifnot(length(reported_means) == k, k >= 1)
-  if (!is.null(reported_sds)) {
-    stopifnot(length(reported_sds) == k)
-  }
+  .same_length(n = reported_ns, m = reported_means, sd = reported_sds)
+  .need_at_least(k, 1, "reported subgroups")
 
   n_names <- paste0("n", seq_len(k))
   m_names <- paste0("m", seq_len(k))
@@ -563,12 +561,14 @@ recalc_sd_concentration <- function(
   sd_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("n", "sd"))
   subgroup_ns <- n
   subgroup_sds <- sd
   require_digits(sd_digits = sd_digits)
 
   k <- length(subgroup_ns)
-  stopifnot(length(subgroup_sds) == k, k >= 2)
+  .same_length(n = subgroup_ns, sd = subgroup_sds)
+  .need_at_least(k, 2, "subgroups")
 
   n_names <- paste0("n", seq_len(k))
   s_names <- paste0("s", seq_len(k))

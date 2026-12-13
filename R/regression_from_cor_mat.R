@@ -124,6 +124,7 @@ recalc_regression_from_cor_mat <- function(
   conf_level = 0.95,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("cor_mat", "sd", "betas", "b"))
   .validate_conf_level(conf_level)
   .need_digits(
     list(sd, betas, b),
@@ -138,8 +139,12 @@ recalc_regression_from_cor_mat <- function(
   reported_b_digits <- b_digits
   level <- conf_level
   require_digits(cor_mat_digits = cor_mat_digits)
-  stopifnot(inherits(formula, "formula"))
-  stopifnot(is.matrix(cor_mat), nrow(cor_mat) == ncol(cor_mat))
+  if (!inherits(formula, "formula")) {
+    stop("`formula` must be a formula, e.g. y ~ x1 + x2.", call. = FALSE)
+  }
+  if (!is.matrix(cor_mat) || nrow(cor_mat) != ncol(cor_mat)) {
+    stop("`cor_mat` must be a square matrix.", call. = FALSE)
+  }
   if (is.null(rownames(cor_mat)) || is.null(colnames(cor_mat))) {
     stop("cor_mat must have row and column names matching variables in formula")
   }

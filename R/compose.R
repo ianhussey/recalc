@@ -27,6 +27,7 @@ recalc_se_from_ci <- function(
   df_digits = Inf,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("ci"))
   .need_digits(
     list(
       ci
@@ -88,6 +89,7 @@ recalc_p_from_r2 <- function(
   p_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       r2,
