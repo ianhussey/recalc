@@ -112,6 +112,7 @@ res <- recalc_independent_t(
 
 res
 #> # A tibble: 5 × 7
+#> # recalc:   2 of 5 reported values consistent, 3 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 t-test: p                          0.01       -Inf              0.01             0.00871            0.00994 TRUE      
@@ -448,6 +449,7 @@ res_p <- recalc_independent_t_p(
 
 res_p
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 t-test: p     0.01           -Inf           0.01            0.00871            0.00994 TRUE
@@ -475,6 +477,7 @@ res_d <- recalc_independent_t_d(
 
 res_d
 #> # A tibble: 4 × 7
+#> # recalc:   1 of 4 reported values consistent, 3 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 t-test: d                          0.53          0.525          0.535              0.527              0.541 TRUE      
@@ -503,6 +506,7 @@ res_narrow <- recalc_independent_t_p(
 
 res_narrow
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 t-test: p     0.01           -Inf           0.01            0.00871            0.00979 TRUE

@@ -178,6 +178,7 @@ numbers are consistent with each other.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 5 reported values consistent, 3 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p                          0.01       -<span style="color: #BB0000;">Inf</span>              0.01             0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE      </span></span>
@@ -506,6 +507,7 @@ list.</p>
 <span></span>
 <span><span class="va">res_p</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE</span></span></code></pre></div>
@@ -532,6 +534,7 @@ the SMD multiverse.</p>
 <span></span>
 <span><span class="va">res_d</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 4 reported values consistent, 3 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: d                          0.53          0.525          0.535              0.527              0.541 TRUE      </span></span>
@@ -558,6 +561,7 @@ throughout:</p>
 <span></span>
 <span><span class="va">res_narrow</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">79</span> TRUE</span></span></code></pre></div>

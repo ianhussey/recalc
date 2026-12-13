@@ -80,6 +80,7 @@ recalc_total_from_subgroups(
   m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   3 of 3 reported values consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E1: N = sum n_g                   80             80             80                 80                 80    TRUE      
@@ -115,6 +116,7 @@ recalc_total_from_subgroups(
   m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E1: N = sum n_g                   80             80             80                 80                 80    TRUE      
@@ -159,6 +161,7 @@ recalc_missing_subgroup(
   m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   2 of 2 reported values consistent; 1 row with no reported value
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E2: n_miss = N - sum n_g             NA             NA             NA              40                 40    TRUE      
@@ -210,6 +213,7 @@ recalc_missing_subgroup(
   m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   1 of 2 reported values consistent, 1 inconsistent; 1 row with no reported value
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E2: n_miss = N - sum n_g             NA             NA             NA              40                 40    TRUE      
@@ -252,6 +256,7 @@ recalc_missing_subgroup(
   m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E2: n_miss = N - sum n_g             NA             NA             NA              50                 50    TRUE      
@@ -280,6 +285,7 @@ recalc_missing_subgroup(
   m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   1 of 3 reported values consistent, 2 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E2: n_miss = N - sum n_g             NA             NA             NA              50                 50    TRUE      
@@ -341,6 +347,7 @@ recalc_sd_concentration(
   sd_digits = 2
 )
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E3: Bartlett K^2 lower-tail p…       NA             NA             NA             0.0780              0.102 NA
@@ -356,6 +363,7 @@ recalc_sd_concentration(
   sd_digits = 2
 )
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E3: Bartlett K^2 lower-tail p…       NA             NA             NA                  0          0.0000130 NA
@@ -375,6 +383,7 @@ recalc_sd_concentration(
   sd_digits = 2
 )
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E3: Bartlett K^2 lower-tail p…       NA             NA             NA              1.000              1.000 NA
@@ -402,6 +411,7 @@ rbind(
   )
 )
 #> # A tibble: 4 × 7
+#> # recalc:   3 of 3 reported values consistent; 1 row with no reported value
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E1: N = sum n_g                  160            160            160                160           160         TRUE      

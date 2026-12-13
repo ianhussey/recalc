@@ -136,6 +136,7 @@ recalc_missing_subgroup(
   n_digits = Inf, m_digits = 2, sd_digits = 2
 )
 #> # A tibble: 3 × 7
+#> # recalc:   3 of 3 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E2: n_miss = N - su…       NA             NA             NA             50    

@@ -119,6 +119,7 @@ recalc_mediation(a = 0.268, p_a = 0.038,
                  ab_digits = 3, p_digits = 3,
                  label = "HAM-D")
 #> # A tibble: 10 × 11
+#> # recalc:   1 of 10 reported values consistent, 9 inconsistent
 #>    check               reported reported_lower reported_upper recalculated_lower
 #>    <chr>                  <dbl>          <dbl>          <dbl>              <dbl>
 #>  1 M1: ab = a * b        -0.075        -0.0755        -0.0745            -0.0750

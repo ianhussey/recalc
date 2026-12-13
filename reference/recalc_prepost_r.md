@@ -89,6 +89,7 @@ Other pre-post designs:
 recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied pre-post r …       NA             NA             NA             -0.677
@@ -97,6 +98,7 @@ recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
 recalc_prepost_r(sd_pre = 14.58, sd_post = 7.79, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied pre-post r …       NA             NA             NA              0.457

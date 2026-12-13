@@ -147,6 +147,7 @@ recalc_regression_from_cor_mat(
   cor_mat_digits = 2
 )
 #> # A tibble: 16 × 8
+#> # recalc:   no reported value to check
 #>    check     predictor reported reported_lower reported_upper recalculated_lower
 #>    <chr>     <chr>        <dbl>          <dbl>          <dbl>              <dbl>
 #>  1 Std.Beta  stress          NA             NA             NA          1.16e-  1

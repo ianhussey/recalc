@@ -188,6 +188,8 @@ audit_regression(
   predictor_names = c("AI_reliance", "override_freq")
 )
 #> # A tibble: 13 × 8
+#> # recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no
+#> #   reported value
 #>    check               reported reported_lower reported_upper recalculated_lower
 #>    <chr>                  <dbl>          <dbl>          <dbl>              <dbl>
 #>  1 A6 bound: |t| <= |…    NA            NA             NA              2.19e+  1

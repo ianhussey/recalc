@@ -101,6 +101,7 @@ compatible with those inputs, and compares them against the reported
 <span></span>
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 5 reported values consistent, 3 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p              0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span></span></span>
@@ -155,6 +156,8 @@ converted with <code>SD = SE * sqrt(n)</code>.</p>
 <span></span>
 <span><span class="va">res_se</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 1 reported value consistent, 1 inconsistent; 3 rows with no</span></span></span>
+<span><span class="co"><span style="color: #949494;">#&gt; #   reported value</span></span></span>
 <span><span class="co">#&gt;   check              reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p            0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span></span></span>
@@ -180,6 +183,7 @@ reported value against the interval.</p>
 <span></span>
 <span><span class="fu"><a href="../reference/recalc_chisq.html">recalc_chisq</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="va">counts</span>, p <span class="op">=</span> <span class="fl">0.002</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check          reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chi-squared: p    0.002         0.001<span style="text-decoration: underline;">5</span>         0.002<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">57</span></span></span>

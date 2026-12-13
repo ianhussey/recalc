@@ -115,6 +115,7 @@ recalc_mediation_p(a = 0.268, p_a = 0.038,
                    b_digits = 3, p_b_digits = 3, p_digits = 3,
                    label = "HAM-D")
 #> # A tibble: 9 × 11
+#> # recalc:   0 of 9 reported values consistent, 9 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 M2: Sobel p (sobel)     0.046         0.0455         0.0465             0.0933

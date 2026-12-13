@@ -77,6 +77,7 @@ Other regression:
 recalc_adj_r2(r2 = 0.41, n = 1923, k = 2, adj_r2 = 0.41,
               r2_digits = 2, adj_r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B3: R^2_adj = 1 - (…     0.41          0.405          0.415              0.404

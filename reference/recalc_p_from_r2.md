@@ -83,6 +83,7 @@ Other regression:
 recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2, r2_digits = 2,
                  p = 0.001, p_op = "lt")
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 F: p from R^2 (B1 -…    0.001           -Inf          0.001          2.95e-224

@@ -134,6 +134,7 @@ fit <- recalc_regression_from_cor_mat(
 
 fit
 #> # A tibble: 16 × 8
+#> # recalc:   no reported value to check
 #>    check             predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>    <chr>             <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #>  1 Std.Beta          stress            NA             NA             NA          1.16e-  1          1.56e-  1 NA        
@@ -172,7 +173,9 @@ fit |>
   filter(check == "Std.Beta") |>
   select(predictor, std_beta_lower = recalculated_lower,
          std_beta_upper = recalculated_upper)
+#> Warning: Unknown or uninitialised column: `consistent`.
 #> # A tibble: 4 × 3
+#> # recalc:   no reported value to check
 #>   predictor   std_beta_lower std_beta_upper
 #>   <chr>                <dbl>          <dbl>
 #> 1 stress              0.116          0.156 
@@ -205,6 +208,7 @@ fit_checked <- recalc_regression_from_cor_mat(
 fit_checked |>
   filter(check == "Std.Beta")
 #> # A tibble: 4 × 8
+#> # recalc:   4 of 4 reported values consistent
 #>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 Std.Beta stress          0.14          0.135          0.145             0.116              0.156  TRUE      
@@ -232,6 +236,7 @@ recalc_regression_from_cor_mat(
 ) |>
   filter(check == "Std.Beta")
 #> # A tibble: 4 × 8
+#> # recalc:   3 of 4 reported values consistent, 1 inconsistent
 #>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 Std.Beta stress          0.99          0.985          0.995             0.116              0.156  FALSE     
@@ -275,6 +280,7 @@ fit_b |>
   select(check, predictor, reported, recalculated_lower,
          recalculated_upper, consistent)
 #> # A tibble: 12 × 6
+#> # recalc:   4 of 4 reported values consistent; 8 rows with no reported value
 #>    check      predictor   reported recalculated_lower recalculated_upper consistent
 #>    <chr>      <chr>          <dbl>              <dbl>              <dbl> <lgl>     
 #>  1 b          stress          0.18             0.144              0.199  TRUE      

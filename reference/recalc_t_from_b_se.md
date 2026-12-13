@@ -75,6 +75,7 @@ Other regression:
 recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
                    b_digits = 2, se_digits = 2, t_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A1: t = b / SE    -9.56          -9.57          -9.56              -9.63

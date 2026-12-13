@@ -159,6 +159,7 @@ res <- recalc_independent_t_p(
 )
 res
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p    0.012         0.0115         0.0125            0.00463

@@ -50,7 +50,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
-<ul><li>
+<ul><li>Results print a one-line verdict in their header (“3 of 4 reported values consistent, 1 inconsistent”), and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists only the inconsistent rows with the reported value next to the recalculated range. Results are still tibbles (class <code>recalc_tbl</code>), so dplyr verbs work as before.</li>
+<li>
 <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> gain <code>fisher_seed</code>, which makes simulated Fisher p-values (<code>fisher_simulate = TRUE</code>) reproducible without changing the caller’s random-number stream.</li>
 </ul></div>
 </div>

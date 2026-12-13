@@ -36,6 +36,7 @@ res <- recalc_independent_t(
 
 res
 #> # A tibble: 5 × 7
+#> # recalc:   2 of 5 reported values consistent, 3 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p              0.0024        0.00235        0.00245            0.00463
@@ -104,6 +105,8 @@ res_se <- recalc_independent_t(
 
 res_se
 #> # A tibble: 4 × 7
+#> # recalc:   0 of 1 reported value consistent, 1 inconsistent; 3 rows with no
+#> #   reported value
 #>   check              reported reported_lower reported_upper recalculated_lower
 #>   <chr>                 <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p            0.0024        0.00235        0.00245            0.00463
@@ -130,6 +133,7 @@ counts <- matrix(c(30, 20,
 
 recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.002         0.0015         0.0025            0.00157

@@ -62,6 +62,7 @@ recalc_partial_eta2_from_f(f = 117.055, df_effect = 1, df_error = 76,
                            partial_eta2 = 0.606,
                            f_digits = 3, partial_eta2_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 partial eta^2 = (F …    0.606          0.606          0.606              0.606

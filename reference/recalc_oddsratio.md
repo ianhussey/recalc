@@ -195,6 +195,7 @@ counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
 #> # A tibble: 5 × 7
+#> # recalc:   1 of 1 reported value consistent; 4 rows with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 odds ratio: OR            3.5           3.45           3.55            0.286  

@@ -27,6 +27,12 @@
 
 ### New
 
+- Results print a one-line verdict in their header (“3 of 4 reported
+  values consistent, 1 inconsistent”), and
+  [`summary()`](https://rdrr.io/r/base/summary.html) lists only the
+  inconsistent rows with the reported value next to the recalculated
+  range. Results are still tibbles (class `recalc_tbl`), so dplyr verbs
+  work as before.
 - [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
   and
   [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)

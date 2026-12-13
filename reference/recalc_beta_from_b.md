@@ -78,6 +78,7 @@ recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87,
                    b_digits = 2, sd_x_digits = 2, sd_y_digits = 2,
                    beta_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A4: beta = b * SD_X…    -0.87         -0.875         -0.865             -0.874

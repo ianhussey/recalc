@@ -307,6 +307,7 @@ counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.002         0.0015         0.0025            0.00157
@@ -316,6 +317,7 @@ recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
 recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
              prop_digits = 2, p = 0.003, p_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.003         0.0025         0.0035            0.00157

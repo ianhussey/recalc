@@ -81,6 +81,7 @@ Other regression:
 ``` r
 recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 D: SE = (CI_U - CI_…       NA             NA             NA              0.558

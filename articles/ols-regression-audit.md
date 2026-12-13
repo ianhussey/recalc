@@ -60,6 +60,7 @@ with A2 to recover $`p`$.
 recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
                    b_digits = 2, se_digits = 2, t_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 A1: t = b / SE    -9.56          -9.57          -9.56              -9.63              -9.44 TRUE
@@ -78,6 +79,7 @@ Use `p_op = "lt"` for reports of the form `p < .001`. Composes with A1
 
 recalc_p_from_t_df(t = -9.56, df = 30, p = 0.001, p_op = "lt", t_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 A2: p = 2(1 - F_t(|t|, df))    0.001           -Inf          0.001           1.28e-10           1.31e-10 TRUE
@@ -100,6 +102,7 @@ in section D), which then feeds into A1 and A2.
 recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30, ci = c(-6.49, -4.20),
                     b_digits = 2, se_digits = 2, ci_digits = 2)
 #> # A tibble: 2 × 7
+#> # recalc:   2 of 2 reported values consistent
 #>   check                        reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                           <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 A3: CI lower = b - t_crit SE    -6.49          -6.50          -6.48              -6.50              -6.47 TRUE      
@@ -123,6 +126,7 @@ recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87,
                    b_digits = 2, sd_x_digits = 2, sd_y_digits = 2,
                    beta_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                      reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                         <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 A4: beta = b * SD_X / SD_Y    -0.87         -0.875         -0.865             -0.874             -0.862 TRUE
@@ -148,6 +152,7 @@ impossible.
 recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3, t = 4.20,
                          beta_digits = 2, r2_digits = 2, t_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 A6 bound: |t| <= |beta| sqrt(…      4.2           4.20           4.20               4.60               4.79 TRUE
@@ -168,6 +173,7 @@ $`\Delta R^2`$.
 recalc_semipartial_r2_from_t(t = 3.50, r2 = 0.40, df = 200, sr2 = 0.037,
                              t_digits = 2, r2_digits = 2, sr2_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 A8: sr_i^2 = t_i^2 (1 - R^2) …    0.037         0.0365         0.0375             0.0363             0.0372 TRUE
@@ -193,12 +199,14 @@ gives $`p_\text{model}`$.
 recalc_f_from_r2(r2 = 0.41, n = 1923, k = 2, f = 665.4,
                  r2_digits = 2, f_digits = 1)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 B1: F = (R^2/k) / ((1-R^2)/(N…     665.           665.           665.               653.               681. TRUE
 recalc_r2_from_f(f = 665.4, n = 1923, k = 2, r2 = 0.41,
                  f_digits = 1, r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 B1: R^2 = Fk / (Fk + N-k-1)     0.41          0.405          0.415              0.409              0.409 TRUE
@@ -220,6 +228,7 @@ reflects rounding on $`R^2`$, $`N`$, and $`k`$.
 recalc_p_from_f(f = 665.4, df1 = 2, df2 = 1920, p = 0.001, p_op = "lt",
                 f_digits = 1)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 B2: p_model = 1 - F_F(F; df1,…    0.001           -Inf          0.001          2.79e-220          2.96e-220 TRUE
@@ -243,6 +252,7 @@ in section E.
 recalc_adj_r2(r2 = 0.41, n = 1923, k = 2, adj_r2 = 0.41,
               r2_digits = 2, adj_r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 B3: R^2_adj = 1 - (1-R^2)(N-1…     0.41          0.405          0.415              0.404              0.414 TRUE
@@ -260,6 +270,7 @@ recalc_r2_from_betas_corrs(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
                            r2 = 0.41, betas_digits = 2, r_y_digits = 2,
                            r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check                         reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                            <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 B4: R^2 = sum_i beta_i * r_Yi     0.41          0.405          0.415              0.483              0.503 FALSE
@@ -280,6 +291,7 @@ predictor added that step (when the step adds one predictor).
 recalc_r2_from_blocks(delta_r2 = c(0.18, 0.23), r2 = 0.41,
                       delta_r2_digits = 2, r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 B5: R^2 = sum_j Delta R^2_j     0.41          0.405          0.415                0.4               0.42 TRUE
@@ -304,6 +316,7 @@ recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
                             beta1_digits = 2, beta2_digits = 2,
                             r_y1_digits = 2, r_y2_digits = 2)
 #> # A tibble: 2 × 7
+#> # recalc:   0 of 1 reported value consistent, 1 inconsistent; 1 row with no reported value
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 C1: r_12 = (r_Y1 - beta_1)/be…       NA         NA             NA                 -0.323             -0.274 NA        
@@ -327,6 +340,7 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            r_y1_digits = 2, r_y2_digits = 2,
                            r_12_digits = 2, betas_digits = 2)
 #> # A tibble: 2 × 7
+#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 C2: beta_1 = (r_Y1 - r_12 r_Y…    -0.39         -0.395         -0.385             -0.331             -0.309 FALSE     
@@ -349,6 +363,7 @@ fails.
 recalc_r2_floor_from_correlations(r_y = c(-0.53, 0.61), r2 = 0.41,
                                   r_y_digits = 2, r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                      <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 C4: R^2 >= max_i r_Yi^2     0.41          0.405          0.415              0.366              0.378 TRUE
@@ -370,6 +385,7 @@ recalc_delta_f(r2_full = 0.41, r2_reduced = 0.18, delta_k = 1,
                r2_full_digits = 2, r2_reduced_digits = 2,
                delta_f_digits = 1)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 C5: Delta F = ((R^2_2 - R^2_1…     750.           750.           750.               710.               788. TRUE
@@ -387,6 +403,7 @@ recalc_f_from_betas_corrs(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
                           f = 665.4, n = 1923, k = 2,
                           betas_digits = 2, r_y_digits = 2, f_digits = 1)
 #> # A tibble: 1 × 7
+#> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 C6: sum beta_i r_Yi = Fk/(Fk …       NA          0.409          0.409              0.483              0.503 FALSE
@@ -444,6 +461,7 @@ and then audit the rest. Common chains:
 
 recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 D: SE = (CI_U - CI_L) / (2 t_…       NA             NA             NA              0.558              0.563 NA
@@ -457,6 +475,7 @@ recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
 recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2,
                  p = 0.001, p_op = "lt", r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                    reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                       <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 F: p from R^2 (B1 -> B2)    0.001           -Inf          0.001          2.95e-224          3.44e-217 TRUE
@@ -502,6 +521,7 @@ diagnose_beta_label(
   sd_x_digits = 1, sd_y_digits = 1
 )
 #> # A tibble: 2 × 7
+#> # recalc:   0 of 2 reported values consistent, 2 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E1 (Interp A): column is true…     0.41          0.405          0.415              0.483              0.503 FALSE     
@@ -530,6 +550,7 @@ diagnose_r2_label(
   r2_digits = 2, betas_digits = 2, r_y_digits = 2
 )
 #> # A tibble: 2 × 7
+#> # recalc:   0 of 2 reported values consistent, 2 inconsistent
 #>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E2 (Interp A): reported is ra…     0.41          0.405          0.415              0.483              0.503 FALSE     
@@ -550,6 +571,7 @@ error in directional-hypothesis reporting.
 
 diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
 #> # A tibble: 2 × 7
+#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
 #>   check                       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>                          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E3 (Interp A): one-tailed p    0.033         0.0325         0.0335             0.0325             0.0333 TRUE      
@@ -627,6 +649,7 @@ baldeo <- audit_regression(
 
 baldeo
 #> # A tibble: 13 × 8
+#> # recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no reported value
 #>    check               reported reported_lower reported_upper recalculated_lower recalculated_upper consistent predictor
 #>    <chr>                  <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>    
 #>  1 A6 bound: |t| <= |…    NA            NA             NA              2.19e+  1          2.26e+  1 NA         AI_relia…

@@ -40,7 +40,8 @@ Other helpers:
 [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md),
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md),
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
-[`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
+[`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
+[`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
 
 ## Examples
 

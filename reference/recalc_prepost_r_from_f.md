@@ -87,6 +87,7 @@ recalc_prepost_r_from_f(
   n2 = 26,
   f_digits = 3, m_digits = 2, sd_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied common pre-…       NA             NA             NA              0.884

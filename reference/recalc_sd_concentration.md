@@ -107,6 +107,7 @@ recalc_sd_concentration(n  = c(40, 40, 40, 40),
                         sd = c(2.40, 2.40, 2.40, 2.40),
                         n_digits = Inf, sd_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E3: Bartlett K^2 lo…       NA             NA             NA                  0

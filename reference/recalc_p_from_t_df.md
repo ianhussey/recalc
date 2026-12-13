@@ -86,6 +86,7 @@ Other regression:
 recalc_p_from_t_df(t = -9.56, df = 30, t_digits = 2,
                    p = 0.001, p_op = "lt")
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A2: p = 2(1 - F_t(|…    0.001           -Inf          0.001           1.28e-10
@@ -93,6 +94,7 @@ recalc_p_from_t_df(t = -9.56, df = 30, t_digits = 2,
 recalc_p_from_t_df(t = 2.10, df = 48, t_digits = 2,
                    p = 0.041, p_digits = 3)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A2: p = 2(1 - F_t(|…    0.041         0.0405         0.0415             0.0406

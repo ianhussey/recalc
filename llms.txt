@@ -356,6 +356,10 @@ summarise the verdict.
 - [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
   : Detailed multiverse behind a recalculation
 
+- [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
+  [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
+  : Print and summarise recalc results
+
 # Articles
 
 ### Worked examples

@@ -187,6 +187,7 @@ res <- recalc_independent_t_d(
 )
 res
 #> # A tibble: 3 × 7
+#> # recalc:   1 of 1 reported value consistent; 2 rows with no reported value
 #>   check              reported reported_lower reported_upper recalculated_lower
 #>   <chr>                 <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: d              0.54          0.535          0.545             0.495 

@@ -209,6 +209,7 @@ table, we can refit it from Table 1 alone.</p>
 <span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 16 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   no reported value to check</span></span></span>
 <span><span class="co">#&gt;    check             predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Std.Beta          stress            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>          1.16<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span>          1.56<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span> <span style="color: #BB0000;">NA</span>        </span></span>
@@ -244,7 +245,9 @@ separately-reported value; comparison is the reader’s responsibility
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="st">"Std.Beta"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">predictor</span>, std_beta_lower <span class="op">=</span> <span class="va">recalculated_lower</span>,</span>
 <span>         std_beta_upper <span class="op">=</span> <span class="va">recalculated_upper</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Unknown or uninitialised column: `consistent`.</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   no reported value to check</span></span></span>
 <span><span class="co">#&gt;   predictor   std_beta_lower std_beta_upper</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> stress              0.116          0.156 </span></span>
@@ -278,6 +281,7 @@ and the function fills in <code>reported</code>,
 <span><span class="va">fit_checked</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="st">"Std.Beta"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 4 reported values consistent</span></span></span>
 <span><span class="co">#&gt;   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Std.Beta stress          0.14          0.135          0.145             0.116              0.156  TRUE      </span></span>
@@ -302,6 +306,7 @@ value:</p>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="st">"Std.Beta"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 8</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 4 reported values consistent, 1 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Std.Beta stress          0.99          0.985          0.995             0.116              0.156  FALSE     </span></span>
@@ -349,6 +354,7 @@ also available, pass them via <code>b</code> to populate the
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">check</span>, <span class="va">predictor</span>, <span class="va">reported</span>, <span class="va">recalculated_lower</span>,</span>
 <span>         <span class="va">recalculated_upper</span>, <span class="va">consistent</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 6</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 4 reported values consistent; 8 rows with no reported value</span></span></span>
 <span><span class="co">#&gt;    check      predictor   reported recalculated_lower recalculated_upper consistent</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> b          stress          0.18             0.144              0.199  TRUE      </span></span>

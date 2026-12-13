@@ -75,6 +75,7 @@ Other regression:
 recalc_r2_from_f(f = 665.4, n = 1923, k = 2, r2 = 0.41,
                  f_digits = 1, r2_digits = 2)
 #> # A tibble: 1 × 7
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B1: R^2 = Fk / (Fk …     0.41          0.405          0.415              0.409
