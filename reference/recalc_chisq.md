@@ -98,7 +98,7 @@ recalc_chisq(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
-  rounding = "either",
+  rounding = "up_or_down",
   quiet = FALSE
 )
 ```
@@ -234,8 +234,7 @@ recalc_chisq(
 
 - rounding:
 
-  One of `"either"` (default), `"half_up"`, `"bankers"`, `"truncate"`.
-  See
+  How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
   Only relevant on the proportion route.
 

@@ -14,7 +14,7 @@ recalc_r2_from_blocks(
   r2 = NULL,
   delta_r2_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

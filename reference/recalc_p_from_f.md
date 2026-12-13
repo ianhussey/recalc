@@ -20,7 +20,7 @@ recalc_p_from_f(
   df1_digits = Inf,
   df2_digits = Inf,
   p_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

@@ -19,7 +19,7 @@ recalc_prepost_r(
   sd_post_digits = NULL,
   sd_change_digits = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 
@@ -44,7 +44,7 @@ recalc_prepost_r(
 
 - rounding:
 
-  One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`. See
+  How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
 
 ## Value

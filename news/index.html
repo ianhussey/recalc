@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,15 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.2" id="recalc-082">recalc 0.8.2<a class="anchor" aria-label="anchor" href="#recalc-082"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-8-2">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-8-2"></a></h3>
+<ul><li>The <code>rounding</code> argument now takes the mode names of ‘roundwork’, as in <code><a href="https://lhdjung.github.io/roundwork/reference/unround.html" class="external-link">roundwork::unround()</a></code>: <code>"up_or_down"</code> (default; was <code>"either"</code>), <code>"up"</code> (was <code>"half_up"</code>), <code>"even"</code> (was <code>"bankers"</code>) and <code>"trunc"</code> (was <code>"truncate"</code>). The old names give an error that names the replacement.</li>
+<li>New modes come with it: <code>"down"</code>, <code>"anti_trunc"</code>, <code>"ceiling"</code>, <code>"floor"</code> and <code>"ceiling_or_floor"</code>. See <code><a href="../reference/recalc_rounding.html">?recalc_rounding</a></code>.</li>
+<li>The Shiny apps use the new names.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.1" id="recalc-081">recalc 0.8.1<a class="anchor" aria-label="anchor" href="#recalc-081"></a></h2>
 <div class="section level3">

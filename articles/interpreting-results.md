@@ -58,7 +58,7 @@ of misconduct by itself. Common innocent causes are:
   ([`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md)),
   one-tailed *p*
   ([`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)).
-- **Truncation instead of rounding**: try `rounding = "truncate"`.
+- **Truncation instead of rounding**: try `rounding = "trunc"`.
 
 The useful next step is usually to ask which single change would make
 the row consistent, and whether the paper gives any reason to think it
@@ -76,7 +76,7 @@ into a pass.
 
 Each option that widens the multiverse (`direction = "both"`,
 `include_se_sd_confusion = TRUE`, several `alternative` values,
-`rounding = "either"`) makes a pass easier, and so makes a pass mean
+`rounding = "up_or_down"`) makes a pass easier, and so makes a pass mean
 less. Here a reported *p* = .0024 cannot come from a two-sided test of
 these summary statistics, but allowing one-sided tests in either
 direction stretches the recalculated range from .002 to nearly 1, and

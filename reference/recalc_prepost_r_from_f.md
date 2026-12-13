@@ -31,7 +31,7 @@ recalc_prepost_r_from_f(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

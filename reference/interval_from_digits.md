@@ -9,7 +9,13 @@ near 0 or 1).
 ## Usage
 
 ``` r
-interval_from_digits(value, digits, lo = -Inf, hi = Inf, rounding = "either")
+interval_from_digits(
+  value,
+  digits,
+  lo = -Inf,
+  hi = Inf,
+  rounding = "up_or_down"
+)
 ```
 
 ## Arguments
@@ -28,7 +34,7 @@ interval_from_digits(value, digits, lo = -Inf, hi = Inf, rounding = "either")
 
 - rounding:
 
-  One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`. See
+  How the value was rounded; see
   [recalc_rounding](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
 
 ## Value

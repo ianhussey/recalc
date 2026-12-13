@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -140,7 +140,7 @@ reported as R² (<code><a href="../reference/diagnose_r2_label.html">diagnose_r2
 (<code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code>).</li>
 <li>
 <strong>Truncation instead of rounding</strong>: try
-<code>rounding = "truncate"</code>.</li>
+<code>rounding = "trunc"</code>.</li>
 </ul>
 <p>The useful next step is usually to ask which single change would make
 the row consistent, and whether the paper gives any reason to think it
@@ -161,11 +161,11 @@ much into a pass.</p>
 <p>Each option that widens the multiverse
 (<code>direction = "both"</code>,
 <code>include_se_sd_confusion = TRUE</code>, several
-<code>alternative</code> values, <code>rounding = "either"</code>) makes
-a pass easier, and so makes a pass mean less. Here a reported <em>p</em>
-= .0024 cannot come from a two-sided test of these summary statistics,
-but allowing one-sided tests in either direction stretches the
-recalculated range from .002 to nearly 1, and the same <em>p</em>
+<code>alternative</code> values, <code>rounding = "up_or_down"</code>)
+makes a pass easier, and so makes a pass mean less. Here a reported
+<em>p</em> = .0024 cannot come from a two-sided test of these summary
+statistics, but allowing one-sided tests in either direction stretches
+the recalculated range from .002 to nearly 1, and the same <em>p</em>
 passes:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>m1 <span class="op">=</span> <span class="fl">10.3</span>, m2 <span class="op">=</span> <span class="fl">8.7</span>, sd1 <span class="op">=</span> <span class="fl">3.1</span>, sd2 <span class="op">=</span> <span class="fl">2.8</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>

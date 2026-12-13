@@ -7,7 +7,7 @@ operators, the threshold is taken at face value.
 ## Usage
 
 ``` r
-reported_interval(value, digits, op = "eq", rounding = "either")
+reported_interval(value, digits, op = "eq", rounding = "up_or_down")
 ```
 
 ## Arguments
@@ -26,7 +26,7 @@ reported_interval(value, digits, op = "eq", rounding = "either")
 
 - rounding:
 
-  One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`. See
+  How the value was rounded; see
   [recalc_rounding](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
 
 ## Value

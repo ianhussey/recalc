@@ -19,7 +19,7 @@ diagnose_r2_label(
   r_y_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

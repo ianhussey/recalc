@@ -25,7 +25,7 @@ recalc_mediation(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

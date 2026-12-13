@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,9 +132,10 @@ numbers are consistent with each other.</p>
 <span>  m_digits  <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  <span class="co"># rounding mode used by the report. One of:</span></span>
-<span>  <span class="co">#   "either"   (default; half-up or bankers — same closed preimage)</span></span>
-<span>  <span class="co">#   "half_up", "bankers", "truncate"</span></span>
-<span>  rounding  <span class="op">=</span> <span class="st">"either"</span>,</span>
+<span>  <span class="co">#   "up_or_down" (default; half up or half down, same closed interval)</span></span>
+<span>  <span class="co">#   "up", "down", "even", "trunc", "anti_trunc", "ceiling", "floor",</span></span>
+<span>  <span class="co">#   "ceiling_or_floor" (see ?recalc_rounding)</span></span>
+<span>  rounding  <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
 <span></span>
 <span>  <span class="co"># ---- reported p-value (optional) -------------------------------------</span></span>
 <span>  p          <span class="op">=</span> <span class="fl">0.01</span>,</span>
@@ -509,7 +510,7 @@ list.</p>
 <span>  m1 <span class="op">=</span> <span class="fl">10.30</span>, m2 <span class="op">=</span> <span class="fl">8.71</span>, sd1 <span class="op">=</span> <span class="fl">3.12</span>, sd2 <span class="op">=</span> <span class="fl">2.80</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>  m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  p <span class="op">=</span> <span class="fl">0.01</span>, p_digits <span class="op">=</span> <span class="fl">2</span>, p_op <span class="op">=</span> <span class="st">"lt"</span>,</span>
-<span>  rounding     <span class="op">=</span> <span class="st">"either"</span>,</span>
+<span>  rounding     <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
 <span>  p_methods    <span class="op">=</span> <span class="cn">NULL</span>,            <span class="co"># both Student's and Welch's</span></span>
 <span>  alternative  <span class="op">=</span> <span class="st">"two.sided"</span>      <span class="co"># what the paper says</span></span>
 <span><span class="op">)</span></span>
@@ -532,7 +533,7 @@ the SMD multiverse.</p>
 <span>  m1 <span class="op">=</span> <span class="fl">10.30</span>, m2 <span class="op">=</span> <span class="fl">8.71</span>, sd1 <span class="op">=</span> <span class="fl">3.12</span>, sd2 <span class="op">=</span> <span class="fl">2.80</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>  m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  d <span class="op">=</span> <span class="fl">0.53</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.20</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.90</span>, d_digits <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  rounding          <span class="op">=</span> <span class="st">"either"</span>,</span>
+<span>  rounding          <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
 <span>  d_formulas        <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  hedges_correction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_methods        <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -563,7 +564,7 @@ throughout:</p>
 <span>  m1 <span class="op">=</span> <span class="fl">10.30</span>, m2 <span class="op">=</span> <span class="fl">8.71</span>, sd1 <span class="op">=</span> <span class="fl">3.12</span>, sd2 <span class="op">=</span> <span class="fl">2.80</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>  m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  p <span class="op">=</span> <span class="fl">0.01</span>, p_digits <span class="op">=</span> <span class="fl">2</span>, p_op <span class="op">=</span> <span class="st">"lt"</span>,</span>
-<span>  rounding    <span class="op">=</span> <span class="st">"half_up"</span>,        <span class="co"># the actual reporting convention</span></span>
+<span>  rounding    <span class="op">=</span> <span class="st">"up"</span>,        <span class="co"># the actual reporting convention</span></span>
 <span>  p_methods   <span class="op">=</span> <span class="st">"welch_t"</span>,        <span class="co"># the actual test used</span></span>
 <span>  alternative <span class="op">=</span> <span class="st">"two.sided"</span>       <span class="co"># the actual alternative</span></span>
 <span><span class="op">)</span></span>
@@ -583,14 +584,15 @@ analyst could have made.</p>
 <div class="section level2">
 <h2 id="notes-on-rounding-modes">Notes on rounding modes<a class="anchor" aria-label="anchor" href="#notes-on-rounding-modes"></a>
 </h2>
-<p><code>rounding = "either"</code> (the default) covers the symmetric
-half-up / bankers preimage (<code>[value − ½ULP, value + ½ULP]</code>),
-which is what most journals use. If the report instead
-<strong>truncates</strong> (e.g. <code>M = 3.1</code> for an actual mean
-of 3.18), pass <code>rounding = "truncate"</code> explicitly —
-<code>"either"</code> does not cover truncated reports and will produce
-false-positive inconsistency flags on them. See the validation
-simulation for a quantitative breakdown.</p>
+<p><code>rounding = "up_or_down"</code> (the default) covers the
+symmetric half-up / half-down / half-to-even interval
+(<code>[value − ½ULP, value + ½ULP]</code>), which is what most journals
+use. If the report instead <strong>truncates</strong>
+(e.g. <code>M = 3.1</code> for an actual mean of 3.18), pass
+<code>rounding = "trunc"</code> explicitly — <code>"up_or_down"</code>
+does not cover truncated reports and will produce false-positive
+inconsistency flags on them. See the validation simulation for a
+quantitative breakdown.</p>
 </div>
 <div class="section level2">
 <h2 id="direction-of-effect-and-se-sd-confusion">Direction of effect and SE / SD confusion<a class="anchor" aria-label="anchor" href="#direction-of-effect-and-se-sd-confusion"></a>

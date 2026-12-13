@@ -17,7 +17,7 @@ recalc_se_from_ci(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

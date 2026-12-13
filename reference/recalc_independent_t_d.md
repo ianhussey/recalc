@@ -88,7 +88,7 @@ recalc_independent_t_d(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

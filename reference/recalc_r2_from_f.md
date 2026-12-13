@@ -14,7 +14,7 @@ recalc_r2_from_f(
   n_digits = Inf,
   k_digits = Inf,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

@@ -31,8 +31,8 @@ recalc_batch(data, check, ..., stop_on_error = FALSE)
 - ...:
 
   Arguments passed to every call, for values that are the same in every
-  row (e.g. `m_digits = 2` or `rounding = "half_up"`). A column of
-  `data` with the same name takes precedence.
+  row (e.g. `m_digits = 2` or `rounding = "up"`). A column of `data`
+  with the same name takes precedence.
 
 - stop_on_error:
 

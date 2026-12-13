@@ -3,11 +3,11 @@
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from roundwork::unround(), and
 recalculated bounds are rounded back to reporting precision with
-roundwork::reround()."><meta property="og:description" content="Every check that propagates input rounding takes a rounding argument.
+roundwork::reround(). The accepted values are roundwork's names:"><meta property="og:description" content="Every check that propagates input rounding takes a rounding argument.
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from roundwork::unround(), and
 recalculated bounds are rounded back to reporting precision with
-roundwork::reround()."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
+roundwork::reround(). The accepted values are roundwork's names:"><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ roundwork::reround()."><meta property="og:image" content="https://ianhussey.gith
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,24 +62,33 @@ roundwork::reround()."><meta property="og:image" content="https://ianhussey.gith
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from <code><a href="https://lhdjung.github.io/roundwork/reference/unround.html" class="external-link">roundwork::unround()</a></code>, and
 recalculated bounds are rounded back to reporting precision with
-<code><a href="https://lhdjung.github.io/roundwork/reference/reround.html" class="external-link">roundwork::reround()</a></code>.</p>
+<code><a href="https://lhdjung.github.io/roundwork/reference/reround.html" class="external-link">roundwork::reround()</a></code>. The accepted values are roundwork's names:</p>
     </div>
 
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<ul><li><p><code>"either"</code> (default): the value was rounded half up or half to even.
-Both give the closed interval <code>[value - ULP/2, value + ULP/2]</code>
-(roundwork's <code>"up_or_down"</code>).</p></li>
-<li><p><code>"half_up"</code>: round half up (roundwork's <code>"up"</code>). Same interval.</p></li>
-<li><p><code>"bankers"</code>: round half to even (roundwork's <code>"even"</code>). Same interval.</p></li>
-<li><p><code>"truncate"</code>: truncated toward zero (roundwork's <code>"trunc"</code>). The
-interval is asymmetric: <code>[value, value + ULP]</code> for <code>value &gt; 0</code>,
-<code>[value - ULP, value]</code> for <code>value &lt; 0</code>, and <code>[-ULP, ULP]</code> for 0.</p></li>
+<ul><li><p><code>"up_or_down"</code> (default): rounded to the nearest value, with ties going
+up or down. Covers round half up, half down and half to even, which all
+give the closed interval <code>[value - ULP/2, value + ULP/2]</code>.</p></li>
+<li><p><code>"up"</code>: round half up. Interval <code>[value - ULP/2, value + ULP/2)</code>.</p></li>
+<li><p><code>"down"</code>: round half down. Interval <code>(value - ULP/2, value + ULP/2]</code>.</p></li>
+<li><p><code>"even"</code>: round half to even ("bankers' rounding").</p></li>
+<li><p><code>"trunc"</code>: truncated toward zero. The interval is asymmetric:
+<code>[value, value + ULP)</code> for <code>value &gt; 0</code>, <code>(value - ULP, value]</code> for
+<code>value &lt; 0</code>, and <code>(-ULP, ULP)</code> for 0.</p></li>
+<li><p><code>"anti_trunc"</code>: rounded away from zero.</p></li>
+<li><p><code>"ceiling"</code>, <code>"floor"</code>: always rounded up or down.</p></li>
+<li><p><code>"ceiling_or_floor"</code>: either of the two.</p></li>
 </ul><p><code>ULP = 10^(-digits)</code> is the unit of least precision implied by the digit
-count. Values with <code>digits = Inf</code> (exact counts) have no interval.</p>
-    </div>
+count. Values with <code>digits = Inf</code> (exact counts) have no interval. recalc
+treats every interval as closed, so the open or closed ends only matter
+for exact ties.</p>
+<p>Before 0.8.2 the values were <code>"either"</code>, <code>"half_up"</code>, <code>"bankers"</code> and
+<code>"truncate"</code>; use <code>"up_or_down"</code>, <code>"up"</code>, <code>"even"</code> and <code>"trunc"</code>.</p>
+<p>[value - ULP/2, value + ULP/2)`.</p><ul><li><p><code>"down"</code>: round half down. Interval <code>(value - ULP/2, value + ULP/2]: R:value%20-%20ULP/2,%20value%20+%20ULP/2)%60.%0A*%20%60%22down%22%60:%20round%20half%20down.%20Interval%20%60(value%20-%20ULP/2,%20value%20+%20ULP/2 [value, value + ULP)</code> for <code>value &gt; 0</code>, `(value - ULP, value]: R:value,%20value%20+%20ULP)%60%20for%20%60value%20%3E%200%60,%20%60(value%20-%20ULP,%20value</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other helpers:

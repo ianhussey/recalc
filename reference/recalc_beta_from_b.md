@@ -16,7 +16,7 @@ recalc_beta_from_b(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   beta_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

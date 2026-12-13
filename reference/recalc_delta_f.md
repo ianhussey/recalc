@@ -22,7 +22,7 @@ recalc_delta_f(
   n_digits = Inf,
   k_full_digits = Inf,
   delta_f_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

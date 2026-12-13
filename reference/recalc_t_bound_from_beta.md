@@ -18,7 +18,7 @@ recalc_t_bound_from_beta(
   n_digits = Inf,
   k_digits = Inf,
   t_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

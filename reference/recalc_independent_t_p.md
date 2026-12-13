@@ -49,7 +49,7 @@ recalc_independent_t_p(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 
@@ -116,8 +116,7 @@ recalc_independent_t_p(
 
 - rounding:
 
-  One of `"either"` (default), `"half_up"`, `"bankers"`, `"truncate"`.
-  See
+  How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
 
 ## Value

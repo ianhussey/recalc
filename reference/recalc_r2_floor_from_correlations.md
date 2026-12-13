@@ -13,7 +13,7 @@ recalc_r2_floor_from_correlations(
   r2 = NULL,
   r_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

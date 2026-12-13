@@ -17,7 +17,7 @@ recalc_total_from_subgroups(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 ```
 

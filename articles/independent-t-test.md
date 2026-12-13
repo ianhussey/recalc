@@ -55,9 +55,10 @@ res <- recalc_independent_t(
   m_digits  = 2,
   sd_digits = 2,
   # rounding mode used by the report. One of:
-  #   "either"   (default; half-up or bankers — same closed preimage)
-  #   "half_up", "bankers", "truncate"
-  rounding  = "either",
+  #   "up_or_down" (default; half up or half down, same closed interval)
+  #   "up", "down", "even", "trunc", "anti_trunc", "ceiling", "floor",
+  #   "ceiling_or_floor" (see ?recalc_rounding)
+  rounding  = "up_or_down",
 
   # ---- reported p-value (optional) -------------------------------------
   p          = 0.01,
@@ -442,7 +443,7 @@ res_p <- recalc_independent_t_p(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
   p = 0.01, p_digits = 2, p_op = "lt",
-  rounding     = "either",
+  rounding     = "up_or_down",
   p_methods    = NULL,            # both Student's and Welch's
   alternative  = "two.sided"      # what the paper says
 )
@@ -466,7 +467,7 @@ res_d <- recalc_independent_t_d(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2,
-  rounding          = "either",
+  rounding          = "up_or_down",
   d_formulas        = NULL,
   hedges_correction = NULL,
   ci_methods        = NULL,
@@ -499,7 +500,7 @@ res_narrow <- recalc_independent_t_p(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
   p = 0.01, p_digits = 2, p_op = "lt",
-  rounding    = "half_up",        # the actual reporting convention
+  rounding    = "up",        # the actual reporting convention
   p_methods   = "welch_t",        # the actual test used
   alternative = "two.sided"       # the actual alternative
 )
@@ -520,12 +521,12 @@ could have made.
 
 ## Notes on rounding modes
 
-`rounding = "either"` (the default) covers the symmetric half-up /
-bankers preimage (`[value − ½ULP, value + ½ULP]`), which is what most
-journals use. If the report instead **truncates** (e.g. `M = 3.1` for an
-actual mean of 3.18), pass `rounding = "truncate"` explicitly —
-`"either"` does not cover truncated reports and will produce
-false-positive inconsistency flags on them. See the validation
+`rounding = "up_or_down"` (the default) covers the symmetric half-up /
+half-down / half-to-even interval (`[value − ½ULP, value + ½ULP]`),
+which is what most journals use. If the report instead **truncates**
+(e.g. `M = 3.1` for an actual mean of 3.18), pass `rounding = "trunc"`
+explicitly — `"up_or_down"` does not cover truncated reports and will
+produce false-positive inconsistency flags on them. See the validation
 simulation for a quantitative breakdown.
 
 ## Direction of effect and SE / SD confusion
