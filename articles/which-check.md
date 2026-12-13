@@ -1,0 +1,59 @@
+# Which check do I need?
+
+Start from what the paper reports. Each row below names the check that
+uses those numbers and the smallest set of inputs it needs. Every check
+also needs the number of decimals each value was reported to
+(`*_digits`); counts such as N are treated as exact.
+
+| The paper reports | Check | Minimum inputs |
+|----|----|----|
+| Two group means, SDs and Ns, with a *p* and/or Cohen’s *d* | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) (or `_p()`, `_d()`) | `m1`, `m2`, `sd1`, `sd2`, `n1`, `n2`, plus `p` or `d` |
+| A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
+| A 2x2 table with an odds ratio and CI | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | `counts` (or proportions) and `odds_ratio` |
+| A *t* statistic and df with a *p* | [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) | `t`, `df`, `p` |
+| A coefficient and its SE (and *t*, CI) | [`recalc_t_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_t_from_b_se.md), [`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md) | `b`, `se`, and `t` or `ci` |
+| An unstandardised *b* and the SDs of X and Y, with a beta | [`recalc_beta_from_b()`](https://ianhussey.github.io/recalc/reference/recalc_beta_from_b.md) | `b`, `sd_x`, `sd_y`, `beta` |
+| A model R², N and number of predictors, with *F* or *p* | [`recalc_f_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.md), [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md) | `r2`, `n`, `k`, plus `f` or `p` |
+| A whole regression table (any subset of b, SE, t, p, CI, beta, R², F, correlations) | [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md), then [`summarise_audit()`](https://ianhussey.github.io/recalc/reference/summarise_audit.md) | whatever the table reports |
+| A correlation matrix and N, with regression coefficients | [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md) | `formula`, `cor_mat`, `n`, plus `betas` (and `sd`, `b`) |
+| A correlation matrix and SDs of scale items, with Cronbach’s alpha | [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md) | `cor_mat`, `sd`, `alpha` |
+| Overall N, M, SD and the same by subgroup | [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md) | `n`, `m` (and `sd`), `overall_n`, `overall_m` (and `overall_sd`) |
+| Overall statistics and all but one subgroup | [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md) | `n`, `m`, `overall_n`, `overall_m` |
+| Pre, post and change-score SDs | [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md) | `sd_pre`, `sd_post`, `sd_change` |
+| Pre and post M, SD, N per group, with a group × time *F* | [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md) | `f`, the pre/post M and SD per group, `n1`, `n2` |
+| Mediation paths *a*, *b* and the indirect effect (experimental) | [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md) | `a`, `b`, `ab` and/or their *p*-values |
+
+## Checking many results at once
+
+Every check takes one reported result. To check a table of results, put
+one result per row in a data frame, with columns named after the check’s
+arguments, and use
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md):
+
+``` r
+
+library(recalc)
+
+studies <- data.frame(
+  study = c("Study 1", "Study 2", "Study 3"),
+  m1 = c(10.3, 5.2, 3.1), m2 = c(8.7, 4.9, 2.6),
+  sd1 = c(3.1, 1.1, 0.9), sd2 = c(2.8, 1.3, 0.8),
+  n1 = c(50, 30, 24), n2 = c(48, 30, 25),
+  p = c(0.012, 0.034, 0.04)
+)
+
+res <- recalc_batch(studies, recalc_independent_t_p,
+                    m_digits = 1, sd_digits = 1, p_digits = 3)
+summary(res)
+#> recalc: 2 of 3 reported values consistent, 1 inconsistent
+#> 
+#> Inconsistent:
+#>   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]
+```
+
+[`summary()`](https://rdrr.io/r/base/summary.html) lists only the
+reported values that the recalculation could not reproduce: here Study
+2’s *p* = .034, which its means, SDs and Ns cannot produce under any
+rounding or choice of t-test. The [interpretation
+guide](https://ianhussey.github.io/recalc/articles/interpreting-results.md)
+explains what that does and does not mean.

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,10 +19,19 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
+    <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
+    <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
+    <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
     <li><a class="dropdown-item" href="../articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="../articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
+    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
+    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation (experimental)</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -40,16 +49,17 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="recalc-development-version">recalc (development version)<a class="anchor" aria-label="anchor" href="#recalc-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.8.0" id="recalc-080">recalc 0.8.0<a class="anchor" aria-label="anchor" href="#recalc-080"></a></h2>
+<p>This release prepares recalc for its first CRAN submission: the deprecated 0.6 names are gone, inputs are validated consistently, results print a verdict, and <code><a href="../reference/recalc_batch.html">recalc_batch()</a></code> checks many results at once.</p>
 <div class="section level3">
-<h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
+<h3 id="breaking-changes-0-8-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-8-0"></a></h3>
 <ul><li>The 0.6 argument and function names that 0.7.0 deprecated are removed. recalc has not been released on CRAN, so the first CRAN release ships only the current names. The 0.7.0 entry below lists every old name with its replacement; an old argument name is now an “unused argument” error.</li>
 <li>
 <code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code> and <code><a href="../reference/recalc_change_sd_from_r.html">recalc_change_sd_from_r()</a></code> take the reported value before the digits, as every other check does: <code>recalc_prepost_r(sd_pre, sd_post, sd_change, r, ...digits)</code> and <code>recalc_change_sd_from_r(sd_pre, sd_post, r, sd_change, ...digits)</code>. Calls that pass arguments by name are unaffected.</li>
 <li>Every check validates its inputs the same way. A vector where one value is expected is now an error that names the argument (before, some checks failed with <code>'length = 2' in coercion to 'logical(1)'</code> and others silently used the whole vector); p-values and R² must lie in [0, 1], correlations in [-1, 1], SDs and SEs must be 0 or more, n and df greater than 0, digits whole numbers of 0 or more, and counts whole numbers. Vectors that describe several items (subgroups, predictors) must have matching lengths.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-development-version">New<a class="anchor" aria-label="anchor" href="#new-development-version"></a></h3>
+<h3 id="new-0-8-0">New<a class="anchor" aria-label="anchor" href="#new-0-8-0"></a></h3>
 <ul><li>
 <code><a href="../reference/recalc_batch.html">recalc_batch()</a></code> runs any check on every row of a data frame (one row per reported result, columns named after the check’s arguments) and stacks the results, keeping study or paper id columns. <code>NA</code> means “not reported”, list-columns pass vectors such as subgroup Ns, and a row that fails records its error instead of stopping the batch.</li>
 <li>Results print a one-line verdict in their header (“3 of 4 reported values consistent, 1 inconsistent”), and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists only the inconsistent rows with the reported value next to the recalculated range. Results are still tibbles (class <code>recalc_tbl</code>), so dplyr verbs work as before.</li>
@@ -57,8 +67,12 @@
 <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> gain <code>fisher_seed</code>, which makes simulated Fisher p-values (<code>fisher_simulate = TRUE</code>) reproducible without changing the caller’s random-number stream.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="tests-development-version">Tests<a class="anchor" aria-label="anchor" href="#tests-development-version"></a></h3>
+<h3 id="tests-0-8-0">Tests<a class="anchor" aria-label="anchor" href="#tests-0-8-0"></a></h3>
 <ul><li>Test coverage rises from 85% to 94%: a full regression table checked against <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> through <code><a href="../reference/audit_regression.html">audit_regression()</a></code> and <code><a href="../reference/summarise_audit.html">summarise_audit()</a></code>, <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code> with SDs and reported b, the subgroup SD and Bhatia-Davis paths, zero-cell and simulated-Fisher contingency tables, every t-test direction and alternative, and the multiverse plots.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-8-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-8-0"></a></h3>
+<ul><li>New articles: “Which check do I need?” (from what a paper reports to the function to call), “Interpreting recalc results”, and worked examples for contingency tables, pre-post designs and reliability, and mediation.</li>
 </ul></div>
 </div>
     <div class="section level2">

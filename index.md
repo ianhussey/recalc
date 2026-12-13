@@ -57,10 +57,12 @@ remotes::install_github("ianhussey/recalc")
 
 See
 [`vignette("recalc")`](https://ianhussey.github.io/recalc/articles/recalc.md)
-for a worked introduction. The documentation website,
-<https://ianhussey.github.io/recalc/>, has the full function reference
-and worked examples for the t-test, regression, correlation-matrix and
-subgroup checks.
+for a worked introduction, and [Which check do I
+need?](https://ianhussey.github.io/recalc/articles/which-check.html) to
+find the check that fits what a paper reports. The documentation
+website, <https://ianhussey.github.io/recalc/>, has the full function
+reference and worked examples for the t-test, regression,
+correlation-matrix and subgroup checks.
 
 ### Independent-samples *t*-test
 

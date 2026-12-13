@@ -1,6 +1,12 @@
 # Changelog
 
-## recalc (development version)
+## recalc 0.8.0
+
+This release prepares recalc for its first CRAN submission: the
+deprecated 0.6 names are gone, inputs are validated consistently,
+results print a verdict, and
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
+checks many results at once.
 
 ### Breaking changes
 
@@ -57,6 +63,13 @@
   with SDs and reported b, the subgroup SD and Bhatia-Davis paths,
   zero-cell and simulated-Fisher contingency tables, every t-test
   direction and alternative, and the multiverse plots.
+
+### Documentation
+
+- New articles: “Which check do I need?” (from what a paper reports to
+  the function to call), “Interpreting recalc results”, and worked
+  examples for contingency tables, pre-post designs and reliability, and
+  mediation.
 
 ## recalc 0.7.2
 
