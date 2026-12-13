@@ -131,8 +131,6 @@
 #'   2x2-only method or the odds-ratio track was skipped for a larger table.
 #'   Default \code{FALSE}.
 #'
-#' @param ... Deprecated argument names (\code{p_operator}, \code{or_alpha},
-#'   where \code{conf_level = 1 - or_alpha}), accepted with a warning.
 #'
 #' @return A tibble with the standard columns \code{check}, \code{reported},
 #'   \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
@@ -217,18 +215,8 @@ recalc_chisq <- function(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   rounding = "either",
-  quiet = FALSE,
-  ...
+  quiet = FALSE
 ) {
-  .renamed_args(
-    list(...),
-    list(
-      p_operator = list(new = "p_op", fun = .p_operator_to_op),
-      or_alpha = list(new = "conf_level", fun = function(x) 1 - x)
-    ),
-    environment(),
-    "recalc_chisq"
-  )
   p_op <- match.arg(p_op, .p_op_choices)
   p_operator <- .op_to_p_operator(p_op)
   .validate_conf_level(conf_level)
@@ -498,32 +486,7 @@ recalc_chisq <- function(
 }
 
 
-#' @title Deprecated contingency-table aliases
-#'
-#' @description
-#' \code{recalc_chisq_p()} is deprecated; use \code{\link{recalc_chisq}()}.
-#' \code{recalc_oddsratio_p()} is deprecated; use
-#' \code{\link{recalc_oddsratio}()}.
-#'
-#' @param ... Arguments passed to the new function.
-#' @return See \code{\link{recalc_chisq}} and \code{\link{recalc_oddsratio}}.
-#' @keywords internal
-#' @name recalc_chisq_deprecated
-NULL
 
-#' @rdname recalc_chisq_deprecated
-#' @export
-recalc_chisq_p <- function(...) {
-  .deprecated_fn("recalc_chisq_p", "recalc_chisq")
-  recalc_chisq(...)
-}
-
-#' @rdname recalc_chisq_deprecated
-#' @export
-recalc_oddsratio_p <- function(...) {
-  .deprecated_fn("recalc_oddsratio_p", "recalc_oddsratio")
-  recalc_oddsratio(...)
-}
 
 #' @title Multiverse of 2x2 odds-ratio estimates, CIs and p-values
 #'
@@ -535,8 +498,6 @@ recalc_oddsratio_p <- function(...) {
 #' association p-value is checked alongside.
 #'
 #' @inheritParams recalc_chisq
-#' @param ... Deprecated argument names, accepted with a warning; see
-#'   \code{\link{recalc_chisq}}.
 #'
 #' @return The same tibble as \code{\link{recalc_chisq}}, with the
 #'   odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
@@ -576,8 +537,7 @@ recalc_oddsratio <- function(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   rounding = "either",
-  quiet = FALSE,
-  ...
+  quiet = FALSE
 ) {
   res <- recalc_chisq(
     counts = counts, n_rows = n_rows, n_cols = n_cols,
@@ -589,7 +549,7 @@ recalc_oddsratio <- function(
     or_digits = or_digits, or_estimators = or_estimators,
     or_ci_methods = or_ci_methods, or_orientation = or_orientation,
     conf_level = conf_level, or_cc = or_cc, or_cc_apply = or_cc_apply,
-    rounding = rounding, quiet = quiet, ...
+    rounding = rounding, quiet = quiet
   )
   detail <- multiverse(res)
 

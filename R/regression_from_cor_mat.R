@@ -85,9 +85,6 @@ triangle_to_cor_matrix <- function(triangle) {
 #' @param conf_level Numeric. Confidence level of the CIs. Default 0.95.
 #' @param rounding How the reported values were rounded; see
 #'   [recalc_rounding].
-#' @param ... Deprecated argument names (`sd_vector`, `sd_vector_digits`,
-#'   `reported_betas`, `reported_betas_digits`, `reported_b`,
-#'   `reported_b_digits`, `level`), accepted with a warning.
 #' @return A long-format tibble with one row per (predictor x quantity). The
 #'   `check` column names the identity recomputed (e.g. `"Std.Beta"`,
 #'   `"Std.Beta CI lower"`, `"p"`, `"b"`); `predictor` is the predictor name
@@ -125,23 +122,8 @@ recalc_regression_from_cor_mat <- function(
   betas_digits = NULL,
   b_digits = NULL,
   conf_level = 0.95,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(
-      sd_vector = "sd",
-      sd_vector_digits = "sd_digits",
-      reported_betas = "betas",
-      reported_betas_digits = "betas_digits",
-      reported_b = "b",
-      reported_b_digits = "b_digits",
-      level = "conf_level"
-    ),
-    environment(),
-    "recalc_regression_from_cor_mat"
-  )
   .validate_conf_level(conf_level)
   .need_digits(
     list(sd, betas, b),

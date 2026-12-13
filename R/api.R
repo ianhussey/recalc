@@ -1,60 +1,5 @@
 # Shared argument handling ------------------------------------------------------
 
-# Arguments renamed in recalc 0.7.0. Each exported function that renamed an
-# argument takes `...` and passes it here with a map of old -> new names. Old
-# names still work for one release, with a deprecation warning; anything else
-# in `...` is an error, as an unknown argument would be without `...`.
-# A map entry is either the new name, or a list(new = <name>, fun = <function>)
-# when the old value must be translated (e.g. alpha = 0.05 -> conf_level = 0.95).
-#' @noRd
-.renamed_args <- function(dots, renamed, env, fn) {
-  if (length(dots) == 0) {
-    return(invisible(NULL))
-  }
-  nms <- names(dots)
-  if (is.null(nms) || any(nms == "")) {
-    stop("Unused unnamed argument(s) in ", fn, "().", call. = FALSE)
-  }
-  unknown <- setdiff(nms, names(renamed))
-  if (length(unknown) > 0) {
-    stop(
-      "Unused argument(s) in ", fn, "(): ",
-      paste(unknown, collapse = ", "), ".",
-      call. = FALSE
-    )
-  }
-  for (old in nms) {
-    entry <- renamed[[old]]
-    if (is.list(entry)) {
-      new <- entry$new
-      value <- entry$fun(dots[[old]])
-    } else {
-      new <- entry
-      value <- dots[[old]]
-    }
-    warning(
-      "`", old, "` is deprecated in ", fn, "(); use `", new, "` instead.",
-      call. = FALSE
-    )
-    assign(new, value, envir = env)
-  }
-  invisible(NULL)
-}
-
-# Old p_operator values -> p_op values.
-#' @noRd
-.p_operator_to_op <- function(x) {
-  map <- c(
-    equals = "eq",
-    less_than = "lt",
-    greater_than = "gt",
-    less_than_or_equal_to = "le",
-    greater_than_or_equal_to = "ge"
-  )
-  x <- x[1]
-  if (x %in% names(map)) unname(map[x]) else x
-}
-
 # p_op values -> the long names still used inside the t-test and chi-squared
 # multiverse code.
 #' @noRd
@@ -72,11 +17,6 @@
 #' @noRd
 .p_op_choices <- c("eq", "lt", "le", "gt", "ge")
 
-#' @noRd
-.two_tailed_to_alternative <- function(x) {
-  if (isTRUE(x)) "two.sided" else "one.sided"
-}
-
 # alternative = "two.sided" / "one.sided" for checks that work from |t| or |z|.
 #' @noRd
 .match_tails <- function(alternative) {
@@ -93,16 +33,6 @@
     stop("`conf_level` must be a single number between 0 and 1.", call. = FALSE)
   }
   invisible(conf_level)
-}
-
-# Deprecated function names -------------------------------------------------------
-
-#' @noRd
-.deprecated_fn <- function(old, new) {
-  warning(
-    "`", old, "()` is deprecated; use `", new, "()` instead.",
-    call. = FALSE
-  )
 }
 
 # Multiverse results ----------------------------------------------------------------

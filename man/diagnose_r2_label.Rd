@@ -15,8 +15,7 @@ diagnose_r2_label(
   r_y_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -34,9 +33,6 @@ was reported to. Required for every value supplied (no defaults).
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{r2_reported}), accepted
-with a warning.}
 }
 \value{
 Two-row tibble.

@@ -22,8 +22,7 @@ recalc_mediation_p(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -56,9 +55,6 @@ all three.}
 \item{label}{Optional string included as a \code{label} column.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
-
-\item{...}{Deprecated argument names (\code{two_tailed}), accepted with a
-warning.}
 }
 \value{
 Tibble, one row per method \eqn{\times} reference distribution.

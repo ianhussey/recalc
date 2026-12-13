@@ -53,8 +53,6 @@
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
 #' @param include_se_sd_confusion Logical. Default FALSE.
-#' @param ... Deprecated argument names (\code{p_operator}), accepted with a
-#'   warning.
 #'
 #' @return A tibble with one row (\code{"t-test: p"}) and the standard
 #'   columns \code{check}, \code{reported}, \code{reported_lower},
@@ -104,15 +102,8 @@ recalc_independent_t_p <- function(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(p_operator = list(new = "p_op", fun = .p_operator_to_op)),
-    environment(),
-    "recalc_independent_t_p"
-  )
   direction <- match.arg(direction)
   p_op <- match.arg(p_op, .p_op_choices)
   p_operator <- .op_to_p_operator(p_op)
@@ -294,8 +285,6 @@ recalc_independent_t_p <- function(
 #'   "cumming", "uncorrected")}. NULL (default) uses all three. Only used
 #'   by the Wald CI methods.
 #' @param conf_level Numeric. Confidence level of the CI. Default 0.95.
-#' @param ... Deprecated argument names (\code{alpha}, where
-#'   \code{conf_level = 1 - alpha}), accepted with a warning.
 #'
 #' @return A tibble with the standard columns (see
 #'   \code{\link{recalc_independent_t_p}}) and rows \code{"t-test: d"},
@@ -356,15 +345,8 @@ recalc_independent_t_d <- function(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(alpha = list(new = "conf_level", fun = function(x) 1 - x)),
-    environment(),
-    "recalc_independent_t_d"
-  )
   .validate_conf_level(conf_level)
   alpha <- 1 - conf_level
   direction <- match.arg(direction)
@@ -497,8 +479,6 @@ recalc_independent_t_d <- function(
 #' @inheritParams recalc_independent_t_p
 #' @inheritParams recalc_independent_t_d
 #'
-#' @param ... Deprecated argument names (\code{p_operator}, \code{alpha}),
-#'   accepted with a warning.
 #'
 #' @return A tibble with the rows of \code{\link{recalc_independent_t_p}} and
 #'   \code{\link{recalc_independent_t_d}} and the standard columns. The full
@@ -547,18 +527,8 @@ recalc_independent_t <- function(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(
-      p_operator = list(new = "p_op", fun = .p_operator_to_op),
-      alpha = list(new = "conf_level", fun = function(x) 1 - x)
-    ),
-    environment(),
-    "recalc_independent_t"
-  )
   direction <- match.arg(direction)
 
   res_p <- recalc_independent_t_p(

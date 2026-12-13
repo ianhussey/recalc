@@ -17,8 +17,7 @@ recalc_regression_from_cor_mat(
   betas_digits = NULL,
   b_digits = NULL,
   conf_level = 0.95,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -54,10 +53,6 @@ value supplied (no defaults), except \code{n_digits}, which defaults to \code{In
 
 \item{rounding}{How the reported values were rounded; see
 \link{recalc_rounding}.}
-
-\item{...}{Deprecated argument names (\code{sd_vector}, \code{sd_vector_digits},
-\code{reported_betas}, \code{reported_betas_digits}, \code{reported_b},
-\code{reported_b_digits}, \code{level}), accepted with a warning.}
 }
 \value{
 A long-format tibble with one row per (predictor x quantity). The

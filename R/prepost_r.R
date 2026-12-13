@@ -27,9 +27,9 @@
 #'
 #' @param sd_pre,sd_post,sd_change Numeric. Reported pre, post, and change-score
 #'   SDs.
+#' @param r Numeric. A reported pre-post correlation to check (optional).
 #' @param sd_pre_digits,sd_post_digits,sd_change_digits Integer. Decimal places
 #'   each SD was reported to. Required.
-#' @param r Numeric. A reported pre-post correlation to check (optional).
 #' @param r_digits Integer. Decimal places \code{r} was reported to; required
 #'   only when \code{r} is supplied.
 #' @param rounding One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
@@ -51,10 +51,10 @@ recalc_prepost_r <- function(
   sd_pre,
   sd_post,
   sd_change,
+  r = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   sd_change_digits = NULL,
-  r = NULL,
   r_digits = NULL,
   rounding = "either"
 ) {
@@ -126,10 +126,10 @@ recalc_change_sd_from_r <- function(
   sd_pre,
   sd_post,
   r,
+  sd_change = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   r_digits = NULL,
-  sd_change = NULL,
   sd_change_digits = NULL,
   rounding = "either"
 ) {
@@ -192,9 +192,6 @@ recalc_change_sd_from_r <- function(
 #'   exact.
 #' @param r,r_digits Optional reported r to check, and its decimal places.
 #' @param rounding See \code{\link{recalc_rounding}}.
-#' @param ... Deprecated argument names (\code{m1b}, \code{sd1b}, \code{m1p},
-#'   \code{sd1p}, \code{m2b}, \code{sd2b}, \code{m2p}, \code{sd2p}),
-#'   accepted with a warning.
 #' @return One-row tibble with the standard columns (see
 #'   \code{\link{recalc}}).
 #' @examples
@@ -225,20 +222,12 @@ recalc_prepost_r_from_f <- function(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
   old_names <- c(
     m1b = "m_pre1", sd1b = "sd_pre1", m1p = "m_post1", sd1p = "sd_post1",
     m2b = "m_pre2", sd2b = "sd_pre2", m2p = "m_post2", sd2p = "sd_post2"
   )
-  dots <- list(...)
-  if (length(dots) > 0) {
-    # The new names are required arguments, so fill them from the old ones
-    # before R complains that they are missing.
-    .renamed_args(dots, as.list(old_names), environment(),
-                  "recalc_prepost_r_from_f")
-  }
   m1b <- m_pre1
   sd1b <- sd_pre1
   m1p <- m_post1
@@ -303,8 +292,6 @@ recalc_prepost_r_from_f <- function(
 #' @param partial_eta2,partial_eta2_digits Optional reported partial
 #'   eta-squared to check, and its decimal places.
 #' @param rounding See \code{\link{recalc_rounding}}.
-#' @param ... Deprecated argument names (\code{eta}, \code{eta_digits}),
-#'   accepted with a warning.
 #' @return One-row tibble with the standard columns (see
 #'   \code{\link{recalc}}).
 #' @examples
@@ -320,15 +307,8 @@ recalc_partial_eta2_from_f <- function(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(eta = "partial_eta2", eta_digits = "partial_eta2_digits"),
-    environment(),
-    "recalc_partial_eta2_from_f"
-  )
   rounding <- match.arg(rounding, .recalc_rounding_choices)
   require_digits(f_digits = f_digits)
   if (!is.null(partial_eta2)) {
@@ -348,10 +328,3 @@ recalc_partial_eta2_from_f <- function(
   )
 }
 
-#' @rdname recalc_partial_eta2_from_f
-#' @usage NULL
-#' @export
-recalc_partial_eta_from_f <- function(...) {
-  .deprecated_fn("recalc_partial_eta_from_f", "recalc_partial_eta2_from_f")
-  recalc_partial_eta2_from_f(...)
-}

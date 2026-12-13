@@ -16,8 +16,7 @@ recalc_missing_subgroup(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -47,10 +46,6 @@ the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 number of rounding corners per n.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
-
-\item{...}{Deprecated argument names (the 0.6 names, e.g.
-\code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
-with a warning.}
 }
 \value{
 Tibble with one row per derived quantity. The \code{consistent} column

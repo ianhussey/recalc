@@ -9,8 +9,7 @@ recalc_sd_concentration(
   sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -28,10 +27,6 @@ nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 number of rounding corners per n.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
-
-\item{...}{Deprecated argument names (the 0.6 names, e.g.
-\code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
-with a warning.}
 }
 \value{
 One-row tibble. \code{recalculated_lower} / \code{recalculated_upper} bracket the

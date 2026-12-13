@@ -47,8 +47,7 @@ audit_regression(
   sr2_digits = NULL,
   r_12_digits = NULL,
   delta_r2_blocks_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -92,9 +91,6 @@ inequality.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{level}), accepted with a
-warning.}
 }
 \value{
 Tibble of every applicable check, with an extra \code{predictor}

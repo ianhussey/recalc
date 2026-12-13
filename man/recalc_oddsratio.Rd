@@ -30,8 +30,7 @@ recalc_oddsratio(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   rounding = "either",
-  quiet = FALSE,
-  ...
+  quiet = FALSE
 )
 }
 \arguments{
@@ -114,9 +113,6 @@ Only relevant on the proportion route.}
 \item{quiet}{Logical. If \code{TRUE}, suppress the messages that say a
 2x2-only method or the odds-ratio track was skipped for a larger table.
 Default \code{FALSE}.}
-
-\item{...}{Deprecated argument names, accepted with a warning; see
-\code{\link{recalc_chisq}}.}
 }
 \value{
 The same tibble as \code{\link{recalc_chisq}}, with the

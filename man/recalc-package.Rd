@@ -55,8 +55,8 @@ mediation checks (\code{\link[=recalc_mediation]{recalc_mediation()}}, \code{\li
 \code{\link[=recalc_mediation_p]{recalc_mediation_p()}}) and \code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}. Their arguments
 and results may change without a deprecation period.
 
-\strong{Deprecated names.} Arguments and functions renamed in 0.7.0 still work
-for one release with a warning.
+\strong{Renamed in 0.7.0.} The 0.6 argument and function names were removed in
+0.8.0; \code{NEWS.md} lists each old name with its replacement.
 }
 
 \seealso{

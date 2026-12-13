@@ -20,8 +20,6 @@
 #'   was reported to. Required for every value supplied (no defaults).
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
-#' @param ... Deprecated argument names (\code{coef_reported}), accepted
-#'   with a warning.
 #' @return Two-row tibble: one row per interpretation.
 #' @examples
 #' diagnose_beta_label(
@@ -46,15 +44,8 @@ diagnose_beta_label <- function(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(coef_reported = "coef"),
-    environment(),
-    "diagnose_beta_label"
-  )
   .need_digits(
     list(
       coef,
@@ -145,8 +136,6 @@ diagnose_beta_label <- function(
 #'   \code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
-#' @param ... Deprecated argument names (\code{r2_reported}), accepted
-#'   with a warning.
 #' @return Two-row tibble.
 #' @examples
 #' diagnose_r2_label(
@@ -168,15 +157,8 @@ diagnose_r2_label <- function(
   r_y_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(r2_reported = "r2"),
-    environment(),
-    "diagnose_r2_label"
-  )
   .need_digits(
     list(
       r2,

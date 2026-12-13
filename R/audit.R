@@ -38,8 +38,6 @@
 #'   inequality.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
-#' @param ... Deprecated argument names (\code{level}), accepted with a
-#'   warning.
 #' @return Tibble of every applicable check, with an extra \code{predictor}
 #'   column (\code{"model"} or a predictor name/index).
 #' @examples
@@ -100,15 +98,8 @@ audit_regression <- function(
   sr2_digits = NULL,
   r_12_digits = NULL,
   delta_r2_blocks_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(level = "conf_level"),
-    environment(),
-    "audit_regression"
-  )
   .validate_conf_level(conf_level)
   .need_digits(
     list(
@@ -512,8 +503,6 @@ audit_regression <- function(
 #'
 #' @param audit Tibble returned by \code{audit_regression()}.
 #' @param quiet Logical. If \code{FALSE} (default), print the report.
-#' @param ... Deprecated argument names (\code{verbose}, where
-#'   \code{quiet = !verbose}), accepted with a warning.
 #' @return Invisibly returns the report as a character scalar.
 #' @examples
 #' a <- audit_regression(
@@ -526,13 +515,7 @@ audit_regression <- function(
 #' summarise_audit(a)
 #' @family regression
 #' @export
-summarise_audit <- function(audit, quiet = FALSE, ...) {
-  .renamed_args(
-    list(...),
-    list(verbose = list(new = "quiet", fun = function(x) !isTRUE(x))),
-    environment(),
-    "summarise_audit"
-  )
+summarise_audit <- function(audit, quiet = FALSE) {
   if (!"predictor" %in% names(audit)) {
     audit$predictor <- "model"
   }

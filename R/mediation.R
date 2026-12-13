@@ -181,8 +181,6 @@ recalc_mediation_ab <- function(
 #'   \code{p < .001}.
 #' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}:
 #'   whether the reported per-path p-values are two- or one-tailed.
-#' @param ... Deprecated argument names (\code{two_tailed}), accepted with a
-#'   warning.
 #' @param df_t Numeric vector or \code{NULL}. If \code{NULL}, only the
 #'   z-based row is returned. Otherwise the z row plus one t-based row per
 #'   element of \code{df_t}.
@@ -220,15 +218,8 @@ recalc_mediation_p <- function(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(two_tailed = list(new = "alternative", fun = .two_tailed_to_alternative)),
-    environment(),
-    "recalc_mediation_p"
-  )
   two_sided <- .match_tails(alternative)
   require_digits(
     a_digits = a_digits,
@@ -307,8 +298,6 @@ recalc_mediation_p <- function(
 #'   reported p-value; see \code{recalc_mediation_p()}.
 #' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}:
 #'   whether the reported per-path p-values are two- or one-tailed.
-#' @param ... Deprecated argument names (\code{two_tailed}), accepted with a
-#'   warning.
 #' @param df_t Numeric vector or \code{NULL}. Reference distributions for
 #'   the Sobel rows; see \code{recalc_mediation_p()}.
 #' @param method Character vector of methods to run, any subset of
@@ -350,15 +339,8 @@ recalc_mediation <- function(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(two_tailed = list(new = "alternative", fun = .two_tailed_to_alternative)),
-    environment(),
-    "recalc_mediation"
-  )
   two_sided <- .match_tails(alternative)
   row_ab <- recalc_mediation_ab(
     a,
