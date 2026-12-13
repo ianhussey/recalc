@@ -1,6 +1,7 @@
 # recalc roadmap / TODO
 
-Development notes moved out of the README.
+Development notes moved out of the README. The CRAN-readiness and API
+plan for 0.6.6 to 0.7.2 is complete; see NEWS.md for what changed.
 
 - Expand to include the dependent (paired) t-test. The `within` repo has some
   code for this, but the basis should be the code in this repo. Add the choice
@@ -9,11 +10,6 @@ Development notes moved out of the README.
   the p and d. Produce estimates of both d_z and d_av.
 - Use the independent t-test code to expand to one-way and two-way ANOVA,
   following Nick Brown's original goal.
-- Document the regression recalc.
-- Add regression-from-correlation-matrix recalc (done: see
-  `recalc_regression_from_cor_mat()`).
-- Add mediation analysis recalc, e.g. Rutherford et al. 2017 (done: see
-  `recalc_mediation()`).
 - **Integrate granularity and bounds tests more generally.** GRIM / GRIMMER-style
   granularity checks (does a reported mean / SD have a denominator that a stated
   N can produce?) and physical-bounds checks (is the reported mean within the

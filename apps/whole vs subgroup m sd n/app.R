@@ -599,14 +599,14 @@ server <- function(input, output, session) {
     }
 
     args <- list(
-      subgroup_ns = sg$ns,
-      subgroup_means = sg$means,
-      subgroup_sds = if (input$t1_compare_sds) sg$sds else NULL,
+      n = sg$ns,
+      m = sg$means,
+      sd = if (input$t1_compare_sds) sg$sds else NULL,
       overall_n = input$t1_overall_n,
-      overall_mean = input$t1_overall_mean,
+      overall_m = input$t1_overall_mean,
       overall_sd = if (input$t1_compare_sds) input$t1_overall_sd else NULL,
       n_digits = n_digits_for("t1"),
-      mean_digits = input$t1_mean_digits,
+      m_digits = input$t1_mean_digits,
       sd_digits = if (input$t1_compare_sds) input$t1_sd_digits else NULL,
       rounding = input$t1_rounding
     )
@@ -725,16 +725,16 @@ server <- function(input, output, session) {
       isTRUE(is.finite(input$t2_scale_max))
 
     args <- list(
-      reported_ns = sg$ns,
-      reported_means = sg$means,
-      reported_sds = if (input$t2_compare_sds) sg$sds else NULL,
+      n = sg$ns,
+      m = sg$means,
+      sd = if (input$t2_compare_sds) sg$sds else NULL,
       overall_n = input$t2_overall_n,
-      overall_mean = input$t2_overall_mean,
+      overall_m = input$t2_overall_mean,
       overall_sd = if (input$t2_compare_sds) input$t2_overall_sd else NULL,
       scale_min = if (has_scale) input$t2_scale_min else NULL,
       scale_max = if (has_scale) input$t2_scale_max else NULL,
       n_digits = n_digits_for("t2"),
-      mean_digits = input$t2_mean_digits,
+      m_digits = input$t2_mean_digits,
       sd_digits = if (input$t2_compare_sds) input$t2_sd_digits else NULL,
       rounding = input$t2_rounding
     )
