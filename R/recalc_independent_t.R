@@ -1581,34 +1581,6 @@ plot_multiverse_p <- function(res) {
 
 # === Internal: reproduced-summary builders ===================================
 
-#' Round a multiverse bound to the reporting precision.
-#'
-#' The reported value (p or d) has already been rounded by the original
-#' analyst to `digits` decimal places under some rounding convention. For
-#' the `inbounds` comparison to be apples-to-apples, the multiverse's
-#' `[min, max]` must be rounded to the same precision under the same
-#' convention; otherwise reported values just outside the unrounded
-#' multiverse but within rounding tolerance produce spurious `FALSE`s
-#' (most visible when the analytic value is within half a ULP of a
-#' representational boundary such as p ~ 0 or p ~ 1).
-#'
-#' For `"either"`, `"half_up"`, and `"bankers"` the closed preimage
-#' interval is the symmetric +/-1/2-ULP, so half-up is used as the canonical
-#' rounding for the bound. For `"truncate"` the preimage is asymmetric
-#' and we use `round_trunc` (toward zero) to match.
-#' @noRd
-.round_for_report <- function(x, digits, rounding) {
-  fn <- switch(
-    rounding,
-    truncate = function(z) roundwork::round_trunc(z, digits),
-    bankers = function(z) round(z, digits),
-    half_up = function(z) roundwork::round_up(z, digits),
-    either = function(z) roundwork::round_up(z, digits),
-    stop("Unknown rounding: ", rounding)
-  )
-  ifelse(is.na(x) | !is.finite(x), x, fn(x))
-}
-
 #' @noRd
 .reproduced_p_summary <- function(
   p_results,
@@ -1632,7 +1604,7 @@ plot_multiverse_p <- function(res) {
   }
 
   summ$min_p_rounded <- .round_for_report(summ$min_p, p_digits, rounding)
-  summ$max_p_rounded <- .round_for_report(summ$max_p, p_digits, rounding)
+  summ$max_p_rounded <- .round_for_report(summ$max_p, p_digits, rounding, "upper")
 
   out <- dplyr::bind_cols(summ, tibble::tibble(p = p_num))
   out |>
@@ -1800,7 +1772,7 @@ plot_multiverse_p <- function(res) {
   }
 
   summ$min_d_rounded <- .round_for_report(summ$min_d, d_digits, rounding)
-  summ$max_d_rounded <- .round_for_report(summ$max_d, d_digits, rounding)
+  summ$max_d_rounded <- .round_for_report(summ$max_d, d_digits, rounding, "upper")
 
   out <- dplyr::bind_cols(summ, tibble::tibble(d = d_num))
   out |>

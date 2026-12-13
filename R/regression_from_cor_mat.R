@@ -237,20 +237,15 @@ recalc_regression_from_cor_mat <- function(
   }
 
   all_inputs <- c(corr_intervals, list(n = n_interval), sd_intervals)
-  grid <- do.call(
-    expand.grid,
-    c(all_inputs, list(KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE))
-  )
-  grid_mat <- as.matrix(grid)
-
   n_quant <- if (use_sd) 7L else 4L # Std.Beta, CI_lo, CI_hi, p (+ b, b_CI_lo, b_CI_hi)
   n_out <- k * n_quant
-  vals <- matrix(NA_real_, nrow = nrow(grid_mat), ncol = n_out)
-
   alpha <- 1 - level
+  none <- rep(NA_real_, n_out)
 
-  for (g in seq_len(nrow(grid_mat))) {
-    row <- grid_mat[g, ]
+  # Every quantity at one corner of the input-rounding box; NA where the
+  # correlation matrix is not usable there.
+  corner_fn <- function(...) {
+    row <- c(...)
     R <- diag(length(vars))
     for (i in seq_len(n_corr)) {
       v <- row[[corr_names[i]]]
@@ -262,17 +257,17 @@ recalc_regression_from_cor_mat <- function(
     rxy <- R[-1, 1]
     Rxx_inv <- tryCatch(solve(Rxx), error = function(e) NULL)
     if (is.null(Rxx_inv)) {
-      next
+      return(none)
     }
     beta <- as.numeric(Rxx_inv %*% rxy)
     r2 <- sum(beta * rxy)
     df_resid <- n_val - k - 1
     if (df_resid <= 0 || r2 >= 1 || r2 < 0) {
-      next
+      return(none)
     }
     diag_inv <- diag(Rxx_inv)
     if (any(diag_inv <= 0)) {
-      next
+      return(none)
     }
     se_beta <- sqrt((1 - r2) / df_resid * diag_inv)
     t_crit <- stats::qt(1 - alpha / 2, df_resid)
@@ -290,12 +285,11 @@ recalc_regression_from_cor_mat <- function(
         numeric(1)
       )
       b <- beta * sd_y / sd_x
-      b_ci_l <- ci_lo * sd_y / sd_x
-      b_ci_u <- ci_hi * sd_y / sd_x
-      out <- c(out, b, b_ci_l, b_ci_u)
+      out <- c(out, b, ci_lo * sd_y / sd_x, ci_hi * sd_y / sd_x)
     }
-    vals[g, ] <- out
+    out
   }
+  vals <- do.call(rbind, .corner_values(corner_fn, all_inputs))
 
   lower <- suppressWarnings(apply(vals, 2, min, na.rm = TRUE))
   upper <- suppressWarnings(apply(vals, 2, max, na.rm = TRUE))

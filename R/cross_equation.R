@@ -206,15 +206,10 @@ recalc_r2_floor_from_correlations <- function(
   )
   fn <- function(...) max(unlist(list(...))^2)
   recomp <- propagate_intervals(fn, inputs)
-  out <- recalc_result(
-    "C4: R^2 >= max_i r_Yi^2",
-    r2,
-    reported_interval(r2, r2_digits, rounding = rounding),
-    recomp
-  )
+  r2_int <- reported_interval(r2, r2_digits, rounding = rounding)
+  out <- recalc_result("C4: R^2 >= max_i r_Yi^2", r2, r2_int, recomp)
   if (!is.null(r2)) {
-    r2_upper <- r2 + 0.5 * 10^(-r2_digits)
-    out$consistent <- r2_upper >= recomp[["lower"]]
+    out$consistent <- r2_int[2] >= recomp[["lower"]]
   }
   out
 }

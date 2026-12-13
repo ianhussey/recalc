@@ -444,7 +444,7 @@
     min_or = min_or,
     max_or = max_or,
     min_or_rounded = .round_for_report(min_or, or_digits, rounding),
-    max_or_rounded = .round_for_report(max_or, or_digits, rounding),
+    max_or_rounded = .round_for_report(max_or, or_digits, rounding, "upper"),
     or_ci_lower = or_ci_lower_num,
     or_ci_upper = or_ci_upper_num,
     min_or_ci_lower = min_ci_lower,
@@ -464,7 +464,7 @@
     dplyr::between(
       or_ci_lower_num,
       .round_for_report(min_ci_lower, or_digits, rounding),
-      .round_for_report(max_ci_lower, or_digits, rounding)
+      .round_for_report(max_ci_lower, or_digits, rounding, "upper")
     )
   }
   out$or_ci_upper_inbounds <- if (is.na(or_ci_upper_num)) {
@@ -473,7 +473,7 @@
     dplyr::between(
       or_ci_upper_num,
       .round_for_report(min_ci_upper, or_digits, rounding),
-      .round_for_report(max_ci_upper, or_digits, rounding)
+      .round_for_report(max_ci_upper, or_digits, rounding, "upper")
     )
   }
 
