@@ -167,12 +167,3 @@ summarise the verdict.
 
 - [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
   : Detailed multiverse behind a recalculation
-
-## Deprecated
-
-- [`recalc_r12_from_normal_eqs()`](https://ianhussey.github.io/recalc/reference/cross_equation_deprecated.md)
-  [`recalc_betar_from_f()`](https://ianhussey.github.io/recalc/reference/cross_equation_deprecated.md)
-  : Deprecated cross-equation function names
-- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  : Deprecated contingency-table aliases

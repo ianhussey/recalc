@@ -35,8 +35,7 @@ recalc_independent_t(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -146,11 +145,6 @@ recalc_independent_t(
   One of `"either"` (default), `"half_up"`, `"bankers"`, `"truncate"`.
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`p_operator`, `alpha`), accepted with a
-  warning.
 
 ## Value
 

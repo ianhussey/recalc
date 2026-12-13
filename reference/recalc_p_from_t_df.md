@@ -17,8 +17,7 @@ recalc_p_from_t_df(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -50,10 +49,6 @@ recalc_p_from_t_df(
 
   How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`two_tailed`), accepted with a warning.
 
 ## Value
 

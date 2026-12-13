@@ -49,8 +49,7 @@ recalc_independent_t_p(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -120,10 +119,6 @@ recalc_independent_t_p(
   One of `"either"` (default), `"half_up"`, `"bankers"`, `"truncate"`.
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`p_operator`), accepted with a warning.
 
 ## Value
 

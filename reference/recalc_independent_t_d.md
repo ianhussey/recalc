@@ -88,8 +88,7 @@ recalc_independent_t_d(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -140,11 +139,6 @@ recalc_independent_t_d(
 - conf_level:
 
   Numeric. Confidence level of the CI. Default 0.95.
-
-- ...:
-
-  Deprecated argument names (`alpha`, where `conf_level = 1 - alpha`),
-  accepted with a warning.
 
 ## Value
 

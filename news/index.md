@@ -1,5 +1,22 @@
 # Changelog
 
+## recalc (development version)
+
+### Breaking changes
+
+- The 0.6 argument and function names that 0.7.0 deprecated are removed.
+  recalc has not been released on CRAN, so the first CRAN release ships
+  only the current names. The 0.7.0 entry below lists every old name
+  with its replacement; an old argument name is now an “unused argument”
+  error.
+- [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md)
+  and
+  [`recalc_change_sd_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_change_sd_from_r.md)
+  take the reported value before the digits, as every other check does:
+  `recalc_prepost_r(sd_pre, sd_post, sd_change, r, ...digits)` and
+  `recalc_change_sd_from_r(sd_pre, sd_post, r, sd_change, ...digits)`.
+  Calls that pass arguments by name are unaffected.
+
 ## recalc 0.7.2
 
 - The Shiny apps in `apps/` use the 0.7.0 argument names (`p_op`,
@@ -112,28 +129,20 @@ summarises the conventions.
 
 ### Renamed functions
 
-- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  is now
+- `recalc_chisq_p()` is now
   [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
-  and
-  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  is now
+  and `recalc_oddsratio_p()` is now
   [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md);
   both have full argument lists instead of `...`.
-- [`recalc_p_model_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md)
-  is now
+- `recalc_p_model_from_r2()` is now
   [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md)
   (with `p` and `p_digits` instead of `p_model` and `p_model_digits`).
-- [`recalc_partial_eta_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md)
-  is now
+- `recalc_partial_eta_from_f()` is now
   [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md)
   (with `partial_eta2` instead of `eta`).
-- [`recalc_r12_from_normal_eqs()`](https://ianhussey.github.io/recalc/reference/cross_equation_deprecated.md)
-  is now
+- `recalc_r12_from_normal_eqs()` is now
   [`recalc_r12_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.md),
-  and
-  [`recalc_betar_from_f()`](https://ianhussey.github.io/recalc/reference/cross_equation_deprecated.md)
-  is now
+  and `recalc_betar_from_f()` is now
   [`recalc_f_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.md).
 
 ### New
@@ -196,9 +205,9 @@ summarises the conventions.
 
 ### Improvements
 
-- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  and its wrappers gain `quiet`, to suppress the messages about methods
-  or the odds-ratio track being skipped for tables larger than 2x2.
+- `recalc_chisq_p()` and its wrappers gain `quiet`, to suppress the
+  messages about methods or the odds-ratio track being skipped for
+  tables larger than 2x2.
 - ggplot2 and scales move from Imports to Suggests: they are needed only
   by
   [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
@@ -215,9 +224,9 @@ summarises the conventions.
   [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md),
   [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md),
   [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
-  [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md),
+  `recalc_chisq_p()`,
   [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md),
-  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md),
+  `recalc_oddsratio_p()`,
   [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
   and
   [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md).
@@ -322,12 +331,9 @@ summarises the conventions.
 ### New features
 
 - Odds-ratio multiverse for 2x2 tables, as an opt-in companion to the
-  contingency-table p-value multiverse.
-  [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  gains an `include_or` switch (and auto-enables when a reported
-  `odds_ratio` / `or_ci_lower` / `or_ci_upper` is supplied);
-  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  /
+  contingency-table p-value multiverse. `recalc_chisq_p()` gains an
+  `include_or` switch (and auto-enables when a reported `odds_ratio` /
+  `or_ci_lower` / `or_ci_upper` is supplied); `recalc_oddsratio_p()` /
   [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
   are thin wrappers that enable it and list the OR columns first. The
   track reconciles the odds-ratio point estimate (unconditional and
@@ -337,9 +343,9 @@ summarises the conventions.
   variant) and an OR/`1/OR` orientation axis. The chi-square association
   p decision is left untouched, and the same gap-aware per-method union
   logic is used for the OR estimate and p.
-- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  now surfaces the chi-square `statistic_min`, `statistic_max`, and `df`
-  alongside each method’s p interval in `method_intervals`.
+- `recalc_chisq_p()` now surfaces the chi-square `statistic_min`,
+  `statistic_max`, and `df` alongside each method’s p interval in
+  `method_intervals`.
 
 ## recalc 0.6.0
 
@@ -358,10 +364,8 @@ First public release, prepared for CRAN submission.
   tests, and SD/SE confusion into account.
 - Contingency-table recalculation:
   [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
-  /
-  [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
-  across Pearson, Yates, likelihood-ratio, Fisher, and related test
-  variants.
+  / `recalc_chisq_p()` across Pearson, Yates, likelihood-ratio, Fisher,
+  and related test variants.
 - Regression checks:
   [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md),
   [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md),

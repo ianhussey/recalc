@@ -31,8 +31,7 @@ recalc_prepost_r_from_f(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -63,11 +62,6 @@ recalc_prepost_r_from_f(
 
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`m1b`, `sd1b`, `m1p`, `sd1p`, `m2b`,
-  `sd2b`, `m2p`, `sd2p`), accepted with a warning.
 
 ## Value
 

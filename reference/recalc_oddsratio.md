@@ -37,8 +37,7 @@ recalc_oddsratio(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   rounding = "either",
-  quiet = FALSE,
-  ...
+  quiet = FALSE
 )
 ```
 
@@ -164,11 +163,6 @@ recalc_oddsratio(
   Logical. If `TRUE`, suppress the messages that say a 2x2-only method
   or the odds-ratio track was skipped for a larger table. Default
   `FALSE`.
-
-- ...:
-
-  Deprecated argument names, accepted with a warning; see
-  [`recalc_chisq`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md).
 
 ## Value
 

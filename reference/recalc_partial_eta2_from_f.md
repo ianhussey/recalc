@@ -15,8 +15,7 @@ recalc_partial_eta2_from_f(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -43,11 +42,6 @@ recalc_partial_eta2_from_f(
 
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`eta`, `eta_digits`), accepted with a
-  warning.
 
 ## Value
 

@@ -17,8 +17,7 @@ recalc_se_from_ci(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -46,10 +45,6 @@ recalc_se_from_ci(
 
   How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`level`), accepted with a warning.
 
 ## Value
 

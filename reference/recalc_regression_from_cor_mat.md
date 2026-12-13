@@ -23,8 +23,7 @@ recalc_regression_from_cor_mat(
   betas_digits = NULL,
   b_digits = NULL,
   conf_level = 0.95,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -79,12 +78,6 @@ recalc_regression_from_cor_mat(
 
   How the reported values were rounded; see
   [recalc_rounding](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`sd_vector`, `sd_vector_digits`,
-  `reported_betas`, `reported_betas_digits`, `reported_b`,
-  `reported_b_digits`, `level`), accepted with a warning.
 
 ## Value
 

@@ -98,8 +98,7 @@ recalc_chisq(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   rounding = "either",
-  quiet = FALSE,
-  ...
+  quiet = FALSE
 )
 ```
 
@@ -236,11 +235,6 @@ recalc_chisq(
   Logical. If `TRUE`, suppress the messages that say a 2x2-only method
   or the odds-ratio track was skipped for a larger table. Default
   `FALSE`.
-
-- ...:
-
-  Deprecated argument names (`p_operator`, `or_alpha`, where
-  `conf_level = 1 - or_alpha`), accepted with a warning.
 
 ## Value
 

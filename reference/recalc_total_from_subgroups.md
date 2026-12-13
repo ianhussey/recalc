@@ -17,8 +17,7 @@ recalc_total_from_subgroups(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -57,11 +56,6 @@ recalc_total_from_subgroups(
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
   for the accepted values.
-
-- ...:
-
-  Deprecated argument names (the 0.6 names, e.g. `subgroup_ns`,
-  `reported_means`, `mean_digits`), accepted with a warning.
 
 ## Value
 

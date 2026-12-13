@@ -18,8 +18,7 @@ recalc_alpha_from_cor_sd(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -48,11 +47,6 @@ recalc_alpha_from_cor_sd(
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
   for the accepted values.
-
-- ...:
-
-  Deprecated argument names (`sd_vector`, `sd_vector_digits`), accepted
-  with a warning.
 
 ## Value
 

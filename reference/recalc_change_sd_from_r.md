@@ -14,10 +14,10 @@ recalc_change_sd_from_r(
   sd_pre,
   sd_post,
   r,
+  sd_change = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   r_digits = NULL,
-  sd_change = NULL,
   sd_change_digits = NULL,
   rounding = "either"
 )
@@ -33,6 +33,10 @@ recalc_change_sd_from_r(
 
   Numeric. Pre-post correlation to assume.
 
+- sd_change:
+
+  Numeric. A reported change SD to check (optional).
+
 - sd_pre_digits, sd_post_digits:
 
   Integer. Decimal places `sd_pre` / `sd_post` were reported to.
@@ -41,10 +45,6 @@ recalc_change_sd_from_r(
 - r_digits:
 
   Integer. Decimal places `r` was reported to. Required.
-
-- sd_change:
-
-  Numeric. A reported change SD to check (optional).
 
 - sd_change_digits:
 

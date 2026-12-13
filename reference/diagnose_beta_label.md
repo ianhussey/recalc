@@ -20,8 +20,7 @@ diagnose_beta_label(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -57,10 +56,6 @@ diagnose_beta_label(
 
   How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`coef_reported`), accepted with a warning.
 
 ## Value
 

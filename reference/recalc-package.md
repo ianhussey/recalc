@@ -62,8 +62,8 @@ and
 [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md).
 Their arguments and results may change without a deprecation period.
 
-**Deprecated names.** Arguments and functions renamed in 0.7.0 still
-work for one release with a warning.
+**Renamed in 0.7.0.** The 0.6 argument and function names were removed
+in 0.8.0; `NEWS.md` lists each old name with its replacement.
 
 ## See also
 

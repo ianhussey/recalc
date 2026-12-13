@@ -14,10 +14,10 @@ recalc_prepost_r(
   sd_pre,
   sd_post,
   sd_change,
+  r = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   sd_change_digits = NULL,
-  r = NULL,
   r_digits = NULL,
   rounding = "either"
 )
@@ -29,13 +29,13 @@ recalc_prepost_r(
 
   Numeric. Reported pre, post, and change-score SDs.
 
-- sd_pre_digits, sd_post_digits, sd_change_digits:
-
-  Integer. Decimal places each SD was reported to. Required.
-
 - r:
 
   Numeric. A reported pre-post correlation to check (optional).
+
+- sd_pre_digits, sd_post_digits, sd_change_digits:
+
+  Integer. Decimal places each SD was reported to. Required.
 
 - r_digits:
 

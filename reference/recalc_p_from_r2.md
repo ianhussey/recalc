@@ -18,8 +18,7 @@ recalc_p_from_r2(
   n_digits = Inf,
   k_digits = Inf,
   p_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -47,11 +46,6 @@ recalc_p_from_r2(
 
   How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`p_model`, `p_model_digits`), accepted with
-  a warning.
 
 ## Value
 

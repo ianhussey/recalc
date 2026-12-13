@@ -23,8 +23,7 @@ recalc_mediation_p(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -78,10 +77,6 @@ recalc_mediation_p(
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
   for the accepted values.
-
-- ...:
-
-  Deprecated argument names (`two_tailed`), accepted with a warning.
 
 ## Value
 

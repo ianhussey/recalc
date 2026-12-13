@@ -12,7 +12,7 @@ report, the conclusion is "inconsistent as reported, but resolved by
 ## Usage
 
 ``` r
-summarise_audit(audit, quiet = FALSE, ...)
+summarise_audit(audit, quiet = FALSE)
 ```
 
 ## Arguments
@@ -25,11 +25,6 @@ summarise_audit(audit, quiet = FALSE, ...)
 - quiet:
 
   Logical. If `FALSE` (default), print the report.
-
-- ...:
-
-  Deprecated argument names (`verbose`, where `quiet = !verbose`),
-  accepted with a warning.
 
 ## Value
 

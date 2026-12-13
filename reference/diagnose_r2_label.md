@@ -19,8 +19,7 @@ diagnose_r2_label(
   r_y_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -52,10 +51,6 @@ diagnose_r2_label(
 
   How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
-
-- ...:
-
-  Deprecated argument names (`r2_reported`), accepted with a warning.
 
 ## Value
 

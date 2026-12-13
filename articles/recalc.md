@@ -153,5 +153,5 @@ All of them follow the same conventions for argument names, digits, and
 results; see
 [`?recalc`](https://ianhussey.github.io/recalc/reference/recalc-package.md)
 for a summary, and the function reference
-([`help(package = "recalc")`](https://rdrr.io/pkg/recalc/man)) for the
-full list.
+([`help(package = "recalc")`](https://ianhussey.github.io/recalc/reference))
+for the full list.

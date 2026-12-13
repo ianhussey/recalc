@@ -10,8 +10,7 @@ recalc_sd_concentration(
   sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -39,11 +38,6 @@ recalc_sd_concentration(
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
   for the accepted values.
-
-- ...:
-
-  Deprecated argument names (the 0.6 names, e.g. `subgroup_ns`,
-  `reported_means`, `mean_digits`), accepted with a warning.
 
 ## Value
 

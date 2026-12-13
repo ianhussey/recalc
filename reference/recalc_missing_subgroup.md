@@ -21,8 +21,7 @@ recalc_missing_subgroup(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 ```
 
@@ -66,11 +65,6 @@ recalc_missing_subgroup(
   See
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
   for the accepted values.
-
-- ...:
-
-  Deprecated argument names (the 0.6 names, e.g. `subgroup_ns`,
-  `reported_means`, `mean_digits`), accepted with a warning.
 
 ## Value
 
