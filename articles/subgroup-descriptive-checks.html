@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -315,23 +315,29 @@ checks two additional bounds:</p>
 <strong>Mean must lie within the scale.</strong>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mo>⋆</mo></msub><mo>∈</mo><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">M_\star \in [a, b]</annotation></semantics></math>.</li>
 <li>
-<strong>SD cannot exceed the Bhatia-Davis bound.</strong> For a
-sample of size
+<strong>SD cannot exceed the largest attainable SD.</strong> For a
+sample of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mo>⋆</mo></msub><annotation encoding="application/x-tex">n_\star</annotation></semantics></math>
-drawn from
+values on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[a, b]</annotation></semantics></math>
 with mean
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mo>⋆</mo></msub><annotation encoding="application/x-tex">M_\star</annotation></semantics></math>,
-the maximum possible sample SD is
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mo>⋆</mo></msub><mspace width="0.167em"></mspace><mo>≤</mo><mspace width="0.167em"></mspace><msqrt><mrow><mfrac><msub><mi>n</mi><mo>⋆</mo></msub><mrow><msub><mi>n</mi><mo>⋆</mo></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mspace width="0.167em"></mspace><mo stretchy="false" form="prefix">(</mo><msub><mi>M</mi><mo>⋆</mo></msub><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><msub><mi>M</mi><mo>⋆</mo></msub><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">s_\star \,\leq\, \sqrt{\frac{n_\star}{n_\star - 1}\,(M_\star - a)(b - M_\star)}.</annotation></semantics></math>
-The bound is achieved when all observations sit at the endpoints; the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mo>⋆</mo></msub><mi>/</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>n</mi><mo>⋆</mo></msub><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">n_\star/(n_\star - 1)</annotation></semantics></math>
-factor is the Bessel correction. (Bhatia &amp; Davis, 2000.)</li>
+only SDs up to a maximum are possible. recalc gets that maximum from <a href="https://github.com/ianhussey/strait" class="external-link"><code>strait::sd_bounds()</code></a>,
+which accounts for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mo>⋆</mo></msub><annotation encoding="application/x-tex">n_\star</annotation></semantics></math>
+as well as the scale and the mean, so it is sharper than the
+Bhatia-Davis bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mrow><mfrac><msub><mi>n</mi><mo>⋆</mo></msub><mrow><msub><mi>n</mi><mo>⋆</mo></msub><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="false" form="prefix">(</mo><msub><mi>M</mi><mo>⋆</mo></msub><mo>−</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>b</mi><mo>−</mo><msub><mi>M</mi><mo>⋆</mo></msub><mo stretchy="false" form="postfix">)</mo></mrow></msqrt><annotation encoding="application/x-tex">\sqrt{\frac{n_\star}{n_\star - 1}(M_\star - a)(b - M_\star)}</annotation></semantics></math>
+(Bhatia &amp; Davis, 2000) for small groups.</li>
 </ol>
+<p>The SD check needs the ‘strait’ package
+(<code>remotes::install_github("ianhussey/strait")</code>). For GRIM,
+GRIMMER and other bounds checks on reported means and SDs, use strait
+directly.</p>
 <p>When endpoints are supplied, <code>consistent</code> for
 <code>M_miss</code> becomes <code>TRUE</code>/<code>FALSE</code> and the
-SD-row check additionally enforces the Bhatia-Davis upper bound. Here is
-a configuration where the implied missing-group SD exceeds what is
+SD row additionally checks the largest attainable SD. Here is a
+configuration where the implied missing-group SD exceeds what is
 physically achievable on a tight
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[3, 5]</annotation></semantics></math>
 scale:</p>
@@ -356,9 +362,7 @@ the missing variance — but the maximum SD achievable for any
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">n = 50</annotation></semantics></math>
 sample on
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[3, 5]</annotation></semantics></math>
-with mean 4 is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>50</mn><mi>/</mi><mn>49</mn><mo>⋅</mo><mn>1</mn><mo>⋅</mo><mn>1</mn></mrow></msqrt><mo>≈</mo><mn>1.01</mn></mrow><annotation encoding="application/x-tex">\sqrt{50/49 \cdot 1 \cdot 1} \approx 1.01</annotation></semantics></math>,
-well below the implied
+with mean 4 is about 1.01, well below the implied
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>2.07</mn></mrow><annotation encoding="application/x-tex">\approx 2.07</annotation></semantics></math>.
 The SD row is <code>FALSE</code>.</p>
 <p>And a case where the implied missing mean lands outside the

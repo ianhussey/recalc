@@ -13,7 +13,7 @@ reported totals to be consistent."><meta property="og:image" content="https://ia
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,8 +102,9 @@ reported totals to be consistent.</p>
 <dd><p>Numeric. Optional logical endpoints of the
 measurement scale (e.g. <code>1</code> and <code>7</code> for a 7-point Likert). When supplied,
 the <code>M_miss</code> row is checked against <code>[scale_min, scale_max]</code> and the
-<code>SD_miss</code> row is additionally checked against the Bhatia-Davis bound. Both
-must be supplied together.</p></dd>
+<code>SD_miss</code> row is additionally checked against the largest attainable SD
+from <code><a href="https://rdrr.io/pkg/strait/man/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>, which needs the 'strait' package. Both must
+be supplied together.</p></dd>
 
 
 <dt id="arg-n-digits-m-digits-sd-digits">n_digits, m_digits, sd_digits<a class="anchor" aria-label="anchor" href="#arg-n-digits-m-digits-sd-digits"></a></dt>
@@ -159,13 +160,11 @@ group of exactly one participant has no SD (bounds <code>NA</code>); it is
 <code>TRUE</code> if the leftover sum of squares can be exactly 0, which a
 single participant requires. When <code>scale_min</code>
 and <code>scale_max</code> are supplied, additionally <code>FALSE</code> if the implied
-SD exceeds the maximum Bhatia-Davis bound
-\(\sqrt{n_\star/(n_\star - 1)\,(M_\star - a)(b - M_\star)}\)
-attainable over the rounding box (with <code>a = scale_min</code>,
-<code>b = scale_max</code>). The bound is the largest sample SD physically
-attainable by any \(n_\star\)-sample on \([a, b]\) with mean
-\(M_\star\) (Bhatia &amp; Davis, 2000), Bessel-corrected for the
-sample variance.</p></dd>
+SD exceeds the largest SD attainable over the rounding box by any
+sample of \(n_\star\) values on <code>[scale_min, scale_max]</code> with
+mean \(M_\star\), as computed by <code><a href="https://rdrr.io/pkg/strait/man/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>. This
+bound is sharper than the Bhatia-Davis bound (Bhatia &amp; Davis, 2000)
+used before recalc 0.8.4. It needs the 'strait' package.</p></dd>
 
 
 </dl></div>
@@ -183,15 +182,17 @@ sample variance.</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 7-point Likert: bound checks via Bhatia-Davis and scale endpoints</span></span></span>
-<span class="r-in"><span><span class="fu">recalc_missing_subgroup</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  n    <span class="op">=</span> <span class="fl">50</span>,</span></span>
-<span class="r-in"><span>  m <span class="op">=</span> <span class="fl">3.50</span>,</span></span>
-<span class="r-in"><span>  sd   <span class="op">=</span> <span class="fl">1.40</span>,</span></span>
-<span class="r-in"><span>  overall_n <span class="op">=</span> <span class="fl">100</span>, overall_m <span class="op">=</span> <span class="fl">4.50</span>, overall_sd <span class="op">=</span> <span class="fl">1.50</span>,</span></span>
-<span class="r-in"><span>  scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>,</span></span>
-<span class="r-in"><span>  n_digits <span class="op">=</span> <span class="cn">Inf</span>, m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span></span></span>
-<span class="r-in"><span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># 7-point Likert: bound checks via the scale endpoints (needs 'strait')</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"strait"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">recalc_missing_subgroup</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    n <span class="op">=</span> <span class="fl">50</span>,</span></span>
+<span class="r-in"><span>    m <span class="op">=</span> <span class="fl">3.50</span>,</span></span>
+<span class="r-in"><span>    sd <span class="op">=</span> <span class="fl">1.40</span>,</span></span>
+<span class="r-in"><span>    overall_n <span class="op">=</span> <span class="fl">100</span>, overall_m <span class="op">=</span> <span class="fl">4.50</span>, overall_sd <span class="op">=</span> <span class="fl">1.50</span>,</span></span>
+<span class="r-in"><span>    scale_min <span class="op">=</span> <span class="fl">1</span>, scale_max <span class="op">=</span> <span class="fl">7</span>,</span></span>
+<span class="r-in"><span>    n_digits <span class="op">=</span> <span class="cn">Inf</span>, m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 7</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   3 of 3 reported values consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>

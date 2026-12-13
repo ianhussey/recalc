@@ -45,8 +45,9 @@ recalc_missing_subgroup(
   Numeric. Optional logical endpoints of the measurement scale (e.g. `1`
   and `7` for a 7-point Likert). When supplied, the `M_miss` row is
   checked against `[scale_min, scale_max]` and the `SD_miss` row is
-  additionally checked against the Bhatia-Davis bound. Both must be
-  supplied together.
+  additionally checked against the largest attainable SD from
+  [`strait::sd_bounds()`](https://rdrr.io/pkg/strait/man/sd_bounds.html),
+  which needs the 'strait' package. Both must be supplied together.
 
 - n_digits, m_digits, sd_digits:
 
@@ -104,13 +105,12 @@ implied missing-subgroup statistics:
   participant has no SD (bounds `NA`); it is `TRUE` if the leftover sum
   of squares can be exactly 0, which a single participant requires. When
   `scale_min` and `scale_max` are supplied, additionally `FALSE` if the
-  implied SD exceeds the maximum Bhatia-Davis bound
-  \\\sqrt{n\_\star/(n\_\star - 1)\\(M\_\star - a)(b - M\_\star)}\\
-  attainable over the rounding box (with `a = scale_min`,
-  `b = scale_max`). The bound is the largest sample SD physically
-  attainable by any \\n\_\star\\-sample on \\\[a, b\]\\ with mean
-  \\M\_\star\\ (Bhatia & Davis, 2000), Bessel-corrected for the sample
-  variance.
+  implied SD exceeds the largest SD attainable over the rounding box by
+  any sample of \\n\_\star\\ values on `[scale_min, scale_max]` with
+  mean \\M\_\star\\, as computed by
+  [`strait::sd_bounds()`](https://rdrr.io/pkg/strait/man/sd_bounds.html).
+  This bound is sharper than the Bhatia-Davis bound (Bhatia &
+  Davis, 2000) used before recalc 0.8.4. It needs the 'strait' package.
 
 ## References
 
@@ -126,15 +126,17 @@ Other subgroups:
 ## Examples
 
 ``` r
-# 7-point Likert: bound checks via Bhatia-Davis and scale endpoints
-recalc_missing_subgroup(
-  n    = 50,
-  m = 3.50,
-  sd   = 1.40,
-  overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
-  scale_min = 1, scale_max = 7,
-  n_digits = Inf, m_digits = 2, sd_digits = 2
-)
+# 7-point Likert: bound checks via the scale endpoints (needs 'strait')
+if (requireNamespace("strait", quietly = TRUE)) {
+  recalc_missing_subgroup(
+    n = 50,
+    m = 3.50,
+    sd = 1.40,
+    overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
+    scale_min = 1, scale_max = 7,
+    n_digits = Inf, m_digits = 2, sd_digits = 2
+  )
+}
 #> # A tibble: 3 × 7
 #> # recalc:   3 of 3 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower

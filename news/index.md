@@ -1,6 +1,20 @@
 # Changelog
 
-## recalc 0.8.3
+## recalc 0.8.4
+
+### Changes
+
+- [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  now gets the largest attainable SD for the `scale_min`/`scale_max`
+  check from
+  [`strait::sd_bounds()`](https://rdrr.io/pkg/strait/man/sd_bounds.html),
+  replacing recalc’s own Bhatia-Davis bound. strait’s bound also
+  accounts for the group size, so it is sharper for small groups and can
+  flag SDs the old bound passed. ‘strait’ is in Suggests: the
+  SD-versus-scale check asks you to install it
+  (`remotes::install_github("ianhussey/strait")`); everything else works
+  without it. GRIM, GRIMMER and other bounds checks belong to ‘strait’
+  and are not duplicated in recalc. \# recalc 0.8.3
 
 ### Performance
 

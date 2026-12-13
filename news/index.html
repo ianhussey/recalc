@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,9 +49,14 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.8.3" id="recalc-083">recalc 0.8.3<a class="anchor" aria-label="anchor" href="#recalc-083"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.8.4" id="recalc-084">recalc 0.8.4<a class="anchor" aria-label="anchor" href="#recalc-084"></a></h2>
 <div class="section level3">
-<h3 id="performance-0-8-3">Performance<a class="anchor" aria-label="anchor" href="#performance-0-8-3"></a></h3>
+<h3 id="changes-0-8-4">Changes<a class="anchor" aria-label="anchor" href="#changes-0-8-4"></a></h3>
+<ul><li>
+<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> now gets the largest attainable SD for the <code>scale_min</code>/<code>scale_max</code> check from <code><a href="https://rdrr.io/pkg/strait/man/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>, replacing recalc’s own Bhatia-Davis bound. strait’s bound also accounts for the group size, so it is sharper for small groups and can flag SDs the old bound passed. ‘strait’ is in Suggests: the SD-versus-scale check asks you to install it (<code>remotes::install_github("ianhussey/strait")</code>); everything else works without it. GRIM, GRIMMER and other bounds checks belong to ‘strait’ and are not duplicated in recalc. # recalc 0.8.3</li>
+</ul></div>
+<div class="section level3">
+<h3 id="performance-0-8-4">Performance<a class="anchor" aria-label="anchor" href="#performance-0-8-4"></a></h3>
 <ul><li>The t-test multiverse (<code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="../reference/recalc_independent_t_d.html">recalc_independent_t_d()</a></code>, <code><a href="../reference/recalc_independent_t_p.html">recalc_independent_t_p()</a></code>) is about 3.6 times faster, with bit-identical results: a full multiverse with <code>direction = "both"</code> takes about 0.3 s instead of 1 s. The noncentral-t CI bounds are computed once per distinct t statistic and reused across d formulas and Hedges corrections, each combination’s CI methods and SE formulas are computed as vectors, and the p multiverse no longer builds one data frame per row.</li>
 </ul></div>
 </div>
