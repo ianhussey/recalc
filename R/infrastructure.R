@@ -1,80 +1,3 @@
-#' Rounding modes accepted package-wide
-#'
-#' Functions in `{recalc}` that propagate input rounding accept a `rounding`
-#' argument with one of the following values:
-#'
-#' * `"either"` (default) - assume the reported value came from either
-#'   round-half-up *or* bankers (round-half-to-even) rounding. Both produce
-#'   the same closed preimage interval `[value - 1/2ULP, value + 1/2ULP]`, since
-#'   the two methods agree everywhere except on the measure-zero tie set.
-#' * `"half_up"` - same closed interval. Use when you want to be explicit
-#'   that the source used round-half-up specifically.
-#' * `"bankers"` - same closed interval. Use when you want to be explicit
-#'   that the source used round-half-to-even specifically.
-#' * `"truncate"` - assume the reported value was truncated toward zero.
-#'   The preimage interval is **asymmetric**: `[value, value + ULP]` for
-#'   `value > 0`, `[value - ULP, value]` for `value < 0`, and
-#'   `[-ULP, +ULP]` for `value == 0`.
-#'
-#' Where `ULP = 10^(-digits)` is the unit of least precision implied by
-#' the digit count.
-#' @name recalc_rounding
-#' @family helpers
-NULL
-
-# Internal: valid rounding modes.
-.recalc_rounding_choices <- c("either", "half_up", "bankers", "truncate")
-
-# Internal: compute lower/upper offsets of the preimage interval relative to
-# the reported value, for the given rounding mode. Returns c(lower, upper).
-.rounding_offsets <- function(value, ulp, rounding) {
-  if (rounding == "truncate") {
-    if (value > 0) {
-      c(0, ulp)
-    } else if (value < 0) {
-      c(-ulp, 0)
-    } else {
-      c(-ulp, ulp)
-    }
-  } else {
-    # half_up, bankers, either: closed symmetric interval +/-1/2 ULP
-    c(-0.5 * ulp, 0.5 * ulp)
-  }
-}
-
-#' Rounding interval implied by a value reported to `digits` decimal places
-#'
-#' Optional `lo`/`hi` clamping is useful for naturally bounded quantities
-#' (e.g. `p` values reported to 3 dp near 0 or 1).
-#'
-#' @param value Numeric. The reported value.
-#' @param digits Integer. Number of decimal places it was reported to.
-#' @param lo,hi Numeric. Clamping bounds for naturally bounded quantities.
-#' @param rounding One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`.
-#'   See [recalc_rounding].
-#' @return A length-2 numeric vector `c(lower, upper)`.
-#' @family helpers
-#' @examples
-#' # 0.42 reported to 2 decimals could be anything in [0.415, 0.425]
-#' interval_from_digits(0.42, 2)
-#' # Counts are exact
-#' interval_from_digits(120, Inf)
-#' # A p-value cannot go below 0
-#' interval_from_digits(0.001, 2, lo = 0)
-#' @export
-interval_from_digits <- function(
-  value,
-  digits,
-  lo = -Inf,
-  hi = Inf,
-  rounding = "either"
-) {
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
-  ulp <- 10^(-digits)
-  off <- .rounding_offsets(value, ulp, rounding)
-  c(max(value + off[1], lo), min(value + off[2], hi))
-}
-
 #' Propagate input rounding intervals through a function by corner enumeration
 #'
 #' Returns the min and max of `fn` over the Cartesian product of input
@@ -94,17 +17,7 @@ interval_from_digits <- function(
 #' )
 #' @export
 propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
-  # An input with a degenerate interval (e.g. an exact count, digits = Inf)
-  # contributes one corner, not two. Duplicate corners cannot change the min
-  # or max, and dropping them halves the grid for every such input.
-  inputs <- lapply(inputs, unique)
-  grid <- do.call(
-    expand.grid,
-    c(inputs, list(KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE))
-  )
-  # Iterate over the grid's columns rather than indexing its rows, which is
-  # far slower for the large grids produced by many inputs.
-  vals <- vapply(.mapply(fn, grid, NULL), as.numeric, numeric(1))
+  vals <- vapply(.corner_values(fn, inputs), as.numeric, numeric(1))
   # With na.rm = TRUE, corners where fn returns NA (e.g. where the quantity is
   # undefined) are left out; if every corner is NA, both bounds are NA.
   if (na.rm) {
@@ -116,42 +29,22 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
   c(lower = min(vals), upper = max(vals))
 }
 
-#' Reported interval implied by a value, its digits, and the comparison op
-#'
-#' Use `op = "lt"` for reports of the form `p < .001`. The `rounding`
-#' argument is honored only when `op == "eq"`; for the inequality operators,
-#' the threshold is taken at face value.
-#'
-#' @param value Numeric. The reported value.
-#' @param digits Integer. Number of decimal places it was reported to.
-#' @param op One of `"eq"`, `"lt"`, `"le"`, `"gt"`, `"ge"`.
-#' @param rounding One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`.
-#'   See [recalc_rounding].
-#' @return A length-2 numeric vector `c(lower, upper)`; `c(NA, NA)` when
-#'   `value` is `NULL` or `NA`.
-#' @family helpers
-#' @examples
-#' reported_interval(0.042, 3)
-#' reported_interval(0.001, 3, op = "lt")
-#' @export
-reported_interval <- function(value, digits, op = "eq", rounding = "either") {
-  if (is.null(value) || is.na(value)) {
-    return(c(NA_real_, NA_real_))
-  }
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
-  switch(
-    op,
-    eq = {
-      ulp <- 10^(-digits)
-      off <- .rounding_offsets(value, ulp, rounding)
-      c(value + off[1], value + off[2])
-    },
-    lt = c(-Inf, value),
-    le = c(-Inf, value),
-    gt = c(value, Inf),
-    ge = c(value, Inf),
-    stop("Unknown op: ", op)
+# Internal: fn evaluated at every corner of the box spanned by `inputs` (a
+# named list of c(lower, upper) intervals); returns a list, one element per
+# corner. The one corner-enumeration engine in recalc: propagate_intervals()
+# and recalc_regression_from_cor_mat() both use it.
+.corner_values <- function(fn, inputs) {
+  # An input with a degenerate interval (e.g. an exact count, digits = Inf)
+  # contributes one corner, not two. Duplicate corners cannot change the min
+  # or max, and dropping them halves the grid for every such input.
+  inputs <- lapply(inputs, unique)
+  grid <- do.call(
+    expand.grid,
+    c(inputs, list(KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE))
   )
+  # Iterate over the grid's columns rather than indexing its rows, which is
+  # far slower for the large grids produced by many inputs.
+  .mapply(fn, grid, NULL)
 }
 
 # === Shared: per-method intervals and gap-aware union ========================
@@ -212,7 +105,7 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
     stringsAsFactors = FALSE
   )
   out$v_min_rounded <- .round_for_report(out$v_min, digits, rounding)
-  out$v_max_rounded <- .round_for_report(out$v_max, digits, rounding)
+  out$v_max_rounded <- .round_for_report(out$v_max, digits, rounding, "upper")
   out[order(out$v_min, out$v_max), , drop = FALSE]
 }
 

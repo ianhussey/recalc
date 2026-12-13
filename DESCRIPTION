@@ -1,6 +1,6 @@
 Package: recalc
 Title: Trustworthiness Assessments for Summary Statistics Using Recalculation Checks
-Version: 0.8.0
+Version: 0.8.1
 Authors@R: c(
     person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559"))
@@ -38,7 +38,7 @@ Depends:
 Imports:
     dplyr,
     pillar,
-    roundwork,
+    roundwork (>= 0.2.0),
     tibble
 Suggests:
     ggplot2 (>= 3.3.0),

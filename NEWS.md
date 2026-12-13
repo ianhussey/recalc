@@ -1,3 +1,32 @@
+# recalc 0.8.1
+
+## Internal changes
+
+* Rounding now comes from 'roundwork' throughout. The interval a reported
+  value could have been rounded from is `roundwork::unround()`, and
+  recalculated bounds are rounded back to reporting precision with
+  `roundwork::reround()`. recalc's own offset code and its separate
+  re-rounding helper are gone; `interval_from_digits()` and
+  `reported_interval()` are thin wrappers that add clamping, exact counts
+  (`digits = Inf`) and inequality operators. Requires 'roundwork' >= 0.2.0.
+* `rounding = "bankers"` now re-rounds with true round-half-to-even
+  ('roundwork') rather than base `round()`, which can misround decimal ties
+  because of floating-point representation.
+* With `rounding = "either"`, a recalculated range is rounded half down at its
+  lower end and half up at its upper end, so an exact tie can go either way.
+  This only matters at exact ties.
+* The C4 R-squared check and the A6 single-coefficient t bound used a fixed
+  half-unit tolerance; they now use the reported value's interval, so
+  `rounding = "truncate"` is honoured there too.
+* `recalc_regression_from_cor_mat()` uses the same corner-enumeration engine
+  as `propagate_intervals()` instead of its own grid loop.
+
+## Bug fixes
+
+* A reported value with more decimals than its `digits` argument (e.g.
+  `interval_from_digits(0.001, 2)`) is now an error, since the stated digits
+  cannot be right.
+
 # recalc 0.8.0
 
 This release prepares recalc for its first CRAN submission: the deprecated

@@ -320,18 +320,16 @@ recalc_t_bound_from_beta <- function(
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )
   )
+  abs_t <- if (is.null(t)) NULL else abs(t)
+  t_int <- reported_interval(abs_t, t_digits, rounding = rounding)
   out <- recalc_result(
     "A6 bound: |t| <= |beta| sqrt((N-k-1)/(1-R^2))",
-    if (is.null(t)) NULL else abs(t),
-    reported_interval(
-      if (is.null(t)) NULL else abs(t),
-      t_digits,
-      rounding = rounding
-    ),
+    abs_t,
+    t_int,
     recomp
   )
   if (!is.null(t)) {
-    out$consistent <- (abs(t) - 0.5 * 10^(-t_digits)) <= recomp[["upper"]]
+    out$consistent <- t_int[1] <= recomp[["upper"]]
   }
   out
 }
