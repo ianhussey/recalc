@@ -1,0 +1,177 @@
+# recalc
+
+![recalc logo](reference/figures/logo.png)
+
+[![Lifecycle:
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+
+[![License:
+MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21439896.svg)](https://doi.org/10.5281/zenodo.21439896)
+
+`recalc` is a forensic meta-science R package for conducting
+trustworthiness assessments on reported rounded summary statistics using
+recalculation checks.
+
+It recalculates *p*-values and standardised effect sizes (e.g. Cohen’s
+*d*) from reported summary and test statistics, taking into account (a)
+the rounding of the inputs and outputs and (b) the analytic choices a
+paper usually leaves unstated (e.g. Student’s vs Welch’s *t*; whether
+reported SEs may have been reported as SDs).
+
+## The idea
+
+A reported statistical result is not a single number. It was computed
+from inputs that are rounded, and via an analysis whose choices a paper
+rarely states in full. So a reported result is compatible with a *range*
+of recalculated values, not one.
+
+`recalc` recomputes the result across the multiverse of those choices —
+the rounding of every input and output, Student’s vs Welch’s *t*, one-
+vs two-sided tests, SD/SE confusion, and so on — and reports the
+resulting interval and whether the value printed in the paper falls
+inside it. A result that cannot be reproduced under *any* defensible
+choice is thereby distinguished from one that merely depends on an
+unstated convention.
+
+As a recalculation method it is conceptually related to
+[statcheck](https://statcheck.io/). It was inspired by:
+
+- the `rpsychi` R package (v0.8, no longer on CRAN due to lack of
+  maintenance),
+- Nick Brown’s `f_range()` function
+  (<https://steamtraen.blogspot.com/2018/01/>).
+
+## Installation
+
+`recalc` is currently available from GitHub:
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("ianhussey/recalc")
+```
+
+## Usage
+
+See
+[`vignette("recalc")`](https://ianhussey.github.io/recalc/articles/recalc.md)
+for a worked introduction. The documentation website,
+<https://ianhussey.github.io/recalc/>, has the full function reference
+and worked examples for the t-test, regression, correlation-matrix and
+subgroup checks.
+
+### Independent-samples *t*-test
+
+Give the reported group means, SDs, and *N*s (with the number of
+decimals each was reported to). The function returns the range of
+*p*-values and Cohen’s *d* values compatible with those inputs, and
+checks the reported *p* and *d* against it.
+
+``` r
+
+library(recalc)
+
+res <- recalc_independent_t(
+  m1 = 10.3, m2 = 8.7,
+  sd1 = 3.1, sd2 = 2.8,
+  n1 = 50,   n2 = 48,
+  m_digits  = 1,
+  sd_digits = 1,
+  d = 0.55, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2,
+  p = 0.0024, p_digits = 4
+)
+
+res                     # one row per checked quantity, with a `consistent` verdict
+multiverse(res)         # every combination of choices behind it
+plot_multiverse_p(res)  # every recalculated p against the reported one
+plot_multiverse_d(res)
+```
+
+Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse
+in which the reported SDs are reinterpreted as SEs — a common source of
+irreproducible *t*-tests.
+
+### Contingency tables
+
+``` r
+
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
+```
+
+All checks share the same conventions (argument names, required digits,
+and a result tibble with a `consistent` column); see
+[`?recalc`](https://ianhussey.github.io/recalc/reference/recalc-package.md).
+
+## Function reference
+
+| function | purpose |
+|----|----|
+| **Independent-samples *t*-test** |  |
+| [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) | combined multiverse of *p* and *d* for an independent-samples *t*-test |
+| [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md) | *p*-value multiverse only |
+| [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md) | Cohen’s *d* / Hedges’ *g* and CI multiverse only |
+| [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md), [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md) | plot the *p* / *d* multiverse against the reported value |
+| **Contingency tables** |  |
+| [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
+| [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | multiverse of 2x2 odds ratios, their CIs and *p*-values |
+| **Regression** |  |
+| [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md) | refit a linear regression from a reported correlation matrix |
+| [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md), [`summarise_audit()`](https://ianhussey.github.io/recalc/reference/summarise_audit.md) | run every applicable regression check and summarise it |
+| [`recalc_r2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_r2_from_f.md), [`recalc_f_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.md), [`recalc_adj_r2()`](https://ianhussey.github.io/recalc/reference/recalc_adj_r2.md), [`recalc_delta_f()`](https://ianhussey.github.io/recalc/reference/recalc_delta_f.md) | convert between R², *F*, adjusted R², and ΔF |
+| [`recalc_r2_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r2_from_betas_corrs.md), [`recalc_r2_from_blocks()`](https://ianhussey.github.io/recalc/reference/recalc_r2_from_blocks.md), [`recalc_r2_floor_from_correlations()`](https://ianhussey.github.io/recalc/reference/recalc_r2_floor_from_correlations.md) | recompute / bound R² from betas, correlations, or hierarchical blocks |
+| [`recalc_beta_from_b()`](https://ianhussey.github.io/recalc/reference/recalc_beta_from_b.md), [`recalc_t_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_t_from_b_se.md), [`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md), [`recalc_se_from_ci()`](https://ianhussey.github.io/recalc/reference/recalc_se_from_ci.md), [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) | coefficient-level conversions |
+| [`recalc_semipartial_r2_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_semipartial_r2_from_t.md), [`recalc_p_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_f.md), [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md) | effect-size and model-level recalculations |
+| [`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md), [`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md), [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md) | flag mislabeled coefficients / R² / tail conventions |
+| **Mediation** |  |
+| [`recalc_r12_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.md), [`recalc_betas_from_corrs_k2()`](https://ianhussey.github.io/recalc/reference/recalc_betas_from_corrs_k2.md), [`recalc_f_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.md), [`recalc_delta_f()`](https://ianhussey.github.io/recalc/reference/recalc_delta_f.md) | cross-equation checks |
+| **Mediation** (experimental) |  |
+| [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md), [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md), [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md) | recalculate an indirect effect and its Sobel-family *p*-value |
+| **Reliability** |  |
+| [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md) | recalculate Cronbach’s alpha from a correlation matrix and SDs |
+| **Within-person / pre-post** |  |
+| [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md), [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md), [`recalc_change_sd_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_change_sd_from_r.md) | implied pre-post correlation / change-score SD |
+| [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md) | partial eta-squared from *F* |
+| **Subgroups** |  |
+| [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md), [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md) | recover overall or missing-subgroup N / M / SD |
+| [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md) | test for insufficient variance among subgroup SDs (experimental) |
+| **Helpers** |  |
+| [`triangle_to_cor_matrix()`](https://ianhussey.github.io/recalc/reference/triangle_to_cor_matrix.md) | expand a correlation triangle to a full symmetric matrix |
+| [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
+| [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md), [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md), [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md) | rounding-interval building blocks for your own checks |
+
+## Related projects
+
+- Mark Bolland’s
+  [`reappraised`](https://reappraised.shinyapps.io/check_p_vals_cont/) R
+  package and Shiny app aim to do the same as this package, with
+  different degrees of analytic flexibility.
+- Different versions of between-groups Cohen’s *d*:
+  <https://rpubs.com/metinbulus/welch>
+- Different versions of within-subjects Cohen’s *d*:
+  <https://github.com/ianhussey/versions-of-cohens-d>
+- Extracting pre-post correlations from summary statistics
+  <https://matthewbjane.quarto.pub/pre-post-correlations/>
+- Lisa DeBruine’s [`faux`](https://github.com/debruine/faux) package has
+  some error-detection functions.
+- Lisa DeBruine’s [`within`](https://github.com/debruine/within) repo
+  assesses the plausibility of a within-subject *t*-test by showing the
+  range of possible between-timepoint correlations given the reported
+  results.
+
+## Suggested citation
+
+Hussey, I. (2026). *recalc*: Trustworthiness assessments for summary
+statistics using recalculation checks. \[Computer software\].
+<https://github.com/ianhussey/recalc>
+[doi:10.5281/zenodo.21439896](https://doi.org/10.5281/zenodo.21439896)
+
+## License
+
+Code is MIT licensed © Ian Hussey (2024-2026).
+
+Text and images are CC BY 4.0.

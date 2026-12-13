@@ -1,0 +1,87 @@
+# recalc: Recalculate Statistical Results from Reported Summary and Test Statistics
+
+Forensic meta-science tools that recalculate statistical results from
+the summary and test statistics reported in a paper. Because reported
+numbers are rounded and the analysis that produced them involves choices
+that are often left unstated, a single reported result is compatible
+with a range of recalculated values rather than a single one. The
+`recalc_*()` functions recompute p-values and standardised effect sizes
+across the multiverse of defensible choices (input/output rounding,
+Student's versus Welch's t-tests, one- versus two-sided tests, SD/SE
+confusion, and so on) and report whether the reported value falls inside
+the resulting interval.
+
+## Conventions
+
+Every check follows the same conventions.
+
+**Return value.** Every check returns a tibble with one row per checked
+quantity and the standard columns `check` (what was recalculated),
+`reported`, `reported_lower` and `reported_upper` (the interval the
+reported value could have been rounded from), `recalculated_lower` and
+`recalculated_upper`, and `consistent` (`TRUE` when the two intervals
+overlap, `NA` when nothing was reported to compare). Some checks add
+columns after these (e.g. `predictor`, `method`). The multiverse checks
+([`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
+[`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
+[`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md))
+attach their full multiverse, which
+[`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
+returns.
+
+**Digits.** Each value has a matching `<name>_digits` argument: the
+number of decimal places it was reported to. Digits have no defaults and
+are required for every value you supply, because guessing the precision
+would silently widen or narrow the intervals. Counts (`n`, `k`, degrees
+of freedom) are the exception: their digits default to `Inf`, meaning
+exact.
+
+**Names.** Means, SDs and sample sizes are `m`, `sd` and `n`: `m1`/`m2`
+for two groups, vectors `m`/`sd`/`n` for k groups, and
+`m_pre1`/`m_post1` for pre-post designs. Reported values use the bare
+name of the quantity (`p`, `d`, `r2`, `betas`).
+
+**Options.** `p_op` says how a reported p relates to the true value
+(`"eq"`, `"lt"`, `"le"`, `"gt"`, `"ge"`; use `"lt"` for p \< .001).
+`alternative` is `"two.sided"` or `"one.sided"` (or `"less"`/`"greater"`
+where the direction matters, as in
+[`stats::t.test()`](https://rdrr.io/r/stats/t.test.html)). `conf_level`
+is the confidence level of a CI (default 0.95). Method selectors such as
+`p_methods` or `ci_methods` default to `NULL`, meaning every method.
+`rounding` says how values were rounded (see
+[recalc_rounding](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)).
+`quiet = TRUE` silences messages.
+
+**Lifecycle.** Checks whose behaviour or interpretation is still being
+validated carry an *Experimental* badge on their help page: currently
+the mediation checks
+([`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md),
+[`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md),
+[`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md))
+and
+[`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md).
+Their arguments and results may change without a deprecation period.
+
+**Deprecated names.** Arguments and functions renamed in 0.7.0 still
+work for one release with a warning.
+
+## See also
+
+Useful entry points:
+[`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
+(independent-samples t-test),
+[`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+(contingency tables),
+[`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md)
+and
+[`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)
+(regression),
+[`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
+(mediation), and
+[`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+(whole-vs-subgroup checks).
+
+## Author
+
+**Maintainer**: Ian Hussey <ian.hussey@unibe.ch>
+([ORCID](https://orcid.org/0000-0001-8906-7559)) \[copyright holder\]

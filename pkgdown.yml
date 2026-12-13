@@ -1,0 +1,13 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/independent-t-test: independent-t-test.html
+  articles/ols-regression-audit: ols-regression-audit.html
+  recalc: recalc.html
+  articles/regression-from-correlation-matrix: regression-from-correlation-matrix.html
+  articles/subgroup-descriptive-checks: subgroup-descriptive-checks.html
+last_built: 2026-12-13T18:55Z
+urls:
+  reference: https://ianhussey.github.io/recalc/reference
+  article: https://ianhussey.github.io/recalc/articles

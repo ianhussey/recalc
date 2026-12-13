@@ -1,0 +1,198 @@
+# Combined multiverse of p and d for an independent-samples t-test
+
+Convenience wrapper that calls both
+[`recalc_independent_t_p`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md)
+and
+[`recalc_independent_t_d`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
+and merges their outputs into a single result list.
+
+## Usage
+
+``` r
+recalc_independent_t(
+  m1,
+  m2,
+  sd1,
+  sd2,
+  n1,
+  n2,
+  m_digits = NULL,
+  sd_digits = NULL,
+  p = NULL,
+  p_digits = NULL,
+  p_op = "eq",
+  p_methods = NULL,
+  alternative = "two.sided",
+  mu = 0,
+  d = NULL,
+  d_ci_lower = NULL,
+  d_ci_upper = NULL,
+  d_digits = NULL,
+  d_formulas = NULL,
+  hedges_correction = NULL,
+  ci_methods = NULL,
+  se_formulas = NULL,
+  conf_level = 0.95,
+  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  include_se_sd_confusion = FALSE,
+  rounding = "either",
+  ...
+)
+```
+
+## Arguments
+
+- m1, m2:
+
+  Numeric. Group means.
+
+- sd1, sd2:
+
+  Numeric. Group SDs.
+
+- n1, n2:
+
+  Numeric. Group sample sizes.
+
+- m_digits, sd_digits:
+
+  Integer. Number of decimal places to which the means / SDs were
+  reported. Required.
+
+- p:
+
+  Numeric. Reported p-value to compare against (optional).
+
+- p_digits:
+
+  Integer. Number of decimal places the reported p uses. Required if `p`
+  is non-NULL.
+
+- p_op:
+
+  Character. How the reported p relates to the true value: one of `"eq"`
+  (default; p = .012), `"lt"` (p \< .05), `"le"`, `"gt"` or `"ge"`.
+
+- p_methods:
+
+  Character vector. Subset of `c("student_t", "welch_t")`. NULL
+  (default) uses both.
+
+- alternative:
+
+  Character vector. Subset of `c("two.sided", "less", "greater")`.
+  Default `"two.sided"`. Passing a vector iterates the multiverse over
+  all of them.
+
+- mu:
+
+  Numeric. The null value for the mean difference, i.e. the hypothesised
+  \\\mu_1 - \mu_2\\. Default `0` (the usual test of no difference). A
+  non-zero value gives \\t = (\text{difference} - \mu)/SE\\ for
+  non-inferiority / equivalence / TOST-style reports where the disclosed
+  null is a margin rather than zero. A single finite number.
+
+- d:
+
+  Numeric. Reported standardised effect size (optional).
+
+- d_ci_lower, d_ci_upper:
+
+  Numeric. Reported CI bounds for d (optional).
+
+- d_digits:
+
+  Integer. Number of decimal places d / its CI use. Required if `d` is
+  non-NULL.
+
+- d_formulas:
+
+  Character vector. Subset of
+  `c("pooled_df", "pooled_n", "simple_avg")`. NULL (default) uses all
+  three.
+
+- hedges_correction:
+
+  Character vector. Subset of `c("none", "approx", "exact")`. NULL
+  (default) uses all three. Logical `TRUE`/`FALSE` are also accepted for
+  back-compat (`TRUE` -\> `c("approx", "exact")`, `FALSE` -\> `"none"`).
+
+- ci_methods:
+
+  Character vector. Subset of `c("wald_t", "wald_z", "welch_t", "nct")`.
+  NULL (default) uses all four.
+
+- se_formulas:
+
+  Character vector. Subset of
+  `c("hedges_olkin", "cumming", "uncorrected")`. NULL (default) uses all
+  three. Only used by the Wald CI methods.
+
+- conf_level:
+
+  Numeric. Confidence level of the CI. Default 0.95.
+
+- direction:
+
+  Character. One of `"m1_minus_m2"` (default), `"m2_minus_m1"`,
+  `"both"`.
+
+- include_se_sd_confusion:
+
+  Logical. Default FALSE.
+
+- rounding:
+
+  One of `"either"` (default), `"half_up"`, `"bankers"`, `"truncate"`.
+  See
+  [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
+
+- ...:
+
+  Deprecated argument names (`p_operator`, `alpha`), accepted with a
+  warning.
+
+## Value
+
+A tibble with the rows of
+[`recalc_independent_t_p`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md)
+and
+[`recalc_independent_t_d`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
+and the standard columns. The full multiverse returned by
+[`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
+is a list with elements `reproduced` (one row, combining the d and p
+summaries, where `d_inbounds` / `p_inbounds` are the default union
+decisions and `d_inbounds_hull` / `p_inbounds_hull` the convex-hull
+fallbacks, and `ci_inbounds` the CI decision described in
+[`recalc_independent_t_d`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)),
+`d_results`, `p_results`, `d_method_intervals`, `p_method_intervals`,
+and `ci_method_intervals`.
+
+## See also
+
+Other t-tests:
+[`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md),
+[`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md),
+[`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md),
+[`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md)
+
+## Examples
+
+``` r
+res <- recalc_independent_t(
+  m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+  m_digits = 1, sd_digits = 1,
+  p = 0.012, p_digits = 3,
+  d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
+)
+res
+#> # A tibble: 5 × 7
+#>   check                reported reported_lower reported_upper recalculated_lower
+#>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
+#> 1 t-test: p               0.012         0.0115         0.0125            0.00463
+#> 2 t-test: d               0.54          0.535          0.545             0.495  
+#> 3 t-test: d CI lower      0.13          0.125          0.135             0.0876 
+#> 4 t-test: d CI upper      0.94          0.935          0.945             0.891  
+#> 5 t-test: d CI (both …   NA             0.13           0.94             NA      
+#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+```

@@ -1,0 +1,393 @@
+# Changelog
+
+## recalc 0.7.1
+
+- New documentation website at <https://ianhussey.github.io/recalc/>,
+  built with pkgdown and deployed by a GitHub Actions workflow. The
+  function reference is grouped by type of check.
+- The worked examples for the t-test, the OLS regression checks,
+  regression from a correlation matrix and the subgroup checks are now
+  website articles, updated to the 0.7.0 API. The old Quarto files and
+  their committed HTML outputs were removed from `vignettes/`.
+
+## recalc 0.7.0
+
+This release makes the API consistent across the package. Old argument
+and function names still work in this release, with a deprecation
+warning, and will be removed in a later one.
+[`?recalc`](https://ianhussey.github.io/recalc/reference/recalc-package.md)
+summarises the conventions.
+
+### Breaking changes
+
+- **One result shape.**
+  [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
+  [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md),
+  [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md),
+  [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+  and
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
+  now return the same tibble as every other check: one row per checked
+  quantity with the columns `check`, `reported`, `reported_lower`,
+  `reported_upper`, `recalculated_lower`, `recalculated_upper` and
+  `consistent`. The list they returned before (`reproduced`,
+  `p_results`, `d_results`, the method intervals) is attached to the
+  result and returned by the new
+  [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md):
+  replace `res$reproduced` with `multiverse(res)$reproduced`.
+  [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
+  and
+  [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md)
+  accept the new results.
+- **Digits are required for every value supplied.** The regression
+  checks
+  ([`recalc_t_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_t_from_b_se.md),
+  [`recalc_f_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.md),
+  [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md),
+  and the others) used to default to 2 or 3 decimals; like the rest of
+  the package, they now ask for the precision of every value you pass.
+  Counts keep their exact default. Digits are not needed for a p
+  reported as an inequality (`p_op = "lt"`).
+  [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+  and
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
+  no longer default `or_digits` to 2.
+- `rounding` moves to the end of the argument list in the t-test and
+  contingency-table checks. Calls that pass arguments by name are
+  unaffected.
+
+### Renamed arguments
+
+- `p_operator` (`"equals"`, `"less_than"`, …) is now `p_op` (`"eq"`,
+  `"lt"`, `"le"`, `"gt"`, `"ge"`) in the t-test and contingency-table
+  checks, as in the other checks.
+- `two_tailed` is now `alternative` (`"two.sided"` or `"one.sided"`) in
+  [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md),
+  [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
+  and
+  [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md).
+- The CI level is now `conf_level` (default 0.95) everywhere: it
+  replaces `level`
+  ([`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md),
+  [`recalc_se_from_ci()`](https://ianhussey.github.io/recalc/reference/recalc_se_from_ci.md),
+  [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md),
+  [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)),
+  `alpha`
+  ([`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md),
+  [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md))
+  and `or_alpha`
+  ([`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)).
+- Means, SDs and sample sizes are `m`, `sd` and `n`:
+  [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
+  [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  and
+  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
+  take `n`, `m`, `sd`, `overall_m` and `m_digits` (were
+  `subgroup_ns`/`reported_ns`, `subgroup_means`/`reported_means`,
+  `subgroup_sds`/`reported_sds`, `overall_mean`, `mean_digits`);
+  [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md)
+  takes `m_pre1`, `sd_pre1`, `m_post1`, `sd_post1` and the same for
+  group 2 (were `m1b`, `sd1b`, `m1p`, `sd1p`, …);
+  [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md)
+  takes `sd` and `sd_digits` (were `sd_vector`, `sd_vector_digits`).
+- Reported values use the bare name of the quantity:
+  [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md)
+  takes `betas`, `b` and `sd` (were `reported_betas`, `reported_b`,
+  `sd_vector`),
+  [`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md)
+  takes `coef` (was `coef_reported`) and
+  [`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md)
+  takes `r2` (was `r2_reported`).
+- [`summarise_audit()`](https://ianhussey.github.io/recalc/reference/summarise_audit.md)
+  takes `quiet` (was `verbose`).
+
+### Renamed functions
+
+- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  is now
+  [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
+  and
+  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  is now
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md);
+  both have full argument lists instead of `...`.
+- [`recalc_p_model_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md)
+  is now
+  [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md)
+  (with `p` and `p_digits` instead of `p_model` and `p_model_digits`).
+- [`recalc_partial_eta_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md)
+  is now
+  [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md)
+  (with `partial_eta2` instead of `eta`).
+- [`recalc_r12_from_normal_eqs()`](https://ianhussey.github.io/recalc/reference/cross_equation_deprecated.md)
+  is now
+  [`recalc_r12_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.md),
+  and
+  [`recalc_betar_from_f()`](https://ianhussey.github.io/recalc/reference/cross_equation_deprecated.md)
+  is now
+  [`recalc_f_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.md).
+
+### New
+
+- [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
+  returns the full multiverse behind a t-test, chi-squared or odds-ratio
+  result.
+- [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md),
+  [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
+  and
+  [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md)
+  are exported, so you can build your own rounding-aware checks.
+- The mediation checks and
+  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
+  are marked experimental on their help pages.
+- Help pages are grouped into families (t-tests, contingency tables,
+  regression, diagnostics, mediation, reliability, pre-post designs,
+  subgroups, helpers), and the regression checks’ arguments are
+  documented in full.
+
+### Bug fixes
+
+- [`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md)
+  and
+  [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)
+  ignored `rounding`; they now pass it on.
+
+## recalc 0.6.8
+
+### Tests
+
+- New tests for the regression checks (model-level, single-coefficient,
+  cross-equation, regression from a correlation matrix,
+  [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)),
+  the mislabel diagnostics, mediation, coefficient alpha, and the
+  rounding helpers. Each check is tested on values computed from known
+  population quantities: correctly rounded values must be consistent and
+  clearly wrong ones must not be.
+
+## recalc 0.6.7
+
+### Breaking changes
+
+- Sample sizes, numbers of predictors and degrees of freedom are now
+  treated as exact counts by default. `n_digits`, `k_digits`,
+  `df_digits`, `df1_digits`, `df2_digits`, `delta_k_digits` and
+  `k_full_digits` default to `Inf` instead of `0` in the regression
+  checks
+  ([`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md),
+  [`recalc_f_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.md),
+  [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md),
+  and others), and `n_digits` defaults to `Inf` in
+  [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
+  [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  and
+  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
+  instead of being required. Previously a reported N of 120 was treated
+  as anything in \[119.5, 120.5\], which widened the recalculated
+  intervals. Pass `n_digits = 0` to get the old behaviour.
+
+### Improvements
+
+- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  and its wrappers gain `quiet`, to suppress the messages about methods
+  or the odds-ratio track being skipped for tables larger than 2x2.
+- ggplot2 and scales move from Imports to Suggests: they are needed only
+  by
+  [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
+  and
+  [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md),
+  which say so if they are missing. ggstance is no longer used.
+
+## recalc 0.6.6
+
+### CRAN preparation
+
+- Every exported function now has a runnable example, including
+  [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
+  [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md),
+  [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md),
+  [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
+  [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md),
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md),
+  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md),
+  [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
+  and
+  [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md).
+- Internal helpers are no longer given help pages.
+- `citation("recalc")` now works (new `inst/CITATION`); `CITATION.cff`
+  is excluded from the build.
+- DESCRIPTION: title case, `cph` role, GitHub URL, and references with
+  DOIs.
+- Declared the column names used by the d CI checks, removing an
+  `R CMD check` NOTE.
+
+## recalc 0.6.5
+
+### Bug fixes
+
+- The profile-likelihood CI of the odds ratio was wrong for tables with
+  a zero cell. The logistic model is then quasi-completely separated,
+  and [`confint()`](https://rdrr.io/r/stats/confint.html) returned `NA`
+  for one limit and an arbitrary value for the other, which became a
+  lower limit of 0 (e.g. 4/15 vs 0/15). Such tables now get the CI by
+  direct inversion of the likelihood-ratio test: a finite limit (1.97 in
+  that example) and an infinite one, returned as `NA` like the other CI
+  methods. Tables without a zero cell still use
+  [`confint()`](https://rdrr.io/r/stats/confint.html); the direct
+  inversion agrees with it to within 0.1% on tables where both apply.
+
+## recalc 0.6.4
+
+### New features
+
+- [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
+  and
+  [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
+  now check a reported CI for d. They accepted `d_ci_lower` and
+  `d_ci_upper` before but did not use them. A CI depends on every
+  analytic choice, including the CI method and the SE formula, so for
+  each combination of choices the range of each bound across input
+  rounding is rounded to `d_digits`. `ci_lower_inbounds` and
+  `ci_upper_inbounds` say whether each bound lies in that range for at
+  least one combination, and `ci_inbounds` whether a single combination
+  contains both. The per-combination ranges and verdicts are returned as
+  `ci_method_intervals`. The t-test Shiny app shows the CI verdict.
+
+### Improvements
+
+- The d multiverse behind
+  [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
+  and
+  [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
+  is built once instead of one data frame per combination, making it
+  about 8 times faster (e.g. 7,290 combinations: ~2.5 s to ~0.3 s). The
+  results are identical.
+
+## recalc 0.6.3
+
+### Bug fixes
+
+- [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  no longer calls the implied missing-subgroup SD impossible when the
+  implied variance is negative at only some corners of the rounding box.
+  It propagated the SD, so a single negative-variance corner made both
+  bounds `NaN` and the row `FALSE`, even when most roundings gave a
+  valid SD (e.g. 52 of 64 corners in the test case). The variance is now
+  propagated: the row is `FALSE`, with `NaN` bounds, only if the
+  variance is negative at every corner, and an interval that straddles 0
+  gives an SD interval starting at 0.
+- A missing group of exactly one participant, which has no SD, is now
+  checked by whether the sum of squares left for it can be exactly 0,
+  rather than by dividing by zero. Its SD bounds are `NA`.
+- [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md)
+  gains `na.rm`, to leave out corners where a quantity is undefined.
+
+## recalc 0.6.2
+
+### Improvements
+
+- [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
+  which every rounding-aware check uses, drops duplicate corners (an
+  input with a zero-width interval contributes one corner, not two) and
+  no longer indexes the corner grid row by row. The results are
+  unchanged; checks with many inputs are much faster (e.g. six subgroups
+  with SDs in
+  [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md):
+  ~17 s to ~0.2 s).
+
+### Documentation
+
+- The subgroup checks
+  ([`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
+  [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md),
+  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md))
+  now recommend `n_digits = Inf`, treating sample sizes as the exact
+  counts they are. `n_digits = 0` gives each n a +/-0.5 interval, which
+  lets a reported N that differs from the sum of the subgroup ns by up
+  to (k + 1)/2 pass as consistent (e.g. 16 + 16 against a reported N of
+  33). The examples, the subgroup vignette, and the whole-vs-subgroup
+  Shiny app (which gains an “N values are exact counts” option, on by
+  default) use exact counts.
+
+## recalc 0.6.1
+
+### New features
+
+- Odds-ratio multiverse for 2x2 tables, as an opt-in companion to the
+  contingency-table p-value multiverse.
+  [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  gains an `include_or` switch (and auto-enables when a reported
+  `odds_ratio` / `or_ci_lower` / `or_ci_upper` is supplied);
+  [`recalc_oddsratio_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  /
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
+  are thin wrappers that enable it and list the OR columns first. The
+  track reconciles the odds-ratio point estimate (unconditional and
+  conditional MLE), its CI (Wald-on-log-OR, Cornfield/exact-conditional,
+  mid-p exact, and profile-likelihood), and the Wald-log-OR p-value,
+  with continuity correction (`or_cc` / `or_cc_apply`, including the +1
+  variant) and an OR/`1/OR` orientation axis. The chi-square association
+  p decision is left untouched, and the same gap-aware per-method union
+  logic is used for the OR estimate and p.
+- [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  now surfaces the chi-square `statistic_min`, `statistic_max`, and `df`
+  alongside each method’s p interval in `method_intervals`.
+
+## recalc 0.6.0
+
+First public release, prepared for CRAN submission.
+
+### Features
+
+- Independent-samples *t*-test recalculation:
+  [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
+  [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md),
+  and
+  [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
+  return the multiverse of *p*-values and Cohen’s *d* / Hedges’ *g*
+  (with CIs) compatible with reported means, SDs, and *N*s, taking
+  input/output rounding, Student’s vs Welch’s *t*, one- vs two-sided
+  tests, and SD/SE confusion into account.
+- Contingency-table recalculation:
+  [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+  /
+  [`recalc_chisq_p()`](https://ianhussey.github.io/recalc/reference/recalc_chisq_deprecated.md)
+  across Pearson, Yates, likelihood-ratio, Fisher, and related test
+  variants.
+- Regression checks:
+  [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md),
+  [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md),
+  [`summarise_audit()`](https://ianhussey.github.io/recalc/reference/summarise_audit.md),
+  and a family of coefficient-, effect-size-, and model-level
+  recalculations
+  ([`recalc_r2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_r2_from_f.md),
+  [`recalc_beta_from_b()`](https://ianhussey.github.io/recalc/reference/recalc_beta_from_b.md),
+  [`recalc_semipartial_r2_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_semipartial_r2_from_t.md),
+  and others), plus label-confusion diagnostics
+  ([`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md),
+  [`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md),
+  [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)).
+- Mediation:
+  [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md),
+  [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md),
+  [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md).
+- Reliability:
+  [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md).
+- Within-person / pre-post:
+  [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md),
+  [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md),
+  [`recalc_change_sd_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_change_sd_from_r.md).
+- Subgroup consistency:
+  [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
+  [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md),
+  and the exploratory
+  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md).
+- Visualisation:
+  [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
+  and
+  [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md).
+
+### Documentation
+
+- Added the
+  [`vignette("recalc")`](https://ianhussey.github.io/recalc/articles/recalc.md)
+  getting-started guide.
