@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,13 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.3" id="recalc-083">recalc 0.8.3<a class="anchor" aria-label="anchor" href="#recalc-083"></a></h2>
+<div class="section level3">
+<h3 id="performance-0-8-3">Performance<a class="anchor" aria-label="anchor" href="#performance-0-8-3"></a></h3>
+<ul><li>The t-test multiverse (<code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="../reference/recalc_independent_t_d.html">recalc_independent_t_d()</a></code>, <code><a href="../reference/recalc_independent_t_p.html">recalc_independent_t_p()</a></code>) is about 3.6 times faster, with bit-identical results: a full multiverse with <code>direction = "both"</code> takes about 0.3 s instead of 1 s. The noncentral-t CI bounds are computed once per distinct t statistic and reused across d formulas and Hedges corrections, each combination’s CI methods and SE formulas are computed as vectors, and the p multiverse no longer builds one data frame per row.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.2" id="recalc-082">recalc 0.8.2<a class="anchor" aria-label="anchor" href="#recalc-082"></a></h2>
 <div class="section level3">
