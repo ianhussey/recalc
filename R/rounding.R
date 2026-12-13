@@ -8,36 +8,61 @@
 #' recalc does not implement rounding itself: the interval a reported value
 #' could have been rounded from comes from [roundwork::unround()], and
 #' recalculated bounds are rounded back to reporting precision with
-#' [roundwork::reround()].
+#' [roundwork::reround()]. The accepted values are roundwork's names:
 #'
-#' * `"either"` (default): the value was rounded half up or half to even.
-#'   Both give the closed interval `[value - ULP/2, value + ULP/2]`
-#'   (roundwork's `"up_or_down"`).
-#' * `"half_up"`: round half up (roundwork's `"up"`). Same interval.
-#' * `"bankers"`: round half to even (roundwork's `"even"`). Same interval.
-#' * `"truncate"`: truncated toward zero (roundwork's `"trunc"`). The
-#'   interval is asymmetric: `[value, value + ULP]` for `value > 0`,
-#'   `[value - ULP, value]` for `value < 0`, and `[-ULP, ULP]` for 0.
+#' * `"up_or_down"` (default): rounded to the nearest value, with ties going
+#'   up or down. Covers round half up, half down and half to even, which all
+#'   give the closed interval `[value - ULP/2, value + ULP/2]`.
+#' * `"up"`: round half up. Interval `[value - ULP/2, value + ULP/2)`.
+#' * `"down"`: round half down. Interval `(value - ULP/2, value + ULP/2]`.
+#' * `"even"`: round half to even ("bankers' rounding").
+#' * `"trunc"`: truncated toward zero. The interval is asymmetric:
+#'   `[value, value + ULP)` for `value > 0`, `(value - ULP, value]` for
+#'   `value < 0`, and `(-ULP, ULP)` for 0.
+#' * `"anti_trunc"`: rounded away from zero.
+#' * `"ceiling"`, `"floor"`: always rounded up or down.
+#' * `"ceiling_or_floor"`: either of the two.
 #'
 #' `ULP = 10^(-digits)` is the unit of least precision implied by the digit
-#' count. Values with `digits = Inf` (exact counts) have no interval.
+#' count. Values with `digits = Inf` (exact counts) have no interval. recalc
+#' treats every interval as closed, so the open or closed ends only matter
+#' for exact ties.
+#'
+#' Before 0.8.2 the values were `"either"`, `"half_up"`, `"bankers"` and
+#' `"truncate"`; use `"up_or_down"`, `"up"`, `"even"` and `"trunc"`.
 #' @name recalc_rounding
 #' @family helpers
 NULL
 
-# Internal: valid rounding modes, and the roundwork mode each one maps to.
-.recalc_rounding_map <- c(
-  either = "up_or_down",
-  half_up = "up",
-  bankers = "even",
-  truncate = "trunc"
+# Internal: valid rounding modes (roundwork's names).
+.recalc_rounding_choices <- c(
+  "up_or_down",
+  "up",
+  "down",
+  "even",
+  "trunc",
+  "anti_trunc",
+  "ceiling",
+  "floor",
+  "ceiling_or_floor"
 )
-.recalc_rounding_choices <- names(.recalc_rounding_map)
 
-# Internal: roundwork's name for a recalc rounding mode.
+# Internal: validate a rounding mode, with a pointer for the pre-0.8.2 names.
 .rw_mode <- function(rounding) {
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
-  unname(.recalc_rounding_map[[rounding]])
+  old <- c(
+    either = "up_or_down",
+    half_up = "up",
+    bankers = "even",
+    truncate = "trunc"
+  )
+  if (length(rounding) == 1 && rounding %in% names(old)) {
+    stop(
+      "`rounding = \"", rounding, "\"` was renamed in recalc 0.8.2; use ",
+      "`rounding = \"", old[[rounding]], "\"`.",
+      call. = FALSE
+    )
+  }
+  match.arg(rounding, .recalc_rounding_choices)
 }
 
 # Internal: c(lower, upper) that `value` (reported to `digits` decimals) could
@@ -71,8 +96,7 @@ NULL
 #' @param value Numeric. The reported value.
 #' @param digits Integer. Number of decimal places it was reported to.
 #' @param lo,hi Numeric. Clamping bounds for naturally bounded quantities.
-#' @param rounding One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`.
-#'   See [recalc_rounding].
+#' @param rounding How the value was rounded; see [recalc_rounding].
 #' @return A length-2 numeric vector `c(lower, upper)`.
 #' @family helpers
 #' @examples
@@ -88,7 +112,7 @@ interval_from_digits <- function(
   digits,
   lo = -Inf,
   hi = Inf,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   b <- .unround_bounds(value, digits, rounding)
   c(max(b[1], lo), min(b[2], hi))
@@ -103,8 +127,7 @@ interval_from_digits <- function(
 #' @param value Numeric. The reported value.
 #' @param digits Integer. Number of decimal places it was reported to.
 #' @param op One of `"eq"`, `"lt"`, `"le"`, `"gt"`, `"ge"`.
-#' @param rounding One of `"either"`, `"half_up"`, `"bankers"`, `"truncate"`.
-#'   See [recalc_rounding].
+#' @param rounding How the value was rounded; see [recalc_rounding].
 #' @return A length-2 numeric vector `c(lower, upper)`; `c(NA, NA)` when
 #'   `value` is `NULL` or `NA`.
 #' @family helpers
@@ -112,7 +135,12 @@ interval_from_digits <- function(
 #' reported_interval(0.042, 3)
 #' reported_interval(0.001, 3, op = "lt")
 #' @export
-reported_interval <- function(value, digits, op = "eq", rounding = "either") {
+reported_interval <- function(
+  value,
+  digits,
+  op = "eq",
+  rounding = "up_or_down"
+) {
   if (is.null(value) || is.na(value)) {
     return(c(NA_real_, NA_real_))
   }
@@ -134,8 +162,9 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
 #' decimals under some convention, so a recalculated `[min, max]` must be
 #' rounded the same way before comparing; otherwise values within rounding
 #' tolerance of the multiverse produce spurious `FALSE`s. Uses
-#' roundwork::reround(). For `"either"`, the lower bound is rounded half down
-#' and the upper bound half up, so a tie can go whichever way widens the range.
+#' roundwork::reround(). For the two-way modes (`"up_or_down"`,
+#' `"ceiling_or_floor"`) the lower end of a range is rounded the lower way and
+#' the upper end the higher way, so the range covers both.
 #' @param side `"lower"` or `"upper"`: which end of a range `x` is.
 #' @noRd
 .round_for_report <- function(x, digits, rounding, side = c("lower", "upper")) {
@@ -143,6 +172,8 @@ reported_interval <- function(value, digits, op = "eq", rounding = "either") {
   mode <- .rw_mode(rounding)
   if (mode == "up_or_down") {
     mode <- if (side == "lower") "down" else "up"
+  } else if (mode == "ceiling_or_floor") {
+    mode <- if (side == "lower") "floor" else "ceiling"
   }
   out <- x
   ok <- !is.na(x) & is.finite(x)

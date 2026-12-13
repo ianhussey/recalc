@@ -44,7 +44,7 @@ diagnose_beta_label <- function(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("coef", "r_y", "sd_x"))
   .need_digits(
@@ -155,7 +155,7 @@ diagnose_r2_label <- function(
   r_y_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("betas", "r_y"))
   .need_digits(
@@ -248,7 +248,7 @@ diagnose_p_tails <- function(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .need_digits(

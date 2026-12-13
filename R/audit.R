@@ -98,7 +98,7 @@ audit_regression <- function(
   sr2_digits = NULL,
   r_12_digits = NULL,
   delta_r2_blocks_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(
     vector_ok = c("b", "se", "t", "p", "beta", "ci_lower", "ci_upper", "r_y", "sd_x", "sr2", "r_12", "delta_r2_blocks")

@@ -76,8 +76,8 @@
 #'   were reported to. Required for the proportion route. (For percentages
 #'   reported to whole numbers, pass proportions to 2 dp with
 #'   \code{prop_digits = 2}.)
-#' @param rounding One of \code{"either"} (default), \code{"half_up"},
-#'   \code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #'   Only relevant on the proportion route.
 #' @param p Numeric. Reported p-value to compare against (optional).
 #' @param p_digits Integer. Number of decimal places the reported p uses.
@@ -220,7 +220,7 @@ recalc_chisq <- function(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
-  rounding = "either",
+  rounding = "up_or_down",
   quiet = FALSE
 ) {
   .validate_inputs(vector_ok = c("counts"))
@@ -231,7 +231,7 @@ recalc_chisq <- function(
   p_operator <- .op_to_p_operator(p_op)
   .validate_conf_level(conf_level)
   or_alpha <- 1 - conf_level
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
   or_orientation <- match.arg(or_orientation)
   or_cc_apply <- match.arg(or_cc_apply)
 
@@ -547,7 +547,7 @@ recalc_oddsratio <- function(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
-  rounding = "either",
+  rounding = "up_or_down",
   quiet = FALSE
 ) {
   .validate_inputs(vector_ok = c("counts"))

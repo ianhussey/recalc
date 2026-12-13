@@ -13,7 +13,7 @@ recalc_change_sd_from_r(
   sd_post_digits = NULL,
   r_digits = NULL,
   sd_change_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -30,8 +30,8 @@ recalc_change_sd_from_r(
 
 \item{sd_change_digits}{Integer. Required only when \code{sd_change} is given.}
 
-\item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
-\code{"truncate"}. See \code{\link{recalc_rounding}}.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble with the standard columns (see

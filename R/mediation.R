@@ -71,7 +71,7 @@ sobel_p <- function(
 # Input interval for a reported p-value: rounding interval if reported as
 # equality, one-sided interval if reported as p < x or p > x. Clamped to
 # (.Machine$double.eps, 1) so that inverse-CDF calls remain finite.
-p_input_interval <- function(p, digits, op = "eq", rounding = "either") {
+p_input_interval <- function(p, digits, op = "eq", rounding = "up_or_down") {
   eps <- .Machine$double.eps
   switch(
     op,
@@ -130,7 +130,7 @@ recalc_mediation_ab <- function(
   a_digits = NULL,
   b_digits = NULL,
   ab_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   require_digits(a_digits = a_digits, b_digits = b_digits)
@@ -219,7 +219,7 @@ recalc_mediation_p <- function(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = "df_t")
   two_sided <- .match_tails(alternative)
@@ -341,7 +341,7 @@ recalc_mediation <- function(
   df_t = NULL,
   method = NULL,
   label = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = "df_t")
   two_sided <- .match_tails(alternative)

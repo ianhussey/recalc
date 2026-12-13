@@ -122,7 +122,7 @@ recalc_regression_from_cor_mat <- function(
   betas_digits = NULL,
   b_digits = NULL,
   conf_level = 0.95,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("cor_mat", "sd", "betas", "b"))
   .validate_conf_level(conf_level)

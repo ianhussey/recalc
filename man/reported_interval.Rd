@@ -4,7 +4,7 @@
 \alias{reported_interval}
 \title{Reported interval implied by a value, its digits, and the comparison op}
 \usage{
-reported_interval(value, digits, op = "eq", rounding = "either")
+reported_interval(value, digits, op = "eq", rounding = "up_or_down")
 }
 \arguments{
 \item{value}{Numeric. The reported value.}
@@ -13,8 +13,7 @@ reported_interval(value, digits, op = "eq", rounding = "either")
 
 \item{op}{One of \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"}, \code{"ge"}.}
 
-\item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"}, \code{"truncate"}.
-See \link{recalc_rounding}.}
+\item{rounding}{How the value was rounded; see \link{recalc_rounding}.}
 }
 \value{
 A length-2 numeric vector \code{c(lower, upper)}; \code{c(NA, NA)} when

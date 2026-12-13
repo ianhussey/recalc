@@ -15,7 +15,7 @@ recalc_f_from_betas_corrs(
   f_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

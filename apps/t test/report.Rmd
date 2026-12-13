@@ -79,7 +79,7 @@ inputs <- data.frame(
     params$conf_level,
     params$d, params$d_ci_lower, params$d_ci_upper,
     params$direction,
-    if (is.null(params$rounding)) "either" else as.character(params$rounding),
+    if (is.null(params$rounding)) "up_or_down" else as.character(params$rounding),
     params$d_digits,
     if (is.null(params$hedges_correction)) "NULL" else as.character(params$hedges_correction),
     if (is.null(params$ci_methods)) "NULL" else as.character(params$ci_methods),
@@ -117,7 +117,7 @@ res <- recalc::recalc_independent_t(
   d_ci_upper = params$d_ci_upper,
   direction = params$direction,
 
-  rounding = if (is.null(params$rounding)) "either" else params$rounding,
+  rounding = if (is.null(params$rounding)) "up_or_down" else params$rounding,
   d_digits = params$d_digits,
   hedges_correction = params$hedges_correction,
   ci_methods = if (identical(params$ci_methods, "NULL")) NULL else params$ci_methods,

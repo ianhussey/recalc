@@ -12,7 +12,7 @@ diagnose_p_tails(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

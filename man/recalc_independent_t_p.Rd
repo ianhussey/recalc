@@ -21,7 +21,7 @@ recalc_independent_t_p(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -61,8 +61,8 @@ null is a margin rather than zero. A single finite number.}
 
 \item{include_se_sd_confusion}{Logical. Default FALSE.}
 
-\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
-\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 A tibble with one row (\code{"t-test: p"}) and the standard

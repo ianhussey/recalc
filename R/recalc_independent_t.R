@@ -32,8 +32,8 @@
 #' @param n1,n2 Numeric. Group sample sizes.
 #' @param m_digits,sd_digits Integer. Number of decimal places to which the
 #'   means / SDs were reported. Required.
-#' @param rounding One of \code{"either"} (default), \code{"half_up"},
-#'   \code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @param p Numeric. Reported p-value to compare against (optional).
 #' @param p_digits Integer. Number of decimal places the reported p uses.
 #'   Required if \code{p} is non-NULL.
@@ -102,7 +102,7 @@ recalc_independent_t_p <- function(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   direction <- match.arg(direction)
@@ -112,7 +112,7 @@ recalc_independent_t_p <- function(
   .validate_msd_inputs(m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits)
   m_digits <- as.integer(m_digits)
   sd_digits <- as.integer(sd_digits)
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
 
   if (length(mu) != 1L || !is.finite(mu)) {
     stop(
@@ -346,7 +346,7 @@ recalc_independent_t_d <- function(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .validate_conf_level(conf_level)
@@ -356,7 +356,7 @@ recalc_independent_t_d <- function(
   .validate_msd_inputs(m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits)
   m_digits <- as.integer(m_digits)
   sd_digits <- as.integer(sd_digits)
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
 
   if (is.null(d_digits) &&
       (!is.null(d) || !is.null(d_ci_lower) || !is.null(d_ci_upper))) {
@@ -529,7 +529,7 @@ recalc_independent_t <- function(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   direction <- match.arg(direction)

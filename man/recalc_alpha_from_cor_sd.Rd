@@ -11,7 +11,7 @@ recalc_alpha_from_cor_sd(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{

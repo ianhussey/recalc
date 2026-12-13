@@ -25,7 +25,7 @@ recalc_se_from_ci <- function(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("ci"))
   .need_digits(
@@ -87,7 +87,7 @@ recalc_p_from_r2 <- function(
   n_digits = Inf,
   k_digits = Inf,
   p_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   .need_digits(

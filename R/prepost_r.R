@@ -32,8 +32,8 @@
 #'   each SD was reported to. Required.
 #' @param r_digits Integer. Decimal places \code{r} was reported to; required
 #'   only when \code{r} is supplied.
-#' @param rounding One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
-#'   \code{"truncate"}. See \code{\link{recalc_rounding}}.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble with the standard columns (see
 #'   \code{\link{recalc}}): the recalculated
 #'   \code{[lower, upper]} interval for the implied \eqn{r}, and-if \code{r} is
@@ -56,10 +56,10 @@ recalc_prepost_r <- function(
   sd_post_digits = NULL,
   sd_change_digits = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
   require_digits(
     sd_pre_digits = sd_pre_digits,
     sd_post_digits = sd_post_digits,
@@ -132,10 +132,10 @@ recalc_change_sd_from_r <- function(
   sd_post_digits = NULL,
   r_digits = NULL,
   sd_change_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
   require_digits(
     sd_pre_digits = sd_pre_digits,
     sd_post_digits = sd_post_digits,
@@ -224,7 +224,7 @@ recalc_prepost_r_from_f <- function(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
   old_names <- c(
@@ -239,7 +239,7 @@ recalc_prepost_r_from_f <- function(
   sd2b <- sd_pre2
   m2p <- m_post2
   sd2p <- sd_post2
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
   require_digits(
     f_digits = f_digits,
     m_digits = m_digits,
@@ -310,10 +310,10 @@ recalc_partial_eta2_from_f <- function(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs()
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  rounding <- .rw_mode(rounding)
   require_digits(f_digits = f_digits)
   if (!is.null(partial_eta2)) {
     require_digits(partial_eta2_digits = partial_eta2_digits)

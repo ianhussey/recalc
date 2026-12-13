@@ -30,7 +30,7 @@ recalc_oddsratio(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
-  rounding = "either",
+  rounding = "up_or_down",
   quiet = FALSE
 )
 }
@@ -113,8 +113,8 @@ is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.}
 
-\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
-\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.
 Only relevant on the proportion route.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppress the messages that say a

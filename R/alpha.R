@@ -39,7 +39,7 @@ recalc_alpha_from_cor_sd <- function(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("cor_mat", "sd"))
   require_digits(

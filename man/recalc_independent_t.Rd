@@ -30,7 +30,7 @@ recalc_independent_t(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -95,8 +95,8 @@ by the Wald CI methods.}
 
 \item{include_se_sd_confusion}{Logical. Default FALSE.}
 
-\item{rounding}{One of \code{"either"} (default), \code{"half_up"},
-\code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 A tibble with the rows of \code{\link{recalc_independent_t_p}} and

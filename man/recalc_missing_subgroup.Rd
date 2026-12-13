@@ -16,7 +16,7 @@ recalc_missing_subgroup(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
