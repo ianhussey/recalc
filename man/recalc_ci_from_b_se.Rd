@@ -12,7 +12,7 @@ recalc_ci_from_b_se(
   ci = NULL,
   b_digits = 2,
   se_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   ci_digits = 2,
   rounding = "either"
 )

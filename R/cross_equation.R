@@ -190,9 +190,9 @@ recalc_delta_f <- function(
   delta_f = NULL,
   r2_full_digits = 2,
   r2_reduced_digits = 2,
-  delta_k_digits = 0,
-  n_digits = 0,
-  k_full_digits = 0,
+  delta_k_digits = Inf,
+  n_digits = Inf,
+  k_full_digits = Inf,
   delta_f_digits = 2,
   rounding = "either"
 ) {
@@ -253,8 +253,8 @@ recalc_betar_from_f <- function(
   betas_digits = 2,
   r_y_digits = 2,
   f_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   rounding = "either"
 ) {
   stopifnot(length(betas) == length(r_y))

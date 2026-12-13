@@ -18,8 +18,8 @@ recalc_f_from_r2 <- function(
   k,
   f = NULL,
   r2_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   f_digits = 2,
   rounding = "either"
 ) {
@@ -57,8 +57,8 @@ recalc_r2_from_f <- function(
   k,
   r2 = NULL,
   f_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   r2_digits = 2,
   rounding = "either"
 ) {
@@ -102,8 +102,8 @@ recalc_p_from_f <- function(
   p = NULL,
   p_op = "eq",
   f_digits = 2,
-  df1_digits = 0,
-  df2_digits = 0,
+  df1_digits = Inf,
+  df2_digits = Inf,
   p_digits = 3,
   rounding = "either"
 ) {
@@ -145,8 +145,8 @@ recalc_adj_r2 <- function(
   k,
   adj_r2 = NULL,
   r2_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   adj_r2_digits = 2,
   rounding = "either"
 ) {

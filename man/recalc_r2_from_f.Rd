@@ -10,8 +10,8 @@ recalc_r2_from_f(
   k,
   r2 = NULL,
   f_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   r2_digits = 2,
   rounding = "either"
 )

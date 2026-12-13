@@ -9,7 +9,7 @@ recalc_se_from_ci(
   df,
   level = 0.95,
   ci_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   rounding = "either"
 )
 }

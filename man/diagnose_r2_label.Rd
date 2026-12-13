@@ -13,8 +13,8 @@ diagnose_r2_label(
   r2_digits = 2,
   betas_digits = 2,
   r_y_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   rounding = "either"
 )
 }

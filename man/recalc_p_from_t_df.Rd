@@ -11,7 +11,7 @@ recalc_p_from_t_df(
   p_op = "eq",
   two_tailed = TRUE,
   t_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   p_digits = 3,
   rounding = "either"
 )

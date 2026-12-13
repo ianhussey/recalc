@@ -20,7 +20,7 @@ recalc_se_from_ci <- function(
   df,
   level = 0.95,
   ci_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   rounding = "either"
 ) {
   alpha <- 1 - level
@@ -65,8 +65,8 @@ recalc_p_model_from_r2 <- function(
   p_model = NULL,
   p_op = "eq",
   r2_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   p_model_digits = 3,
   rounding = "either"
 ) {

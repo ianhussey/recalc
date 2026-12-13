@@ -11,8 +11,8 @@ recalc_p_from_f(
   p = NULL,
   p_op = "eq",
   f_digits = 2,
-  df1_digits = 0,
-  df2_digits = 0,
+  df1_digits = Inf,
+  df2_digits = Inf,
   p_digits = 3,
   rounding = "either"
 )

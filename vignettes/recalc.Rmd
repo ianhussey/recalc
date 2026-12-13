@@ -68,7 +68,7 @@ their own.
 against the reported one, so a result that is only reproducible under a narrow
 set of choices is easy to spot.
 
-```{r plots}
+```{r plots, eval = requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)}
 plot_multiverse_p(res)
 plot_multiverse_d(res)
 ```

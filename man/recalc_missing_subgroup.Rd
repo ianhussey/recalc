@@ -13,7 +13,7 @@ recalc_missing_subgroup(
   overall_sd = NULL,
   scale_min = NULL,
   scale_max = NULL,
-  n_digits = NULL,
+  n_digits = Inf,
   mean_digits = NULL,
   sd_digits = NULL,
   rounding = "either"
@@ -35,12 +35,13 @@ the \code{M_miss} row is checked against \verb{[scale_min, scale_max]} and the
 must be supplied together.}
 
 \item{n_digits, mean_digits, sd_digits}{Integer. Number of decimal places each
-value was reported to. No defaults: the caller must specify the precision
-of every value they supply. \code{sd_digits} is required only when
+value was reported to. \code{mean_digits} and \code{sd_digits} have no defaults:
+the caller must specify the precision of every value they supply.
+\code{sd_digits} is required only when
 \code{reported_sds} and \code{overall_sd} are provided.
-Sample sizes are exact counts, so pass \code{n_digits = Inf} (a zero-width
-interval). \code{n_digits = 0} treats each n as rounded to the nearest
-integer (+/-0.5), which lets a reported N that differs from the sum of
+Sample sizes are exact counts, so \code{n_digits} defaults to \code{Inf} (a
+zero-width interval). \code{n_digits = 0} treats each n as rounded to the
+nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 number of rounding corners per n.}
 
