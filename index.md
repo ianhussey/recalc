@@ -127,7 +127,7 @@ and a result tibble with a `consistent` column); see
 | [`recalc_beta_from_b()`](https://ianhussey.github.io/recalc/reference/recalc_beta_from_b.md), [`recalc_t_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_t_from_b_se.md), [`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md), [`recalc_se_from_ci()`](https://ianhussey.github.io/recalc/reference/recalc_se_from_ci.md), [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) | coefficient-level conversions |
 | [`recalc_semipartial_r2_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_semipartial_r2_from_t.md), [`recalc_p_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_f.md), [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md) | effect-size and model-level recalculations |
 | [`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md), [`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md), [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md) | flag mislabeled coefficients / R² / tail conventions |
-| **Mediation** |  |
+| **Cross-equation regression** |  |
 | [`recalc_r12_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.md), [`recalc_betas_from_corrs_k2()`](https://ianhussey.github.io/recalc/reference/recalc_betas_from_corrs_k2.md), [`recalc_f_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.md), [`recalc_delta_f()`](https://ianhussey.github.io/recalc/reference/recalc_delta_f.md) | cross-equation checks |
 | **Mediation** (experimental) |  |
 | [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md), [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md), [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md) | recalculate an indirect effect and its Sobel-family *p*-value |
@@ -143,6 +143,16 @@ and a result tibble with a `consistent` column); see
 | [`triangle_to_cor_matrix()`](https://ianhussey.github.io/recalc/reference/triangle_to_cor_matrix.md) | expand a correlation triangle to a full symmetric matrix |
 | [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md), [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md), [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md) | rounding-interval building blocks for your own checks |
+
+## Shiny apps
+
+Two point-and-click apps are built on the package:
+
+- Independent *t*-test:
+  <https://errors.shinyapps.io/recalc_independent_t_test/>
+- Whole sample versus subgroups: <https://errors.shinyapps.io/ANCHOR/>
+
+Their source is in `apps/`.
 
 ## Related projects
 

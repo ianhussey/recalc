@@ -1,5 +1,14 @@
 # Changelog
 
+## recalc 0.7.2
+
+- The Shiny apps in `apps/` use the 0.7.0 argument names (`p_op`,
+  `conf_level`, `n`/`m`/`sd`, `overall_m`, `m_digits`) and show the
+  standard result table.
+- README: links to the documentation website and the Shiny apps; the
+  cross-equation regression checks are no longer listed under mediation.
+- `dev/ROADMAP.md` trimmed of finished items.
+
 ## recalc 0.7.1
 
 - New documentation website at <https://ianhussey.github.io/recalc/>,
