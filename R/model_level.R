@@ -29,6 +29,7 @@ recalc_f_from_r2 <- function(
   f_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       r2,
@@ -83,6 +84,7 @@ recalc_r2_from_f <- function(
   r2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       f,
@@ -144,6 +146,7 @@ recalc_p_from_f <- function(
   p_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       f,
@@ -203,6 +206,7 @@ recalc_adj_r2 <- function(
   adj_r2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       r2,
@@ -259,6 +263,7 @@ recalc_r2_from_betas_corrs <- function(
   r2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("betas", "r_y"))
   .need_digits(
     list(
       betas,
@@ -271,7 +276,7 @@ recalc_r2_from_betas_corrs <- function(
       r2_digits = r2_digits
     )
   )
-  stopifnot(length(betas) == length(r_y))
+  .same_length(betas = betas, r_y = r_y)
   k <- length(betas)
   inputs <- c(
     setNames(
@@ -324,6 +329,7 @@ recalc_r2_from_blocks <- function(
   r2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("delta_r2"))
   .need_digits(
     list(
       delta_r2,

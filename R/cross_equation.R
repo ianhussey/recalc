@@ -32,6 +32,7 @@ recalc_r12_from_betas_corrs <- function(
   r_y2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       beta1,
@@ -110,6 +111,7 @@ recalc_betas_from_corrs_k2 <- function(
   betas_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("betas"))
   .need_digits(
     list(
       r_y1,
@@ -186,6 +188,7 @@ recalc_r2_floor_from_correlations <- function(
   r2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("r_y"))
   .need_digits(
     list(
       r_y,
@@ -256,6 +259,7 @@ recalc_delta_f <- function(
   delta_f_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       r2_full,
@@ -334,6 +338,7 @@ recalc_f_from_betas_corrs <- function(
   k_digits = Inf,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("betas", "r_y"))
   .need_digits(
     list(
       betas,
@@ -346,7 +351,7 @@ recalc_f_from_betas_corrs <- function(
       f_digits = f_digits
     )
   )
-  stopifnot(length(betas) == length(r_y))
+  .same_length(betas = betas, r_y = r_y)
   k_pred <- length(betas)
   rep_int <- propagate_intervals(
     fn = function(f, n, k) (f * k) / (f * k + (n - k - 1)),

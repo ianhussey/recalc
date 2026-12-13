@@ -58,6 +58,7 @@ recalc_prepost_r <- function(
   r_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   rounding <- match.arg(rounding, .recalc_rounding_choices)
   require_digits(
     sd_pre_digits = sd_pre_digits,
@@ -133,6 +134,7 @@ recalc_change_sd_from_r <- function(
   sd_change_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   rounding <- match.arg(rounding, .recalc_rounding_choices)
   require_digits(
     sd_pre_digits = sd_pre_digits,
@@ -224,6 +226,7 @@ recalc_prepost_r_from_f <- function(
   r_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   old_names <- c(
     m1b = "m_pre1", sd1b = "sd_pre1", m1p = "m_post1", sd1p = "sd_post1",
     m2b = "m_pre2", sd2b = "sd_pre2", m2p = "m_post2", sd2p = "sd_post2"
@@ -309,6 +312,7 @@ recalc_partial_eta2_from_f <- function(
   partial_eta2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   rounding <- match.arg(rounding, .recalc_rounding_choices)
   require_digits(f_digits = f_digits)
   if (!is.null(partial_eta2)) {

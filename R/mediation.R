@@ -132,6 +132,7 @@ recalc_mediation_ab <- function(
   ab_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   require_digits(a_digits = a_digits, b_digits = b_digits)
   if (!is.null(ab)) {
     require_digits(ab_digits = ab_digits)
@@ -220,6 +221,7 @@ recalc_mediation_p <- function(
   label = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = "df_t")
   two_sided <- .match_tails(alternative)
   require_digits(
     a_digits = a_digits,
@@ -341,6 +343,7 @@ recalc_mediation <- function(
   label = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = "df_t")
   two_sided <- .match_tails(alternative)
   row_ab <- recalc_mediation_ab(
     a,

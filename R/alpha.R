@@ -41,6 +41,7 @@ recalc_alpha_from_cor_sd <- function(
   alpha_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("cor_mat", "sd"))
   require_digits(
     cor_mat_digits = cor_mat_digits,
     sd_digits = sd_digits
@@ -49,11 +50,12 @@ recalc_alpha_from_cor_sd <- function(
     require_digits(alpha_digits = alpha_digits)
   }
 
-  stopifnot(
-    is.matrix(cor_mat),
-    nrow(cor_mat) == ncol(cor_mat),
-    length(sd) == nrow(cor_mat)
-  )
+  if (!is.matrix(cor_mat) || nrow(cor_mat) != ncol(cor_mat)) {
+    stop("`cor_mat` must be a square matrix.", call. = FALSE)
+  }
+  if (length(sd) != nrow(cor_mat)) {
+    stop("`sd` must have one value per row of `cor_mat`.", call. = FALSE)
+  }
   p <- length(sd)
   if (p < 2L) {
     stop("alpha requires at least 2 items")

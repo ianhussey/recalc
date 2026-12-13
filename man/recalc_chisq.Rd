@@ -19,6 +19,7 @@ recalc_chisq(
   p_methods = NULL,
   fisher_simulate = FALSE,
   fisher_B = 1e+05,
+  fisher_seed = NULL,
   include_or = FALSE,
   odds_ratio = NULL,
   or_ci_lower = NULL,
@@ -72,6 +73,12 @@ larger than 2x2 are obtained by Monte-Carlo simulation
 
 \item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
 TRUE. Default 1e5.}
+
+\item{fisher_seed}{Integer or \code{NULL}. Seed for the simulated Fisher
+p-values, so the result is the same on every run. The random-number
+state is restored afterwards. \code{NULL} (default) uses the current
+state, so simulated p-values vary between runs unless you call
+\code{set.seed()} first.}
 
 \item{include_or}{Logical. If TRUE, additionally run the opt-in odds-ratio
 track (2x2 only). Switched on automatically if any of \code{odds_ratio},

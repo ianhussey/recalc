@@ -25,6 +25,7 @@ recalc_t_from_b_se <- function(
   t_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       b,
@@ -88,6 +89,7 @@ recalc_p_from_t_df <- function(
   p_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   two_sided <- .match_tails(alternative)
   .need_digits(
     list(
@@ -153,6 +155,7 @@ recalc_ci_from_b_se <- function(
   ci_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("ci"))
   .need_digits(
     list(
       b,
@@ -230,6 +233,7 @@ recalc_beta_from_b <- function(
   beta_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       b,
@@ -294,6 +298,7 @@ recalc_t_bound_from_beta <- function(
   t_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       beta,
@@ -362,6 +367,7 @@ recalc_semipartial_r2_from_t <- function(
   sr2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       t,

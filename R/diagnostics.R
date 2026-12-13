@@ -46,6 +46,7 @@ diagnose_beta_label <- function(
   r2_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("coef", "r_y", "sd_x"))
   .need_digits(
     list(
       coef,
@@ -62,10 +63,7 @@ diagnose_beta_label <- function(
       r2_digits = r2_digits
     )
   )
-  stopifnot(
-    length(coef) == length(r_y),
-    length(sd_x) == length(coef)
-  )
+  .same_length(coef = coef, r_y = r_y, sd_x = sd_x)
   k <- length(coef)
 
   # Interpretation A: column is true beta - apply B4 directly
@@ -159,6 +157,7 @@ diagnose_r2_label <- function(
   k_digits = Inf,
   rounding = "either"
 ) {
+  .validate_inputs(vector_ok = c("betas", "r_y"))
   .need_digits(
     list(
       r2,
@@ -171,7 +170,7 @@ diagnose_r2_label <- function(
       r_y_digits = r_y_digits
     )
   )
-  stopifnot(length(betas) == length(r_y))
+  .same_length(betas = betas, r_y = r_y)
   k_pred <- length(betas)
 
   # B4-implied R^2 interval (independent of which label is correct)
@@ -251,6 +250,7 @@ diagnose_p_tails <- function(
   p_digits = NULL,
   rounding = "either"
 ) {
+  .validate_inputs()
   .need_digits(
     list(
       t,
