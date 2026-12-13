@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,6 +48,23 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.1" id="recalc-081">recalc 0.8.1<a class="anchor" aria-label="anchor" href="#recalc-081"></a></h2>
+<div class="section level3">
+<h3 id="internal-changes-0-8-1">Internal changes<a class="anchor" aria-label="anchor" href="#internal-changes-0-8-1"></a></h3>
+<ul><li>Rounding now comes from ‘roundwork’ throughout. The interval a reported value could have been rounded from is <code><a href="https://lhdjung.github.io/roundwork/reference/unround.html" class="external-link">roundwork::unround()</a></code>, and recalculated bounds are rounded back to reporting precision with <code><a href="https://lhdjung.github.io/roundwork/reference/reround.html" class="external-link">roundwork::reround()</a></code>. recalc’s own offset code and its separate re-rounding helper are gone; <code><a href="../reference/interval_from_digits.html">interval_from_digits()</a></code> and <code><a href="../reference/reported_interval.html">reported_interval()</a></code> are thin wrappers that add clamping, exact counts (<code>digits = Inf</code>) and inequality operators. Requires ‘roundwork’ &gt;= 0.2.0.</li>
+<li>
+<code>rounding = "bankers"</code> now re-rounds with true round-half-to-even (‘roundwork’) rather than base <code><a href="https://rdrr.io/r/base/Round.html" class="external-link">round()</a></code>, which can misround decimal ties because of floating-point representation.</li>
+<li>With <code>rounding = "either"</code>, a recalculated range is rounded half down at its lower end and half up at its upper end, so an exact tie can go either way. This only matters at exact ties.</li>
+<li>The C4 R-squared check and the A6 single-coefficient t bound used a fixed half-unit tolerance; they now use the reported value’s interval, so <code>rounding = "truncate"</code> is honoured there too.</li>
+<li>
+<code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code> uses the same corner-enumeration engine as <code><a href="../reference/propagate_intervals.html">propagate_intervals()</a></code> instead of its own grid loop.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-8-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-8-1"></a></h3>
+<ul><li>A reported value with more decimals than its <code>digits</code> argument (e.g. <code>interval_from_digits(0.001, 2)</code>) is now an error, since the stated digits cannot be right.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="recalc-080">recalc 0.8.0<a class="anchor" aria-label="anchor" href="#recalc-080"></a></h2>
 <p>This release prepares recalc for its first CRAN submission: the deprecated 0.6 names are gone, inputs are validated consistently, results print a verdict, and <code><a href="../reference/recalc_batch.html">recalc_batch()</a></code> checks many results at once.</p>

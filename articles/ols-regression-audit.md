@@ -63,7 +63,7 @@ recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
 #> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 A1: t = b / SE    -9.56          -9.57          -9.56              -9.63              -9.44 TRUE
+#> 1 A1: t = b / SE    -9.56          -9.56          -9.56              -9.63              -9.44 TRUE
 ```
 
 #### A2. $`p`$ from $`t`$ and df

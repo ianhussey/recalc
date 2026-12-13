@@ -1,7 +1,10 @@
 # Rounding interval implied by a value reported to `digits` decimal places
 
-Optional `lo`/`hi` clamping is useful for naturally bounded quantities
-(e.g. `p` values reported to 3 dp near 0 or 1).
+A thin wrapper around
+[`roundwork::unround()`](https://lhdjung.github.io/roundwork/reference/unround.html)
+that returns a plain `c(lower, upper)` vector, treats `digits = Inf` as
+exact, and can clamp to natural bounds (e.g. `p` values reported to 3 dp
+near 0 or 1).
 
 ## Usage
 
@@ -52,6 +55,6 @@ interval_from_digits(0.42, 2)
 interval_from_digits(120, Inf)
 #> [1] 120 120
 # A p-value cannot go below 0
-interval_from_digits(0.001, 2, lo = 0)
-#> [1] 0.000 0.006
+interval_from_digits(0, 2, lo = 0)
+#> [1] 0.000 0.005
 ```

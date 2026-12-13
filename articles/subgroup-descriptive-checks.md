@@ -85,7 +85,7 @@ recalc_total_from_subgroups(
 #>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
 #> 1 E1: N = sum n_g                   80             80             80                 80                 80    TRUE      
 #> 2 E1: M = (sum n_g M_g) / N          4.96           4.96           4.96               4.95               4.96 TRUE      
-#> 3 E1: SD = sqrt((sum (n_g-1) s_…     2.18           2.18           2.18               2.18               2.19 TRUE
+#> 3 E1: SD = sqrt((sum (n_g-1) s_…     2.18           2.17           2.18               2.18               2.19 TRUE
 ```
 
 Sample sizes are counts, not rounded values, so `n_digits` defaults to
