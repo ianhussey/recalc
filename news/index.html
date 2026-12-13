@@ -56,6 +56,10 @@
 <li>
 <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> gain <code>fisher_seed</code>, which makes simulated Fisher p-values (<code>fisher_simulate = TRUE</code>) reproducible without changing the caller’s random-number stream.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="tests-development-version">Tests<a class="anchor" aria-label="anchor" href="#tests-development-version"></a></h3>
+<ul><li>Test coverage rises from 85% to 94%: a full regression table checked against <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> through <code><a href="../reference/audit_regression.html">audit_regression()</a></code> and <code><a href="../reference/summarise_audit.html">summarise_audit()</a></code>, <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code> with SDs and reported b, the subgroup SD and Bhatia-Davis paths, zero-cell and simulated-Fisher contingency tables, every t-test direction and alternative, and the multiverse plots.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.7.2" id="recalc-072">recalc 0.7.2<a class="anchor" aria-label="anchor" href="#recalc-072"></a></h2>
