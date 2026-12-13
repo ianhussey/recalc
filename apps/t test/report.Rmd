@@ -22,12 +22,12 @@ params:
   m_digits: !r NULL
   sd_digits: !r NULL
 
-  p_operator: !r NULL
+  p_op: !r NULL
   p: !r NULL
   p_digits: !r NULL
   p_methods: !r NULL
   alternative: !r NULL
-  alpha: !r NULL
+  conf_level: !r NULL
 
   d: !r NULL
   d_ci_lower: !r NULL
@@ -64,7 +64,7 @@ inputs <- data.frame(
   Parameter = c(
     "M1", "M2", "SD1", "SD2", "N1", "N2",
     "m_digits", "sd_digits",
-    "p_operator", "Reported p", "p_digits", "p_methods", "alternative", "alpha",
+    "p_op", "Reported p", "p_digits", "p_methods", "alternative", "conf_level",
     "Reported d", "Reported d CI lower", "Reported d CI upper",
     "Direction",
     "Rounding", "d_digits",
@@ -74,9 +74,9 @@ inputs <- data.frame(
   Value = c(
     params$m1, params$m2, params$sd1, params$sd2, params$n1, params$n2,
     params$m_digits, params$sd_digits,
-    params$p_operator, params$p, params$p_digits, params$p_methods,
+    params$p_op, params$p, params$p_digits, params$p_methods,
     if (is.null(params$alternative)) "two.sided" else as.character(params$alternative),
-    params$alpha,
+    params$conf_level,
     params$d, params$d_ci_lower, params$d_ci_upper,
     params$direction,
     if (is.null(params$rounding)) "either" else as.character(params$rounding),
@@ -105,12 +105,12 @@ res <- recalc::recalc_independent_t(
   m_digits = params$m_digits,
   sd_digits = params$sd_digits,
 
-  p_operator = params$p_operator,
+  p_op = params$p_op,
   p = params$p,
   p_digits = params$p_digits,
   p_methods = if (identical(params$p_methods, "NULL")) NULL else params$p_methods,
   alternative = if (is.null(params$alternative)) "two.sided" else params$alternative,
-  alpha = params$alpha,
+  conf_level = params$conf_level,
 
   d = params$d,
   d_ci_lower = params$d_ci_lower,
@@ -125,11 +125,11 @@ res <- recalc::recalc_independent_t(
 )
 ```
 
-## Reproduced results
+## Results
 
 ```{r}
-res$reproduced |>
-  kbl(caption = "Reproduced results under the specified analytic choices") |>
+res |>
+  kbl(caption = "Reported values and the range the multiverse can produce") |>
   kable_styling(full_width = FALSE)
 ```
 

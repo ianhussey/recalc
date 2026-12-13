@@ -1,6 +1,6 @@
 # app.R
 # Shiny app for recalc::recalc_independent_t()
-# - Shows res$reproduced, plot_multiverse_p(res), plot_multiverse_d(res)
+# - Shows the result table, plot_multiverse_p(res), plot_multiverse_d(res)
 # - Provides a downloadable HTML report via report.Rmd
 
 suppressPackageStartupMessages({
@@ -41,16 +41,16 @@ ui <- fluidPage(
       hr(),
       h4("Reported p-value (optional)"),
       selectInput(
-        "p_operator",
-        "p operator",
+        "p_op",
+        "How p is reported",
         choices = c(
-          "equals",
-          "less_than",
-          "greater_than",
-          "less_than_or_equal_to",
-          "greater_than_or_equal_to"
+          "p = (equals)" = "eq",
+          "p < (less than)" = "lt",
+          "p > (greater than)" = "gt",
+          "p <= (less than or equal to)" = "le",
+          "p >= (greater than or equal to)" = "ge"
         ),
-        selected = "equals"
+        selected = "eq"
       ),
       numericInput(
         "p",
@@ -88,9 +88,9 @@ ui <- fluidPage(
         selected = "two.sided"
       ),
       numericInput(
-        "alpha",
-        "alpha",
-        value = 0.05,
+        "conf_level",
+        "Confidence level of the reported CI (conf_level)",
+        value = 0.95,
         min = 0,
         max = 1,
         step = 0.01
@@ -258,12 +258,12 @@ server <- function(input, output, session) {
         m_digits = input$m_digits,
         sd_digits = input$sd_digits,
 
-        p_operator = input$p_operator,
+        p_op = input$p_op,
         p = input$p,
         p_digits = input$p_digits,
         p_methods = get_p_methods(),
         alternative = input$alternative,
-        alpha = input$alpha,
+        conf_level = input$conf_level,
 
         d = input$d,
         d_ci_lower = input$d_ci_lower,
@@ -285,21 +285,9 @@ server <- function(input, output, session) {
     {
       res <- recalc_res()
       req(res) # ensures the button has been clicked successfully
-      res$reproduced |>
-        dplyr::select(
-          p_operator,
-          p_reported = p,
-          p_min = min_p,
-          p_max = max_p,
-          p_in_bounds_given_operator = p_inbounds,
-          d_reported = d,
-          d_min = min_d,
-          d_max = max_d,
-          d_in_bounds = d_inbounds,
-          ci_lower_reported = d_ci_lower,
-          ci_upper_reported = d_ci_upper,
-          ci_in_bounds = ci_inbounds
-        )
+      # One row per reported value, with the range the multiverse can
+      # produce and whether the reported value is consistent with it
+      res
     },
     digits = function(df) {
       max(
@@ -355,12 +343,12 @@ server <- function(input, output, session) {
         m_digits = input$m_digits,
         sd_digits = input$sd_digits,
 
-        p_operator = input$p_operator,
+        p_op = input$p_op,
         p = input$p,
         p_digits = input$p_digits,
         p_methods = input$p_methods,
         alternative = input$alternative,
-        alpha = input$alpha,
+        conf_level = input$conf_level,
 
         d = input$d,
         d_ci_lower = input$d_ci_lower,

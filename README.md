@@ -101,7 +101,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_beta_from_b()`, `recalc_t_from_b_se()`, `recalc_ci_from_b_se()`, `recalc_se_from_ci()`, `recalc_p_from_t_df()` | coefficient-level conversions |
 | `recalc_semipartial_r2_from_t()`, `recalc_p_from_f()`, `recalc_p_from_r2()` | effect-size and model-level recalculations |
 | `diagnose_beta_label()`, `diagnose_r2_label()`, `diagnose_p_tails()` | flag mislabeled coefficients / R² / tail conventions |
-| **Mediation** | |
+| **Cross-equation regression** | |
 | `recalc_r12_from_betas_corrs()`, `recalc_betas_from_corrs_k2()`, `recalc_f_from_betas_corrs()`, `recalc_delta_f()` | cross-equation checks |
 | **Mediation** (experimental) | |
 | `recalc_mediation()`, `recalc_mediation_ab()`, `recalc_mediation_p()` | recalculate an indirect effect and its Sobel-family *p*-value |
@@ -117,6 +117,15 @@ result tibble with a `consistent` column); see `?recalc`.
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
 | `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
+
+## Shiny apps
+
+Two point-and-click apps are built on the package:
+
+- Independent *t*-test: <https://errors.shinyapps.io/recalc_independent_t_test/>
+- Whole sample versus subgroups: <https://errors.shinyapps.io/ANCHOR/>
+
+Their source is in `apps/`.
 
 ## Related projects
 
