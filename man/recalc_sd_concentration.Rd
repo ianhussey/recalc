@@ -7,7 +7,7 @@
 recalc_sd_concentration(
   subgroup_ns,
   subgroup_sds,
-  n_digits = NULL,
+  n_digits = Inf,
   sd_digits = NULL,
   rounding = "either"
 )
@@ -19,11 +19,11 @@ recalc_sd_concentration(
 2 entries).}
 
 \item{n_digits, sd_digits}{Integer. Number of decimal places each value was
-reported to. No defaults: the caller must specify the precision of every
-value they supply.
-Sample sizes are exact counts, so pass \code{n_digits = Inf} (a zero-width
-interval). \code{n_digits = 0} treats each n as rounded to the nearest
-integer (+/-0.5), which needlessly widens the interval and doubles the
+reported to. \code{sd_digits} has no default: the caller must specify the
+precision of every value they supply.
+Sample sizes are exact counts, so \code{n_digits} defaults to \code{Inf} (a
+zero-width interval). \code{n_digits = 0} treats each n as rounded to the
+nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 number of rounding corners per n.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}

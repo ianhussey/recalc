@@ -22,12 +22,13 @@
 #'   the SD row is omitted).
 #' @param overall_n,overall_mean,overall_sd Reported overall values (optional).
 #' @param n_digits,mean_digits,sd_digits Integer. Number of decimal places each
-#'   value was reported to. No defaults: the caller must specify the precision
-#'   of every value they supply. `sd_digits` is required only when
+#'   value was reported to. `mean_digits` and `sd_digits` have no defaults:
+#'   the caller must specify the precision of every value they supply.
+#'   `sd_digits` is required only when
 #'   `subgroup_sds` is provided.
-#'   Sample sizes are exact counts, so pass `n_digits = Inf` (a zero-width
-#'   interval). `n_digits = 0` treats each n as rounded to the nearest
-#'   integer (+/-0.5), which lets a reported N that differs from the sum of
+#'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
+#'   zero-width interval). `n_digits = 0` treats each n as rounded to the
+#'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
 #' @return Tibble with one row per checked quantity.
@@ -48,12 +49,12 @@ recalc_total_from_subgroups <- function(
   overall_n = NULL,
   overall_mean = NULL,
   overall_sd = NULL,
-  n_digits = NULL,
+  n_digits = Inf,
   mean_digits = NULL,
   sd_digits = NULL,
   rounding = "either"
 ) {
-  require_digits(n_digits = n_digits, mean_digits = mean_digits)
+  require_digits(mean_digits = mean_digits)
   if (!is.null(subgroup_sds)) {
     require_digits(sd_digits = sd_digits)
   }
@@ -202,12 +203,13 @@ recalc_total_from_subgroups <- function(
 #'   `SD_miss` row is additionally checked against the Bhatia-Davis bound. Both
 #'   must be supplied together.
 #' @param n_digits,mean_digits,sd_digits Integer. Number of decimal places each
-#'   value was reported to. No defaults: the caller must specify the precision
-#'   of every value they supply. `sd_digits` is required only when
+#'   value was reported to. `mean_digits` and `sd_digits` have no defaults:
+#'   the caller must specify the precision of every value they supply.
+#'   `sd_digits` is required only when
 #'   `reported_sds` and `overall_sd` are provided.
-#'   Sample sizes are exact counts, so pass `n_digits = Inf` (a zero-width
-#'   interval). `n_digits = 0` treats each n as rounded to the nearest
-#'   integer (+/-0.5), which lets a reported N that differs from the sum of
+#'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
+#'   zero-width interval). `n_digits = 0` treats each n as rounded to the
+#'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
 #' @return Tibble with one row per derived quantity. The `consistent` column
@@ -237,12 +239,12 @@ recalc_missing_subgroup <- function(
   overall_sd = NULL,
   scale_min = NULL,
   scale_max = NULL,
-  n_digits = NULL,
+  n_digits = Inf,
   mean_digits = NULL,
   sd_digits = NULL,
   rounding = "either"
 ) {
-  require_digits(n_digits = n_digits, mean_digits = mean_digits)
+  require_digits(mean_digits = mean_digits)
   if (!is.null(reported_sds) && !is.null(overall_sd)) {
     require_digits(sd_digits = sd_digits)
   }
@@ -524,11 +526,11 @@ recalc_missing_subgroup <- function(
 #' @param subgroup_sds Numeric vector (same length as `subgroup_ns`, at least
 #'   2 entries).
 #' @param n_digits,sd_digits Integer. Number of decimal places each value was
-#'   reported to. No defaults: the caller must specify the precision of every
-#'   value they supply.
-#'   Sample sizes are exact counts, so pass `n_digits = Inf` (a zero-width
-#'   interval). `n_digits = 0` treats each n as rounded to the nearest
-#'   integer (+/-0.5), which needlessly widens the interval and doubles the
+#'   reported to. `sd_digits` has no default: the caller must specify the
+#'   precision of every value they supply.
+#'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
+#'   zero-width interval). `n_digits = 0` treats each n as rounded to the
+#'   nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 #'   number of rounding corners per n.
 #' @return One-row tibble. `recalculated_lower` / `recalculated_upper` bracket the
 #'   lower-tail p-value over the rounding box. Small values (e.g. < 0.05) are
@@ -542,11 +544,11 @@ recalc_missing_subgroup <- function(
 recalc_sd_concentration <- function(
   subgroup_ns,
   subgroup_sds,
-  n_digits = NULL,
+  n_digits = Inf,
   sd_digits = NULL,
   rounding = "either"
 ) {
-  require_digits(n_digits = n_digits, sd_digits = sd_digits)
+  require_digits(sd_digits = sd_digits)
 
   k <- length(subgroup_ns)
   stopifnot(length(subgroup_sds) == k, k >= 2)

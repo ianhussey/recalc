@@ -17,10 +17,12 @@ A ggplot object.
 Plot multiverse of p-values
 }
 \examples{
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 res <- recalc_independent_t(
   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
   m_digits = 1, sd_digits = 1,
   p = 0.012, p_digits = 3
 )
 plot_multiverse_p(res)
+\dontshow{\}) # examplesIf}
 }

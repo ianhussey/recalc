@@ -59,7 +59,7 @@ recalc_p_from_t_df <- function(
   p_op = "eq",
   two_tailed = TRUE,
   t_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   p_digits = 3,
   rounding = "either"
 ) {
@@ -107,7 +107,7 @@ recalc_ci_from_b_se <- function(
   ci = NULL,
   b_digits = 2,
   se_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   ci_digits = 2,
   rounding = "either"
 ) {
@@ -208,8 +208,8 @@ recalc_t_bound_from_beta <- function(
   t = NULL,
   beta_digits = 2,
   r2_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   t_digits = 2,
   rounding = "either"
 ) {
@@ -259,7 +259,7 @@ recalc_semipartial_r2_from_t <- function(
   sr2 = NULL,
   t_digits = 2,
   r2_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   sr2_digits = 3,
   rounding = "either"
 ) {

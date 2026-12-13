@@ -10,8 +10,8 @@ recalc_adj_r2(
   k,
   adj_r2 = NULL,
   r2_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   adj_r2_digits = 2,
   rounding = "either"
 )

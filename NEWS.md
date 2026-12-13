@@ -1,3 +1,27 @@
+# recalc 0.6.7
+
+## Breaking changes
+
+* Sample sizes, numbers of predictors and degrees of freedom are now treated
+  as exact counts by default. `n_digits`, `k_digits`, `df_digits`,
+  `df1_digits`, `df2_digits`, `delta_k_digits` and `k_full_digits` default to
+  `Inf` instead of `0` in the regression checks (`audit_regression()`,
+  `recalc_f_from_r2()`, `recalc_p_from_t_df()`, and others), and `n_digits`
+  defaults to `Inf` in `recalc_total_from_subgroups()`,
+  `recalc_missing_subgroup()` and `recalc_sd_concentration()` instead of being
+  required. Previously a reported N of 120 was treated as anything in
+  [119.5, 120.5], which widened the recalculated intervals. Pass
+  `n_digits = 0` to get the old behaviour.
+
+## Improvements
+
+* `recalc_chisq_p()` and its wrappers gain `quiet`, to suppress the messages
+  about methods or the odds-ratio track being skipped for tables larger than
+  2x2.
+* ggplot2 and scales move from Imports to Suggests: they are needed only by
+  `plot_multiverse_p()` and `plot_multiverse_d()`, which say so if they are
+  missing. ggstance is no longer used.
+
 # recalc 0.6.6
 
 ## CRAN preparation

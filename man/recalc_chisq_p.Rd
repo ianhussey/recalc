@@ -31,7 +31,8 @@ recalc_chisq_p(
   or_orientation = c("both", "as_is"),
   or_alpha = 0.05,
   or_cc = 0.5,
-  or_cc_apply = c("on_zero", "always", "never")
+  or_cc_apply = c("on_zero", "always", "never"),
+  quiet = FALSE
 )
 }
 \arguments{
@@ -119,6 +120,10 @@ against the other reference group is not flagged as non-reproducible.}
 is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.}
+
+\item{quiet}{Logical. If \code{TRUE}, suppress the messages that say a
+2x2-only method or the odds-ratio track was skipped for a larger table.
+Default \code{FALSE}.}
 }
 \value{
 A list with three elements:

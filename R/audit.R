@@ -76,8 +76,8 @@ audit_regression <- function(
   level = 0.95,
   diagnostics = TRUE,
   # Digits
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   r2_digits = 2,
   adj_r2_digits = 2,
   f_digits = 2,
@@ -162,7 +162,7 @@ audit_regression <- function(
           p = pi_,
           p_op = p_op,
           t_digits = t_digits,
-          df_digits = 0,
+          df_digits = Inf,
           p_digits = p_digits,
           rounding = rounding
         ),
@@ -180,7 +180,7 @@ audit_regression <- function(
           ci = ci_arg,
           b_digits = b_digits,
           se_digits = se_digits,
-          df_digits = 0,
+          df_digits = Inf,
           ci_digits = ci_digits,
           rounding = rounding
         ),
@@ -230,7 +230,7 @@ audit_regression <- function(
           sr2 = sri,
           t_digits = t_digits,
           r2_digits = r2_digits,
-          df_digits = 0,
+          df_digits = Inf,
           sr2_digits = sr2_digits,
           rounding = rounding
         ),
@@ -273,7 +273,7 @@ audit_regression <- function(
       p_op = p_model_op,
       f_digits = f_digits,
       df1_digits = k_digits,
-      df2_digits = 0,
+      df2_digits = Inf,
       p_digits = p_model_digits,
       rounding = rounding
     ))
@@ -435,7 +435,7 @@ audit_regression <- function(
             p = pi_,
             p_op = p_op,
             t_digits = t_digits,
-            df_digits = 0,
+            df_digits = Inf,
             p_digits = p_digits,
             rounding = rounding
           ),

@@ -10,7 +10,7 @@ diagnose_p_tails(
   p,
   p_op = "eq",
   t_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   p_digits = 3,
   rounding = "either"
 )

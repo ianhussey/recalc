@@ -11,7 +11,7 @@ recalc_semipartial_r2_from_t(
   sr2 = NULL,
   t_digits = 2,
   r2_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   sr2_digits = 3,
   rounding = "either"
 )

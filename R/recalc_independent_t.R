@@ -600,13 +600,29 @@ recalc_independent_t <- function(
 
 # === Plotting =================================================================
 
+# ggplot2 and scales are only needed for plotting, so they are suggested
+# rather than imported.
+.check_plot_packages <- function() {
+  needed <- c("ggplot2", "scales")
+  missing <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
+  if (length(missing) > 0) {
+    stop(
+      "Plotting needs the package(s) ", paste(missing, collapse = ", "),
+      ". Install with install.packages(c(",
+      paste0('"', missing, '"', collapse = ", "), ")).",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
+
 #' Plot multiverse of Cohen's d / Hedges' g and 95% CIs
 #'
 #' @param res A list returned by \code{\link{recalc_independent_t_d}} or
 #'   \code{\link{recalc_independent_t}}.
 #'
 #' @return A ggplot object.
-#' @examples
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)
 #' res <- recalc_independent_t(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
 #'   m_digits = 1, sd_digits = 1,
@@ -615,6 +631,7 @@ recalc_independent_t <- function(
 #' plot_multiverse_d(res)
 #' @export
 plot_multiverse_d <- function(res) {
+  .check_plot_packages()
   if (is.null(res$d_results) || nrow(res$d_results) == 0) {
     stop("`res` must include a non-empty `d_results` data frame.")
   }
@@ -660,7 +677,7 @@ plot_multiverse_d <- function(res) {
       ymax = Inf,
       alpha = 0.4
     ) +
-    ggstance::geom_linerangeh() +
+    ggplot2::geom_linerange(orientation = "y") +
     ggplot2::geom_point() +
     ggplot2::theme_linedraw() +
     ggplot2::scale_x_continuous(
@@ -681,7 +698,7 @@ plot_multiverse_d <- function(res) {
 #'   \code{\link{recalc_independent_t}}.
 #'
 #' @return A ggplot object.
-#' @examples
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)
 #' res <- recalc_independent_t(
 #'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
 #'   m_digits = 1, sd_digits = 1,
@@ -690,6 +707,7 @@ plot_multiverse_d <- function(res) {
 #' plot_multiverse_p(res)
 #' @export
 plot_multiverse_p <- function(res) {
+  .check_plot_packages()
   if (is.null(res$p_results) || nrow(res$p_results) == 0) {
     stop("`res` must include a non-empty `p_results` data frame.")
   }

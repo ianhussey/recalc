@@ -127,6 +127,9 @@
 #'   is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 #'   the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 #'   mid-p) CIs are computed on the raw integer table.
+#' @param quiet Logical. If \code{TRUE}, suppress the messages that say a
+#'   2x2-only method or the odds-ratio track was skipped for a larger table.
+#'   Default \code{FALSE}.
 #'
 #' @return A list with three elements:
 #'   \describe{
@@ -204,7 +207,8 @@ recalc_chisq_p <- function(
   or_orientation = c("both", "as_is"),
   or_alpha = 0.05,
   or_cc = 0.5,
-  or_cc_apply = c("on_zero", "always", "never")
+  or_cc_apply = c("on_zero", "always", "never"),
+  quiet = FALSE
 ) {
   p_operator <- match.arg(p_operator)
   rounding <- match.arg(rounding, .recalc_rounding_choices)
@@ -282,7 +286,7 @@ recalc_chisq_p <- function(
     )
     keep <- setdiff(p_methods, twobytwo_only)
     dropped <- intersect(p_methods, twobytwo_only)
-    if (length(dropped) > 0) {
+    if (length(dropped) > 0 && !quiet) {
       message(
         "Dropping 2x2-only method(s) for a larger table: ",
         paste(dropped, collapse = ", ")
@@ -354,9 +358,11 @@ recalc_chisq_p <- function(
 
   if (include_or) {
     if (!grid$is_2x2) {
-      message(
-        "Odds ratio is only defined for a 2x2 table; skipping the OR track."
-      )
+      if (!quiet) {
+        message(
+          "Odds ratio is only defined for a 2x2 table; skipping the OR track."
+        )
+      }
     } else {
       or_track <- .run_or_track(
         grid = grid,

@@ -129,8 +129,8 @@ diagnose_r2_label <- function(
   r2_digits = 2,
   betas_digits = 2,
   r_y_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
+  n_digits = Inf,
+  k_digits = Inf,
   rounding = "either"
 ) {
   stopifnot(length(betas) == length(r_y))
@@ -207,7 +207,7 @@ diagnose_p_tails <- function(
   p,
   p_op = "eq",
   t_digits = 2,
-  df_digits = 0,
+  df_digits = Inf,
   p_digits = 3,
   rounding = "either"
 ) {

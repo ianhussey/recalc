@@ -12,7 +12,7 @@ recalc_regression_from_cor_mat(
   reported_betas = NULL,
   reported_b = NULL,
   cor_mat_digits = NULL,
-  n_digits = 0,
+  n_digits = Inf,
   sd_vector_digits = NULL,
   reported_betas_digits = NULL,
   reported_b_digits = NULL,
