@@ -69,7 +69,6 @@ test_that("an SD feasible at only some roundings is not called impossible", {
   expect_equal(res$recalculated_lower, 0)
   expect_equal(res$recalculated_upper, 1.2036, tolerance = 1e-4)
   expect_true(res$consistent)
-  expect_true(missing_sd_row(1.34, scale_min = 1, scale_max = 7)$consistent)
 })
 
 test_that("an SD infeasible at every rounding is still impossible", {
@@ -79,7 +78,11 @@ test_that("an SD infeasible at every rounding is still impossible", {
     expect_true(is.nan(res$recalculated_upper))
     expect_false(res$consistent)
   }
-  # and the Bhatia-Davis bound still applies
+})
+
+test_that("scale endpoints bound the missing SD via strait", {
+  skip_if_not_installed("strait")
+  expect_true(missing_sd_row(1.34, scale_min = 1, scale_max = 7)$consistent)
   expect_false(missing_sd_row(1.75, scale_min = 1, scale_max = 7)$consistent)
 })
 

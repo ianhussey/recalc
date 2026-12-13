@@ -129,11 +129,11 @@ recalc_missing_subgroup(
 If the measurement scale has known logical endpoints — a Likert response anchored 1–7, a percentage 0–100, an age in years — pass them via `scale_min` and `scale_max`. The function then checks two additional bounds:
 
 1. **Mean must lie within the scale.** $M_\star \in [a, b]$.
-2. **SD cannot exceed the Bhatia-Davis bound.** For a sample of size $n_\star$ drawn from $[a, b]$ with mean $M_\star$, the maximum possible sample SD is
-$$s_\star \,\leq\, \sqrt{\frac{n_\star}{n_\star - 1}\,(M_\star - a)(b - M_\star)}.$$
-The bound is achieved when all observations sit at the endpoints; the $n_\star/(n_\star - 1)$ factor is the Bessel correction. (Bhatia & Davis, 2000.)
+2. **SD cannot exceed the largest attainable SD.** For a sample of $n_\star$ values on $[a, b]$ with mean $M_\star$, only SDs up to a maximum are possible. recalc gets that maximum from [`strait::sd_bounds()`](https://github.com/ianhussey/strait), which accounts for $n_\star$ as well as the scale and the mean, so it is sharper than the Bhatia-Davis bound $\sqrt{\frac{n_\star}{n_\star - 1}(M_\star - a)(b - M_\star)}$ (Bhatia & Davis, 2000) for small groups.
 
-When endpoints are supplied, `consistent` for `M_miss` becomes `TRUE`/`FALSE` and the SD-row check additionally enforces the Bhatia-Davis upper bound. Here is a configuration where the implied missing-group SD exceeds what is physically achievable on a tight $[3, 5]$ scale:
+The SD check needs the 'strait' package (`remotes::install_github("ianhussey/strait")`). For GRIM, GRIMMER and other bounds checks on reported means and SDs, use strait directly.
+
+When endpoints are supplied, `consistent` for `M_miss` becomes `TRUE`/`FALSE` and the SD row additionally checks the largest attainable SD. Here is a configuration where the implied missing-group SD exceeds what is physically achievable on a tight $[3, 5]$ scale:
 
 ```{r}
 recalc_missing_subgroup(
@@ -146,7 +146,7 @@ recalc_missing_subgroup(
 )
 ```
 
-The reported overall SD of 1.50 forces the unreported group to carry the missing variance — but the maximum SD achievable for any $n = 50$ sample on $[3, 5]$ with mean 4 is $\sqrt{50/49 \cdot 1 \cdot 1} \approx 1.01$, well below the implied $\approx 2.07$. The SD row is `FALSE`.
+The reported overall SD of 1.50 forces the unreported group to carry the missing variance — but the maximum SD achievable for any $n = 50$ sample on $[3, 5]$ with mean 4 is about 1.01, well below the implied $\approx 2.07$. The SD row is `FALSE`.
 
 And a case where the implied missing mean lands outside the scale:
 
