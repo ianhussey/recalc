@@ -26,6 +26,7 @@ recalc_oddsratio(
   p_methods = NULL,
   fisher_simulate = FALSE,
   fisher_B = 1e+05,
+  fisher_seed = NULL,
   odds_ratio = NULL,
   or_ci_lower = NULL,
   or_ci_upper = NULL,
@@ -99,6 +100,14 @@ recalc_oddsratio(
 
   Integer. Number of replicates when `fisher_simulate` is TRUE. Default
   1e5.
+
+- fisher_seed:
+
+  Integer or `NULL`. Seed for the simulated Fisher p-values, so the
+  result is the same on every run. The random-number state is restored
+  afterwards. `NULL` (default) uses the current state, so simulated
+  p-values vary between runs unless you call
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) first.
 
 - odds_ratio:
 

@@ -16,6 +16,23 @@
   `recalc_prepost_r(sd_pre, sd_post, sd_change, r, ...digits)` and
   `recalc_change_sd_from_r(sd_pre, sd_post, r, sd_change, ...digits)`.
   Calls that pass arguments by name are unaffected.
+- Every check validates its inputs the same way. A vector where one
+  value is expected is now an error that names the argument (before,
+  some checks failed with `'length = 2' in coercion to 'logical(1)'` and
+  others silently used the whole vector); p-values and R² must lie in
+  \[0, 1\], correlations in \[-1, 1\], SDs and SEs must be 0 or more, n
+  and df greater than 0, digits whole numbers of 0 or more, and counts
+  whole numbers. Vectors that describe several items (subgroups,
+  predictors) must have matching lengths.
+
+### New
+
+- [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+  and
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
+  gain `fisher_seed`, which makes simulated Fisher p-values
+  (`fisher_simulate = TRUE`) reproducible without changing the caller’s
+  random-number stream.
 
 ## recalc 0.7.2
 

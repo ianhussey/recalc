@@ -73,6 +73,7 @@ association p-value is checked alongside.</p>
 <span>  p_methods <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fisher_simulate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  fisher_B <span class="op">=</span> <span class="fl">1e+05</span>,</span>
+<span>  fisher_seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  odds_ratio <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  or_ci_lower <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  or_ci_upper <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -150,6 +151,14 @@ larger than 2x2 are obtained by Monte-Carlo simulation
 <dt id="arg-fisher-b">fisher_B<a class="anchor" aria-label="anchor" href="#arg-fisher-b"></a></dt>
 <dd><p>Integer. Number of replicates when <code>fisher_simulate</code> is
 TRUE. Default 1e5.</p></dd>
+
+
+<dt id="arg-fisher-seed">fisher_seed<a class="anchor" aria-label="anchor" href="#arg-fisher-seed"></a></dt>
+<dd><p>Integer or <code>NULL</code>. Seed for the simulated Fisher
+p-values, so the result is the same on every run. The random-number
+state is restored afterwards. <code>NULL</code> (default) uses the current
+state, so simulated p-values vary between runs unless you call
+<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first.</p></dd>
 
 
 <dt id="arg-odds-ratio">odds_ratio<a class="anchor" aria-label="anchor" href="#arg-odds-ratio"></a></dt>
