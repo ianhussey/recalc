@@ -341,7 +341,7 @@ recalc_result <- function(
     consistent <- (recalculated_int[["upper"]] >= reported_int[1]) &
       (recalculated_int[["lower"]] <= reported_int[2])
   }
-  tibble::tibble(
+  .new_recalc_tbl(tibble::tibble(
     check = check,
     reported = if (is.null(reported_value)) {
       NA_real_
@@ -353,5 +353,5 @@ recalc_result <- function(
     recalculated_lower = recalculated_int[["lower"]],
     recalculated_upper = recalculated_int[["upper"]],
     consistent = consistent
-  )
+  ))
 }

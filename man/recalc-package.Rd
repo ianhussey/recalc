@@ -26,7 +26,9 @@ quantity and the standard columns \code{check} (what was recalculated),
 reported value could have been rounded from), \code{recalculated_lower} and
 \code{recalculated_upper}, and \code{consistent} (\code{TRUE} when the two intervals
 overlap, \code{NA} when nothing was reported to compare). Some checks add
-columns after these (e.g. \code{predictor}, \code{method}). The multiverse checks
+columns after these (e.g. \code{predictor}, \code{method}). Printing a result shows
+how many reported values were consistent; \code{summary()} lists the
+inconsistent ones (see \link{recalc_summary}). The multiverse checks
 (\code{\link[=recalc_independent_t]{recalc_independent_t()}}, \code{\link[=recalc_chisq]{recalc_chisq()}}, \code{\link[=recalc_oddsratio]{recalc_oddsratio()}}) attach
 their full multiverse, which \code{\link[=multiverse]{multiverse()}} returns.
 

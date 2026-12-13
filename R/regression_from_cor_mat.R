@@ -347,5 +347,5 @@ recalc_regression_from_cor_mat <- function(
     "predictor",
     setdiff(names(out), c("check", "predictor"))
   )]
-  tibble::as_tibble(out)
+  .new_recalc_tbl(tibble::as_tibble(out))
 }

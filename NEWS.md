@@ -21,6 +21,10 @@
 
 ## New
 
+* Results print a one-line verdict in their header ("3 of 4 reported values
+  consistent, 1 inconsistent"), and `summary()` lists only the inconsistent
+  rows with the reported value next to the recalculated range. Results are
+  still tibbles (class `recalc_tbl`), so dplyr verbs work as before.
 * `recalc_chisq()` and `recalc_oddsratio()` gain `fisher_seed`, which makes
   simulated Fisher p-values (`fisher_simulate = TRUE`) reproducible without
   changing the caller's random-number stream.
