@@ -9,13 +9,21 @@ navbar:
     right: [search, github]
 
 articles:
+  - title: Getting started
+    navbar: Getting started
+    contents:
+      - articles/which-check
+      - articles/interpreting-results
   - title: Worked examples
-    navbar: ~
+    navbar: Worked examples
     contents:
       - articles/independent-t-test
       - articles/ols-regression-audit
       - articles/regression-from-correlation-matrix
       - articles/subgroup-descriptive-checks
+      - articles/contingency-tables
+      - articles/prepost-and-reliability
+      - articles/mediation
 
 reference:
   - title: Package overview and conventions

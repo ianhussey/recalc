@@ -1,0 +1,68 @@
+---
+title: "Contingency tables: chi-squared and odds ratios"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 120)
+```
+
+```{r setup}
+library(recalc)
+```
+
+Papers report tests of association in many ways: Pearson's chi-squared with
+or without Yates' continuity correction, the likelihood-ratio test, Fisher's
+exact test and its mid-p variants, or a Wald z-test of two proportions.
+`recalc_chisq()` computes the *p*-value under every applicable method and
+checks whether any of them reproduces the reported one.
+
+## From a table of counts
+
+```{r}
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
+```
+
+The method-by-method range is in the multiverse:
+
+```{r}
+multiverse(recalc_chisq(counts = counts, p = 0.002, p_digits = 3))$method_intervals
+```
+
+## From proportions and group sizes
+
+When a paper gives percentages and group sizes rather than counts, recalc
+reconstructs every table of counts consistent with the rounded percentages:
+
+```{r}
+recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
+             prop_digits = 2, p = 0.003, p_digits = 3)
+```
+
+## Odds ratios and their CIs
+
+For a 2x2 table, `recalc_oddsratio()` checks a reported odds ratio and its CI
+across estimators (sample, conditional maximum likelihood), CI methods (Wald,
+Fisher, mid-p, profile likelihood) and both orientations of the table:
+
+```{r}
+recalc_oddsratio(counts = counts, odds_ratio = 3.5,
+                 or_ci_lower = 1.5, or_ci_upper = 8.1, or_digits = 1)
+```
+
+If the paper says which way round the ratio is, set
+`or_orientation = "as_is"` for a sharper check.
+
+## Larger tables and simulated Fisher p-values
+
+For tables larger than 2x2, the 2x2-only methods are dropped. Fisher's exact
+test can be slow on large tables; `fisher_simulate = TRUE` uses Monte Carlo
+p-values, and `fisher_seed` makes them reproducible:
+
+```{r}
+big <- matrix(c(12, 5, 9, 7, 11, 4), nrow = 2)
+recalc_chisq(counts = big, p = 0.57, p_digits = 2,
+             fisher_simulate = TRUE, fisher_B = 5000, fisher_seed = 1)
+```
