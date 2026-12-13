@@ -90,7 +90,7 @@ multiverse <- function(x) {
   upper,
   consistent
 ) {
-  tibble::tibble(
+  .new_recalc_tbl(tibble::tibble(
     check = check,
     reported = if (is.null(reported)) NA_real_ else as.numeric(reported),
     reported_lower = as.numeric(reported_int[1]),
@@ -102,11 +102,12 @@ multiverse <- function(x) {
     } else {
       as.logical(consistent)
     }
-  )
+  ))
 }
 
 #' @noRd
 .attach_multiverse <- function(result, detail) {
+  result <- .new_recalc_tbl(result)
   attr(result, "multiverse") <- detail
   result
 }
@@ -256,4 +257,12 @@ multiverse <- function(x) {
     }
   }, list(HAD = had_seed, OLD = old)), add = TRUE), envir = env)
   invisible(NULL)
+}
+
+#' @noRd
+.new_recalc_tbl <- function(x) {
+  if (!inherits(x, "recalc_tbl")) {
+    class(x) <- c("recalc_tbl", class(x))
+  }
+  x
 }

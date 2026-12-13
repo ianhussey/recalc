@@ -102,3 +102,4 @@ reference:
       - reported_interval
       - propagate_intervals
       - multiverse
+      - recalc_summary
