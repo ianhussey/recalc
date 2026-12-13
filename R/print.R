@@ -2,23 +2,31 @@
 
 #' @noRd
 .recalc_counts <- function(x) {
-  consistent <- x$consistent
+  consistent <- x[["consistent"]]
   if (is.null(consistent)) {
     consistent <- logical(0)
   }
+  errors <- if ("error" %in% names(x)) sum(!is.na(x[["error"]])) else 0L
   c(
-    rows = length(consistent),
+    rows = length(consistent) - errors,
     checked = sum(!is.na(consistent)),
     consistent = sum(consistent %in% TRUE),
-    inconsistent = sum(consistent %in% FALSE)
+    inconsistent = sum(consistent %in% FALSE),
+    errors = errors
   )
 }
 
 #' @noRd
 .recalc_verdict <- function(x) {
   n <- .recalc_counts(x)
+  errors <- if (n[["errors"]] > 0) {
+    paste0("; ", n[["errors"]], " row", if (n[["errors"]] == 1) "" else "s",
+           " failed (see `error`)")
+  } else {
+    ""
+  }
   if (n[["checked"]] == 0) {
-    return("no reported value to check")
+    return(paste0("no reported value to check", errors))
   }
   out <- paste0(
     n[["consistent"]], " of ", n[["checked"]], " reported value",
@@ -34,7 +42,7 @@
       " with no reported value"
     )
   }
-  out
+  paste0(out, errors)
 }
 
 #' Print and summarise recalc results
@@ -53,8 +61,9 @@
 #' @param x A summary returned by `summary()`.
 #' @param ... Ignored.
 #' @return `summary()` returns a list of class `summary_recalc_tbl` with the
-#'   counts (`rows`, `checked`, `consistent`, `inconsistent`) and the
-#'   inconsistent rows (`inconsistent_rows`). `print()` returns its input
+#'   counts (`rows`, `checked`, `consistent`, `inconsistent`, `errors`), the
+#'   inconsistent rows (`inconsistent_rows`) and, for [recalc_batch()]
+#'   results, the rows that failed (`failed_rows`). `print()` returns its input
 #'   invisibly.
 #' @examples
 #' res <- recalc_independent_t(
@@ -69,12 +78,18 @@
 #' @export
 summary.recalc_tbl <- function(object, ...) {
   counts <- .recalc_counts(object)
-  bad <- object[object$consistent %in% FALSE, , drop = FALSE]
+  bad <- object[object[["consistent"]] %in% FALSE, , drop = FALSE]
+  failed <- if (!"error" %in% names(object)) {
+    NULL
+  } else {
+    tibble::as_tibble(object[!is.na(object$error), , drop = FALSE])
+  }
   structure(
     list(
       counts = counts,
       verdict = .recalc_verdict(object),
-      inconsistent_rows = tibble::as_tibble(bad)
+      inconsistent_rows = tibble::as_tibble(bad),
+      failed_rows = failed
     ),
     class = "summary_recalc_tbl"
   )
@@ -106,6 +121,11 @@ print.summary_recalc_tbl <- function(x, ...) {
     )
     cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, "\n"),
         sep = "")
+  }
+  failed <- x$failed_rows
+  if (!is.null(failed) && nrow(failed) > 0) {
+    cat("\nFailed:\n")
+    cat(paste0("  row ", failed$row, ": ", failed$error, "\n"), sep = "")
   }
   invisible(x)
 }

@@ -21,6 +21,8 @@ reference:
   - title: Package overview and conventions
     contents:
       - recalc-package
+      - recalc_batch
+      - recalc_summary
   - title: Independent-samples t-tests
     desc: >
       p-values, Cohen's d and its CI from group means, SDs and Ns, across the
@@ -102,4 +104,3 @@ reference:
       - reported_interval
       - propagate_intervals
       - multiverse
-      - recalc_summary

@@ -69,6 +69,22 @@ plot_multiverse_d(res)
 
 Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests.
 
+### Many results at once
+
+`recalc_batch()` runs a check on every row of a data frame, with columns
+named after the check's arguments:
+
+``` r
+studies <- data.frame(
+  study = c("Study 1", "Study 2"),
+  m1 = c(10.3, 5.2), m2 = c(8.7, 4.9), sd1 = c(3.1, 1.1), sd2 = c(2.8, 1.3),
+  n1 = c(50, 30), n2 = c(48, 30), p = c(0.012, 0.34)
+)
+res <- recalc_batch(studies, recalc_independent_t_p,
+                    m_digits = 1, sd_digits = 1, p_digits = 3)
+summary(res)  # which reported values were inconsistent
+```
+
 ### Contingency tables
 
 ``` r
@@ -115,6 +131,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_sd_concentration()` | test for insufficient variance among subgroup SDs (experimental) |
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
+| `recalc_batch()` | run any check on every row of a data frame |
 | `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
 

@@ -35,6 +35,7 @@ interval_from_digits(0.001, 2, lo = 0)
 Other helpers: 
 \code{\link{multiverse}()},
 \code{\link{propagate_intervals}()},
+\code{\link{recalc_batch}()},
 \code{\link{recalc_rounding}},
 \code{\link{recalc_summary}},
 \code{\link{reported_interval}()}
