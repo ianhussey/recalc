@@ -1,3 +1,13 @@
+# recalc 0.7.1
+
+* New documentation website at <https://ianhussey.github.io/recalc/>, built
+  with pkgdown and deployed by a GitHub Actions workflow. The function
+  reference is grouped by type of check.
+* The worked examples for the t-test, the OLS regression checks, regression
+  from a correlation matrix and the subgroup checks are now website articles,
+  updated to the 0.7.0 API. The old Quarto files and their committed HTML
+  outputs were removed from `vignettes/`.
+
 # recalc 0.7.0
 
 This release makes the API consistent across the package. Old argument and

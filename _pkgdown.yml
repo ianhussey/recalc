@@ -1,0 +1,108 @@
+url: https://ianhussey.github.io/recalc/
+
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: Worked examples
+    navbar: ~
+    contents:
+      - articles/independent-t-test
+      - articles/ols-regression-audit
+      - articles/regression-from-correlation-matrix
+      - articles/subgroup-descriptive-checks
+
+reference:
+  - title: Package overview and conventions
+    contents:
+      - recalc-package
+  - title: Independent-samples t-tests
+    desc: >
+      p-values, Cohen's d and its CI from group means, SDs and Ns, across the
+      multiverse of rounding and analytic choices.
+    contents:
+      - recalc_independent_t
+      - recalc_independent_t_p
+      - recalc_independent_t_d
+      - plot_multiverse_p
+      - plot_multiverse_d
+  - title: Contingency tables
+    contents:
+      - recalc_chisq
+      - recalc_oddsratio
+  - title: Regression audit
+    desc: >
+      Run every check that a paper's reported regression quantities allow,
+      and summarise the verdict.
+    contents:
+      - audit_regression
+      - summarise_audit
+  - title: Regression from a correlation matrix
+    contents:
+      - recalc_regression_from_cor_mat
+      - triangle_to_cor_matrix
+  - title: Single-coefficient checks
+    contents:
+      - recalc_t_from_b_se
+      - recalc_p_from_t_df
+      - recalc_ci_from_b_se
+      - recalc_se_from_ci
+      - recalc_beta_from_b
+      - recalc_t_bound_from_beta
+      - recalc_semipartial_r2_from_t
+  - title: Model-level checks
+    contents:
+      - recalc_f_from_r2
+      - recalc_r2_from_f
+      - recalc_p_from_f
+      - recalc_p_from_r2
+      - recalc_adj_r2
+      - recalc_delta_f
+  - title: Cross-equation checks
+    contents:
+      - recalc_r2_from_betas_corrs
+      - recalc_r2_from_blocks
+      - recalc_r2_floor_from_correlations
+      - recalc_r12_from_betas_corrs
+      - recalc_betas_from_corrs_k2
+      - recalc_f_from_betas_corrs
+  - title: Label-confusion diagnostics
+    contents:
+      - diagnose_beta_label
+      - diagnose_r2_label
+      - diagnose_p_tails
+  - title: Whole sample versus subgroups
+    contents:
+      - recalc_total_from_subgroups
+      - recalc_missing_subgroup
+      - recalc_sd_concentration
+  - title: Pre-post designs
+    contents:
+      - recalc_prepost_r
+      - recalc_prepost_r_from_f
+      - recalc_change_sd_from_r
+      - recalc_partial_eta2_from_f
+  - title: Reliability
+    contents:
+      - recalc_alpha_from_cor_sd
+  - title: Mediation (experimental)
+    contents:
+      - recalc_mediation
+      - recalc_mediation_ab
+      - recalc_mediation_p
+  - title: Rounding helpers
+    contents:
+      - recalc_rounding
+      - interval_from_digits
+      - reported_interval
+      - propagate_intervals
+      - multiverse
+  - title: Deprecated
+    contents:
+      - cross_equation_deprecated
+      - recalc_chisq_deprecated

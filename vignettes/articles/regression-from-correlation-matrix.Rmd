@@ -1,26 +1,12 @@
 ---
 title: "Refitting an OLS Regression from a Reported Correlation Matrix"
 subtitle: "Recalculating coefficients, CIs, and p-values from Table 1 in the {recalc} package"
-author: "Ian Hussey"
-date: today
-format:
-  html:
-    embed-resources: true
-    toc: true
-    toc-depth: 3
-    toc_float: true
-    code-fold: false
-    code-overflow: wrap
-    code-tools: true
-    warning: false
-    df-print: kable
-    theme:
-      light: cosmo
-      dark: darkly
-    highlight-style:
-      light: breeze
-      dark: dracula
 ---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 120)
+```
 
 # Purpose
 
@@ -40,7 +26,7 @@ The $t$, $p$, and Wald CI follow from $\beta$, $\text{SE}(\beta)$, and $N - k - 
 
 ```{r}
 library(recalc)
-library(dplyr)
+library(dplyr, warn.conflicts = FALSE)
 ```
 
 # Triangle helper
@@ -111,17 +97,17 @@ fit |>
 
 ## Comparing the reader's refit to the paper's reported coefficients
 
-Haller et al.'s regression table reports four standardized betas; suppose the printed values are $\beta = (0.14, 0.24, 0.08, 0.27)$ for stress, affect, flexibility, support. Pass them as the `reported_betas` argument (a named vector matching predictor names) and the function fills in `reported`, `reported_lower`, `reported_upper`, and `consistent` for each `Std.Beta` row:
+Haller et al.'s regression table reports four standardized betas; suppose the printed values are $\beta = (0.14, 0.24, 0.08, 0.27)$ for stress, affect, flexibility, support. Pass them as the `betas` argument (a named vector matching predictor names) and the function fills in `reported`, `reported_lower`, `reported_upper`, and `consistent` for each `Std.Beta` row:
 
 ```{r}
 fit_checked <- recalc_regression_from_cor_mat(
   formula        = prosocial ~ stress + affect + flexibility + support,
   cor_mat        = R,
   n              = 9496,
-  reported_betas = c(stress = 0.14, affect = 0.24,
+  betas          = c(stress = 0.14, affect = 0.24,
                      flexibility = 0.08, support = 0.27),
-  cor_mat_digits        = 2,
-  reported_betas_digits = 2
+  cor_mat_digits = 2,
+  betas_digits   = 2
 )
 
 fit_checked |>
@@ -137,10 +123,10 @@ recalc_regression_from_cor_mat(
   formula        = prosocial ~ stress + affect + flexibility + support,
   cor_mat        = R,
   n              = 9496,
-  reported_betas = c(stress = 0.99, affect = 0.24,
+  betas          = c(stress = 0.99, affect = 0.24,
                      flexibility = 0.08, support = 0.27),
-  cor_mat_digits        = 2,
-  reported_betas_digits = 2
+  cor_mat_digits = 2,
+  betas_digits   = 2
 ) |>
   filter(check == "Std.Beta")
 ```
@@ -149,22 +135,22 @@ The `stress` row now reads `consistent = FALSE`: the reported $\beta_\text{stres
 
 ## Unstandardized coefficients via SDs
 
-When the paper also reports SDs for $Y$ and the predictors, the function returns bounds on the unstandardized coefficients $b_i = \beta_i \cdot \text{SD}_Y / \text{SD}_{X_i}$ and their CIs. Pass a *named* SD vector that covers every variable in the formula. If reported unstandardized coefficients are also available, pass them via `reported_b` to populate the `consistent` column for the `b` rows:
+When the paper also reports SDs for $Y$ and the predictors, the function returns bounds on the unstandardized coefficients $b_i = \beta_i \cdot \text{SD}_Y / \text{SD}_{X_i}$ and their CIs. Pass a *named* SD vector that covers every variable in the formula. If reported unstandardized coefficients are also available, pass them via `b` to populate the `consistent` column for the `b` rows:
 
 ```{r}
 sds <- c(prosocial = 0.83, wellbeing = 1.10, support = 0.72,
          stress    = 0.66, flexibility = 0.90, affect = 0.74)
 
 fit_b <- recalc_regression_from_cor_mat(
-  formula     = prosocial ~ stress + affect + flexibility + support,
-  cor_mat     = R,
-  n           = 9496,
-  sd_vector   = sds,
-  reported_b  = c(stress = 0.18, affect = 0.27,
-                  flexibility = 0.07, support = 0.31),
-  cor_mat_digits    = 2,
-  sd_vector_digits  = 2,
-  reported_b_digits = 2
+  formula        = prosocial ~ stress + affect + flexibility + support,
+  cor_mat        = R,
+  n              = 9496,
+  sd             = sds,
+  b              = c(stress = 0.18, affect = 0.27,
+                     flexibility = 0.07, support = 0.31),
+  cor_mat_digits = 2,
+  sd_digits      = 2,
+  b_digits       = 2
 )
 
 fit_b |>
@@ -173,7 +159,7 @@ fit_b |>
          recalculated_upper, consistent)
 ```
 
-The SD rounding intervals widen the unstandardized-coefficient intervals beyond what would follow from the correlation matrix alone — a wider SD interval directly scales the recalculated $b$ interval. The `b CI lower` and `b CI upper` rows still have `consistent = NA` because the function only accepts reported point estimates (`reported_betas`, `reported_b`), not reported CIs.
+The SD rounding intervals widen the unstandardized-coefficient intervals beyond what would follow from the correlation matrix alone — a wider SD interval directly scales the recalculated $b$ interval. The `b CI lower` and `b CI upper` rows still have `consistent = NA` because the function only accepts reported point estimates (`betas`, `b`), not reported CIs.
 
 # Notes and caveats
 
