@@ -142,3 +142,11 @@ approximation).
 Hedges' correction is applied to both the point estimate and the CI bounds
 (i.e. \eqn{g_L = J\,d_L}).
 }
+\examples{
+res <- recalc_independent_t_d(
+  m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+  m_digits = 1, sd_digits = 1,
+  d = 0.54, d_digits = 2
+)
+res$reproduced
+}

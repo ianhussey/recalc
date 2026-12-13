@@ -1,8 +1,8 @@
 Package: recalc
-Title: Trustworthiness Assessments for Summary Statistics using Recalculation Checks
-Version: 0.6.5
+Title: Trustworthiness Assessments for Summary Statistics Using Recalculation Checks
+Version: 0.6.6
 Authors@R: c(
-    person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre"),
+    person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559"))
   )
 Description: Forensic meta-science tools that recalculate statistical results
@@ -21,8 +21,12 @@ Description: Forensic meta-science tools that recalculate statistical results
     from one that merely depends on an unstated convention. Related checks cover
     chi-squared tests, regression recovered from a correlation matrix, mediation
     analysis, coefficient alpha, and whole-versus-subgroup descriptive
-    consistency.
-URL: https://doi.org/10.5281/zenodo.21439896
+    consistency. The approach is related to recalculation checks of reported
+    p-values (Nuijten et al., 2016) <doi:10.3758/s13428-015-0664-2> and to
+    granularity checks of reported means (Brown and Heathers, 2017)
+    <doi:10.1177/1948550616673876>.
+URL: https://github.com/ianhussey/recalc,
+    https://doi.org/10.5281/zenodo.21439896
 BugReports: https://github.com/ianhussey/recalc/issues
 License: MIT + file LICENSE
 Encoding: UTF-8

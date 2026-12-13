@@ -29,3 +29,11 @@ see there for the OR-specific options (\code{odds_ratio}, \code{or_ci_lower},
 \code{or_ci_methods}, \code{or_orientation}, \code{or_alpha}, \code{or_cc},
 \code{or_cc_apply}) and the shared table / p arguments.
 }
+\examples{
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+res <- recalc_oddsratio_p(
+  counts = counts, odds_ratio = 3.5, or_digits = 1
+)
+res$reproduced
+}

@@ -27,7 +27,7 @@
 #'   two-tailed (default \code{TRUE}).
 #' @param method One of \code{"sobel"}, \code{"aroian"}, \code{"goodman"}.
 #' @return Numeric scalar, the two-tailed p for the indirect effect.
-#' @keywords internal
+#' @noRd
 sobel_p <- function(
   a,
   b,

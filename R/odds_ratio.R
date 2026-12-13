@@ -30,7 +30,7 @@
 # --- single-table primitives -------------------------------------------------
 
 #' Finite value or NA (maps +/-Inf and NaN to NA_real_).
-#' @keywords internal
+#' @noRd
 .finite_or_na <- function(x) {
   x <- suppressWarnings(as.numeric(x))
   ifelse(is.finite(x), x, NA_real_)
@@ -40,7 +40,7 @@
 #'
 #' Returns a list with the (possibly corrected) table and a label describing
 #' what was done.
-#' @keywords internal
+#' @noRd
 .or_apply_cc <- function(tab, cc, cc_apply) {
   has_zero <- any(tab == 0)
   do_cc <- switch(
@@ -58,7 +58,7 @@
 }
 
 #' Unconditional-MLE odds ratio = (a d) / (b c).
-#' @keywords internal
+#' @noRd
 .or_uncond <- function(tab) {
   .finite_or_na((tab[1, 1] * tab[2, 2]) / (tab[1, 2] * tab[2, 1]))
 }
@@ -66,7 +66,7 @@
 #' Conditional-MLE odds ratio (noncentral hypergeometric), via fisher.test.
 #'
 #' Always computed on the raw integer table (fisher.test requires integers).
-#' @keywords internal
+#' @noRd
 .or_cond <- function(tab) {
   est <- tryCatch(
     suppressWarnings(unname(fisher.test(tab)$estimate)),
@@ -76,7 +76,7 @@
 }
 
 #' Wald two-sided p for log(OR) != 0.
-#' @keywords internal
+#' @noRd
 .or_wald_p <- function(tab) {
   a <- tab[1, 1]
   b <- tab[1, 2]
@@ -94,7 +94,7 @@
 }
 
 #' Wald log(OR) confidence interval.
-#' @keywords internal
+#' @noRd
 .or_ci_wald <- function(tab, alpha) {
   a <- tab[1, 1]
   b <- tab[1, 2]
@@ -110,7 +110,7 @@
 }
 
 #' Cornfield / exact-conditional CI, via fisher.test on the raw table.
-#' @keywords internal
+#' @noRd
 .or_ci_fisher <- function(tab, alpha) {
   ci <- tryCatch(
     suppressWarnings(
@@ -125,7 +125,7 @@
 #'
 #' For a 2x2 with row totals r1, r2 and level-1 column total k, under odds
 #' ratio `psi`. Returns a named numeric vector (names are the support values).
-#' @keywords internal
+#' @noRd
 .nchg_probs <- function(r1, r2, k, psi) {
   lo <- max(0L, k - r2)
   hi <- min(k, r1)
@@ -150,7 +150,7 @@
 #' the lower limit solves \eqn{P(X \ge a) - 0.5 P(X = a) = \alpha/2} and the
 #' upper limit solves \eqn{P(X \le a) - 0.5 P(X = a) = \alpha/2}. Matches the
 #' mid-p OR interval reported by StatXact / OpenEpi / epitools.
-#' @keywords internal
+#' @noRd
 .or_ci_midp <- function(tab, alpha) {
   r1 <- sum(tab[1, ])
   r2 <- sum(tab[2, ])
@@ -204,7 +204,7 @@
 #' arbitrary value for the other. Such tables are passed to
 #' \code{.or_ci_profile_lr()}, which inverts the likelihood-ratio test
 #' directly and gives the finite limit and an infinite (\code{NA}) one.
-#' @keywords internal
+#' @noRd
 .or_ci_profile <- function(tab, alpha) {
   if (any(tab == 0)) {
     return(.or_ci_profile_lr(tab, alpha))
@@ -237,7 +237,7 @@
 #' \eqn{+\infty} (upper limit infinite), a zero in \code{a} or \code{d}
 #' \eqn{-\infty} (lower limit 0). An infinite limit is returned as \code{NA},
 #' and a zero lower limit as 0, as for the other CI methods.
-#' @keywords internal
+#' @noRd
 .or_ci_profile_lr <- function(tab, alpha) {
   a <- tab[1, 1]
   b <- tab[1, 2]
@@ -302,7 +302,7 @@
 #' the OR point estimate for that estimator, the CI bounds for that CI method,
 #' and the Wald log(OR) p for the table; orientation "reciprocal" holds 1/OR
 #' with swapped-and-inverted CI bounds (the Wald p is symmetric).
-#' @keywords internal
+#' @noRd
 .multiverse_or_results <- function(
   grid,
   or_estimators,
@@ -401,7 +401,7 @@
 #' The gap-aware union decision for the OR point estimate is applied on top of
 #' this by `.apply_union_default`; the CI-bound reconciliation is reported as a
 #' convex hull of the achievable bounds.
-#' @keywords internal
+#' @noRd
 .reproduced_or_summary <- function(
   or_results,
   or_num,
@@ -487,7 +487,7 @@
 #' Returns a list with `reproduced` (one row, OR-prefixed columns incl. the
 #' gap-aware union decision and the OR-Wald p union), `or_results` (long), and
 #' `or_method_intervals` (per-method OR-estimate intervals).
-#' @keywords internal
+#' @noRd
 .run_or_track <- function(
   grid,
   odds_ratio,

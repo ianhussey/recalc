@@ -15,3 +15,8 @@ See \code{\link{recalc_oddsratio_p}}.
 \description{
 Convenience alias for \code{\link{recalc_oddsratio_p}}.
 }
+\examples{
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)$reproduced
+}
