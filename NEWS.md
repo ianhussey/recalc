@@ -34,6 +34,14 @@
   simulated Fisher p-values (`fisher_simulate = TRUE`) reproducible without
   changing the caller's random-number stream.
 
+## Tests
+
+* Test coverage rises from 85% to 94%: a full regression table checked
+  against `lm()` through `audit_regression()` and `summarise_audit()`,
+  `recalc_regression_from_cor_mat()` with SDs and reported b, the subgroup
+  SD and Bhatia-Davis paths, zero-cell and simulated-Fisher contingency
+  tables, every t-test direction and alternative, and the multiverse plots.
+
 # recalc 0.7.2
 
 * The Shiny apps in `apps/` use the 0.7.0 argument names (`p_op`,
