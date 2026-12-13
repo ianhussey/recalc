@@ -43,6 +43,7 @@ A list. Its elements depend on the check:
 Other helpers:
 [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md),
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)

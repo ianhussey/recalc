@@ -82,7 +82,8 @@ reported value could have been rounded from), <code>recalculated_lower</code> an
 overlap, <code>NA</code> when nothing was reported to compare). Some checks add
 columns after these (e.g. <code>predictor</code>, <code>method</code>). Printing a result shows
 how many reported values were consistent; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists the
-inconsistent ones (see <a href="recalc_summary.html">recalc_summary</a>). The multiverse checks
+inconsistent ones (see <a href="recalc_summary.html">recalc_summary</a>). Each check takes one reported
+result; <code><a href="recalc_batch.html">recalc_batch()</a></code> runs a check on every row of a data frame. The multiverse checks
 (<code><a href="recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="recalc_chisq.html">recalc_chisq()</a></code>, <code><a href="recalc_oddsratio.html">recalc_oddsratio()</a></code>) attach
 their full multiverse, which <code><a href="multiverse.html">multiverse()</a></code> returns.</p>
 <p><strong>Digits.</strong> Each value has a matching <code>&lt;name&gt;_digits</code> argument: the number

@@ -6,6 +6,11 @@
   [`recalc-package`](https://ianhussey.github.io/recalc/reference/recalc-package.md)
   : recalc: Recalculate Statistical Results from Reported Summary and
   Test Statistics
+- [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
+  : Run a check on every row of a data frame
+- [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
+  [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
+  : Print and summarise recalc results
 
 ## Independent-samples t-tests
 
@@ -167,7 +172,3 @@ summarise the verdict.
 
 - [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
   : Detailed multiverse behind a recalculation
-
-- [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
-  [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
-  : Print and summarise recalc results

@@ -173,7 +173,6 @@ fit |>
   filter(check == "Std.Beta") |>
   select(predictor, std_beta_lower = recalculated_lower,
          std_beta_upper = recalculated_upper)
-#> Warning: Unknown or uninitialised column: `consistent`.
 #> # A tibble: 4 × 3
 #> # recalc:   no reported value to check
 #>   predictor   std_beta_lower std_beta_upper

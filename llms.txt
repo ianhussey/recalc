@@ -93,6 +93,24 @@ Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse
 in which the reported SDs are reinterpreted as SEs — a common source of
 irreproducible *t*-tests.
 
+### Many results at once
+
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
+runs a check on every row of a data frame, with columns named after the
+check’s arguments:
+
+``` r
+
+studies <- data.frame(
+  study = c("Study 1", "Study 2"),
+  m1 = c(10.3, 5.2), m2 = c(8.7, 4.9), sd1 = c(3.1, 1.1), sd2 = c(2.8, 1.3),
+  n1 = c(50, 30), n2 = c(48, 30), p = c(0.012, 0.34)
+)
+res <- recalc_batch(studies, recalc_independent_t_p,
+                    m_digits = 1, sd_digits = 1, p_digits = 3)
+summary(res)  # which reported values were inconsistent
+```
+
 ### Contingency tables
 
 ``` r
@@ -141,6 +159,7 @@ and a result tibble with a `consistent` column); see
 | [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md) | test for insufficient variance among subgroup SDs (experimental) |
 | **Helpers** |  |
 | [`triangle_to_cor_matrix()`](https://ianhussey.github.io/recalc/reference/triangle_to_cor_matrix.md) | expand a correlation triangle to a full symmetric matrix |
+| [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md) | run any check on every row of a data frame |
 | [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md), [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md), [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md) | rounding-interval building blocks for your own checks |
 
@@ -194,6 +213,11 @@ Text and images are CC BY 4.0.
   [`recalc-package`](https://ianhussey.github.io/recalc/reference/recalc-package.md)
   : recalc: Recalculate Statistical Results from Reported Summary and
   Test Statistics
+- [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
+  : Run a check on every row of a data frame
+- [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
+  [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
+  : Print and summarise recalc results
 
 ## Independent-samples t-tests
 
@@ -355,10 +379,6 @@ summarise the verdict.
 
 - [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
   : Detailed multiverse behind a recalculation
-
-- [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
-  [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
-  : Print and summarise recalc results
 
 # Articles
 

@@ -7,7 +7,7 @@ articles:
   recalc: recalc.html
   articles/regression-from-correlation-matrix: regression-from-correlation-matrix.html
   articles/subgroup-descriptive-checks: subgroup-descriptive-checks.html
-last_built: 2026-12-13T19:53Z
+last_built: 2026-12-13T20:02Z
 urls:
   reference: https://ianhussey.github.io/recalc/reference
   article: https://ianhussey.github.io/recalc/articles

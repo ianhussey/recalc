@@ -85,8 +85,9 @@ be recalculated.</p>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns a list of class <code>summary_recalc_tbl</code> with the
-counts (<code>rows</code>, <code>checked</code>, <code>consistent</code>, <code>inconsistent</code>) and the
-inconsistent rows (<code>inconsistent_rows</code>). <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> returns its input
+counts (<code>rows</code>, <code>checked</code>, <code>consistent</code>, <code>inconsistent</code>, <code>errors</code>), the
+inconsistent rows (<code>inconsistent_rows</code>) and, for <code><a href="recalc_batch.html">recalc_batch()</a></code>
+results, the rows that failed (<code>failed_rows</code>). <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> returns its input
 invisibly.</p>
     </div>
     <div class="section level2">
@@ -100,6 +101,7 @@ usual.</p>
 <code><a href="interval_from_digits.html">interval_from_digits()</a></code>,
 <code><a href="multiverse.html">multiverse()</a></code>,
 <code><a href="propagate_intervals.html">propagate_intervals()</a></code>,
+<code><a href="recalc_batch.html">recalc_batch()</a></code>,
 <code><a href="recalc_rounding.html">recalc_rounding</a></code>,
 <code><a href="reported_interval.html">reported_interval()</a></code></p></div>
     </div>

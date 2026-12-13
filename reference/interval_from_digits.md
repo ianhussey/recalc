@@ -37,6 +37,7 @@ A length-2 numeric vector `c(lower, upper)`.
 Other helpers:
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md),
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)

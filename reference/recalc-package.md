@@ -26,7 +26,9 @@ shows how many reported values were consistent;
 [`summary()`](https://rdrr.io/r/base/summary.html) lists the
 inconsistent ones (see
 [recalc_summary](https://ianhussey.github.io/recalc/reference/recalc_summary.md)).
-The multiverse checks
+Each check takes one reported result;
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
+runs a check on every row of a data frame. The multiverse checks
 ([`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
 [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
 [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md))

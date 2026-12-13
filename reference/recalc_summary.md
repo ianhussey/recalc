@@ -38,9 +38,12 @@ print(x, ...)
 
 [`summary()`](https://rdrr.io/r/base/summary.html) returns a list of
 class `summary_recalc_tbl` with the counts (`rows`, `checked`,
-`consistent`, `inconsistent`) and the inconsistent rows
-(`inconsistent_rows`). [`print()`](https://rdrr.io/r/base/print.html)
-returns its input invisibly.
+`consistent`, `inconsistent`, `errors`), the inconsistent rows
+(`inconsistent_rows`) and, for
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
+results, the rows that failed (`failed_rows`).
+[`print()`](https://rdrr.io/r/base/print.html) returns its input
+invisibly.
 
 ## Details
 
@@ -53,6 +56,7 @@ Other helpers:
 [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md),
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md),
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
 

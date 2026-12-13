@@ -34,6 +34,7 @@ A named numeric vector `c(lower = , upper = )`.
 Other helpers:
 [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md),
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md),
+[`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
