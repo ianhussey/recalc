@@ -381,28 +381,4 @@ recalc_f_from_betas_corrs <- function(
   )
 }
 
-#' Deprecated cross-equation function names
-#'
-#' \code{recalc_r12_from_normal_eqs()} is now
-#' \code{\link{recalc_r12_from_betas_corrs}()}, and
-#' \code{recalc_betar_from_f()} is now \code{\link{recalc_f_from_betas_corrs}()}.
-#'
-#' @param ... Arguments passed to the new function.
-#' @return See the new function.
-#' @keywords internal
-#' @name cross_equation_deprecated
-NULL
 
-#' @rdname cross_equation_deprecated
-#' @export
-recalc_r12_from_normal_eqs <- function(...) {
-  .deprecated_fn("recalc_r12_from_normal_eqs", "recalc_r12_from_betas_corrs")
-  recalc_r12_from_betas_corrs(...)
-}
-
-#' @rdname cross_equation_deprecated
-#' @export
-recalc_betar_from_f <- function(...) {
-  .deprecated_fn("recalc_betar_from_f", "recalc_f_from_betas_corrs")
-  recalc_f_from_betas_corrs(...)
-}

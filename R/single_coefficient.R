@@ -64,7 +64,6 @@ recalc_t_from_b_se <- function(
 #'   \code{"ge"}.
 #' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}
 #'   (p from |t| in one tail).
-#' @param ... Deprecated argument names (\code{two_tailed}), accepted with a warning.
 #' @param t_digits,df_digits,p_digits Integer. Number of decimal places each value
 #'   was reported to. Required for every value supplied (no defaults).
 #'   \code{df_digits} defaults to \code{Inf}: counts are exact.
@@ -87,15 +86,8 @@ recalc_p_from_t_df <- function(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(two_tailed = list(new = "alternative", fun = .two_tailed_to_alternative)),
-    environment(),
-    "recalc_p_from_t_df"
-  )
   two_sided <- .match_tails(alternative)
   .need_digits(
     list(
@@ -136,7 +128,6 @@ recalc_p_from_t_df <- function(
 #' @param b,se,df Numeric. Reported unstandardised coefficient, its
 #'   standard error, and the residual degrees of freedom.
 #' @param conf_level Numeric. Confidence level of the CI. Default 0.95.
-#' @param ... Deprecated argument names (\code{level}), accepted with a warning.
 #' @param ci Optional length-2 numeric \code{c(lower, upper)}.
 #' @param b_digits,se_digits,df_digits,ci_digits Integer. Number of decimal places each value
 #'   was reported to. Required for every value supplied (no defaults).
@@ -160,15 +151,8 @@ recalc_ci_from_b_se <- function(
   se_digits = NULL,
   df_digits = Inf,
   ci_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(level = "conf_level"),
-    environment(),
-    "recalc_ci_from_b_se"
-  )
   .need_digits(
     list(
       b,

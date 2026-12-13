@@ -14,8 +14,7 @@ recalc_ci_from_b_se(
   se_digits = NULL,
   df_digits = Inf,
   ci_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -32,8 +31,6 @@ was reported to. Required for every value supplied (no defaults).
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{level}), accepted with a warning.}
 }
 \value{
 Two-row tibble.

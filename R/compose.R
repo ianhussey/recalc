@@ -8,7 +8,6 @@
 #' @param ci Length-2 numeric \code{c(lower, upper)}.
 #' @param df Numeric. Residual degrees of freedom.
 #' @param conf_level Numeric. Confidence level of the CI. Default 0.95.
-#' @param ... Deprecated argument names (\code{level}), accepted with a warning.
 #' @param ci_digits,df_digits Integer. Number of decimal places each value
 #'   was reported to. Required for every value supplied (no defaults).
 #'   \code{df_digits} defaults to \code{Inf}: counts are exact.
@@ -26,15 +25,8 @@ recalc_se_from_ci <- function(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(level = "conf_level"),
-    environment(),
-    "recalc_se_from_ci"
-  )
   .need_digits(
     list(
       ci
@@ -78,8 +70,6 @@ recalc_se_from_ci <- function(
 #'   \code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
-#' @param ... Deprecated argument names (\code{p_model},
-#'   \code{p_model_digits}), accepted with a warning.
 #' @return One-row tibble.
 #' @examples
 #' recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2, r2_digits = 2,
@@ -96,15 +86,8 @@ recalc_p_from_r2 <- function(
   n_digits = Inf,
   k_digits = Inf,
   p_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(p_model = "p", p_model_digits = "p_digits"),
-    environment(),
-    "recalc_p_from_r2"
-  )
   .need_digits(
     list(
       r2,
@@ -134,10 +117,3 @@ recalc_p_from_r2 <- function(
   )
 }
 
-#' @rdname recalc_p_from_r2
-#' @usage NULL
-#' @export
-recalc_p_model_from_r2 <- function(...) {
-  .deprecated_fn("recalc_p_model_from_r2", "recalc_p_from_r2")
-  recalc_p_from_r2(...)
-}

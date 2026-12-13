@@ -31,8 +31,7 @@ recalc_chisq(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   rounding = "either",
-  quiet = FALSE,
-  ...
+  quiet = FALSE
 )
 }
 \arguments{
@@ -124,9 +123,6 @@ Only relevant on the proportion route.}
 \item{quiet}{Logical. If \code{TRUE}, suppress the messages that say a
 2x2-only method or the odds-ratio track was skipped for a larger table.
 Default \code{FALSE}.}
-
-\item{...}{Deprecated argument names (\code{p_operator}, \code{or_alpha},
-where \code{conf_level = 1 - or_alpha}), accepted with a warning.}
 }
 \value{
 A tibble with the standard columns \code{check}, \code{reported},

@@ -15,8 +15,7 @@ diagnose_beta_label(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -36,9 +35,6 @@ was reported to. Required for every value supplied (no defaults).}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{coef_reported}), accepted
-with a warning.}
 }
 \value{
 Two-row tibble: one row per interpretation.

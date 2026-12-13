@@ -8,10 +8,10 @@ recalc_prepost_r(
   sd_pre,
   sd_post,
   sd_change,
+  r = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   sd_change_digits = NULL,
-  r = NULL,
   r_digits = NULL,
   rounding = "either"
 )
@@ -20,10 +20,10 @@ recalc_prepost_r(
 \item{sd_pre, sd_post, sd_change}{Numeric. Reported pre, post, and change-score
 SDs.}
 
+\item{r}{Numeric. A reported pre-post correlation to check (optional).}
+
 \item{sd_pre_digits, sd_post_digits, sd_change_digits}{Integer. Decimal places
 each SD was reported to. Required.}
-
-\item{r}{Numeric. A reported pre-post correlation to check (optional).}
 
 \item{r_digits}{Integer. Decimal places \code{r} was reported to; required
 only when \code{r} is supplied.}

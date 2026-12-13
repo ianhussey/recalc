@@ -4,15 +4,12 @@
 \alias{summarise_audit}
 \title{Natural-language summary of an audit_regression() result}
 \usage{
-summarise_audit(audit, quiet = FALSE, ...)
+summarise_audit(audit, quiet = FALSE)
 }
 \arguments{
 \item{audit}{Tibble returned by \code{audit_regression()}.}
 
 \item{quiet}{Logical. If \code{FALSE} (default), print the report.}
-
-\item{...}{Deprecated argument names (\code{verbose}, where
-\code{quiet = !verbose}), accepted with a warning.}
 }
 \value{
 Invisibly returns the report as a character scalar.

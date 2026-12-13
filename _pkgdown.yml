@@ -102,7 +102,3 @@ reference:
       - reported_interval
       - propagate_intervals
       - multiverse
-  - title: Deprecated
-    contents:
-      - cross_equation_deprecated
-      - recalc_chisq_deprecated

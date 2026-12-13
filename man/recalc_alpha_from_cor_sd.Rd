@@ -11,8 +11,7 @@ recalc_alpha_from_cor_sd(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -28,9 +27,6 @@ specify the precision of every value they supply. \code{alpha_digits} is
 required only when \code{alpha} is provided.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
-
-\item{...}{Deprecated argument names (\code{sd_vector},
-\code{sd_vector_digits}), accepted with a warning.}
 }
 \value{
 One-row tibble.

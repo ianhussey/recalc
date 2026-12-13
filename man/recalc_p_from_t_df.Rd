@@ -13,8 +13,7 @@ recalc_p_from_t_df(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -34,8 +33,6 @@ was reported to. Required for every value supplied (no defaults).
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{two_tailed}), accepted with a warning.}
 }
 \value{
 One-row tibble.

@@ -8,10 +8,10 @@ recalc_change_sd_from_r(
   sd_pre,
   sd_post,
   r,
+  sd_change = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   r_digits = NULL,
-  sd_change = NULL,
   sd_change_digits = NULL,
   rounding = "either"
 )
@@ -21,12 +21,12 @@ recalc_change_sd_from_r(
 
 \item{r}{Numeric. Pre-post correlation to assume.}
 
+\item{sd_change}{Numeric. A reported change SD to check (optional).}
+
 \item{sd_pre_digits, sd_post_digits}{Integer. Decimal places \code{sd_pre} /
 \code{sd_post} were reported to. Required.}
 
 \item{r_digits}{Integer. Decimal places \code{r} was reported to. Required.}
-
-\item{sd_change}{Numeric. A reported change SD to check (optional).}
 
 \item{sd_change_digits}{Integer. Required only when \code{sd_change} is given.}
 

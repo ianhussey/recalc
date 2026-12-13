@@ -2,7 +2,6 @@
 % Please edit documentation in R/prepost_r.R
 \name{recalc_partial_eta2_from_f}
 \alias{recalc_partial_eta2_from_f}
-\alias{recalc_partial_eta_from_f}
 \title{Recalculate partial eta-squared from an F statistic}
 \usage{
 recalc_partial_eta2_from_f(
@@ -12,8 +11,7 @@ recalc_partial_eta2_from_f(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -28,9 +26,6 @@ eta-squared to check, and its decimal places.}
 \item{f_digits}{Integer. Decimal places F was reported to. Required.}
 
 \item{rounding}{See \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{eta}, \code{eta_digits}),
-accepted with a warning.}
 }
 \value{
 One-row tibble with the standard columns (see

@@ -24,8 +24,7 @@ recalc_independent_t_d(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -55,9 +54,6 @@ Required if \code{d} is non-NULL.}
 by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
-
-\item{...}{Deprecated argument names (\code{alpha}, where
-\code{conf_level = 1 - alpha}), accepted with a warning.}
 }
 \value{
 A tibble with the standard columns (see

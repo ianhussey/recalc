@@ -59,78 +59,34 @@ test_that("digits are required for every supplied value", {
   )
 })
 
-test_that("unknown arguments are still errors", {
+test_that("unknown arguments are errors", {
   expect_error(
     recalc_p_from_t_df(t = 2, df = 10, t_digits = 0, bogus = 1),
-    "Unused argument"
+    "unused argument"
   )
 })
 
-test_that("0.6 argument names still work, with a warning", {
-  new <- do.call(recalc_independent_t_p, c(t_args, p = 0.05, p_op = "lt"))
-  expect_warning(
-    old <- do.call(recalc_independent_t_p,
-                   c(t_args, p = 0.05, p_operator = "less_than")),
-    "p_operator"
+test_that("the 0.6 argument names were removed in 0.8.0", {
+  expect_error(
+    do.call(recalc_independent_t_p,
+            c(t_args, p = 0.05, p_operator = "less_than")),
+    "unused argument"
   )
-  expect_equal(old, new, ignore_attr = TRUE)
-
-  new <- do.call(recalc_independent_t_d, c(t_args, conf_level = 0.90))
-  expect_warning(old <- do.call(recalc_independent_t_d, c(t_args, alpha = 0.10)),
-                 "alpha")
-  expect_equal(old, new, ignore_attr = TRUE)
-
-  new <- recalc_p_from_t_df(t = 2.1, df = 40, t_digits = 1,
-                            alternative = "one.sided")
-  expect_warning(
-    old <- recalc_p_from_t_df(t = 2.1, df = 40, t_digits = 1,
-                              two_tailed = FALSE),
-    "two_tailed"
+  expect_error(do.call(recalc_independent_t_d, c(t_args, alpha = 0.10)),
+               "unused argument")
+  expect_error(
+    recalc_p_from_t_df(t = 2.1, df = 40, t_digits = 1, two_tailed = FALSE),
+    "unused argument"
   )
-  expect_equal(old, new)
-
-  new <- recalc_ci_from_b_se(b = 1, se = 0.5, df = 30, b_digits = 1,
-                             se_digits = 1, conf_level = 0.9)
-  expect_warning(
-    old <- recalc_ci_from_b_se(b = 1, se = 0.5, df = 30, b_digits = 1,
-                               se_digits = 1, level = 0.9),
-    "level"
-  )
-  expect_equal(old, new)
-
-  expect_warning(
-    old <- recalc_chisq(counts = counts, or_alpha = 0.10, include_or = TRUE),
-    "or_alpha"
-  )
-  expect_equal(old,
-               recalc_chisq(counts = counts, conf_level = 0.90,
-                            include_or = TRUE),
-               ignore_attr = TRUE)
+  expect_error(recalc_chisq(counts = counts, or_alpha = 0.10),
+               "unused argument")
 })
 
-test_that("0.6 function names still work, with a warning", {
-  expect_warning(old <- recalc_chisq_p(counts = counts), "recalc_chisq")
-  expect_equal(old, recalc_chisq(counts = counts), ignore_attr = TRUE)
-  expect_warning(
-    recalc_oddsratio_p(counts = counts, odds_ratio = 3.5, or_digits = 1),
-    "recalc_oddsratio"
-  )
-  expect_warning(
-    recalc_r12_from_normal_eqs(beta1 = 0.4, beta2 = 0.2, r_y1 = 0.5,
-                               r_y2 = 0.3, beta1_digits = 1, beta2_digits = 1,
-                               r_y1_digits = 1, r_y2_digits = 1),
-    "recalc_r12_from_betas_corrs"
-  )
-  expect_warning(
-    recalc_betar_from_f(betas = c(0.4, 0.2), r_y = c(0.5, 0.3), f = 10,
-                        n = 100, k = 2, betas_digits = 1, r_y_digits = 1,
-                        f_digits = 0),
-    "recalc_f_from_betas_corrs"
-  )
-  expect_warning(
-    recalc_p_model_from_r2(r2 = 0.2, n = 100, k = 2, r2_digits = 1),
-    "recalc_p_from_r2"
-  )
+test_that("the 0.6 function names were removed in 0.8.0", {
+  old <- c("recalc_chisq_p", "recalc_oddsratio_p", "recalc_r12_from_normal_eqs",
+           "recalc_betar_from_f", "recalc_p_model_from_r2",
+           "recalc_partial_eta_from_f")
+  expect_false(any(old %in% getNamespaceExports("recalc")))
 })
 
 test_that("summarise_audit is quiet on request", {

@@ -31,9 +31,6 @@
 #'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
-#' @param ... Deprecated argument names (the 0.6 names, e.g.
-#'   \code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
-#'   with a warning.
 #' @return Tibble with one row per checked quantity.
 #' @examples
 #' recalc_total_from_subgroups(
@@ -56,18 +53,8 @@ recalc_total_from_subgroups <- function(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(
-      subgroup_ns = "n", subgroup_means = "m", subgroup_sds = "sd",
-      overall_mean = "overall_m", mean_digits = "m_digits"
-    ),
-    environment(),
-    "recalc_total_from_subgroups"
-  )
   subgroup_ns <- n
   subgroup_means <- m
   subgroup_sds <- sd
@@ -231,9 +218,6 @@ recalc_total_from_subgroups <- function(
 #'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
-#' @param ... Deprecated argument names (the 0.6 names, e.g.
-#'   \code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
-#'   with a warning.
 #' @return Tibble with one row per derived quantity. The `consistent` column
 #'   reports the feasibility verdicts described in Details; `reported`
 #'   columns remain `NA` (there is no reported missing-group value).
@@ -265,18 +249,8 @@ recalc_missing_subgroup <- function(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(
-      reported_ns = "n", reported_means = "m", reported_sds = "sd",
-      overall_mean = "overall_m", mean_digits = "m_digits"
-    ),
-    environment(),
-    "recalc_missing_subgroup"
-  )
   reported_ns <- n
   reported_means <- m
   reported_sds <- sd
@@ -572,9 +546,6 @@ recalc_missing_subgroup <- function(
 #'   zero-width interval). `n_digits = 0` treats each n as rounded to the
 #'   nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 #'   number of rounding corners per n.
-#' @param ... Deprecated argument names (the 0.6 names, e.g.
-#'   \code{subgroup_ns}, \code{reported_means}, \code{mean_digits}), accepted
-#'   with a warning.
 #' @return One-row tibble. `recalculated_lower` / `recalculated_upper` bracket the
 #'   lower-tail p-value over the rounding box. Small values (e.g. < 0.05) are
 #'   the forensic flag - subject to the caveats in "Limitations".
@@ -590,15 +561,8 @@ recalc_sd_concentration <- function(
   sd,
   n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(subgroup_ns = "n", subgroup_sds = "sd"),
-    environment(),
-    "recalc_sd_concentration"
-  )
   subgroup_ns <- n
   subgroup_sds <- sd
   require_digits(sd_digits = sd_digits)

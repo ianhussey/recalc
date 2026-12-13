@@ -1,3 +1,17 @@
+# recalc (development version)
+
+## Breaking changes
+
+* The 0.6 argument and function names that 0.7.0 deprecated are removed.
+  recalc has not been released on CRAN, so the first CRAN release ships only
+  the current names. The 0.7.0 entry below lists every old name with its
+  replacement; an old argument name is now an "unused argument" error.
+* `recalc_prepost_r()` and `recalc_change_sd_from_r()` take the reported
+  value before the digits, as every other check does:
+  `recalc_prepost_r(sd_pre, sd_post, sd_change, r, ...digits)` and
+  `recalc_change_sd_from_r(sd_pre, sd_post, r, sd_change, ...digits)`. Calls
+  that pass arguments by name are unaffected.
+
 # recalc 0.7.2
 
 * The Shiny apps in `apps/` use the 0.7.0 argument names (`p_op`,

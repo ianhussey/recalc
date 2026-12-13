@@ -20,8 +20,6 @@
 #'   decimal places each value was reported to. No defaults: the caller must
 #'   specify the precision of every value they supply. \code{alpha_digits} is
 #'   required only when \code{alpha} is provided.
-#' @param ... Deprecated argument names (\code{sd_vector},
-#'   \code{sd_vector_digits}), accepted with a warning.
 #' @return One-row tibble.
 #' @examples
 #' R <- matrix(c(1.00, 0.50, 0.40,
@@ -41,15 +39,8 @@ recalc_alpha_from_cor_sd <- function(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 ) {
-  .renamed_args(
-    list(...),
-    list(sd_vector = "sd", sd_vector_digits = "sd_digits"),
-    environment(),
-    "recalc_alpha_from_cor_sd"
-  )
   require_digits(
     cor_mat_digits = cor_mat_digits,
     sd_digits = sd_digits

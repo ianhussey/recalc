@@ -21,8 +21,7 @@ recalc_prepost_r_from_f(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -41,10 +40,6 @@ the SDs were reported to. Required. \code{n1}, \code{n2} are treated as
 exact.}
 
 \item{rounding}{See \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{m1b}, \code{sd1b}, \code{m1p},
-\code{sd1p}, \code{m2b}, \code{sd2b}, \code{m2p}, \code{sd2p}),
-accepted with a warning.}
 }
 \value{
 One-row tibble with the standard columns (see

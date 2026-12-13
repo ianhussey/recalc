@@ -2,7 +2,6 @@
 % Please edit documentation in R/compose.R
 \name{recalc_p_from_r2}
 \alias{recalc_p_from_r2}
-\alias{recalc_p_model_from_r2}
 \title{Recover model p from R^2 directly (composition: B1 -> B2)}
 \usage{
 recalc_p_from_r2(
@@ -15,8 +14,7 @@ recalc_p_from_r2(
   n_digits = Inf,
   k_digits = Inf,
   p_digits = NULL,
-  rounding = "either",
-  ...
+  rounding = "either"
 )
 }
 \arguments{
@@ -34,9 +32,6 @@ was reported to. Required for every value supplied (no defaults).
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
-
-\item{...}{Deprecated argument names (\code{p_model},
-\code{p_model_digits}), accepted with a warning.}
 }
 \value{
 One-row tibble.
