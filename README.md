@@ -23,7 +23,7 @@ A reported statistical result is not a single number. It was computed from input
 `recalc` recomputes the result across the multiverse of those choices — the rounding of every input and output, Student's vs Welch's *t*, one- vs two-sided tests, SD/SE confusion, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under *any* defensible choice is thereby distinguished from one that merely depends on an unstated convention.
 
 As a recalculation method it is conceptually related to
-[statcheck](https://statcheck.io/). It was inspired by:
+[statcheck](https://CRAN.R-project.org/package=statcheck). It was inspired by:
 
 - the `rpsychi` R package (v0.8, no longer on CRAN due to lack of maintenance),
 - Nick Brown's `f_range()` function (<https://steamtraen.blogspot.com/2018/01/>).
