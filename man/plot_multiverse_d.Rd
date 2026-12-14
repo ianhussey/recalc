@@ -14,7 +14,9 @@ plot_multiverse_d(res)
 A ggplot object.
 }
 \description{
-Plot multiverse of Cohen's d / Hedges' g and 95\% CIs
+Each point is one recalculated effect size with its 95\% CI; the shaded
+bands span the recalculated values and CIs. When \code{res} has a reported \code{d},
+it is drawn as a dashed red line.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

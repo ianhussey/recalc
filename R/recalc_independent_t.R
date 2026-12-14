@@ -714,6 +714,15 @@ recalc_independent_t <- function(
   if (is.data.frame(res)) multiverse(res) else res
 }
 
+# The reported value, when there is one, drawn as a dashed vertical line.
+.reported_vline <- function(res, what) {
+  value <- res$reproduced[[what]]
+  if (length(value) != 1L || is.na(value)) {
+    return(NULL)
+  }
+  ggplot2::geom_vline(xintercept = value, linetype = "dashed", colour = "red")
+}
+
 .check_plot_packages <- function() {
   needed <- c("ggplot2", "scales")
   missing <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
@@ -729,6 +738,10 @@ recalc_independent_t <- function(
 }
 
 #' Plot multiverse of Cohen's d / Hedges' g and 95% CIs
+#'
+#' Each point is one recalculated effect size with its 95% CI; the shaded
+#' bands span the recalculated values and CIs. When `res` has a reported `d`,
+#' it is drawn as a dashed red line.
 #'
 #' @param res A result returned by \code{\link{recalc_independent_t_d}} or
 #'   \code{\link{recalc_independent_t}}.
@@ -791,6 +804,7 @@ plot_multiverse_d <- function(res) {
       ymax = Inf,
       alpha = 0.4
     ) +
+    .reported_vline(res, "d") +
     ggplot2::geom_linerange(orientation = "y") +
     ggplot2::geom_point() +
     ggplot2::theme_linedraw() +
@@ -807,6 +821,9 @@ plot_multiverse_d <- function(res) {
 }
 
 #' Plot multiverse of p-values
+#'
+#' Each point is one recalculated p-value; the shaded band spans them. When
+#' `res` has a reported `p`, it is drawn as a dashed red line.
 #'
 #' @param res A result returned by \code{\link{recalc_independent_t_p}} or
 #'   \code{\link{recalc_independent_t}}.
@@ -850,6 +867,7 @@ plot_multiverse_p <- function(res) {
       ymax = Inf,
       alpha = 0.4
     ) +
+    .reported_vline(res, "p") +
     ggplot2::geom_point() +
     ggplot2::theme_linedraw() +
     ggplot2::scale_x_continuous(
