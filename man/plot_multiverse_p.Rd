@@ -14,7 +14,8 @@ plot_multiverse_p(res)
 A ggplot object.
 }
 \description{
-Plot multiverse of p-values
+Each point is one recalculated p-value; the shaded band spans them. When
+\code{res} has a reported \code{p}, it is drawn as a dashed red line.
 }
 \examples{
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}

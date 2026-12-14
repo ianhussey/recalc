@@ -1,10 +1,10 @@
 #' @importFrom stats setNames
+#' @importFrom rlang .data
 NULL
 
 # Column names used in non-standard evaluation (dplyr verbs, ggplot2 aes())
 # are not visible to R CMD check; declare them here to silence the note.
 utils::globalVariables(c(
-  ".data",
   "min_d",
   "max_d",
   "min_d_rounded",

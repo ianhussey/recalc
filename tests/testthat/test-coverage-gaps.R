@@ -202,3 +202,20 @@ test_that("the t-test multiverse covers every direction and alternative", {
   expect_lt(both$recalculated_lower, 0.01)
   expect_gt(both$recalculated_upper, 0.9)
 })
+
+test_that("plots draw the reported value only when there is one", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not_installed("scales")
+  has_vline <- function(g) {
+    any(vapply(g$layers, function(l) inherits(l$geom, "GeomVline"), logical(1)))
+  }
+  args <- list(m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+               m_digits = 1, sd_digits = 1)
+  with_reported <- do.call(recalc_independent_t,
+                           c(args, p = 0.012, p_digits = 3, d = 0.54, d_digits = 2))
+  without <- do.call(recalc_independent_t, args)
+  expect_true(has_vline(plot_multiverse_p(with_reported)))
+  expect_true(has_vline(plot_multiverse_d(with_reported)))
+  expect_false(has_vline(plot_multiverse_p(without)))
+  expect_false(has_vline(plot_multiverse_d(without)))
+})

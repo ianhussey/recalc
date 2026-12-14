@@ -1,6 +1,6 @@
 Package: recalc
 Title: Recalculation Checks for Reported Statistical Results
-Version: 0.8.7
+Version: 0.8.8
 Authors@R: c(
     person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559"))
@@ -38,6 +38,7 @@ Depends:
 Imports:
     dplyr,
     pillar,
+    rlang,
     roundwork (>= 0.2.0),
     tibble
 Suggests:
