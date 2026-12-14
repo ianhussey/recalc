@@ -1,3 +1,12 @@
+# recalc 0.8.7
+
+* `cran-comments.md` rewritten from today's local macOS
+  `devtools::check(remote = TRUE, manual = TRUE)` run, and explains the
+  'strait' Suggests.
+* README links statcheck's CRAN page; the old statcheck.io address returns
+  404.
+* `inst/WORDLIST` adds the words the macOS spell checker flags.
+
 # recalc 0.8.5
 
 ## Fixes
