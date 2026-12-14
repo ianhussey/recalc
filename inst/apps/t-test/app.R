@@ -2,6 +2,11 @@
 # Shiny app for recalc::recalc_independent_t()
 # - Shows the result table, plot_multiverse_p(res), plot_multiverse_d(res)
 # - Provides a downloadable HTML report via report.Rmd
+#
+# Run with recalc::run_app("t-test").
+# Online: https://errors.shinyapps.io/recalc_independent_t_test/
+# Redeploy with rsconnect::deployApp("inst/apps/t-test",
+#                                    appName = "recalc_independent_t_test").
 
 suppressPackageStartupMessages({
   library(shiny)

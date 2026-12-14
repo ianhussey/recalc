@@ -6,13 +6,17 @@
 # Replaces the previous pooled-SD implementation, which was only correct when
 # subgroup means coincide. The recalc package uses the total-variance
 # decomposition (within-SS + between-SS) instead.
+#
+# Run with recalc::run_app("whole-vs-subgroups").
+# Online: https://errors.shinyapps.io/ANCHOR/
+# Redeploy with rsconnect::deployApp("inst/apps/whole-vs-subgroups",
+#                                    appName = "ANCHOR").
 
 suppressPackageStartupMessages({
   library(shiny)
   library(DT)
   library(openxlsx)
   library(dplyr)
-  # devtools::install_github("ianhussey/recalc")
   library(recalc)
 })
 

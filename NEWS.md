@@ -1,3 +1,14 @@
+# recalc 0.8.6
+
+## Changes
+
+* The two Shiny apps now ship with the package. `run_app("t-test")` and
+  `run_app("whole-vs-subgroups")` open them, and `list_apps()` lists them.
+  Their source moved from `apps/` to `inst/apps/`, with folder names that
+  have no spaces. 'shiny', 'DT' and 'openxlsx' join 'rmarkdown' and
+  'ggplot2' in Suggests, and `run_app()` names any that are missing. The
+  online versions are unchanged.
+
 # recalc 0.8.4
 
 ## Changes

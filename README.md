@@ -144,7 +144,7 @@ Two point-and-click apps are built on the package:
 - Independent *t*-test: <https://errors.shinyapps.io/recalc_independent_t_test/>
 - Whole sample versus subgroups: <https://errors.shinyapps.io/ANCHOR/>
 
-Their source is in `apps/`.
+Both also ship with the package, so you can run them on your own computer with `run_app("t-test")` or `run_app("whole-vs-subgroups")`. They need a few suggested packages (e.g. 'shiny'); `run_app()` tells you which are missing.
 
 ## Related projects
 
