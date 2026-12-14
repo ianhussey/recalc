@@ -3,6 +3,8 @@
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
+* "Possibly misspelled words in DESCRIPTION: Heathers, Nuijten, al, et".
+  These are the cited authors' names and "et al.".
 
 ## Notes
 
@@ -27,5 +29,8 @@
   'strait' as a Suggests not in mainstream repositories; the `Remotes` field
   is removed before submission.
 * GitHub Actions: macOS and Windows (release), Ubuntu (release, oldrel-1)
-* win-builder (R-devel and R-release): to be run on the final version before
-  submission
+* win-builder (Windows Server 2022), R-release 4.6.2 (recalc 0.8.7): the
+  NOTE above, plus, while 'strait' is not on CRAN, `Remotes`, "Suggests not
+  in mainstream repositories: strait" and "Unknown package 'strait' in Rd
+  xrefs". These go away once 'strait' is on CRAN and `Remotes` is removed.
+* win-builder, R-devel: result pending
