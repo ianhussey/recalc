@@ -1,5 +1,31 @@
 # Changelog
 
+## recalc 0.8.5
+
+### Fixes
+
+- [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  works again with the current ‘strait’, which renamed the scale
+  arguments of
+  [`strait::sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.html)
+  to `scale_min` and `scale_max`. The SD-versus-scale check errored
+  before.
+- The
+  [`?recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
+  help page no longer shows garbled text where it describes half-open
+  rounding intervals.
+
+### CRAN preparation
+
+- Shorter DESCRIPTION Title (under 65 characters): “Recalculation Checks
+  for Reported Statistical Results”.
+- The “Get started” vignette restores the user’s
+  [`options()`](https://rdrr.io/r/base/options.html) when it ends.
+- British spellings in the articles, and `inst/WORDLIST` brought up to
+  date so
+  [`spelling::spell_check_package()`](https://docs.ropensci.org/spelling/reference/spell_check_package.html)
+  is clean.
+
 ## recalc 0.8.4
 
 ### Changes
@@ -7,7 +33,7 @@
 - [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
   now gets the largest attainable SD for the `scale_min`/`scale_max`
   check from
-  [`strait::sd_bounds()`](https://rdrr.io/pkg/strait/man/sd_bounds.html),
+  [`strait::sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.html),
   replacing recalc’s own Bhatia-Davis bound. strait’s bound also
   accounts for the group size, so it is sharper for small groups and can
   flag SDs the old bound passed. ‘strait’ is in Suggests: the

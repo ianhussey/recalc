@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,11 +49,26 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.5" id="recalc-085">recalc 0.8.5<a class="anchor" aria-label="anchor" href="#recalc-085"></a></h2>
+<div class="section level3">
+<h3 id="fixes-0-8-5">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-8-5"></a></h3>
+<ul><li>
+<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> works again with the current ‘strait’, which renamed the scale arguments of <code><a href="https://ianhussey.github.io/strait/reference/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code> to <code>scale_min</code> and <code>scale_max</code>. The SD-versus-scale check errored before.</li>
+<li>The <code><a href="../reference/recalc_rounding.html">?recalc_rounding</a></code> help page no longer shows garbled text where it describes half-open rounding intervals.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="cran-preparation-0-8-5">CRAN preparation<a class="anchor" aria-label="anchor" href="#cran-preparation-0-8-5"></a></h3>
+<ul><li>Shorter DESCRIPTION Title (under 65 characters): “Recalculation Checks for Reported Statistical Results”.</li>
+<li>The “Get started” vignette restores the user’s <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code> when it ends.</li>
+<li>British spellings in the articles, and <code>inst/WORDLIST</code> brought up to date so <code><a href="https://docs.ropensci.org/spelling/reference/spell_check_package.html" class="external-link">spelling::spell_check_package()</a></code> is clean.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.4" id="recalc-084">recalc 0.8.4<a class="anchor" aria-label="anchor" href="#recalc-084"></a></h2>
 <div class="section level3">
 <h3 id="changes-0-8-4">Changes<a class="anchor" aria-label="anchor" href="#changes-0-8-4"></a></h3>
 <ul><li>
-<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> now gets the largest attainable SD for the <code>scale_min</code>/<code>scale_max</code> check from <code><a href="https://rdrr.io/pkg/strait/man/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>, replacing recalc’s own Bhatia-Davis bound. strait’s bound also accounts for the group size, so it is sharper for small groups and can flag SDs the old bound passed. ‘strait’ is in Suggests: the SD-versus-scale check asks you to install it (<code>remotes::install_github("ianhussey/strait")</code>); everything else works without it. GRIM, GRIMMER and other bounds checks belong to ‘strait’ and are not duplicated in recalc. # recalc 0.8.3</li>
+<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> now gets the largest attainable SD for the <code>scale_min</code>/<code>scale_max</code> check from <code><a href="https://ianhussey.github.io/strait/reference/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>, replacing recalc’s own Bhatia-Davis bound. strait’s bound also accounts for the group size, so it is sharper for small groups and can flag SDs the old bound passed. ‘strait’ is in Suggests: the SD-versus-scale check asks you to install it (<code>remotes::install_github("ianhussey/strait")</code>); everything else works without it. GRIM, GRIMMER and other bounds checks belong to ‘strait’ and are not duplicated in recalc. # recalc 0.8.3</li>
 </ul></div>
 <div class="section level3">
 <h3 id="performance-0-8-4">Performance<a class="anchor" aria-label="anchor" href="#performance-0-8-4"></a></h3>

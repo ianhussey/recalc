@@ -24,7 +24,7 @@ rounded-then-propagated, or copy-pasted values — the
 descriptive-statistic analogue of [TIVA](https://datacolada.org/74),
 Test of Insufficient Variance, applied at the table level.
 
-This vignette catalogs three checks (`E1`–`E3`) for
+This vignette catalogues three checks (`E1`–`E3`) for
 descriptive-statistic consistency between whole sample and subgroups.
 
 **Inputs are rounded.** As with every other identity in

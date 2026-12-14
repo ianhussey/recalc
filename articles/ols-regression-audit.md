@@ -11,12 +11,12 @@ between reported and recalculated values is either a transcription
 error, a labeling error (e.g., $`b`$ mislabeled as $`\beta`$), or a
 model-specification problem.
 
-This document catalogs identities testable from quantities **routinely**
-present in APA psychology manuscripts. Identities that depend on
-rarely-reported inputs — VIF, full ANOVA SS tables, partial-$`r`$
-columns, fitted Cohen’s $`f^2`$, single-predictor regressions reported
-as such — are not included here, because in practice the gating input
-never appears.
+This document catalogues identities testable from quantities
+**routinely** present in APA psychology manuscripts. Identities that
+depend on rarely-reported inputs — VIF, full ANOVA SS tables,
+partial-$`r`$ columns, fitted Cohen’s $`f^2`$, single-predictor
+regressions reported as such — are not included here, because in
+practice the gating input never appears.
 
 **Inputs are rounded.** Every reported number has known precision —
 typically 2 or 3 decimal places. Under half-up / half-down rounding, a
@@ -722,7 +722,7 @@ cannot be reconciled under any of the standard labeling errors.
 
 ## Summary
 
-The catalog covers 16 recalculation identities organised into
+The catalogue covers 16 recalculation identities organised into
 single-coefficient (A1–A4, A6, A8), model-level (B1–B5), and
 cross-equation (C1, C2, C4–C6) groups, plus composition helpers (D),
 label-confusion diagnostics (E), a dispatcher wrapper (F:

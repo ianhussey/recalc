@@ -46,7 +46,7 @@ recalc_missing_subgroup(
   and `7` for a 7-point Likert). When supplied, the `M_miss` row is
   checked against `[scale_min, scale_max]` and the `SD_miss` row is
   additionally checked against the largest attainable SD from
-  [`strait::sd_bounds()`](https://rdrr.io/pkg/strait/man/sd_bounds.html),
+  [`strait::sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.html),
   which needs the 'strait' package. Both must be supplied together.
 
 - n_digits, m_digits, sd_digits:
@@ -108,7 +108,7 @@ implied missing-subgroup statistics:
   implied SD exceeds the largest SD attainable over the rounding box by
   any sample of \\n\_\star\\ values on `[scale_min, scale_max]` with
   mean \\M\_\star\\, as computed by
-  [`strait::sd_bounds()`](https://rdrr.io/pkg/strait/man/sd_bounds.html).
+  [`strait::sd_bounds()`](https://ianhussey.github.io/strait/reference/sd_bounds.html).
   This bound is sharper than the Bhatia-Davis bound (Bhatia &
   Davis, 2000) used before recalc 0.8.4. It needs the 'strait' package.
 

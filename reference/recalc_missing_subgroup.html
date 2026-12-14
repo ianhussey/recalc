@@ -13,7 +13,7 @@ reported totals to be consistent."><meta property="og:image" content="https://ia
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,7 +103,7 @@ reported totals to be consistent.</p>
 measurement scale (e.g. <code>1</code> and <code>7</code> for a 7-point Likert). When supplied,
 the <code>M_miss</code> row is checked against <code>[scale_min, scale_max]</code> and the
 <code>SD_miss</code> row is additionally checked against the largest attainable SD
-from <code><a href="https://rdrr.io/pkg/strait/man/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>, which needs the 'strait' package. Both must
+from <code><a href="https://ianhussey.github.io/strait/reference/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>, which needs the 'strait' package. Both must
 be supplied together.</p></dd>
 
 
@@ -162,7 +162,7 @@ single participant requires. When <code>scale_min</code>
 and <code>scale_max</code> are supplied, additionally <code>FALSE</code> if the implied
 SD exceeds the largest SD attainable over the rounding box by any
 sample of \(n_\star\) values on <code>[scale_min, scale_max]</code> with
-mean \(M_\star\), as computed by <code><a href="https://rdrr.io/pkg/strait/man/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>. This
+mean \(M_\star\), as computed by <code><a href="https://ianhussey.github.io/strait/reference/sd_bounds.html" class="external-link">strait::sd_bounds()</a></code>. This
 bound is sharper than the Bhatia-Davis bound (Bhatia &amp; Davis, 2000)
 used before recalc 0.8.4. It needs the 'strait' package.</p></dd>
 
