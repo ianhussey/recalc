@@ -7,7 +7,7 @@
 ^\.gitignore$
 ^\.gitattributes$
 ^\.github$
-^apps$
+^inst/apps/.*/rsconnect$
 ^dev$
 ^validation$
 ^www$
