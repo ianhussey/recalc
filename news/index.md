@@ -1,5 +1,22 @@
 # Changelog
 
+## recalc 0.8.8
+
+Closes the remaining items of the package-upkeep issue
+([\#1](https://github.com/ianhussey/recalc/issues/1)).
+
+- [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
+  and
+  [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md)
+  draw the reported value, when there is one, as a dashed red line, as
+  the README already said.
+- `.data` is imported from ‘rlang’ (now in Imports) instead of being
+  declared in
+  [`utils::globalVariables()`](https://rdrr.io/r/utils/globalVariables.html).
+- The test-coverage workflow no longer uploads to a coverage service. It
+  reports coverage in the job summary and, on main, updates a README
+  badge from a `badges` branch (as in ‘strait’).
+
 ## recalc 0.8.7
 
 - `cran-comments.md` rewritten from today’s local macOS

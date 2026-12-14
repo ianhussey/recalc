@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.7</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.8</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,15 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.8" id="recalc-088">recalc 0.8.8<a class="anchor" aria-label="anchor" href="#recalc-088"></a></h2>
+<p>Closes the remaining items of the package-upkeep issue (<a href="https://github.com/ianhussey/recalc/issues/1" class="external-link">#1</a>).</p>
+<ul><li>
+<code><a href="../reference/plot_multiverse_p.html">plot_multiverse_p()</a></code> and <code><a href="../reference/plot_multiverse_d.html">plot_multiverse_d()</a></code> draw the reported value, when there is one, as a dashed red line, as the README already said.</li>
+<li>
+<code>.data</code> is imported from ‘rlang’ (now in Imports) instead of being declared in <code><a href="https://rdrr.io/r/utils/globalVariables.html" class="external-link">utils::globalVariables()</a></code>.</li>
+<li>The test-coverage workflow no longer uploads to a coverage service. It reports coverage in the job summary and, on main, updates a README badge from a <code>badges</code> branch (as in ‘strait’).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.7" id="recalc-087">recalc 0.8.7<a class="anchor" aria-label="anchor" href="#recalc-087"></a></h2>
 <ul><li>

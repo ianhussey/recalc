@@ -1,6 +1,7 @@
 # Plot multiverse of p-values
 
-Plot multiverse of p-values
+Each point is one recalculated p-value; the shaded band spans them. When
+`res` has a reported `p`, it is drawn as a dashed red line.
 
 ## Usage
 

@@ -1,6 +1,8 @@
 # Plot multiverse of Cohen's d / Hedges' g and 95% CIs
 
-Plot multiverse of Cohen's d / Hedges' g and 95% CIs
+Each point is one recalculated effect size with its 95% CI; the shaded
+bands span the recalculated values and CIs. When `res` has a reported
+`d`, it is drawn as a dashed red line.
 
 ## Usage
 
