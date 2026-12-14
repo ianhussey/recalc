@@ -36,7 +36,8 @@ choice is thereby distinguished from one that merely depends on an
 unstated convention.
 
 As a recalculation method it is conceptually related to
-[statcheck](https://statcheck.io/). It was inspired by:
+[statcheck](https://CRAN.R-project.org/package=statcheck). It was
+inspired by:
 
 - the `rpsychi` R package (v0.8, no longer on CRAN due to lack of
   maintenance),

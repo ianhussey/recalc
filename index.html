@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,7 @@
 </h2>
 <p>A reported statistical result is not a single number. It was computed from inputs that are rounded, and via an analysis whose choices a paper rarely states in full. So a reported result is compatible with a <em>range</em> of recalculated values, not one.</p>
 <p><code>recalc</code> recomputes the result across the multiverse of those choices — the rounding of every input and output, Student’s vs Welch’s <em>t</em>, one- vs two-sided tests, SD/SE confusion, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under <em>any</em> defensible choice is thereby distinguished from one that merely depends on an unstated convention.</p>
-<p>As a recalculation method it is conceptually related to <a href="https://statcheck.io/" class="external-link">statcheck</a>. It was inspired by:</p>
+<p>As a recalculation method it is conceptually related to <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a>. It was inspired by:</p>
 <ul>
 <li>the <code>rpsychi</code> R package (v0.8, no longer on CRAN due to lack of maintenance),</li>
 <li>Nick Brown’s <code>f_range()</code> function (<a href="https://steamtraen.blogspot.com/2018/01/" class="external-link uri">https://steamtraen.blogspot.com/2018/01/</a>).</li>
