@@ -1,6 +1,6 @@
 ---
 title: "Recalculation Checks for OLS Regression"
-subtitle: "A catalog of identities for the {recalc} package"
+subtitle: "A catalogue of identities for the {recalc} package"
 ---
 
 ```{r, include = FALSE}
@@ -12,7 +12,7 @@ options(width = 120)
 
 `{statcheck}` recalculates a single relationship: $p$ from a reported test statistic and degrees of freedom. OLS multiple regression admits many more recalculation identities — each one a hard mathematical relationship between quantities a paper typically reports separately. Any inconsistency between reported and recalculated values is either a transcription error, a labeling error (e.g., $b$ mislabeled as $\beta$), or a model-specification problem.
 
-This document catalogs identities testable from quantities **routinely** present in APA psychology manuscripts. Identities that depend on rarely-reported inputs — VIF, full ANOVA SS tables, partial-$r$ columns, fitted Cohen's $f^2$, single-predictor regressions reported as such — are not included here, because in practice the gating input never appears.
+This document catalogues identities testable from quantities **routinely** present in APA psychology manuscripts. Identities that depend on rarely-reported inputs — VIF, full ANOVA SS tables, partial-$r$ columns, fitted Cohen's $f^2$, single-predictor regressions reported as such — are not included here, because in practice the gating input never appears.
 
 **Inputs are rounded.** Every reported number has known precision — typically 2 or 3 decimal places. Under half-up / half-down rounding, a value $x$ to $d$ decimal places came from a true value in $[x - 0.5 \cdot 10^{-d},\, x + 0.5 \cdot 10^{-d}]$. Each function in this document propagates those rounding intervals through the identity and returns the achievable interval for the recalculated quantity. The check passes iff the recalculated and reported intervals overlap. Each numeric input has a paired `*_digits` argument; defaults reflect typical APA reporting (2 d.p. for coefficients, correlations, $R^2$; 3 d.p. for $p$-values; 0 d.p. for $N$, $k$, df).
 
@@ -347,6 +347,6 @@ The summary states the overall verdict (inconsistent, with no labeling correctio
 
 # Summary
 
-The catalog covers 16 recalculation identities organised into single-coefficient (A1–A4, A6, A8), model-level (B1–B5), and cross-equation (C1, C2, C4–C6) groups, plus composition helpers (D), label-confusion diagnostics (E), a dispatcher wrapper (F: `audit_regression()`), and a natural-language reporter (F: `summarise_audit()`). Every identity uses inputs that are routinely reported in APA psychology manuscripts.
+The catalogue covers 16 recalculation identities organised into single-coefficient (A1–A4, A6, A8), model-level (B1–B5), and cross-equation (C1, C2, C4–C6) groups, plus composition helpers (D), label-confusion diagnostics (E), a dispatcher wrapper (F: `audit_regression()`), and a natural-language reporter (F: `summarise_audit()`). Every identity uses inputs that are routinely reported in APA psychology manuscripts.
 
 Each function takes numeric inputs paired with `*_digits` arguments specifying their reported precision; rounding is propagated through the identity by enumerating corners of the input-interval product, and the recalculated quantity is returned as a `[lower, upper]` interval. The check passes iff the reported and recalculated intervals overlap. `audit_regression()` accepts whatever subset of quantities a paper reports and runs every check that has all its inputs available, including label-confusion diagnostics by default; results are returned as a single tibble. `summarise_audit()` consumes that tibble and returns a verdict-oriented report: an overall conclusion (consistent / inconsistent / inconsistent-but-resolved-by-labeling), per-check failures with reported values and recalculated intervals, passed checks, reconstructed quantities, and per-diagnostic labeling verdicts. Composition helpers (D) and chained variants like `recalc_p_from_r2()` fill in unreported quantities while keeping rounding propagation correct across the chain.

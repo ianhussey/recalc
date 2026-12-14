@@ -20,7 +20,7 @@ Failures of any one of these are not "rounding noise": they are evidence that a 
 
 A further forensic check uses SDs alone. Sample SDs have their own sampling variability. A set of subgroup SDs that cluster *more tightly* than sampling theory predicts is a candidate for interpolated, rounded-then-propagated, or copy-pasted values — the descriptive-statistic analogue of [TIVA](https://datacolada.org/74), Test of Insufficient Variance, applied at the table level.
 
-This vignette catalogs three checks (`E1`–`E3`) for descriptive-statistic consistency between whole sample and subgroups.
+This vignette catalogues three checks (`E1`–`E3`) for descriptive-statistic consistency between whole sample and subgroups.
 
 **Inputs are rounded.** As with every other identity in `{recalc}`, each numeric input is paired with a `*_digits` argument specifying its reported precision. Rounding is propagated through the identity by corner enumeration; checks pass iff reported and recalculated intervals overlap.
 
