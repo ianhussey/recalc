@@ -479,8 +479,8 @@ recalc_missing_subgroup <- function(
             return(0)
           }
           strait::sd_bounds(
-            l = scale_min,
-            u = scale_max,
+            scale_min = scale_min,
+            scale_max = scale_max,
             n = round(n_miss),
             mean = m_miss
           )$max_sd

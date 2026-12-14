@@ -1,3 +1,21 @@
+# recalc 0.8.5
+
+## Fixes
+
+* `recalc_missing_subgroup()` works again with the current 'strait', which
+  renamed the scale arguments of `strait::sd_bounds()` to `scale_min` and
+  `scale_max`. The SD-versus-scale check errored before.
+* The `?recalc_rounding` help page no longer shows garbled text where it
+  describes half-open rounding intervals.
+
+## CRAN preparation
+
+* Shorter DESCRIPTION Title (under 65 characters): "Recalculation Checks for
+  Reported Statistical Results".
+* The "Get started" vignette restores the user's `options()` when it ends.
+* British spellings in the articles, and `inst/WORDLIST` brought up to date
+  so `spelling::spell_check_package()` is clean.
+
 # recalc 0.8.4
 
 ## Changes
