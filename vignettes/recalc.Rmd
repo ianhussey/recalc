@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
   fig.width = 7,
   fig.height = 4
 )
-options(scipen = 999)
+old_options <- options(scipen = 999)
 ```
 
 ```{r setup}
@@ -128,3 +128,7 @@ report-an-interval-and-check pattern:
 All of them follow the same conventions for argument names, digits, and
 results; see `?recalc` for a summary, and the function reference
 (`help(package = "recalc")`) for the full list.
+
+```{r reset-options, include = FALSE}
+options(old_options)
+```

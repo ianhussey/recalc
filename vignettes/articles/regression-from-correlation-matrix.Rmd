@@ -55,7 +55,7 @@ triangle_to_cor_matrix(upper)
 
 # Worked example: Haller et al. (2022)
 
-Haller and colleagues' study of prosocial behavior during COVID-19 reports zero-order correlations among six measures in a Table 1 ($N = 9{,}496$, correlations to 2 d.p.), and a multivariable regression of prosocial behavior on perceived stress, positive affect, psychological flexibility, and social support. Independent of the reported regression table, we can refit it from Table 1 alone.
+Haller and colleagues' study of prosocial behaviour during COVID-19 reports zero-order correlations among six measures in a Table 1 ($N = 9{,}496$, correlations to 2 d.p.), and a multivariable regression of prosocial behaviour on perceived stress, positive affect, psychological flexibility, and social support. Independent of the reported regression table, we can refit it from Table 1 alone.
 
 ```{r}
 nm <- c("prosocial", "wellbeing", "support",

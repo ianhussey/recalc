@@ -1,5 +1,5 @@
 Package: recalc
-Title: Trustworthiness Assessments for Summary Statistics Using Recalculation Checks
+Title: Recalculation Checks for Reported Statistical Results
 Version: 0.8.6
 Authors@R: c(
     person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
