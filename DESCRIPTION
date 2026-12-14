@@ -41,10 +41,13 @@ Imports:
     roundwork (>= 0.2.0),
     tibble
 Suggests:
+    DT,
     ggplot2 (>= 3.3.0),
     knitr,
+    openxlsx,
     rmarkdown,
     scales,
+    shiny,
     spelling,
     strait,
     testthat (>= 3.0.0)

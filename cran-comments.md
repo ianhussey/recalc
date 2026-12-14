@@ -15,6 +15,9 @@
   listed in `inst/WORDLIST` (e.g. "recalculate", "multiverse", "Welch",
   "disattenuation").
 * The package contains no compiled code and writes only to `tempdir()`.
+* `run_app()` starts the bundled 'Shiny' apps (in `inst/apps/`), so its
+  example runs only in interactive sessions; 'shiny' and the apps' other
+  packages are in Suggests.
 
 ## Test environments
 

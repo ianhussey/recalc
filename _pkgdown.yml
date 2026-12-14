@@ -6,7 +6,15 @@ template:
 navbar:
   structure:
     left: [intro, reference, articles, news]
-    right: [search, github]
+    right: [search, apps, github]
+  components:
+    apps:
+      text: Shiny apps
+      menu:
+        - text: Independent t-test
+          href: https://errors.shinyapps.io/recalc_independent_t_test/
+        - text: Whole sample versus subgroups
+          href: https://errors.shinyapps.io/ANCHOR/
 
 articles:
   - title: Getting started
@@ -31,6 +39,7 @@ reference:
       - recalc-package
       - recalc_batch
       - recalc_summary
+      - run_app
   - title: Independent-samples t-tests
     desc: >
       p-values, Cohen's d and its CI from group means, SDs and Ns, across the
