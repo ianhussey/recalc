@@ -1,12 +1,14 @@
-# This script draws man/figures/logo.png; run from the package root. It needs
-# recalc itself (or devtools, to load it from source). The keys are labelled in
-# Space Grotesk, an open font. Before drawing, install it, or the labels fall
-# back to a generic font.
+# This script draws man/figures/logo.png; run from the package root. It loads
+# recalc from source. The keys are labelled in Space Grotesk, an open font.
+# Before drawing, install Space Grotesk.
 #
 # A printing calculator, its display spelling the name in dot-matrix letters. It
 # has recalculated a reported Cohen's d across the multiverse of rounding and
 # analytic choices and printed every result on its tape. The result is not one
 # number but the interval they span, shaded on the tape.
+
+# rsvg falls back to another font without a word, so check it is installed
+stopifnot("Space Grotesk" %in% systemfonts::system_fonts()$family)
 
 background <- "#a34a2c"
 border <- "#642b18"
@@ -25,9 +27,7 @@ pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
 
 # The d multiverse of the README example: d = 0.55 reported for M = 10.3 vs
 # 8.7, SD = 3.1 vs 2.8, n = 50 vs 48, all rounded to one decimal.
-if (!requireNamespace("recalc", quietly = TRUE)) {
-  devtools::load_all(quiet = TRUE)
-}
+pkgload::load_all(quiet = TRUE)
 
 out <- recalc::recalc_independent_t_d(
   m1 = 10.3,
@@ -78,7 +78,10 @@ band_w <- scale_x(max(d_all)) - band_x
 tape <- c(
   # a soft shadow on the background, cast to the right
   sprintf(
-    '<rect x="%g" y="-10" width="%g" height="%g" fill="#000" fill-opacity="0.22"/>',
+    paste(
+      '<rect x="%g" y="-10" width="%g" height="%g" fill="#000"',
+      'fill-opacity="0.22"/>'
+    ),
     tape_x + 6,
     tape_w,
     slot_y + 10
@@ -92,7 +95,10 @@ tape <- c(
   ),
   # the band over the range of d, as in plot_multiverse_d(), down to the slot
   sprintf(
-    '<rect x="%.1f" y="%g" width="%.1f" height="%g" fill="%s" fill-opacity="0.55"/>',
+    paste(
+      '<rect x="%.1f" y="%g" width="%.1f" height="%g" fill="%s"',
+      'fill-opacity="0.55"/>'
+    ),
     band_x,
     min(values_y) - 8,
     band_w,
@@ -101,7 +107,10 @@ tape <- c(
   ),
   # a faint line at the reported d
   sprintf(
-    '<line x1="%.1f" y1="%g" x2="%.1f" y2="%g" stroke="%s" stroke-opacity="0.3" stroke-width="1.5"/>',
+    paste(
+      '<line x1="%.1f" y1="%g" x2="%.1f" y2="%g" stroke="%s"',
+      'stroke-opacity="0.3" stroke-width="1.5"/>'
+    ),
     scale_x(0.55),
     min(values_y) - 8,
     scale_x(0.55),
