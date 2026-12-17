@@ -249,8 +249,8 @@ calculator <- c(
 )
 
 hexs <- pts(
-  c(260, 511.1, 511.1, 260, 8.9, 8.9),
-  c(10, 155, 445, 590, 445, 155)
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
 )
 
 defs <- c(
@@ -276,17 +276,17 @@ svg <- c(
   defs,
   '<g clip-path="url(#hex)">',
   sprintf('<rect width="520" height="600" fill="%s"/>', background),
+  # lifted a little, to keep the calculator's lower corners off the border
+  '<g transform="translate(0,-6)">',
   tape,
   calculator,
   "</g>",
   sprintf(
-    paste(
-      '<polygon points="%s" fill="none" stroke="%s" stroke-width="16"',
-      'stroke-linejoin="round"/>'
-    ),
+    '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
     border
   ),
+  "</g>",
   "</svg>"
 )
 
