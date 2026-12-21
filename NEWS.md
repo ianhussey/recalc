@@ -1,5 +1,8 @@
 # recalc (development version)
 
+* New `recalc_p_from_z()` and `recalc_p_from_chisq()` recalculate a p-value
+  from a reported z, or from a reported chi-squared statistic and its df.
+  `recalc_chisq()` still needs the table of counts (or proportions).
 * `recalc_p_from_t_df()`, `diagnose_p_tails()` and
   `recalc_semipartial_r2_from_t()` treated a t that was rounded to 0 as if it
   could not have been exactly 0. A correct p close to 1, such as t(48) = 0.00,

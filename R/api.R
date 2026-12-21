@@ -153,7 +153,7 @@ multiverse <- function(x) {
   if (nm %in% c("df", "df1", "df2", "df_effect", "df_error", "df_t")) {
     return("df")
   }
-  if (grepl("^(sd|se)(_|[0-9]|$)", nm) || nm == "overall_sd") {
+  if (grepl("^(sd|se)(_|[0-9]|$)", nm) || nm %in% c("overall_sd", "chisq")) {
     return("nonneg")
   }
   if (nm == "counts") return("count")

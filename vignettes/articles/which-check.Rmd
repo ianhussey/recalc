@@ -18,6 +18,8 @@ N are treated as exact.
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | `recalc_chisq()` | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | `recalc_oddsratio()` | `counts` (or proportions) and `odds_ratio` |
 | A *t* statistic and df with a *p* | `recalc_p_from_t_df()` | `t`, `df`, `p` |
+| A *z* statistic with a *p* | `recalc_p_from_z()` | `z`, `p` |
+| A χ² statistic and df with a *p*, but no table of counts | `recalc_p_from_chisq()` | `chisq`, `df`, `p` |
 | A coefficient and its SE (and *t*, CI) | `recalc_t_from_b_se()`, `recalc_ci_from_b_se()` | `b`, `se`, and `t` or `ci` |
 | An unstandardised *b* and the SDs of X and Y, with a beta | `recalc_beta_from_b()` | `b`, `sd_x`, `sd_y`, `beta` |
 | A model R², N and number of predictors, with *F* or *p* | `recalc_f_from_r2()`, `recalc_p_from_r2()` | `r2`, `n`, `k`, plus `f` or `p` |

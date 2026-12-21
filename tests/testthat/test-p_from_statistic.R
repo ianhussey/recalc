@@ -1,0 +1,93 @@
+test_that("recalc_p_from_z covers the p of base R at every rounding", {
+  # wilcox.test(exact = FALSE, correct = FALSE) gives p from a z
+  x <- c(1.1, 2.3, 2.9, 4.2, 5.8, 6.1); y <- c(3.3, 4.8, 5.9, 7.2, 8.4, 9.5)
+  p <- stats::wilcox.test(x, y, exact = FALSE, correct = FALSE)$p.value
+  w <- sum(rank(c(x, y))[1:6]) - 21
+  z <- (w - 18) / sqrt(6 * 6 * 13 / 12)
+  for (digits in 1:4) {
+    res <- recalc_p_from_z(z = round(z, digits), z_digits = digits,
+                           p = round(p, digits), p_digits = digits)
+    expect_true(res$consistent)
+    expect_true(res$recalculated_lower <= p && p <= res$recalculated_upper)
+  }
+  expect_equal(recalc_p_from_z(z = 2.1, z_digits = 1)[-1],
+               recalc_p_from_z(z = -2.1, z_digits = 1)[-1])
+})
+
+test_that("recalc_p_from_z flags a wrong p, and handles tails and p_op", {
+  expect_false(recalc_p_from_z(z = 2.10, z_digits = 2,
+                               p = 0.063, p_digits = 3)$consistent)
+  one <- function(alternative) {
+    recalc_p_from_z(z = 2.10, z_digits = 2, p = 0.018, p_digits = 3,
+                    alternative = alternative)$consistent
+  }
+  expect_true(one("one.sided"))
+  expect_false(one("two.sided"))
+  expect_true(recalc_p_from_z(z = 2.10, z_digits = 2,
+                              p = 0.05, p_op = "lt")$consistent)
+  expect_false(recalc_p_from_z(z = 2.10, z_digits = 2,
+                               p = 0.05, p_op = "gt")$consistent)
+})
+
+test_that("recalc_p_from_z reaches p = 1 when z was rounded to 0", {
+  res <- recalc_p_from_z(z = 0, z_digits = 1, p = 1, p_digits = 3)
+  expect_equal(res$recalculated_upper, 1)
+  expect_equal(res$recalculated_lower, 2 * stats::pnorm(-0.05))
+  expect_true(res$consistent)
+  expect_false(recalc_p_from_z(z = 0, z_digits = 1,
+                               p = 0.90, p_digits = 2)$consistent)
+})
+
+test_that("diagnose_p_tails(df = Inf) works for z, as documented", {
+  two <- recalc_p_from_z(z = 1.85, z_digits = 2, p = 0.032, p_digits = 3)
+  tails <- diagnose_p_tails(t = 1.85, df = Inf, t_digits = 2,
+                            p = 0.032, p_digits = 3)
+  expect_equal(tails$recalculated_lower[2], two$recalculated_lower)
+  expect_equal(tails$recalculated_upper[2], two$recalculated_upper)
+  expect_equal(tails$consistent, c(TRUE, FALSE))
+})
+
+test_that("recalc_p_from_chisq covers the p of base R at every rounding", {
+  tab <- matrix(c(12, 25, 31, 22, 18, 14), 2)
+  test <- stats::chisq.test(tab)
+  for (digits in 1:4) {
+    res <- recalc_p_from_chisq(
+      chisq = round(test$statistic, digits), df = test$parameter,
+      chisq_digits = digits, p = round(test$p.value, digits), p_digits = digits
+    )
+    expect_true(res$consistent)
+    expect_true(res$recalculated_lower <= test$p.value &&
+                  test$p.value <= res$recalculated_upper)
+  }
+})
+
+test_that("recalc_p_from_chisq flags wrong values and handles its limits", {
+  expect_false(recalc_p_from_chisq(chisq = 6.25, df = 2, chisq_digits = 2,
+                                   p = 0.012, p_digits = 3)$consistent)
+  # the right p for 1 df, not for 2
+  expect_false(recalc_p_from_chisq(chisq = 3.84, df = 2, chisq_digits = 2,
+                                   p = 0.05, p_digits = 2)$consistent)
+  expect_true(recalc_p_from_chisq(chisq = 31.8, df = 4, chisq_digits = 1,
+                                  p = 0.001, p_op = "lt")$consistent)
+  expect_true(recalc_p_from_chisq(chisq = 0, df = 1, chisq_digits = 2,
+                                  p = 1, p_digits = 3)$consistent)
+  # Rounded df (e.g. Satterthwaite) widen the interval
+  exact <- recalc_p_from_chisq(chisq = 6.25, df = 2.3, chisq_digits = 2)
+  rounded <- recalc_p_from_chisq(chisq = 6.25, df = 2.3, chisq_digits = 2,
+                                 df_digits = 1)
+  expect_lt(rounded$recalculated_lower, exact$recalculated_lower)
+  expect_gt(rounded$recalculated_upper, exact$recalculated_upper)
+})
+
+test_that("inputs are checked, and recalc_batch() works", {
+  expect_error(recalc_p_from_z(z = 2.1), "z_digits")
+  expect_error(recalc_p_from_z(z = 2.1, z_digits = 1, p = 0.04), "p_digits")
+  expect_error(recalc_p_from_chisq(chisq = 6.25, df = 2), "chisq_digits")
+  expect_error(recalc_p_from_chisq(chisq = -1, df = 2, chisq_digits = 0),
+               "0 or more")
+  expect_error(recalc_p_from_chisq(chisq = 1, df = 0, chisq_digits = 0),
+               "greater than 0")
+  d <- data.frame(chisq = c(6.25, 6.25), df = 2, p = c(0.044, 0.44))
+  res <- recalc_batch(d, recalc_p_from_chisq, chisq_digits = 2, p_digits = 3)
+  expect_equal(res$consistent, c(TRUE, FALSE))
+})

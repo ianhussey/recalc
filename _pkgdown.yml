@@ -50,6 +50,13 @@ reference:
       - recalc_independent_t_d
       - plot_multiverse_p
       - plot_multiverse_d
+  - title: p-values from test statistics
+    desc: >
+      Check a reported p against its statistic. For t and F, see the
+      single-coefficient and model-level checks.
+    contents:
+      - recalc_p_from_z
+      - recalc_p_from_chisq
   - title: Contingency tables
     contents:
       - recalc_chisq

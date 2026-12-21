@@ -107,6 +107,8 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_independent_t_p()` | *p*-value multiverse only |
 | `recalc_independent_t_d()` | Cohen's *d* / Hedges' *g* and CI multiverse only |
 | `plot_multiverse_p()`, `plot_multiverse_d()` | plot the *p* / *d* multiverse against the reported value |
+| **Test statistics** | |
+| `recalc_p_from_z()`, `recalc_p_from_chisq()` | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
 | **Contingency tables** | |
 | `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |
