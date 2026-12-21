@@ -5,31 +5,34 @@
 \title{Diagnose whether a reported "R^2" is actually adjusted R^2}
 \usage{
 diagnose_r2_label(
-  r2_reported,
+  r2,
   betas,
   r_y,
   n,
   k,
-  r2_digits = 2,
-  betas_digits = 2,
-  r_y_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
-  rounding = "either"
+  r2_digits = NULL,
+  betas_digits = NULL,
+  r_y_digits = NULL,
+  n_digits = Inf,
+  k_digits = Inf,
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{r2_reported}{Numeric.}
+\item{r2}{Numeric. Reported value labelled R^2.}
 
 \item{betas}{Numeric vector.}
 
 \item{r_y}{Numeric vector.}
 
-\item{n, k}{Numeric.}
+\item{n, k}{Numeric. Sample size and number of predictors.}
 
-\item{r2_digits, betas_digits, r_y_digits, n_digits, k_digits}{Integer.}
+\item{r2_digits, betas_digits, r_y_digits, n_digits, k_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 Two-row tibble.
@@ -42,8 +45,15 @@ test that against B4.
 }
 \examples{
 diagnose_r2_label(
-  r2_reported = 0.41,
+  r2 = 0.41,
   betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
-  n = 1923, k = 2
+  n = 1923, k = 2,
+  r2_digits = 2, betas_digits = 2, r_y_digits = 2
 )
 }
+\seealso{
+Other diagnostics: 
+\code{\link{diagnose_beta_label}()},
+\code{\link{diagnose_p_tails}()}
+}
+\concept{diagnostics}

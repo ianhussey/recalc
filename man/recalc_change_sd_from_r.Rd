@@ -8,12 +8,12 @@ recalc_change_sd_from_r(
   sd_pre,
   sd_post,
   r,
+  sd_change = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   r_digits = NULL,
-  sd_change = NULL,
   sd_change_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -21,20 +21,21 @@ recalc_change_sd_from_r(
 
 \item{r}{Numeric. Pre-post correlation to assume.}
 
+\item{sd_change}{Numeric. A reported change SD to check (optional).}
+
 \item{sd_pre_digits, sd_post_digits}{Integer. Decimal places \code{sd_pre} /
 \code{sd_post} were reported to. Required.}
 
 \item{r_digits}{Integer. Decimal places \code{r} was reported to. Required.}
 
-\item{sd_change}{Numeric. A reported change SD to check (optional).}
-
 \item{sd_change_digits}{Integer. Required only when \code{sd_change} is given.}
 
-\item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
-\code{"truncate"}. See \code{\link{recalc_rounding}}.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
-One-row tibble (see \code{\link{recalc_result}}).
+One-row tibble with the standard columns (see
+\code{\link{recalc}}).
 }
 \description{
 \eqn{SD_{change} = \sqrt{SD_{pre}^2 + SD_{post}^2 - 2 r\, SD_{pre} SD_{post}}}.
@@ -46,3 +47,10 @@ change SD against the change SD a normal \eqn{r} (say 0.5) would produce.
 recalc_change_sd_from_r(sd_pre = 14.58, sd_post = 7.79, r = 0.46,
                         sd_pre_digits = 2, sd_post_digits = 2, r_digits = 2)
 }
+\seealso{
+Other pre-post designs: 
+\code{\link{recalc_partial_eta2_from_f}()},
+\code{\link{recalc_prepost_r}()},
+\code{\link{recalc_prepost_r_from_f}()}
+}
+\concept{pre-post designs}

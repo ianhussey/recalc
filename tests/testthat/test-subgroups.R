@@ -19,10 +19,10 @@ test_that("propagate_intervals matches brute-force corner enumeration", {
 
 test_that("exact counts flag an N that rounding of the ns would hide", {
   args <- list(
-    subgroup_ns = c(16, 16),
-    subgroup_means = c(4.50, 4.90),
+    n = c(16, 16),
+    m = c(4.50, 4.90),
     overall_n = 33,
-    mean_digits = 2
+    m_digits = 2
   )
   exact <- do.call(recalc_total_from_subgroups, c(args, n_digits = Inf))
   rounded <- do.call(recalc_total_from_subgroups, c(args, n_digits = 0))
@@ -49,14 +49,14 @@ test_that("propagate_intervals can leave out undefined corners", {
 
 missing_sd_row <- function(overall_sd, ...) {
   suppressWarnings(recalc_missing_subgroup(
-    reported_ns = c(71, 62),
-    reported_means = c(4.58, 4.03),
-    reported_sds = c(1.45, 1.19),
+    n = c(71, 62),
+    m = c(4.58, 4.03),
+    sd = c(1.45, 1.19),
     overall_n = 139,
-    overall_mean = 4.30,
+    overall_m = 4.30,
     overall_sd = overall_sd,
     n_digits = Inf,
-    mean_digits = 2,
+    m_digits = 2,
     sd_digits = 2,
     ...
   ))[3, ]
@@ -69,7 +69,6 @@ test_that("an SD feasible at only some roundings is not called impossible", {
   expect_equal(res$recalculated_lower, 0)
   expect_equal(res$recalculated_upper, 1.2036, tolerance = 1e-4)
   expect_true(res$consistent)
-  expect_true(missing_sd_row(1.34, scale_min = 1, scale_max = 7)$consistent)
 })
 
 test_that("an SD infeasible at every rounding is still impossible", {
@@ -79,7 +78,11 @@ test_that("an SD infeasible at every rounding is still impossible", {
     expect_true(is.nan(res$recalculated_upper))
     expect_false(res$consistent)
   }
-  # and the Bhatia-Davis bound still applies
+})
+
+test_that("scale endpoints bound the missing SD via strait", {
+  skip_if_not_installed("strait")
+  expect_true(missing_sd_row(1.34, scale_min = 1, scale_max = 7)$consistent)
   expect_false(missing_sd_row(1.75, scale_min = 1, scale_max = 7)$consistent)
 })
 
@@ -89,14 +92,14 @@ test_that("a missing group of one participant is checked without an SD", {
   everyone <- c(a, b, 7)
   check <- function(sd_shift) {
     recalc_missing_subgroup(
-      reported_ns = c(40, 30),
-      reported_means = round(c(mean(a), mean(b)), 2),
-      reported_sds = round(c(sd(a), sd(b)), 2),
+      n = c(40, 30),
+      m = round(c(mean(a), mean(b)), 2),
+      sd = round(c(sd(a), sd(b)), 2),
       overall_n = 71,
-      overall_mean = round(mean(everyone), 2),
+      overall_m = round(mean(everyone), 2),
       overall_sd = round(sd(everyone), 2) + sd_shift,
       n_digits = Inf,
-      mean_digits = 2,
+      m_digits = 2,
       sd_digits = 2
     )[3, ]
   }
@@ -108,14 +111,14 @@ test_that("a missing group of one participant is checked without an SD", {
 
 test_that("exact counts give an exact implied missing-subgroup n", {
   res <- recalc_missing_subgroup(
-    reported_ns = 40,
-    reported_means = 4.71,
-    reported_sds = 2.04,
+    n = 40,
+    m = 4.71,
+    sd = 2.04,
     overall_n = 80,
-    overall_mean = 4.96,
+    overall_m = 4.96,
     overall_sd = 2.18,
     n_digits = Inf,
-    mean_digits = 2,
+    m_digits = 2,
     sd_digits = 2
   )
   expect_equal(res$recalculated_lower[1], 40)

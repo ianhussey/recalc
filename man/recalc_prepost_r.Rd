@@ -8,31 +8,32 @@ recalc_prepost_r(
   sd_pre,
   sd_post,
   sd_change,
+  r = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   sd_change_digits = NULL,
-  r = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
 \item{sd_pre, sd_post, sd_change}{Numeric. Reported pre, post, and change-score
 SDs.}
 
+\item{r}{Numeric. A reported pre-post correlation to check (optional).}
+
 \item{sd_pre_digits, sd_post_digits, sd_change_digits}{Integer. Decimal places
 each SD was reported to. Required.}
-
-\item{r}{Numeric. A reported pre-post correlation to check (optional).}
 
 \item{r_digits}{Integer. Decimal places \code{r} was reported to; required
 only when \code{r} is supplied.}
 
-\item{rounding}{One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
-\code{"truncate"}. See \code{\link{recalc_rounding}}.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
-One-row tibble (see \code{\link{recalc_result}}): the recalculated
+One-row tibble with the standard columns (see
+\code{\link{recalc}}): the recalculated
 \code{[lower, upper]} interval for the implied \eqn{r}, and-if \code{r} is
 supplied-whether it is consistent with that interval.
 }
@@ -71,3 +72,10 @@ recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
 recalc_prepost_r(sd_pre = 14.58, sd_post = 7.79, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
 }
+\seealso{
+Other pre-post designs: 
+\code{\link{recalc_change_sd_from_r}()},
+\code{\link{recalc_partial_eta2_from_f}()},
+\code{\link{recalc_prepost_r_from_f}()}
+}
+\concept{pre-post designs}

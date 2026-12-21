@@ -1,3 +1,336 @@
+# recalc 0.8.10
+
+* Redesigned hex logo: the hex itself is the face of the calculator, with
+  labelled keys and a larger display. The favicons match.
+
+# recalc 0.8.9
+
+* New hex logo: a pocket calculator with the package name on its display. It is
+  drawn by `man/figures/logo.R`, which also draws the website's favicons.
+
+# recalc 0.8.8
+
+Closes the remaining items of the package-upkeep issue (#1).
+
+* `plot_multiverse_p()` and `plot_multiverse_d()` draw the reported value,
+  when there is one, as a dashed red line, as the README already said.
+* `.data` is imported from 'rlang' (now in Imports) instead of being declared
+  in `utils::globalVariables()`.
+* The test-coverage workflow no longer uploads to a coverage service. It
+  reports coverage in the job summary and, on main, updates a README badge
+  from a `badges` branch (as in 'strait').
+
+# recalc 0.8.7
+
+* `cran-comments.md` rewritten from today's local macOS
+  `devtools::check(remote = TRUE, manual = TRUE)` run, and explains the
+  'strait' Suggests.
+* README links statcheck's CRAN page; the old statcheck.io address returns
+  404.
+* `inst/WORDLIST` adds the words the macOS spell checker flags.
+
+# recalc 0.8.6
+
+## Changes
+
+* The two Shiny apps now ship with the package. `run_app("t-test")` and
+  `run_app("whole-vs-subgroups")` open them, and `list_apps()` lists them.
+  Their source moved from `apps/` to `inst/apps/`, with folder names that
+  have no spaces. 'shiny', 'DT' and 'openxlsx' join 'rmarkdown' and
+  'ggplot2' in Suggests, and `run_app()` names any that are missing. The
+  online versions are unchanged.
+
+# recalc 0.8.5
+
+## Fixes
+
+* `recalc_missing_subgroup()` works again with the current 'strait', which
+  renamed the scale arguments of `strait::sd_bounds()` to `scale_min` and
+  `scale_max`. The SD-versus-scale check errored before.
+* The `?recalc_rounding` help page no longer shows garbled text where it
+  describes half-open rounding intervals.
+
+## CRAN preparation
+
+* Shorter DESCRIPTION Title (under 65 characters): "Recalculation Checks for
+  Reported Statistical Results".
+* The "Get started" vignette restores the user's `options()` when it ends.
+* British spellings in the articles, and `inst/WORDLIST` brought up to date
+  so `spelling::spell_check_package()` is clean.
+
+# recalc 0.8.4
+
+## Changes
+
+* `recalc_missing_subgroup()` now gets the largest attainable SD for the
+  `scale_min`/`scale_max` check from `strait::sd_bounds()`, replacing recalc's
+  own Bhatia-Davis bound. strait's bound also accounts for the group size, so
+  it is sharper for small groups and can flag SDs the old bound passed.
+  'strait' is in Suggests: the SD-versus-scale check asks you to install it
+  (`remotes::install_github("ianhussey/strait")`); everything else works
+  without it. GRIM, GRIMMER and other bounds checks belong to 'strait' and
+  are not duplicated in recalc.
+# recalc 0.8.3
+
+## Performance
+
+* The t-test multiverse (`recalc_independent_t()`, `recalc_independent_t_d()`,
+  `recalc_independent_t_p()`) is about 3.6 times faster, with bit-identical
+  results: a full multiverse with `direction = "both"` takes about 0.3 s
+  instead of 1 s. The noncentral-t CI bounds are computed once per distinct
+  t statistic and reused across d formulas and Hedges corrections, each
+  combination's CI methods and SE formulas are computed as vectors, and the
+  p multiverse no longer builds one data frame per row.
+
+# recalc 0.8.2
+
+## Breaking changes
+
+* The `rounding` argument now takes the mode names of 'roundwork', as in
+  `roundwork::unround()`: `"up_or_down"` (default; was `"either"`), `"up"`
+  (was `"half_up"`), `"even"` (was `"bankers"`) and `"trunc"` (was
+  `"truncate"`). The old names give an error that names the replacement.
+* New modes come with it: `"down"`, `"anti_trunc"`, `"ceiling"`, `"floor"`
+  and `"ceiling_or_floor"`. See `?recalc_rounding`.
+* The Shiny apps use the new names.
+
+# recalc 0.8.1
+
+## Internal changes
+
+* Rounding now comes from 'roundwork' throughout. The interval a reported
+  value could have been rounded from is `roundwork::unround()`, and
+  recalculated bounds are rounded back to reporting precision with
+  `roundwork::reround()`. recalc's own offset code and its separate
+  re-rounding helper are gone; `interval_from_digits()` and
+  `reported_interval()` are thin wrappers that add clamping, exact counts
+  (`digits = Inf`) and inequality operators. Requires 'roundwork' >= 0.2.0.
+* `rounding = "bankers"` now re-rounds with true round-half-to-even
+  ('roundwork') rather than base `round()`, which can misround decimal ties
+  because of floating-point representation.
+* With `rounding = "either"`, a recalculated range is rounded half down at its
+  lower end and half up at its upper end, so an exact tie can go either way.
+  This only matters at exact ties.
+* The C4 R-squared check and the A6 single-coefficient t bound used a fixed
+  half-unit tolerance; they now use the reported value's interval, so
+  `rounding = "truncate"` is honoured there too.
+* `recalc_regression_from_cor_mat()` uses the same corner-enumeration engine
+  as `propagate_intervals()` instead of its own grid loop.
+
+## Bug fixes
+
+* A reported value with more decimals than its `digits` argument (e.g.
+  `interval_from_digits(0.001, 2)`) is now an error, since the stated digits
+  cannot be right.
+
+# recalc 0.8.0
+
+This release prepares recalc for its first CRAN submission: the deprecated
+0.6 names are gone, inputs are validated consistently, results print a
+verdict, and `recalc_batch()` checks many results at once.
+
+## Breaking changes
+
+* The 0.6 argument and function names that 0.7.0 deprecated are removed.
+  recalc has not been released on CRAN, so the first CRAN release ships only
+  the current names. The 0.7.0 entry below lists every old name with its
+  replacement; an old argument name is now an "unused argument" error.
+* `recalc_prepost_r()` and `recalc_change_sd_from_r()` take the reported
+  value before the digits, as every other check does:
+  `recalc_prepost_r(sd_pre, sd_post, sd_change, r, ...digits)` and
+  `recalc_change_sd_from_r(sd_pre, sd_post, r, sd_change, ...digits)`. Calls
+  that pass arguments by name are unaffected.
+* Every check validates its inputs the same way. A vector where one value is
+  expected is now an error that names the argument (before, some checks
+  failed with `'length = 2' in coercion to 'logical(1)'` and others silently
+  used the whole vector); p-values and R² must lie in [0, 1], correlations in
+  [-1, 1], SDs and SEs must be 0 or more, n and df greater than 0, digits
+  whole numbers of 0 or more, and counts whole numbers. Vectors that
+  describe several items (subgroups, predictors) must have matching lengths.
+
+## New
+
+* `recalc_batch()` runs any check on every row of a data frame (one row per
+  reported result, columns named after the check's arguments) and stacks
+  the results, keeping study or paper id columns. `NA` means "not
+  reported", list-columns pass vectors such as subgroup Ns, and a row that
+  fails records its error instead of stopping the batch.
+* Results print a one-line verdict in their header ("3 of 4 reported values
+  consistent, 1 inconsistent"), and `summary()` lists only the inconsistent
+  rows with the reported value next to the recalculated range. Results are
+  still tibbles (class `recalc_tbl`), so dplyr verbs work as before.
+* `recalc_chisq()` and `recalc_oddsratio()` gain `fisher_seed`, which makes
+  simulated Fisher p-values (`fisher_simulate = TRUE`) reproducible without
+  changing the caller's random-number stream.
+
+## Tests
+
+* Test coverage rises from 85% to 94%: a full regression table checked
+  against `lm()` through `audit_regression()` and `summarise_audit()`,
+  `recalc_regression_from_cor_mat()` with SDs and reported b, the subgroup
+  SD and Bhatia-Davis paths, zero-cell and simulated-Fisher contingency
+  tables, every t-test direction and alternative, and the multiverse plots.
+
+## Documentation
+
+* New articles: "Which check do I need?" (from what a paper reports to the
+  function to call), "Interpreting recalc results", and worked examples
+  for contingency tables, pre-post designs and reliability, and mediation.
+
+# recalc 0.7.2
+
+* The Shiny apps in `apps/` use the 0.7.0 argument names (`p_op`,
+  `conf_level`, `n`/`m`/`sd`, `overall_m`, `m_digits`) and show the standard
+  result table.
+* README: links to the documentation website and the Shiny apps; the
+  cross-equation regression checks are no longer listed under mediation.
+* `dev/ROADMAP.md` trimmed of finished items.
+
+# recalc 0.7.1
+
+* New documentation website at <https://ianhussey.github.io/recalc/>, built
+  with pkgdown and deployed by a GitHub Actions workflow. The function
+  reference is grouped by type of check.
+* The worked examples for the t-test, the OLS regression checks, regression
+  from a correlation matrix and the subgroup checks are now website articles,
+  updated to the 0.7.0 API. The old Quarto files and their committed HTML
+  outputs were removed from `vignettes/`.
+
+# recalc 0.7.0
+
+This release makes the API consistent across the package. Old argument and
+function names still work in this release, with a deprecation warning, and
+will be removed in a later one. `?recalc` summarises the conventions.
+
+## Breaking changes
+
+* **One result shape.** `recalc_independent_t()`, `recalc_independent_t_p()`,
+  `recalc_independent_t_d()`, `recalc_chisq()` and `recalc_oddsratio()` now
+  return the same tibble as every other check: one row per checked quantity
+  with the columns `check`, `reported`, `reported_lower`, `reported_upper`,
+  `recalculated_lower`, `recalculated_upper` and `consistent`. The list they
+  returned before (`reproduced`, `p_results`, `d_results`, the method
+  intervals) is attached to the result and returned by the new
+  `multiverse()`: replace `res$reproduced` with `multiverse(res)$reproduced`.
+  `plot_multiverse_p()` and `plot_multiverse_d()` accept the new results.
+* **Digits are required for every value supplied.** The regression checks
+  (`recalc_t_from_b_se()`, `recalc_f_from_r2()`, `audit_regression()`, and the
+  others) used to default to 2 or 3 decimals; like the rest of the package,
+  they now ask for the precision of every value you pass. Counts keep their
+  exact default. Digits are not needed for a p reported as an inequality
+  (`p_op = "lt"`). `recalc_chisq()` and `recalc_oddsratio()` no longer
+  default `or_digits` to 2.
+* `rounding` moves to the end of the argument list in the t-test and
+  contingency-table checks. Calls that pass arguments by name are unaffected.
+
+## Renamed arguments
+
+* `p_operator` (`"equals"`, `"less_than"`, ...) is now `p_op` (`"eq"`, `"lt"`,
+  `"le"`, `"gt"`, `"ge"`) in the t-test and contingency-table checks, as in
+  the other checks.
+* `two_tailed` is now `alternative` (`"two.sided"` or `"one.sided"`) in
+  `recalc_p_from_t_df()`, `recalc_mediation()` and `recalc_mediation_p()`.
+* The CI level is now `conf_level` (default 0.95) everywhere: it replaces
+  `level` (`recalc_ci_from_b_se()`, `recalc_se_from_ci()`,
+  `recalc_regression_from_cor_mat()`, `audit_regression()`), `alpha`
+  (`recalc_independent_t_d()`, `recalc_independent_t()`) and `or_alpha`
+  (`recalc_chisq()`).
+* Means, SDs and sample sizes are `m`, `sd` and `n`:
+  `recalc_total_from_subgroups()`, `recalc_missing_subgroup()` and
+  `recalc_sd_concentration()` take `n`, `m`, `sd`, `overall_m` and `m_digits`
+  (were `subgroup_ns`/`reported_ns`, `subgroup_means`/`reported_means`,
+  `subgroup_sds`/`reported_sds`, `overall_mean`, `mean_digits`);
+  `recalc_prepost_r_from_f()` takes `m_pre1`, `sd_pre1`, `m_post1`,
+  `sd_post1` and the same for group 2 (were `m1b`, `sd1b`, `m1p`, `sd1p`, ...);
+  `recalc_alpha_from_cor_sd()` takes `sd` and `sd_digits` (were `sd_vector`,
+  `sd_vector_digits`).
+* Reported values use the bare name of the quantity:
+  `recalc_regression_from_cor_mat()` takes `betas`, `b` and `sd` (were
+  `reported_betas`, `reported_b`, `sd_vector`), `diagnose_beta_label()` takes
+  `coef` (was `coef_reported`) and `diagnose_r2_label()` takes `r2` (was
+  `r2_reported`).
+* `summarise_audit()` takes `quiet` (was `verbose`).
+
+## Renamed functions
+
+* `recalc_chisq_p()` is now `recalc_chisq()`, and `recalc_oddsratio_p()` is
+  now `recalc_oddsratio()`; both have full argument lists instead of `...`.
+* `recalc_p_model_from_r2()` is now `recalc_p_from_r2()` (with `p` and
+  `p_digits` instead of `p_model` and `p_model_digits`).
+* `recalc_partial_eta_from_f()` is now `recalc_partial_eta2_from_f()` (with
+  `partial_eta2` instead of `eta`).
+* `recalc_r12_from_normal_eqs()` is now `recalc_r12_from_betas_corrs()`, and
+  `recalc_betar_from_f()` is now `recalc_f_from_betas_corrs()`.
+
+## New
+
+* `multiverse()` returns the full multiverse behind a t-test, chi-squared or
+  odds-ratio result.
+* `interval_from_digits()`, `reported_interval()` and `propagate_intervals()`
+  are exported, so you can build your own rounding-aware checks.
+* The mediation checks and `recalc_sd_concentration()` are marked
+  experimental on their help pages.
+* Help pages are grouped into families (t-tests, contingency tables,
+  regression, diagnostics, mediation, reliability, pre-post designs,
+  subgroups, helpers), and the regression checks' arguments are documented
+  in full.
+
+## Bug fixes
+
+* `diagnose_beta_label()` and `diagnose_p_tails()` ignored `rounding`; they
+  now pass it on.
+
+# recalc 0.6.8
+
+## Tests
+
+* New tests for the regression checks (model-level, single-coefficient,
+  cross-equation, regression from a correlation matrix, `audit_regression()`),
+  the mislabel diagnostics, mediation, coefficient alpha, and the rounding
+  helpers. Each check is tested on values computed from known population
+  quantities: correctly rounded values must be consistent and clearly wrong
+  ones must not be.
+
+# recalc 0.6.7
+
+## Breaking changes
+
+* Sample sizes, numbers of predictors and degrees of freedom are now treated
+  as exact counts by default. `n_digits`, `k_digits`, `df_digits`,
+  `df1_digits`, `df2_digits`, `delta_k_digits` and `k_full_digits` default to
+  `Inf` instead of `0` in the regression checks (`audit_regression()`,
+  `recalc_f_from_r2()`, `recalc_p_from_t_df()`, and others), and `n_digits`
+  defaults to `Inf` in `recalc_total_from_subgroups()`,
+  `recalc_missing_subgroup()` and `recalc_sd_concentration()` instead of being
+  required. Previously a reported N of 120 was treated as anything in
+  [119.5, 120.5], which widened the recalculated intervals. Pass
+  `n_digits = 0` to get the old behaviour.
+
+## Improvements
+
+* `recalc_chisq_p()` and its wrappers gain `quiet`, to suppress the messages
+  about methods or the odds-ratio track being skipped for tables larger than
+  2x2.
+* ggplot2 and scales move from Imports to Suggests: they are needed only by
+  `plot_multiverse_p()` and `plot_multiverse_d()`, which say so if they are
+  missing. ggstance is no longer used.
+
+# recalc 0.6.6
+
+## CRAN preparation
+
+* Every exported function now has a runnable example, including
+  `recalc_independent_t()`, `recalc_independent_t_p()`,
+  `recalc_independent_t_d()`, `recalc_chisq()`, `recalc_chisq_p()`,
+  `recalc_oddsratio()`, `recalc_oddsratio_p()`, `plot_multiverse_p()` and
+  `plot_multiverse_d()`.
+* Internal helpers are no longer given help pages.
+* `citation("recalc")` now works (new `inst/CITATION`); `CITATION.cff` is
+  excluded from the build.
+* DESCRIPTION: title case, `cph` role, GitHub URL, and references with DOIs.
+* Declared the column names used by the d CI checks, removing an
+  `R CMD check` NOTE.
+
 # recalc 0.6.5
 
 ## Bug fixes

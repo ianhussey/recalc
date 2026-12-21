@@ -27,14 +27,15 @@
 #'
 #' @param sd_pre,sd_post,sd_change Numeric. Reported pre, post, and change-score
 #'   SDs.
+#' @param r Numeric. A reported pre-post correlation to check (optional).
 #' @param sd_pre_digits,sd_post_digits,sd_change_digits Integer. Decimal places
 #'   each SD was reported to. Required.
-#' @param r Numeric. A reported pre-post correlation to check (optional).
 #' @param r_digits Integer. Decimal places \code{r} was reported to; required
 #'   only when \code{r} is supplied.
-#' @param rounding One of \code{"either"}, \code{"half_up"}, \code{"bankers"},
-#'   \code{"truncate"}. See \code{\link{recalc_rounding}}.
-#' @return One-row tibble (see \code{\link{recalc_result}}): the recalculated
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
+#' @return One-row tibble with the standard columns (see
+#'   \code{\link{recalc}}): the recalculated
 #'   \code{[lower, upper]} interval for the implied \eqn{r}, and-if \code{r} is
 #'   supplied-whether it is consistent with that interval.
 #' @examples
@@ -44,19 +45,21 @@
 #' # ... and with the (incompatible) TEXT component SDs:
 #' recalc_prepost_r(sd_pre = 14.58, sd_post = 7.79, sd_change = 13.01,
 #'                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
+#' @family pre-post designs
 #' @export
 recalc_prepost_r <- function(
   sd_pre,
   sd_post,
   sd_change,
+  r = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   sd_change_digits = NULL,
-  r = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  .validate_inputs()
+  rounding <- .rw_mode(rounding)
   require_digits(
     sd_pre_digits = sd_pre_digits,
     sd_post_digits = sd_post_digits,
@@ -113,23 +116,26 @@ recalc_prepost_r <- function(
 #' @param r_digits Integer. Decimal places \code{r} was reported to. Required.
 #' @param sd_change Numeric. A reported change SD to check (optional).
 #' @param sd_change_digits Integer. Required only when \code{sd_change} is given.
-#' @return One-row tibble (see \code{\link{recalc_result}}).
+#' @return One-row tibble with the standard columns (see
+#'   \code{\link{recalc}}).
 #' @examples
 #' recalc_change_sd_from_r(sd_pre = 14.58, sd_post = 7.79, r = 0.46,
 #'                         sd_pre_digits = 2, sd_post_digits = 2, r_digits = 2)
+#' @family pre-post designs
 #' @export
 recalc_change_sd_from_r <- function(
   sd_pre,
   sd_post,
   r,
+  sd_change = NULL,
   sd_pre_digits = NULL,
   sd_post_digits = NULL,
   r_digits = NULL,
-  sd_change = NULL,
   sd_change_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  .validate_inputs()
+  rounding <- .rw_mode(rounding)
   require_digits(
     sd_pre_digits = sd_pre_digits,
     sd_post_digits = sd_post_digits,
@@ -179,42 +185,61 @@ recalc_change_sd_from_r <- function(
 #' \eqn{F} incompatible with the reported means and SDs.
 #'
 #' @param f Numeric. Reported Group x Time interaction F.
-#' @param m1b,sd1b,m1p,sd1p,n1 Group 1 baseline/post means and SDs, and n.
-#' @param m2b,sd2b,m2p,sd2p,n2 Group 2 baseline/post means and SDs, and n.
+#' @param m_pre1,sd_pre1,m_post1,sd_post1,n1 Numeric. Group 1 pre (baseline)
+#'   and post means and SDs, and its n.
+#' @param m_pre2,sd_pre2,m_post2,sd_post2,n2 Numeric. Group 2 pre and post
+#'   means and SDs, and its n.
 #' @param f_digits,m_digits,sd_digits Integer. Decimal places F, the means, and
 #'   the SDs were reported to. Required. \code{n1}, \code{n2} are treated as
 #'   exact.
 #' @param r,r_digits Optional reported r to check, and its decimal places.
 #' @param rounding See \code{\link{recalc_rounding}}.
-#' @return One-row tibble (see \code{\link{recalc_result}}).
+#' @return One-row tibble with the standard columns (see
+#'   \code{\link{recalc}}).
 #' @examples
 #' # Pu et al. (2026) HAMD-17: F(1,76) = 117.055 -> r ~ 0.885
 #' recalc_prepost_r_from_f(
 #'   f = 117.055,
-#'   m1b = 24.71, sd1b = 4.137, m1p = 8.96,  sd1p = 5.237, n1 = 52,
-#'   m2b = 24.81, sd2b = 3.774, m2p = 15.95, sd2p = 5.714, n2 = 26,
+#'   m_pre1 = 24.71, sd_pre1 = 4.137, m_post1 = 8.96,  sd_post1 = 5.237,
+#'   n1 = 52,
+#'   m_pre2 = 24.81, sd_pre2 = 3.774, m_post2 = 15.95, sd_post2 = 5.714,
+#'   n2 = 26,
 #'   f_digits = 3, m_digits = 2, sd_digits = 3)
+#' @family pre-post designs
 #' @export
 recalc_prepost_r_from_f <- function(
   f,
-  m1b,
-  sd1b,
-  m1p,
-  sd1p,
+  m_pre1,
+  sd_pre1,
+  m_post1,
+  sd_post1,
   n1,
-  m2b,
-  sd2b,
-  m2p,
-  sd2p,
+  m_pre2,
+  sd_pre2,
+  m_post2,
+  sd_post2,
   n2,
+  r = NULL,
   f_digits = NULL,
   m_digits = NULL,
   sd_digits = NULL,
-  r = NULL,
   r_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  .validate_inputs()
+  old_names <- c(
+    m1b = "m_pre1", sd1b = "sd_pre1", m1p = "m_post1", sd1p = "sd_post1",
+    m2b = "m_pre2", sd2b = "sd_pre2", m2p = "m_post2", sd2p = "sd_post2"
+  )
+  m1b <- m_pre1
+  sd1b <- sd_pre1
+  m1p <- m_post1
+  sd1p <- sd_post1
+  m2b <- m_pre2
+  sd2b <- sd_pre2
+  m2p <- m_post2
+  sd2p <- sd_post2
+  rounding <- .rw_mode(rounding)
   require_digits(
     f_digits = f_digits,
     m_digits = m_digits,
@@ -267,27 +292,31 @@ recalc_prepost_r_from_f <- function(
 #' @param df_effect,df_error Numeric. Effect and error degrees of freedom
 #'   (treated as exact).
 #' @param f_digits Integer. Decimal places F was reported to. Required.
-#' @param eta,eta_digits Optional reported partial eta-squared to check, and its
-#'   decimal places.
+#' @param partial_eta2,partial_eta2_digits Optional reported partial
+#'   eta-squared to check, and its decimal places.
 #' @param rounding See \code{\link{recalc_rounding}}.
-#' @return One-row tibble (see \code{\link{recalc_result}}).
+#' @return One-row tibble with the standard columns (see
+#'   \code{\link{recalc}}).
 #' @examples
-#' recalc_partial_eta_from_f(f = 117.055, df_effect = 1, df_error = 76,
-#'                           f_digits = 3, eta = 0.606, eta_digits = 3)
+#' recalc_partial_eta2_from_f(f = 117.055, df_effect = 1, df_error = 76,
+#'                            partial_eta2 = 0.606,
+#'                            f_digits = 3, partial_eta2_digits = 3)
+#' @family pre-post designs
 #' @export
-recalc_partial_eta_from_f <- function(
+recalc_partial_eta2_from_f <- function(
   f,
   df_effect,
   df_error,
+  partial_eta2 = NULL,
   f_digits = NULL,
-  eta = NULL,
-  eta_digits = NULL,
-  rounding = "either"
+  partial_eta2_digits = NULL,
+  rounding = "up_or_down"
 ) {
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  .validate_inputs()
+  rounding <- .rw_mode(rounding)
   require_digits(f_digits = f_digits)
-  if (!is.null(eta)) {
-    require_digits(eta_digits = eta_digits)
+  if (!is.null(partial_eta2)) {
+    require_digits(partial_eta2_digits = partial_eta2_digits)
   }
 
   inputs <- list(
@@ -297,8 +326,9 @@ recalc_partial_eta_from_f <- function(
   recomp <- propagate_intervals(fn, inputs)
   recalc_result(
     "partial eta^2 = (F df_effect) / (F df_effect + df_error)",
-    eta,
-    reported_interval(eta, eta_digits, rounding = rounding),
+    partial_eta2,
+    reported_interval(partial_eta2, partial_eta2_digits, rounding = rounding),
     recomp
   )
 }
+

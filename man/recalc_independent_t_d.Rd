@@ -13,7 +13,6 @@ recalc_independent_t_d(
   n2,
   m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either",
   d = NULL,
   d_ci_lower = NULL,
   d_ci_upper = NULL,
@@ -22,9 +21,10 @@ recalc_independent_t_d(
   hedges_correction = NULL,
   ci_methods = NULL,
   se_formulas = NULL,
-  alpha = 0.05,
+  conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = FALSE,
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -53,11 +53,17 @@ Required if \code{d} is non-NULL.}
   "cumming", "uncorrected")}. NULL (default) uses all three. Only used
 by the Wald CI methods.}
 
-\item{alpha}{Numeric. CI significance level. Default 0.05.}
+\item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 }
 \value{
-A list with elements \code{reproduced}, \code{d_results}, and
-\code{method_intervals}. In \code{reproduced}, \code{d_inbounds} is the
+A tibble with the standard columns (see
+\code{\link{recalc_independent_t_p}}) and rows \code{"t-test: d"},
+\code{"t-test: d CI lower"} and \code{"t-test: d CI upper"}, plus
+\code{"t-test: d CI (both bounds from one combination)"} when both CI
+bounds are reported. The full multiverse is attached and returned by
+\code{\link{multiverse}()}: a list with elements \code{reproduced},
+\code{d_results}, \code{method_intervals} and
+\code{ci_method_intervals}. In \code{reproduced}, \code{d_inbounds} is the
 \strong{default, gap-aware union decision} for the point estimate;
 \code{d_inbounds_hull} keeps the convex-hull decision for legibility. The
 hull bounds (\code{min_d}, \code{max_d}, and rounded versions) are retained,
@@ -142,3 +148,19 @@ approximation).
 Hedges' correction is applied to both the point estimate and the CI bounds
 (i.e. \eqn{g_L = J\,d_L}).
 }
+\examples{
+res <- recalc_independent_t_d(
+  m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+  m_digits = 1, sd_digits = 1,
+  d = 0.54, d_digits = 2
+)
+res
+}
+\seealso{
+Other t-tests: 
+\code{\link{plot_multiverse_d}()},
+\code{\link{plot_multiverse_p}()},
+\code{\link{recalc_independent_t}()},
+\code{\link{recalc_independent_t_p}()}
+}
+\concept{t-tests}

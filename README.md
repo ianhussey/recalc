@@ -1,7 +1,8 @@
-# recalc <img src="man/figures/logo.png" align="right" height="139" alt="" />
+# recalc <a href="https://ianhussey.github.io/recalc/"><img src="man/figures/logo.png" align="right" height="139" alt="recalc website" /></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/ianhussey/recalc/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ianhussey/recalc/actions/workflows/R-CMD-check.yaml)
+[![Test coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ianhussey/recalc/badges/coverage.json)](https://github.com/ianhussey/recalc/actions/workflows/test-coverage.yaml)
 
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
@@ -21,7 +22,7 @@ A reported statistical result is not a single number. It was computed from input
 `recalc` recomputes the result across the multiverse of those choices — the rounding of every input and output, Student's vs Welch's *t*, one- vs two-sided tests, SD/SE confusion, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under *any* defensible choice is thereby distinguished from one that merely depends on an unstated convention.
 
 As a recalculation method it is conceptually related to
-[statcheck](https://statcheck.io/). It was inspired by:
+[statcheck](https://CRAN.R-project.org/package=statcheck). It was inspired by:
 
 - the `rpsychi` R package (v0.8, no longer on CRAN due to lack of maintenance),
 - Nick Brown's `f_range()` function (<https://steamtraen.blogspot.com/2018/01/>).
@@ -37,7 +38,12 @@ remotes::install_github("ianhussey/recalc")
 
 ## Usage
 
-See the vignette (`vignette("recalc")`) for a worked introduction.
+See `vignette("recalc")` for a worked introduction, and
+[Which check do I need?](https://ianhussey.github.io/recalc/articles/which-check.html)
+to find the check that fits what a paper reports. The documentation website,
+<https://ianhussey.github.io/recalc/>, has the full function reference and
+worked examples for the t-test, regression, correlation-matrix and subgroup
+checks.
 
 ### Independent-samples *t*-test
 
@@ -56,12 +62,29 @@ res <- recalc_independent_t(
   p = 0.0024, p_digits = 4
 )
 
-res$reproduced          # p_inbounds / d_inbounds verdicts + interval bounds
+res                     # one row per checked quantity, with a `consistent` verdict
+multiverse(res)         # every combination of choices behind it
 plot_multiverse_p(res)  # every recalculated p against the reported one
 plot_multiverse_d(res)
 ```
 
 Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests.
+
+### Many results at once
+
+`recalc_batch()` runs a check on every row of a data frame, with columns
+named after the check's arguments:
+
+``` r
+studies <- data.frame(
+  study = c("Study 1", "Study 2"),
+  m1 = c(10.3, 5.2), m2 = c(8.7, 4.9), sd1 = c(3.1, 1.1), sd2 = c(2.8, 1.3),
+  n1 = c(50, 30), n2 = c(48, 30), p = c(0.012, 0.34)
+)
+res <- recalc_batch(studies, recalc_independent_t_p,
+                    m_digits = 1, sd_digits = 1, p_digits = 3)
+summary(res)  # which reported values were inconsistent
+```
 
 ### Contingency tables
 
@@ -69,8 +92,11 @@ Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in whic
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 
-recalc_chisq(counts = counts, p = 0.002, p_digits = 3)$reproduced
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
 ```
+
+All checks share the same conventions (argument names, required digits, and a
+result tibble with a `consistent` column); see `?recalc`.
 
 ## Function reference
 
@@ -82,26 +108,42 @@ recalc_chisq(counts = counts, p = 0.002, p_digits = 3)$reproduced
 | `recalc_independent_t_d()` | Cohen's *d* / Hedges' *g* and CI multiverse only |
 | `plot_multiverse_p()`, `plot_multiverse_d()` | plot the *p* / *d* multiverse against the reported value |
 | **Contingency tables** | |
-| `recalc_chisq()` / `recalc_chisq_p()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
+| `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
+| `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |
 | **Regression** | |
 | `recalc_regression_from_cor_mat()` | refit a linear regression from a reported correlation matrix |
 | `audit_regression()`, `summarise_audit()` | run every applicable regression check and summarise it |
 | `recalc_r2_from_f()`, `recalc_f_from_r2()`, `recalc_adj_r2()`, `recalc_delta_f()` | convert between R², *F*, adjusted R², and ΔF |
 | `recalc_r2_from_betas_corrs()`, `recalc_r2_from_blocks()`, `recalc_r2_floor_from_correlations()` | recompute / bound R² from betas, correlations, or hierarchical blocks |
 | `recalc_beta_from_b()`, `recalc_t_from_b_se()`, `recalc_ci_from_b_se()`, `recalc_se_from_ci()`, `recalc_p_from_t_df()` | coefficient-level conversions |
-| `recalc_semipartial_r2_from_t()`, `recalc_partial_eta_from_f()`, `recalc_p_from_f()`, `recalc_p_model_from_r2()` | effect-size and model-level recalculations |
+| `recalc_semipartial_r2_from_t()`, `recalc_p_from_f()`, `recalc_p_from_r2()` | effect-size and model-level recalculations |
 | `diagnose_beta_label()`, `diagnose_r2_label()`, `diagnose_p_tails()` | flag mislabeled coefficients / R² / tail conventions |
-| **Mediation** | |
+| **Cross-equation regression** | |
+| `recalc_r12_from_betas_corrs()`, `recalc_betas_from_corrs_k2()`, `recalc_f_from_betas_corrs()`, `recalc_delta_f()` | cross-equation checks |
+| **Mediation** (experimental) | |
 | `recalc_mediation()`, `recalc_mediation_ab()`, `recalc_mediation_p()` | recalculate an indirect effect and its Sobel-family *p*-value |
 | **Reliability** | |
 | `recalc_alpha_from_cor_sd()` | recalculate Cronbach's alpha from a correlation matrix and SDs |
 | **Within-person / pre-post** | |
 | `recalc_prepost_r()`, `recalc_prepost_r_from_f()`, `recalc_change_sd_from_r()` | implied pre-post correlation / change-score SD |
+| `recalc_partial_eta2_from_f()` | partial eta-squared from *F* |
 | **Subgroups** | |
 | `recalc_total_from_subgroups()`, `recalc_missing_subgroup()` | recover overall or missing-subgroup N / M / SD |
-| `recalc_sd_concentration()` | test for insufficient variance among subgroup SDs (exploratory) |
+| `recalc_sd_concentration()` | test for insufficient variance among subgroup SDs (experimental) |
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
+| `recalc_batch()` | run any check on every row of a data frame |
+| `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
+| `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
+
+## Shiny apps
+
+Two point-and-click apps are built on the package:
+
+- Independent *t*-test: <https://errors.shinyapps.io/recalc_independent_t_test/>
+- Whole sample versus subgroups: <https://errors.shinyapps.io/ANCHOR/>
+
+Both also ship with the package, so you can run them on your own computer with `run_app("t-test")` or `run_app("whole-vs-subgroups")`. They need a few suggested packages (e.g. 'shiny'); `run_app()` tells you which are missing.
 
 ## Related projects
 

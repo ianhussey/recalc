@@ -10,12 +10,56 @@
 #' one- versus two-sided tests, SD/SE confusion, and so on) and report whether
 #' the reported value falls inside the resulting interval.
 #'
+#' @section Conventions:
+#' Every check follows the same conventions.
+#'
+#' **Return value.** Every check returns a tibble with one row per checked
+#' quantity and the standard columns `check` (what was recalculated),
+#' `reported`, `reported_lower` and `reported_upper` (the interval the
+#' reported value could have been rounded from), `recalculated_lower` and
+#' `recalculated_upper`, and `consistent` (`TRUE` when the two intervals
+#' overlap, `NA` when nothing was reported to compare). Some checks add
+#' columns after these (e.g. `predictor`, `method`). Printing a result shows
+#' how many reported values were consistent; `summary()` lists the
+#' inconsistent ones (see [recalc_summary]). Each check takes one reported
+#' result; [recalc_batch()] runs a check on every row of a data frame. The multiverse checks
+#' ([recalc_independent_t()], [recalc_chisq()], [recalc_oddsratio()]) attach
+#' their full multiverse, which [multiverse()] returns.
+#'
+#' **Digits.** Each value has a matching `<name>_digits` argument: the number
+#' of decimal places it was reported to. Digits have no defaults and are
+#' required for every value you supply, because guessing the precision would
+#' silently widen or narrow the intervals. Counts (`n`, `k`, degrees of
+#' freedom) are the exception: their digits default to `Inf`, meaning exact.
+#'
+#' **Names.** Means, SDs and sample sizes are `m`, `sd` and `n`: `m1`/`m2`
+#' for two groups, vectors `m`/`sd`/`n` for k groups, and `m_pre1`/`m_post1`
+#' for pre-post designs. Reported values use the bare name of the quantity
+#' (`p`, `d`, `r2`, `betas`).
+#'
+#' **Options.** `p_op` says how a reported p relates to the true value
+#' (`"eq"`, `"lt"`, `"le"`, `"gt"`, `"ge"`; use `"lt"` for p < .001).
+#' `alternative` is `"two.sided"` or `"one.sided"` (or `"less"`/`"greater"`
+#' where the direction matters, as in [stats::t.test()]). `conf_level` is the
+#' confidence level of a CI (default 0.95). Method selectors such as
+#' `p_methods` or `ci_methods` default to `NULL`, meaning every method.
+#' `rounding` says how values were rounded (see [recalc_rounding]). `quiet =
+#' TRUE` silences messages.
+#'
+#' **Lifecycle.** Checks whose behaviour or interpretation is still being
+#' validated carry an *Experimental* badge on their help page: currently the
+#' mediation checks ([recalc_mediation()], [recalc_mediation_ab()],
+#' [recalc_mediation_p()]) and [recalc_sd_concentration()]. Their arguments
+#' and results may change without a deprecation period.
+#'
+#' **Renamed in 0.7.0.** The 0.6 argument and function names were removed in
+#' 0.8.0; `NEWS.md` lists each old name with its replacement.
+#'
 #' @seealso Useful entry points:
-#'   \code{\link{recalc_independent_t}} (independent-samples t-test),
-#'   \code{\link{recalc_chisq}} (contingency tables),
-#'   \code{\link{recalc_regression_from_cor_mat}} (regression from a correlation
-#'   matrix), \code{\link{recalc_mediation}} (mediation), and
-#'   \code{\link{recalc_missing_subgroup}} (whole-vs-subgroup checks).
+#'   [recalc_independent_t()] (independent-samples t-test), [recalc_chisq()]
+#'   (contingency tables), [recalc_regression_from_cor_mat()] and
+#'   [audit_regression()] (regression), [recalc_mediation()] (mediation), and
+#'   [recalc_missing_subgroup()] (whole-vs-subgroup checks).
 #'
 #' @keywords internal
 "_PACKAGE"

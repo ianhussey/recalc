@@ -1,0 +1,283 @@
+# Shared argument handling ------------------------------------------------------
+
+# p_op values -> the long names still used inside the t-test and chi-squared
+# multiverse code.
+#' @noRd
+.op_to_p_operator <- function(op) {
+  map <- c(
+    eq = "equals",
+    lt = "less_than",
+    gt = "greater_than",
+    le = "less_than_or_equal_to",
+    ge = "greater_than_or_equal_to"
+  )
+  unname(map[op])
+}
+
+#' @noRd
+.p_op_choices <- c("eq", "lt", "le", "gt", "ge")
+
+# alternative = "two.sided" / "one.sided" for checks that work from |t| or |z|.
+#' @noRd
+.match_tails <- function(alternative) {
+  alternative <- match.arg(alternative, c("two.sided", "one.sided"))
+  alternative == "two.sided"
+}
+
+#' @noRd
+.validate_conf_level <- function(conf_level) {
+  if (
+    !is.numeric(conf_level) || length(conf_level) != 1L ||
+      is.na(conf_level) || conf_level <= 0 || conf_level >= 1
+  ) {
+    stop("`conf_level` must be a single number between 0 and 1.", call. = FALSE)
+  }
+  invisible(conf_level)
+}
+
+# Multiverse results ----------------------------------------------------------------
+
+#' Detailed multiverse behind a recalculation
+#'
+#' The multiverse checks ([recalc_independent_t()], [recalc_independent_t_p()],
+#' [recalc_independent_t_d()], [recalc_chisq()] and [recalc_oddsratio()])
+#' return the same standard tibble as every other check, with one row per
+#' reported quantity. The full multiverse behind it (every combination of
+#' analytic choices and its recalculated value) is attached to that tibble,
+#' and `multiverse()` returns it.
+#'
+#' @param x A result returned by one of the multiverse checks.
+#' @return A list. Its elements depend on the check:
+#'   * `reproduced`: a one-row data frame with every verdict and interval in
+#'     wide form, including the hull-based verdicts and covered fractions.
+#'   * `p_results`, `d_results`, `or_results`: one row per combination of
+#'     analytic choices and rounding corner.
+#'   * `method_intervals`, `p_method_intervals`, `d_method_intervals`,
+#'     `ci_method_intervals`, `or_method_intervals`: one row per combination
+#'     of discrete analytic choices, with its recalculated interval.
+#' @family helpers
+#' @examples
+#' res <- recalc_independent_t_p(
+#'   m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+#'   m_digits = 1, sd_digits = 1,
+#'   p = 0.012, p_digits = 3
+#' )
+#' names(multiverse(res))
+#' head(multiverse(res)$p_results)
+#' @export
+multiverse <- function(x) {
+  out <- attr(x, "multiverse", exact = TRUE)
+  if (is.null(out)) {
+    stop(
+      "`x` has no multiverse attached. multiverse() works on results of ",
+      "recalc_independent_t(), recalc_independent_t_p(), ",
+      "recalc_independent_t_d(), recalc_chisq() and recalc_oddsratio(). ",
+      "dplyr verbs drop the attachment, so call it on the result itself.",
+      call. = FALSE
+    )
+  }
+  out
+}
+
+# Build one standard row from a recalculated interval and a verdict that the
+# multiverse code has already computed.
+#' @noRd
+.standard_row <- function(
+  check,
+  reported,
+  reported_int,
+  lower,
+  upper,
+  consistent
+) {
+  .new_recalc_tbl(tibble::tibble(
+    check = check,
+    reported = if (is.null(reported)) NA_real_ else as.numeric(reported),
+    reported_lower = as.numeric(reported_int[1]),
+    reported_upper = as.numeric(reported_int[2]),
+    recalculated_lower = as.numeric(lower),
+    recalculated_upper = as.numeric(upper),
+    consistent = if (is.null(reported) || length(consistent) == 0) {
+      NA
+    } else {
+      as.logical(consistent)
+    }
+  ))
+}
+
+#' @noRd
+.attach_multiverse <- function(result, detail) {
+  result <- .new_recalc_tbl(result)
+  attr(result, "multiverse") <- detail
+  result
+}
+
+# Digits are required for every value that is supplied. `values` and `digits`
+# are parallel lists; `digits` is named by the digits arguments.
+#' @noRd
+.need_digits <- function(values, digits) {
+  missing <- character(0)
+  for (i in seq_along(digits)) {
+    if (!is.null(values[[i]]) && is.null(digits[[i]])) {
+      missing <- c(missing, names(digits)[i])
+    }
+  }
+  if (length(missing) > 0) {
+    stop(
+      "Missing required digits argument(s): ",
+      paste(missing, collapse = ", "),
+      ". Specify the number of decimal places each value was reported to.",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}
+
+# Input checks ------------------------------------------------------------------
+
+# Range rules, chosen by argument name, so every check validates the same
+# quantity the same way.
+#' @noRd
+.input_rule <- function(nm) {
+  if (grepl("_digits$", nm)) return("digits")
+  if (nm %in% c("p", "p_model", "p_a", "p_b")) return("prob")
+  if (nm %in% c("r2", "r2_full", "r2_reduced", "sr2", "delta_r2",
+                "delta_r2_blocks", "partial_eta2", "prop1", "prop2")) {
+    return("prob")
+  }
+  if (nm %in% c("r", "r_y", "r_y1", "r_y2", "r_12", "cor_mat")) return("cor")
+  if (nm %in% c("n", "n1", "n2", "overall_n", "k", "k_full", "delta_k",
+                "fisher_B")) {
+    return("positive")
+  }
+  if (nm %in% c("df", "df1", "df2", "df_effect", "df_error", "df_t")) {
+    return("df")
+  }
+  if (grepl("^(sd|se)(_|[0-9]|$)", nm) || nm == "overall_sd") {
+    return("nonneg")
+  }
+  if (nm == "counts") return("count")
+  "any"
+}
+
+# Check the numeric arguments of the calling function: each must be a single
+# finite number (unless listed in `vector_ok`), inside the range its name
+# implies. NULL and NA mean "not reported" and are skipped.
+#' @noRd
+.validate_inputs <- function(vector_ok = character(), env = parent.frame()) {
+  fn <- sys.function(sys.parent())
+  fn_name <- deparse(sys.call(sys.parent())[[1]])
+  for (nm in setdiff(names(formals(fn)), c("...", "rounding"))) {
+    if (eval(call("missing", as.name(nm)), env)) next
+    x <- get(nm, envir = env)
+    if (is.null(x) || !(is.numeric(x) || is.logical(x) && all(is.na(x)))) next
+    if (!is.numeric(x)) next
+    rule <- .input_rule(nm)
+    base <- sub("_digits$", "", nm)
+    vec_allowed <- nm %in% vector_ok || (rule == "digits" && base %in% vector_ok)
+    if (!vec_allowed && length(x) > 1L) {
+      stop(
+        "`", nm, "` must be a single value, not ", length(x), " values. ",
+        fn_name, "() checks one reported result per call; use recalc_batch() ",
+        "to check several.",
+        call. = FALSE
+      )
+    }
+    v <- if (is.matrix(x)) as.vector(x) else x
+    v <- v[!is.na(v)]
+    if (length(v) == 0L) next
+    bad <- switch(rule,
+      digits = any(v < 0 | (is.finite(v) & v != round(v))),
+      prob = any(!is.finite(v) | v < 0 | v > 1),
+      cor = any(!is.finite(v) | v < -1 | v > 1),
+      positive = any(!is.finite(v) | v <= 0),
+      df = any(is.nan(v) | v <= 0),
+      nonneg = any(!is.finite(v) | v < 0),
+      count = any(!is.finite(v) | v < 0 | v != round(v)),
+      any = any(is.nan(v) | is.infinite(v))
+    )
+    if (bad) {
+      what <- switch(rule,
+        digits = "a whole number of 0 or more (or Inf for an exact value)",
+        prob = "between 0 and 1",
+        cor = "between -1 and 1",
+        positive = "greater than 0",
+        df = "greater than 0",
+        nonneg = "0 or more",
+        count = "whole numbers of 0 or more",
+        any = "finite"
+      )
+      stop("`", nm, "` must be ", what, ".", call. = FALSE)
+    }
+  }
+  invisible(NULL)
+}
+
+# Vectors that describe the same items (subgroups, predictors) must match in
+# length. Pass them named, e.g. .same_length(n = n, m = m).
+#' @noRd
+.same_length <- function(...) {
+  x <- list(...)
+  x <- x[!vapply(x, is.null, logical(1))]
+  lens <- lengths(x)
+  if (length(unique(lens)) > 1L) {
+    stop(
+      paste0("`", names(x), "`", collapse = ", "),
+      " must have the same length (one value per item); got lengths ",
+      paste(lens, collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
+#' @noRd
+.need_at_least <- function(k, min, what) {
+  if (k < min) {
+    stop("At least ", min, " ", what, " are needed; got ", k, ".",
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+# Set the RNG seed for the rest of the calling function, and restore the
+# previous random-number state when it exits.
+#' @noRd
+.local_seed <- function(seed, env = parent.frame()) {
+  if (!is.numeric(seed) || length(seed) != 1L || is.na(seed)) {
+    stop("`fisher_seed` must be a single number.", call. = FALSE)
+  }
+  had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old <- if (had_seed) get(".Random.seed", envir = globalenv()) else NULL
+  set.seed(seed)
+  do.call(on.exit, list(substitute({
+    if (HAD) {
+      assign(".Random.seed", OLD, envir = globalenv())
+    } else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) {
+      rm(".Random.seed", envir = globalenv())
+    }
+  }, list(HAD = had_seed, OLD = old)), add = TRUE), envir = env)
+  invisible(NULL)
+}
+
+#' @noRd
+.new_recalc_tbl <- function(x) {
+  if (!inherits(x, "recalc_tbl")) {
+    class(x) <- c("recalc_tbl", class(x))
+  }
+  x
+}
+
+# Internal: stop with an install hint when 'strait' (in Suggests) is needed.
+.has_strait <- function() requireNamespace("strait", quietly = TRUE)
+
+.need_strait <- function() {
+  if (!.has_strait()) {
+    stop(
+      "Checking an SD against `scale_min` and `scale_max` needs the 'strait' ",
+      "package. Install it with remotes::install_github(\"ianhussey/strait\").",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
+}

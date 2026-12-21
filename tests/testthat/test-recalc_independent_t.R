@@ -55,7 +55,7 @@ test_that("Welch and Student two-sided p match base R t.test", {
     alternative = "two.sided"
   )
 
-  rep <- .reported_rows(res$p_results)
+  rep <- .reported_rows(multiverse(res)$p_results)
   p_student <- rep$p_unrounded[rep$p_method == "student_t"]
   p_welch <- rep$p_unrounded[rep$p_method == "welch_t"]
 
@@ -94,7 +94,7 @@ test_that("one-sided alternatives match the directed tail", {
     p_methods = "student_t",
     alternative = c("two.sided", "less", "greater")
   )
-  rep <- .reported_rows(res$p_results)
+  rep <- .reported_rows(multiverse(res)$p_results)
 
   sp <- sqrt(
     ((s$n1 - 1) * s$sd1^2 + (s$n2 - 1) * s$sd2^2) /
@@ -153,7 +153,7 @@ test_that("tail precision: very small two-sided p does not underflow to 0", {
     p_methods = "student_t",
     alternative = "two.sided"
   )
-  rep <- .reported_rows(res$p_results)
+  rep <- .reported_rows(multiverse(res)$p_results)
   p_val <- rep$p_unrounded[1]
   expect_true(p_val > 0)
   expect_true(p_val < 1e-30)
@@ -179,7 +179,7 @@ test_that("d_formulas produce the documented denominators", {
     ci_methods = "wald_t",
     se_formulas = "cumming"
   )
-  rep <- .reported_rows(res$d_results)
+  rep <- .reported_rows(multiverse(res)$d_results)
 
   sp_df <- sqrt(
     ((s$n1 - 1) * s$sd1^2 + (s$n2 - 1) * s$sd2^2) /
@@ -221,7 +221,7 @@ test_that("Hedges' correction variants match expected J values", {
     ci_methods = "wald_t",
     se_formulas = "cumming"
   )
-  rep <- .reported_rows(res$d_results)
+  rep <- .reported_rows(multiverse(res)$d_results)
 
   sp <- sqrt(
     ((s$n1 - 1) * s$sd1^2 + (s$n2 - 1) * s$sd2^2) /
@@ -268,7 +268,7 @@ test_that("SE-of-d formulas differ for wald_t and match closed forms", {
     ci_methods = "wald_t",
     se_formulas = c("hedges_olkin", "cumming", "uncorrected")
   )
-  rep <- .reported_rows(res$d_results)
+  rep <- .reported_rows(multiverse(res)$d_results)
 
   N <- s$n1 + s$n2
   sp <- sqrt(
@@ -316,7 +316,7 @@ test_that("wald_z uses z critical (not t)", {
     ci_methods = c("wald_t", "wald_z"),
     se_formulas = "cumming"
   )
-  rep <- .reported_rows(res$d_results)
+  rep <- .reported_rows(multiverse(res)$d_results)
 
   N <- s$n1 + s$n2
   sp <- sqrt(
@@ -354,7 +354,7 @@ test_that("NCT CI produces sensible bounds that bracket d", {
     hedges_correction = "none",
     ci_methods = "nct"
   )
-  rep <- .reported_rows(res$d_results)
+  rep <- .reported_rows(multiverse(res)$d_results)
   d <- rep$d_unrounded[1]
   lo <- rep$ci_lower_unrounded[1]
   hi <- rep$ci_upper_unrounded[1]
@@ -379,12 +379,12 @@ test_that("recalc_independent_t merges p and d sub-results", {
     sd_digits = s$sd_digits,
     p = 0.01,
     p_digits = 2,
-    p_operator = "less_than",
+    p_op = "lt",
     d = 0.53,
     d_digits = 2
   )
-  expect_true(all(c("reproduced", "d_results", "p_results") %in% names(res)))
-  expect_true(nrow(res$reproduced) == 1L)
+  expect_true(all(c("reproduced", "d_results", "p_results") %in% names(multiverse(res))))
+  expect_true(nrow(multiverse(res)$reproduced) == 1L)
   expect_true(all(
     c(
       "d",
@@ -397,7 +397,7 @@ test_that("recalc_independent_t merges p and d sub-results", {
       "max_p",
       "p_inbounds"
     ) %in%
-      names(res$reproduced)
+      names(multiverse(res)$reproduced)
   ))
 })
 
@@ -483,21 +483,21 @@ test_that("reproduced_p_summary exposes rounded bounds and uses them in p_inboun
     sd_digits = s$sd_digits,
     p = 0.01,
     p_digits = 2,
-    p_operator = "equals",
-    rounding = "half_up"
+    p_op = "eq",
+    rounding = "up"
   )
   expect_true(all(
     c("min_p", "max_p", "min_p_rounded", "max_p_rounded", "p_inbounds") %in%
-      names(res$reproduced)
+      names(multiverse(res)$reproduced)
   ))
   expect_equal(
-    res$reproduced$min_p_rounded,
-    roundwork::round_up(res$reproduced$min_p, 2),
+    multiverse(res)$reproduced$min_p_rounded,
+    roundwork::round_up(multiverse(res)$reproduced$min_p, 2),
     tolerance = 1e-12
   )
   expect_equal(
-    res$reproduced$max_p_rounded,
-    roundwork::round_up(res$reproduced$max_p, 2),
+    multiverse(res)$reproduced$max_p_rounded,
+    roundwork::round_up(multiverse(res)$reproduced$max_p, 2),
     tolerance = 1e-12
   )
 })
@@ -516,13 +516,13 @@ test_that("p ≈ 1 boundary report is in bounds after rounded comparison", {
     sd_digits = 2,
     p = 1,
     p_digits = 3,
-    p_operator = "equals",
-    rounding = "half_up",
+    p_op = "eq",
+    rounding = "up",
     alternative = c("two.sided", "less", "greater")
   )
-  expect_true(res$reproduced$max_p < 1) # unrounded < 1
-  expect_equal(res$reproduced$max_p_rounded, 1) # rounds to 1
-  expect_true(isTRUE(res$reproduced$p_inbounds)) # so p=1 is in bounds
+  expect_true(multiverse(res)$reproduced$max_p < 1) # unrounded < 1
+  expect_equal(multiverse(res)$reproduced$max_p_rounded, 1) # rounds to 1
+  expect_true(isTRUE(multiverse(res)$reproduced$p_inbounds)) # so p=1 is in bounds
 })
 
 test_that("a reported d equal to the rounded max bound is in bounds", {
@@ -536,13 +536,13 @@ test_that("a reported d equal to the rounded max bound is in bounds", {
     n2 = s$n2,
     m_digits = s$m_digits,
     sd_digits = s$sd_digits,
-    rounding = "half_up",
+    rounding = "up",
     d_formulas = "pooled_df",
     hedges_correction = "none",
     ci_methods = "wald_t"
   )
-  max_rd <- res_full$reproduced$max_d_rounded
-  min_rd <- res_full$reproduced$min_d_rounded
+  max_rd <- multiverse(res_full)$reproduced$max_d_rounded
+  min_rd <- multiverse(res_full)$reproduced$min_d_rounded
 
   # The smallest and largest *reportable* values from the multiverse,
   # rounded to d_digits = 2 under half_up, must themselves be in bounds.
@@ -556,7 +556,7 @@ test_that("a reported d equal to the rounded max bound is in bounds", {
       n2 = s$n2,
       m_digits = s$m_digits,
       sd_digits = s$sd_digits,
-      rounding = "half_up",
+      rounding = "up",
       d = d_rep,
       d_digits = 2,
       d_formulas = "pooled_df",
@@ -564,7 +564,7 @@ test_that("a reported d equal to the rounded max bound is in bounds", {
       ci_methods = "wald_t"
     )
     expect_true(
-      isTRUE(res$reproduced$d_inbounds),
+      isTRUE(multiverse(res)$reproduced$d_inbounds),
       info = paste("d_rep =", d_rep)
     )
   }
@@ -583,17 +583,17 @@ test_that("truncate rounding of bounds uses round_trunc", {
     sd_digits = s$sd_digits,
     p = 0.01,
     p_digits = 3,
-    p_operator = "equals",
-    rounding = "truncate"
+    p_op = "eq",
+    rounding = "trunc"
   )
   expect_equal(
-    res$reproduced$min_p_rounded,
-    roundwork::round_trunc(res$reproduced$min_p, 3),
+    multiverse(res)$reproduced$min_p_rounded,
+    roundwork::round_trunc(multiverse(res)$reproduced$min_p, 3),
     tolerance = 1e-12
   )
   expect_equal(
-    res$reproduced$max_p_rounded,
-    roundwork::round_trunc(res$reproduced$max_p, 3),
+    multiverse(res)$reproduced$max_p_rounded,
+    roundwork::round_trunc(multiverse(res)$reproduced$max_p, 3),
     tolerance = 1e-12
   )
 })
@@ -611,7 +611,7 @@ test_that("hedges_correction accepts logical (back-compat)", {
     sd_digits = s$sd_digits,
     hedges_correction = TRUE
   )
-  expect_true(all(res_T$d_results$hedges_correction %in% c("approx", "exact")))
+  expect_true(all(multiverse(res_T)$d_results$hedges_correction %in% c("approx", "exact")))
 
   res_F <- recalc_independent_t_d(
     m1 = s$m1,
@@ -624,7 +624,7 @@ test_that("hedges_correction accepts logical (back-compat)", {
     sd_digits = s$sd_digits,
     hedges_correction = FALSE
   )
-  expect_true(all(res_F$d_results$hedges_correction == "none"))
+  expect_true(all(multiverse(res_F)$d_results$hedges_correction == "none"))
 })
 
 test_that("a reported CI for d is checked against the multiverse", {
@@ -637,16 +637,16 @@ test_that("a reported CI for d is checked against the multiverse", {
   }
   # metafor::escalc(measure = "SMD") gives -3.06 [-3.57, -2.55]
   ok <- ci(-3.57, -2.55)
-  expect_true(ok$reproduced$ci_lower_inbounds)
-  expect_true(ok$reproduced$ci_upper_inbounds)
-  expect_true(ok$reproduced$ci_inbounds)
-  expect_true(any(ok$ci_method_intervals$ci_inbounds))
+  expect_true(multiverse(ok)$reproduced$ci_lower_inbounds)
+  expect_true(multiverse(ok)$reproduced$ci_upper_inbounds)
+  expect_true(multiverse(ok)$reproduced$ci_inbounds)
+  expect_true(any(multiverse(ok)$ci_method_intervals$ci_inbounds))
 
-  expect_false(ci(-3.80, -2.30)$reproduced$ci_inbounds)
+  expect_false(multiverse(ci(-3.80, -2.30))$reproduced$ci_inbounds)
 
   # each bound is attainable under some combination of choices, but no single
   # combination produces both
-  split <- ci(-3.40, -2.62)$reproduced
+  split <- multiverse(ci(-3.40, -2.62))$reproduced
   expect_true(split$ci_lower_inbounds)
   expect_true(split$ci_upper_inbounds)
   expect_false(split$ci_inbounds)
@@ -656,8 +656,8 @@ test_that("a reported CI for d is checked against the multiverse", {
     m1 = 11.2, m2 = 25.1, sd1 = 4.9, sd2 = 4.1, n1 = 64, n2 = 64,
     m_digits = 1, sd_digits = 1
   )
-  expect_true(is.na(none$reproduced$ci_inbounds))
-  expect_true(is.finite(none$reproduced$min_ci_lower))
+  expect_true(is.na(multiverse(none)$reproduced$ci_inbounds))
+  expect_true(is.finite(multiverse(none)$reproduced$min_ci_lower))
   # the noncentral-t CI, which uses no SE formula, is kept
-  expect_true(any(grepl("\\|nct\\|", none$ci_method_intervals$method)))
+  expect_true(any(grepl("\\|nct\\|", multiverse(none)$ci_method_intervals$method)))
 })

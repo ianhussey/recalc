@@ -16,53 +16,59 @@
 #' the same observations as the overall statistics, a subgroup is missing or
 #' misreported, or rounding was applied differently across rows.
 #'
-#' @param subgroup_ns Integer vector of subgroup sample sizes.
-#' @param subgroup_means Numeric vector of subgroup means.
-#' @param subgroup_sds Numeric vector of subgroup SDs (optional; if `NULL`
+#' @param n Integer vector of subgroup sample sizes.
+#' @param m Numeric vector of subgroup means.
+#' @param sd Numeric vector of subgroup SDs (optional; if `NULL`
 #'   the SD row is omitted).
-#' @param overall_n,overall_mean,overall_sd Reported overall values (optional).
-#' @param n_digits,mean_digits,sd_digits Integer. Number of decimal places each
-#'   value was reported to. No defaults: the caller must specify the precision
-#'   of every value they supply. `sd_digits` is required only when
-#'   `subgroup_sds` is provided.
-#'   Sample sizes are exact counts, so pass `n_digits = Inf` (a zero-width
-#'   interval). `n_digits = 0` treats each n as rounded to the nearest
-#'   integer (+/-0.5), which lets a reported N that differs from the sum of
+#' @param overall_n,overall_m,overall_sd Reported overall values (optional).
+#' @param n_digits,m_digits,sd_digits Integer. Number of decimal places each
+#'   value was reported to. `m_digits` and `sd_digits` have no defaults:
+#'   the caller must specify the precision of every value they supply.
+#'   `sd_digits` is required only when
+#'   `sd` is provided.
+#'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
+#'   zero-width interval). `n_digits = 0` treats each n as rounded to the
+#'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
 #' @return Tibble with one row per checked quantity.
 #' @examples
 #' recalc_total_from_subgroups(
-#'   subgroup_ns    = c(16, 16),
-#'   subgroup_means = c(4.50, 4.90),
-#'   subgroup_sds   = c(2.30, 2.50),
-#'   overall_n = 32, overall_mean = 4.70, overall_sd = 2.42,
-#'   n_digits = Inf, mean_digits = 2, sd_digits = 2
+#'   n    = c(16, 16),
+#'   m = c(4.50, 4.90),
+#'   sd   = c(2.30, 2.50),
+#'   overall_n = 32, overall_m = 4.70, overall_sd = 2.42,
+#'   n_digits = Inf, m_digits = 2, sd_digits = 2
 #' )
+#' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_total_from_subgroups <- function(
-  subgroup_ns,
-  subgroup_means,
-  subgroup_sds = NULL,
+  n,
+  m,
+  sd = NULL,
   overall_n = NULL,
-  overall_mean = NULL,
+  overall_m = NULL,
   overall_sd = NULL,
-  n_digits = NULL,
-  mean_digits = NULL,
+  n_digits = Inf,
+  m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
-  require_digits(n_digits = n_digits, mean_digits = mean_digits)
+  .validate_inputs(vector_ok = c("n", "m", "sd"))
+  subgroup_ns <- n
+  subgroup_means <- m
+  subgroup_sds <- sd
+  overall_mean <- overall_m
+  mean_digits <- m_digits
+  require_digits(mean_digits = mean_digits)
   if (!is.null(subgroup_sds)) {
     require_digits(sd_digits = sd_digits)
   }
 
   k <- length(subgroup_ns)
-  stopifnot(length(subgroup_means) == k, k >= 2)
-  if (!is.null(subgroup_sds)) {
-    stopifnot(length(subgroup_sds) == k)
-  }
+  .same_length(n = subgroup_ns, m = subgroup_means, sd = subgroup_sds)
+  .need_at_least(k, 2, "subgroups")
 
   n_names <- paste0("n", seq_len(k))
   m_names <- paste0("m", seq_len(k))
@@ -182,32 +188,32 @@ recalc_total_from_subgroups <- function(
 #'         `TRUE` if the leftover sum of squares can be exactly 0, which a
 #'         single participant requires. When `scale_min`
 #'         and `scale_max` are supplied, additionally `FALSE` if the implied
-#'         SD exceeds the maximum Bhatia-Davis bound
-#'         \eqn{\sqrt{n_\star/(n_\star - 1)\,(M_\star - a)(b - M_\star)}}
-#'         attainable over the rounding box (with `a = scale_min`,
-#'         `b = scale_max`). The bound is the largest sample SD physically
-#'         attainable by any \eqn{n_\star}-sample on \eqn{[a, b]} with mean
-#'         \eqn{M_\star} (Bhatia & Davis, 2000), Bessel-corrected for the
-#'         sample variance.}
+#'         SD exceeds the largest SD attainable over the rounding box by any
+#'         sample of \eqn{n_\star} values on `[scale_min, scale_max]` with
+#'         mean \eqn{M_\star}, as computed by [strait::sd_bounds()]. This
+#'         bound is sharper than the Bhatia-Davis bound (Bhatia & Davis, 2000)
+#'         used before recalc 0.8.4. It needs the 'strait' package.}
 #' }
 #'
-#' @param reported_ns,reported_means Numeric vectors. Statistics for the
+#' @param n,m Numeric vectors. Statistics for the
 #'   \eqn{k - 1} reported subgroups.
-#' @param reported_sds Numeric vector (optional).
-#' @param overall_n,overall_mean,overall_sd Numeric. Reported overall values.
+#' @param sd Numeric vector (optional).
+#' @param overall_n,overall_m,overall_sd Numeric. Reported overall values.
 #'   `overall_sd` is required to derive the SD row.
 #' @param scale_min,scale_max Numeric. Optional logical endpoints of the
 #'   measurement scale (e.g. `1` and `7` for a 7-point Likert). When supplied,
 #'   the `M_miss` row is checked against `[scale_min, scale_max]` and the
-#'   `SD_miss` row is additionally checked against the Bhatia-Davis bound. Both
-#'   must be supplied together.
-#' @param n_digits,mean_digits,sd_digits Integer. Number of decimal places each
-#'   value was reported to. No defaults: the caller must specify the precision
-#'   of every value they supply. `sd_digits` is required only when
-#'   `reported_sds` and `overall_sd` are provided.
-#'   Sample sizes are exact counts, so pass `n_digits = Inf` (a zero-width
-#'   interval). `n_digits = 0` treats each n as rounded to the nearest
-#'   integer (+/-0.5), which lets a reported N that differs from the sum of
+#'   `SD_miss` row is additionally checked against the largest attainable SD
+#'   from [strait::sd_bounds()], which needs the 'strait' package. Both must
+#'   be supplied together.
+#' @param n_digits,m_digits,sd_digits Integer. Number of decimal places each
+#'   value was reported to. `m_digits` and `sd_digits` have no defaults:
+#'   the caller must specify the precision of every value they supply.
+#'   `sd_digits` is required only when
+#'   `sd` and `overall_sd` are provided.
+#'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
+#'   zero-width interval). `n_digits = 0` treats each n as rounded to the
+#'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
 #' @return Tibble with one row per derived quantity. The `consistent` column
@@ -217,32 +223,41 @@ recalc_total_from_subgroups <- function(
 #'   Bhatia, R., & Davis, C. (2000). A better bound on the variance.
 #'   *American Mathematical Monthly*, 107(4), 353-357.
 #' @examples
-#' # 7-point Likert: bound checks via Bhatia-Davis and scale endpoints
-#' recalc_missing_subgroup(
-#'   reported_ns    = 50,
-#'   reported_means = 3.50,
-#'   reported_sds   = 1.40,
-#'   overall_n = 100, overall_mean = 4.50, overall_sd = 1.50,
-#'   scale_min = 1, scale_max = 7,
-#'   n_digits = Inf, mean_digits = 2, sd_digits = 2
-#' )
+#' # 7-point Likert: bound checks via the scale endpoints (needs 'strait')
+#' if (requireNamespace("strait", quietly = TRUE)) {
+#'   recalc_missing_subgroup(
+#'     n = 50,
+#'     m = 3.50,
+#'     sd = 1.40,
+#'     overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
+#'     scale_min = 1, scale_max = 7,
+#'     n_digits = Inf, m_digits = 2, sd_digits = 2
+#'   )
+#' }
+#' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_missing_subgroup <- function(
-  reported_ns,
-  reported_means,
-  reported_sds = NULL,
+  n,
+  m,
+  sd = NULL,
   overall_n,
-  overall_mean,
+  overall_m,
   overall_sd = NULL,
   scale_min = NULL,
   scale_max = NULL,
-  n_digits = NULL,
-  mean_digits = NULL,
+  n_digits = Inf,
+  m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
-  require_digits(n_digits = n_digits, mean_digits = mean_digits)
+  .validate_inputs(vector_ok = c("n", "m", "sd"))
+  reported_ns <- n
+  reported_means <- m
+  reported_sds <- sd
+  overall_mean <- overall_m
+  mean_digits <- m_digits
+  require_digits(mean_digits = mean_digits)
   if (!is.null(reported_sds) && !is.null(overall_sd)) {
     require_digits(sd_digits = sd_digits)
   }
@@ -258,10 +273,8 @@ recalc_missing_subgroup <- function(
   }
 
   k <- length(reported_ns)
-  stopifnot(length(reported_means) == k, k >= 1)
-  if (!is.null(reported_sds)) {
-    stopifnot(length(reported_sds) == k)
-  }
+  .same_length(n = reported_ns, m = reported_means, sd = reported_sds)
+  .need_at_least(k, 1, "reported subgroups")
 
   n_names <- paste0("n", seq_len(k))
   m_names <- paste0("m", seq_len(k))
@@ -429,16 +442,20 @@ recalc_missing_subgroup <- function(
     # SD_miss feasibility:
     #   - variance negative everywhere (NaN bounds) -> FALSE, unless a missing
     #     group of one participant is possible
-    #   - scale supplied -> additionally check against max Bhatia-Davis bound
+    #   - scale supplied -> additionally check against the largest attainable
+    #     SD from strait::sd_bounds()
     sd_lo <- recomp_sd[["lower"]]
     if (!var_feasible) {
       out$consistent[3] <- single_feasible
     } else if (single_feasible) {
       out$consistent[3] <- TRUE
     } else if (has_scale) {
-      # Max Bhatia-Davis bound over the rounding box. Corners where the
-      # implied missing group is itself infeasible (n_miss < 2 or m_miss
-      # outside the scale) contribute 0 and so do not raise the max.
+      # Largest attainable SD over the rounding box, from strait::sd_bounds()
+      # (scale limits, n and mean). Corners where the implied missing group is
+      # itself infeasible (n_miss < 2 or m_miss outside the scale) contribute
+      # 0 and so do not raise the max; corners with a non-whole n_miss are not
+      # real group sizes and are skipped.
+      .need_strait()
       bd_recomp <- propagate_intervals(
         fn = function(...) {
           args <- list(...)
@@ -451,6 +468,9 @@ recalc_missing_subgroup <- function(
           if (!is.finite(n_miss) || n_miss < 2) {
             return(0)
           }
+          if (abs(n_miss - round(n_miss)) > 1e-8) {
+            return(NA_real_)
+          }
           if (
             !is.finite(m_miss) ||
               m_miss < scale_min ||
@@ -458,14 +478,18 @@ recalc_missing_subgroup <- function(
           ) {
             return(0)
           }
-          sqrt(
-            n_miss / (n_miss - 1) * (m_miss - scale_min) * (scale_max - m_miss)
-          )
+          strait::sd_bounds(
+            scale_min = scale_min,
+            scale_max = scale_max,
+            n = round(n_miss),
+            mean = m_miss
+          )$max_sd
         },
-        inputs = inputs_nm
+        inputs = inputs_nm,
+        na.rm = TRUE
       )
       bd_max <- bd_recomp[["upper"]]
-      out$consistent[3] <- isTRUE(sd_lo <= bd_max)
+      out$consistent[3] <- if (is.na(bd_max)) NA else sd_lo <= bd_max
     } else {
       out$consistent[3] <- TRUE
     }
@@ -474,6 +498,8 @@ recalc_missing_subgroup <- function(
 }
 
 #' Test for insufficient variance among subgroup SDs (Bartlett, lower tail)
+#'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 #'
 #' **Status: exploratory.** This function is offered as a candidate forensic
 #' signal, not as a calibrated hypothesis test. The chi^2(k-1) approximation
@@ -520,36 +546,41 @@ recalc_missing_subgroup <- function(
 #'     resolved by simulation.
 #' }
 #'
-#' @param subgroup_ns Integer vector.
-#' @param subgroup_sds Numeric vector (same length as `subgroup_ns`, at least
+#' @param n Integer vector.
+#' @param sd Numeric vector (same length as `n`, at least
 #'   2 entries).
 #' @param n_digits,sd_digits Integer. Number of decimal places each value was
-#'   reported to. No defaults: the caller must specify the precision of every
-#'   value they supply.
-#'   Sample sizes are exact counts, so pass `n_digits = Inf` (a zero-width
-#'   interval). `n_digits = 0` treats each n as rounded to the nearest
-#'   integer (+/-0.5), which needlessly widens the interval and doubles the
+#'   reported to. `sd_digits` has no default: the caller must specify the
+#'   precision of every value they supply.
+#'   Sample sizes are exact counts, so `n_digits` defaults to `Inf` (a
+#'   zero-width interval). `n_digits = 0` treats each n as rounded to the
+#'   nearest integer (+/-0.5), which needlessly widens the interval and doubles the
 #'   number of rounding corners per n.
 #' @return One-row tibble. `recalculated_lower` / `recalculated_upper` bracket the
 #'   lower-tail p-value over the rounding box. Small values (e.g. < 0.05) are
 #'   the forensic flag - subject to the caveats in "Limitations".
 #' @examples
-#' recalc_sd_concentration(subgroup_ns  = c(40, 40, 40, 40),
-#'                         subgroup_sds = c(2.40, 2.40, 2.40, 2.40),
+#' recalc_sd_concentration(n  = c(40, 40, 40, 40),
+#'                         sd = c(2.40, 2.40, 2.40, 2.40),
 #'                         n_digits = Inf, sd_digits = 2)
+#' @family subgroups
 #' @export
 #' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 recalc_sd_concentration <- function(
-  subgroup_ns,
-  subgroup_sds,
-  n_digits = NULL,
+  n,
+  sd,
+  n_digits = Inf,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 ) {
-  require_digits(n_digits = n_digits, sd_digits = sd_digits)
+  .validate_inputs(vector_ok = c("n", "sd"))
+  subgroup_ns <- n
+  subgroup_sds <- sd
+  require_digits(sd_digits = sd_digits)
 
   k <- length(subgroup_ns)
-  stopifnot(length(subgroup_sds) == k, k >= 2)
+  .same_length(n = subgroup_ns, sd = subgroup_sds)
+  .need_at_least(k, 2, "subgroups")
 
   n_names <- paste0("n", seq_len(k))
   s_names <- paste0("s", seq_len(k))

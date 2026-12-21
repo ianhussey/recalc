@@ -1,5 +1,6 @@
-# This script draws man/figures/logo.png; run from the package root. The keys
-# are labelled in Space Grotesk, an open font. Before drawing, install it.
+# This script draws man/figures/logo.png and the website's favicons; run from
+# the package root. The keys are labelled in Space Grotesk, an open font. Before
+# drawing, install it.
 #
 # The hex is the face of a pocket calculator, after the Braun ET66 and the iOS
 # calculator that descends from it: round domed keys on a dark case, below a
@@ -183,3 +184,35 @@ svg_path <- tempfile(fileext = ".svg")
 writeLines(svg, svg_path)
 rsvg::rsvg_png(svg_path, "man/figures/logo.png", width = 240)
 rsvg::rsvg_png(svg_path, "man/figures/logo-large.png", width = 1040)
+
+# The favicons, under the names that pkgdown links to. They are drawn here and
+# not with pkgdown::build_favicons(), which uploads the logo to a web service.
+favicon_dir <- "pkgdown/favicon"
+dir.create(favicon_dir, recursive = TRUE, showWarnings = FALSE)
+
+# The hex centred on a square. Phones put app icons on a background and may crop
+# them to a circle, so there the hex is smaller and the square is white.
+favicon <- function(size, scale = 1, color = "none") {
+  hex <- rsvg::rsvg_png(svg_path, height = round(size * scale))
+  magick::image_composite(
+    magick::image_blank(size, size, color = color),
+    magick::image_read(hex),
+    operator = "over", # the default would draw nothing on a transparent square
+    gravity = "center"
+  )
+}
+write_favicon <- function(image, file, format = "png") {
+  path <- file.path(favicon_dir, file)
+  magick::image_write(image, path, format = format, depth = 8)
+}
+
+writeLines(svg, file.path(favicon_dir, "favicon.svg"))
+write_favicon(favicon(96), "favicon-96x96.png")
+write_favicon(
+  c(favicon(16), favicon(32), favicon(48)),
+  "favicon.ico",
+  format = "ico"
+)
+write_favicon(favicon(180, 0.9, "white"), "apple-touch-icon.png")
+write_favicon(favicon(192, 0.8, "white"), "web-app-manifest-192x192.png")
+write_favicon(favicon(512, 0.8, "white"), "web-app-manifest-512x512.png")

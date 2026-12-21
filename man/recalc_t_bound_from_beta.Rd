@@ -10,22 +10,26 @@ recalc_t_bound_from_beta(
   n,
   k,
   t = NULL,
-  beta_digits = 2,
-  r2_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
-  t_digits = 2,
-  rounding = "either"
+  beta_digits = NULL,
+  r2_digits = NULL,
+  n_digits = Inf,
+  k_digits = Inf,
+  t_digits = NULL,
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{beta, r2, n, k}{Numeric.}
+\item{beta, r2, n, k}{Numeric. Reported standardised coefficient, model R^2,
+sample size, and number of predictors.}
 
 \item{t}{Numeric. Reported t (compared in absolute value).}
 
-\item{beta_digits, r2_digits, n_digits, k_digits, t_digits}{Integer.}
+\item{beta_digits, r2_digits, n_digits, k_digits, t_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble. \code{consistent} is TRUE iff |reported t| does not
@@ -37,5 +41,32 @@ Identity: \eqn{|t_i| \leq |\beta_i| \sqrt{(N-k-1)/(1-R^2)}}, achieved at
 the reported beta, R^2, N, and k.
 }
 \examples{
-recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3, t = 4.20)
+recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3, t = 4.20,
+                         beta_digits = 2, r2_digits = 2, t_digits = 2)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

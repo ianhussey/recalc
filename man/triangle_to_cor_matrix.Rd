@@ -27,3 +27,29 @@ lower <- matrix(NA, 3, 3,
 lower[lower.tri(lower, diag = TRUE)] <- c(1, 0.5, 0.3, 1, 0.2, 1)
 triangle_to_cor_matrix(lower)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()}
+}
+\concept{regression}

@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
   fig.width = 7,
   fig.height = 4
 )
-options(scipen = 999)
+old_options <- options(scipen = 999)
 ```
 
 ```{r setup}
@@ -51,12 +51,16 @@ res <- recalc_independent_t(
   p = 0.0024, p_digits = 4
 )
 
-res$reproduced
+res
 ```
 
-The `reproduced` row carries the key verdicts: `p_inbounds` and `d_inbounds`
-say whether the reported *p* and *d* fall inside the recalculated intervals,
-together with the (rounded) interval bounds.
+Every check in the package returns a tibble like this one, with one row per
+checked quantity. `reported_lower` and `reported_upper` give the interval the
+reported value could have been rounded from, `recalculated_lower` and
+`recalculated_upper` the range of values the multiverse produces, and
+`consistent` says whether the two overlap. The full multiverse behind the rows
+(every combination of choices and its value) is available with
+`multiverse(res)`.
 
 If you only care about one side, `recalc_independent_t_p()` and
 `recalc_independent_t_d()` return the *p*-value and effect-size multiverses on
@@ -68,7 +72,7 @@ their own.
 against the reported one, so a result that is only reproducible under a narrow
 set of choices is easy to spot.
 
-```{r plots}
+```{r plots, eval = requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)}
 plot_multiverse_p(res)
 plot_multiverse_d(res)
 ```
@@ -91,7 +95,7 @@ res_se <- recalc_independent_t(
   include_se_sd_confusion = TRUE
 )
 
-res_se$reproduced[, c("p_inbounds", "min_p_rounded", "max_p_rounded")]
+res_se
 ```
 
 ## Contingency tables
@@ -107,9 +111,7 @@ counts <- matrix(c(30, 20,
                    15, 35),
                  nrow = 2, byrow = TRUE)
 
-res_chisq <- recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
-
-res_chisq$reproduced[, c("p_inbounds", "min_p_rounded", "max_p_rounded")]
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
 ```
 
 ## Other checks
@@ -119,7 +121,14 @@ report-an-interval-and-check pattern:
 
 - `recalc_regression_from_cor_mat()` refits an OLS regression from a reported
   correlation matrix and recomputes coefficients, CIs, and *p*-values.
-- `recalc_mediation()` recalculates indirect-effect estimates and *p*-values.
+- `recalc_mediation()` recalculates indirect-effect estimates and *p*-values
+  (experimental).
 - `recalc_missing_subgroup()` checks whole-sample against subgroup descriptives.
 
-See the function reference (`help(package = "recalc")`) for the full list.
+All of them follow the same conventions for argument names, digits, and
+results; see `?recalc` for a summary, and the function reference
+(`help(package = "recalc")`) for the full list.
+
+```{r reset-options, include = FALSE}
+options(old_options)
+```

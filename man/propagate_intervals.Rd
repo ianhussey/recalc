@@ -13,10 +13,29 @@ propagate_intervals(fn, inputs, na.rm = FALSE)
 
 \item{na.rm}{Logical. Leave out corners where \code{fn} returns \code{NA}.}
 }
+\value{
+A named numeric vector \code{c(lower = , upper = )}.
+}
 \description{
 Returns the min and max of \code{fn} over the Cartesian product of input
 intervals. Exact when \code{fn} is monotone in each input over the interval
 (which holds for every identity in this package over typical reporting
 ranges).
 }
-\keyword{internal}
+\examples{
+# Range of a / b when a = 1.2 and b = 0.4 were each reported to 1 decimal
+propagate_intervals(
+  function(a, b) a / b,
+  list(a = interval_from_digits(1.2, 1), b = interval_from_digits(0.4, 1))
+)
+}
+\seealso{
+Other helpers: 
+\code{\link{interval_from_digits}()},
+\code{\link{multiverse}()},
+\code{\link{recalc_batch}()},
+\code{\link{recalc_rounding}},
+\code{\link{recalc_summary}},
+\code{\link{reported_interval}()}
+}
+\concept{helpers}

@@ -7,12 +7,31 @@
 plot_multiverse_p(res)
 }
 \arguments{
-\item{res}{A list returned by \code{\link{recalc_independent_t_p}} or
+\item{res}{A result returned by \code{\link{recalc_independent_t_p}} or
 \code{\link{recalc_independent_t}}.}
 }
 \value{
 A ggplot object.
 }
 \description{
-Plot multiverse of p-values
+Each point is one recalculated p-value; the shaded band spans them. When
+\code{res} has a reported \code{p}, it is drawn as a dashed red line.
 }
+\examples{
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE) && requireNamespace("scales", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+res <- recalc_independent_t(
+  m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+  m_digits = 1, sd_digits = 1,
+  p = 0.012, p_digits = 3
+)
+plot_multiverse_p(res)
+\dontshow{\}) # examplesIf}
+}
+\seealso{
+Other t-tests: 
+\code{\link{plot_multiverse_d}()},
+\code{\link{recalc_independent_t}()},
+\code{\link{recalc_independent_t_d}()},
+\code{\link{recalc_independent_t_p}()}
+}
+\concept{t-tests}

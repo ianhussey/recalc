@@ -8,10 +8,10 @@ recalc_r2_from_betas_corrs(
   betas,
   r_y,
   r2 = NULL,
-  betas_digits = 2,
-  r_y_digits = 2,
-  r2_digits = 2,
-  rounding = "either"
+  betas_digits = NULL,
+  r_y_digits = NULL,
+  r2_digits = NULL,
+  rounding = "up_or_down"
 )
 }
 \arguments{
@@ -22,9 +22,11 @@ recalc_r2_from_betas_corrs(
 
 \item{r2}{Numeric. Reported model R^2 (optional).}
 
-\item{betas_digits, r_y_digits, r2_digits}{Integer.}
+\item{betas_digits, r_y_digits, r2_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble.
@@ -35,5 +37,33 @@ is propagated by enumerating \eqn{2^{2k}} corner combinations.
 }
 \examples{
 recalc_r2_from_betas_corrs(betas = c(-0.39, 0.47),
-                           r_y = c(-0.53, 0.61), r2 = 0.41)
+                           r_y = c(-0.53, 0.61), r2 = 0.41,
+                           betas_digits = 2, r_y_digits = 2,
+                           r2_digits = 2)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

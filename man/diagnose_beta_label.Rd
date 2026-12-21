@@ -5,21 +5,21 @@
 \title{Diagnose whether a coefficient column is standardized or unstandardized}
 \usage{
 diagnose_beta_label(
-  coef_reported,
+  coef,
   r_y,
   sd_x,
   sd_y,
   r2,
-  coef_digits = 2,
-  r_y_digits = 2,
-  sd_x_digits = 1,
-  sd_y_digits = 1,
-  r2_digits = 2,
-  rounding = "either"
+  coef_digits = NULL,
+  r_y_digits = NULL,
+  sd_x_digits = NULL,
+  sd_y_digits = NULL,
+  r2_digits = NULL,
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{coef_reported}{Numeric vector. Reported values from the column
+\item{coef}{Numeric vector. Reported values from the column
 labeled "beta" (or "b").}
 
 \item{r_y}{Numeric vector. Zero-order correlations of predictors with Y.}
@@ -30,9 +30,11 @@ labeled "beta" (or "b").}
 
 \item{r2}{Numeric. Reported model R^2.}
 
-\item{coef_digits, r_y_digits, sd_x_digits, sd_y_digits, r2_digits}{Integer.}
+\item{coef_digits, r_y_digits, sd_x_digits, sd_y_digits, r2_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 Two-row tibble: one row per interpretation.
@@ -51,11 +53,18 @@ is structural.
 }
 \examples{
 diagnose_beta_label(
-  coef_reported = c(-0.39, 0.47),
+  coef = c(-0.39, 0.47),
   r_y = c(-0.53, 0.61),
   sd_x = c(1.2, 0.5),
   sd_y = 1.4,
   r2 = 0.41,
-  sd_x_digits = 1, sd_y_digits = 1
+  coef_digits = 2, r_y_digits = 2, sd_x_digits = 1, sd_y_digits = 1,
+  r2_digits = 2
 )
 }
+\seealso{
+Other diagnostics: 
+\code{\link{diagnose_p_tails}()},
+\code{\link{diagnose_r2_label}()}
+}
+\concept{diagnostics}

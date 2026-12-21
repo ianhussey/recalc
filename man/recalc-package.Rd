@@ -16,16 +16,61 @@ defensible choices (input/output rounding, Student's versus Welch's t-tests,
 one- versus two-sided tests, SD/SE confusion, and so on) and report whether
 the reported value falls inside the resulting interval.
 }
+\section{Conventions}{
+
+Every check follows the same conventions.
+
+\strong{Return value.} Every check returns a tibble with one row per checked
+quantity and the standard columns \code{check} (what was recalculated),
+\code{reported}, \code{reported_lower} and \code{reported_upper} (the interval the
+reported value could have been rounded from), \code{recalculated_lower} and
+\code{recalculated_upper}, and \code{consistent} (\code{TRUE} when the two intervals
+overlap, \code{NA} when nothing was reported to compare). Some checks add
+columns after these (e.g. \code{predictor}, \code{method}). Printing a result shows
+how many reported values were consistent; \code{summary()} lists the
+inconsistent ones (see \link{recalc_summary}). Each check takes one reported
+result; \code{\link[=recalc_batch]{recalc_batch()}} runs a check on every row of a data frame. The multiverse checks
+(\code{\link[=recalc_independent_t]{recalc_independent_t()}}, \code{\link[=recalc_chisq]{recalc_chisq()}}, \code{\link[=recalc_oddsratio]{recalc_oddsratio()}}) attach
+their full multiverse, which \code{\link[=multiverse]{multiverse()}} returns.
+
+\strong{Digits.} Each value has a matching \verb{<name>_digits} argument: the number
+of decimal places it was reported to. Digits have no defaults and are
+required for every value you supply, because guessing the precision would
+silently widen or narrow the intervals. Counts (\code{n}, \code{k}, degrees of
+freedom) are the exception: their digits default to \code{Inf}, meaning exact.
+
+\strong{Names.} Means, SDs and sample sizes are \code{m}, \code{sd} and \code{n}: \code{m1}/\code{m2}
+for two groups, vectors \code{m}/\code{sd}/\code{n} for k groups, and \code{m_pre1}/\code{m_post1}
+for pre-post designs. Reported values use the bare name of the quantity
+(\code{p}, \code{d}, \code{r2}, \code{betas}).
+
+\strong{Options.} \code{p_op} says how a reported p relates to the true value
+(\code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"}, \code{"ge"}; use \code{"lt"} for p < .001).
+\code{alternative} is \code{"two.sided"} or \code{"one.sided"} (or \code{"less"}/\code{"greater"}
+where the direction matters, as in \code{\link[stats:t.test]{stats::t.test()}}). \code{conf_level} is the
+confidence level of a CI (default 0.95). Method selectors such as
+\code{p_methods} or \code{ci_methods} default to \code{NULL}, meaning every method.
+\code{rounding} says how values were rounded (see \link{recalc_rounding}). \code{quiet = TRUE} silences messages.
+
+\strong{Lifecycle.} Checks whose behaviour or interpretation is still being
+validated carry an \emph{Experimental} badge on their help page: currently the
+mediation checks (\code{\link[=recalc_mediation]{recalc_mediation()}}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
+\code{\link[=recalc_mediation_p]{recalc_mediation_p()}}) and \code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}. Their arguments
+and results may change without a deprecation period.
+
+\strong{Renamed in 0.7.0.} The 0.6 argument and function names were removed in
+0.8.0; \code{NEWS.md} lists each old name with its replacement.
+}
+
 \seealso{
 Useful entry points:
-\code{\link{recalc_independent_t}} (independent-samples t-test),
-\code{\link{recalc_chisq}} (contingency tables),
-\code{\link{recalc_regression_from_cor_mat}} (regression from a correlation
-matrix), \code{\link{recalc_mediation}} (mediation), and
-\code{\link{recalc_missing_subgroup}} (whole-vs-subgroup checks).
+\code{\link[=recalc_independent_t]{recalc_independent_t()}} (independent-samples t-test), \code{\link[=recalc_chisq]{recalc_chisq()}}
+(contingency tables), \code{\link[=recalc_regression_from_cor_mat]{recalc_regression_from_cor_mat()}} and
+\code{\link[=audit_regression]{audit_regression()}} (regression), \code{\link[=recalc_mediation]{recalc_mediation()}} (mediation), and
+\code{\link[=recalc_missing_subgroup]{recalc_missing_subgroup()}} (whole-vs-subgroup checks).
 }
 \author{
-\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID})
+\strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]
 
 }
 \keyword{internal}

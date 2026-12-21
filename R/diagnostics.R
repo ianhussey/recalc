@@ -10,52 +10,71 @@
 #' and A is not, the column is mislabeled. If neither is consistent, the gap
 #' is structural.
 #'
-#' @param coef_reported Numeric vector. Reported values from the column
+#' @param coef Numeric vector. Reported values from the column
 #'   labeled "beta" (or "b").
 #' @param r_y Numeric vector. Zero-order correlations of predictors with Y.
 #' @param sd_x Numeric vector. Predictor SDs (one per predictor).
 #' @param sd_y Numeric scalar. Outcome SD.
 #' @param r2 Numeric. Reported model R^2.
-#' @param coef_digits,r_y_digits,sd_x_digits,sd_y_digits,r2_digits Integer.
+#' @param coef_digits,r_y_digits,sd_x_digits,sd_y_digits,r2_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble: one row per interpretation.
 #' @examples
 #' diagnose_beta_label(
-#'   coef_reported = c(-0.39, 0.47),
+#'   coef = c(-0.39, 0.47),
 #'   r_y = c(-0.53, 0.61),
 #'   sd_x = c(1.2, 0.5),
 #'   sd_y = 1.4,
 #'   r2 = 0.41,
-#'   sd_x_digits = 1, sd_y_digits = 1
+#'   coef_digits = 2, r_y_digits = 2, sd_x_digits = 1, sd_y_digits = 1,
+#'   r2_digits = 2
 #' )
+#' @family diagnostics
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 diagnose_beta_label <- function(
-  coef_reported,
+  coef,
   r_y,
   sd_x,
   sd_y,
   r2,
-  coef_digits = 2,
-  r_y_digits = 2,
-  sd_x_digits = 1,
-  sd_y_digits = 1,
-  r2_digits = 2,
-  rounding = "either"
+  coef_digits = NULL,
+  r_y_digits = NULL,
+  sd_x_digits = NULL,
+  sd_y_digits = NULL,
+  r2_digits = NULL,
+  rounding = "up_or_down"
 ) {
-  stopifnot(
-    length(coef_reported) == length(r_y),
-    length(sd_x) == length(coef_reported)
+  .validate_inputs(vector_ok = c("coef", "r_y", "sd_x"))
+  .need_digits(
+    list(
+      coef,
+      r_y,
+      sd_x,
+      sd_y,
+      r2
+    ),
+    list(
+      coef_digits = coef_digits,
+      r_y_digits = r_y_digits,
+      sd_x_digits = sd_x_digits,
+      sd_y_digits = sd_y_digits,
+      r2_digits = r2_digits
+    )
   )
-  k <- length(coef_reported)
+  .same_length(coef = coef, r_y = r_y, sd_x = sd_x)
+  k <- length(coef)
 
   # Interpretation A: column is true beta - apply B4 directly
   res_A <- recalc_r2_from_betas_corrs(
-    betas = coef_reported,
+    betas = coef,
     r_y = r_y,
     r2 = r2,
     betas_digits = coef_digits,
     r_y_digits = r_y_digits,
-    r2_digits = r2_digits
+    r2_digits = r2_digits,
+    rounding = rounding
   )
   res_A$check <- "E1 (Interp A): column is true beta"
 
@@ -63,7 +82,7 @@ diagnose_beta_label <- function(
   inputs_B <- c(
     setNames(
       lapply(
-        coef_reported,
+        coef,
         interval_from_digits,
         coef_digits,
         rounding = rounding
@@ -106,34 +125,52 @@ diagnose_beta_label <- function(
 #' \eqn{R^2_\text{raw} = 1 - (1 - R^2_\text{adj})(N - k - 1)/(N - 1)} and
 #' test that against B4.
 #'
-#' @param r2_reported Numeric.
+#' @param r2 Numeric. Reported value labelled R^2.
 #' @param betas Numeric vector.
 #' @param r_y Numeric vector.
-#' @param n,k Numeric.
-#' @param r2_digits,betas_digits,r_y_digits,n_digits,k_digits Integer.
+#' @param n,k Numeric. Sample size and number of predictors.
+#' @param r2_digits,betas_digits,r_y_digits,n_digits,k_digits Integer. Number of decimal places each value
+#'   was reported to. Required for every value supplied (no defaults).
+#'   \code{n_digits}, \code{k_digits} default to \code{Inf}: counts are exact.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble.
 #' @examples
 #' diagnose_r2_label(
-#'   r2_reported = 0.41,
+#'   r2 = 0.41,
 #'   betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
-#'   n = 1923, k = 2
+#'   n = 1923, k = 2,
+#'   r2_digits = 2, betas_digits = 2, r_y_digits = 2
 #' )
+#' @family diagnostics
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 diagnose_r2_label <- function(
-  r2_reported,
+  r2,
   betas,
   r_y,
   n,
   k,
-  r2_digits = 2,
-  betas_digits = 2,
-  r_y_digits = 2,
-  n_digits = 0,
-  k_digits = 0,
-  rounding = "either"
+  r2_digits = NULL,
+  betas_digits = NULL,
+  r_y_digits = NULL,
+  n_digits = Inf,
+  k_digits = Inf,
+  rounding = "up_or_down"
 ) {
-  stopifnot(length(betas) == length(r_y))
+  .validate_inputs(vector_ok = c("betas", "r_y"))
+  .need_digits(
+    list(
+      r2,
+      betas,
+      r_y
+    ),
+    list(
+      r2_digits = r2_digits,
+      betas_digits = betas_digits,
+      r_y_digits = r_y_digits
+    )
+  )
+  .same_length(betas = betas, r_y = r_y)
   k_pred <- length(betas)
 
   # B4-implied R^2 interval (independent of which label is correct)
@@ -158,8 +195,8 @@ diagnose_r2_label <- function(
   # Interpretation A: reported value is raw R^2
   res_A <- recalc_result(
     "E2 (Interp A): reported is raw R^2",
-    r2_reported,
-    reported_interval(r2_reported, r2_digits, rounding = rounding),
+    r2,
+    reported_interval(r2, r2_digits, rounding = rounding),
     recomp_br
   )
 
@@ -167,7 +204,7 @@ diagnose_r2_label <- function(
   raw_int <- propagate_intervals(
     fn = function(adj, n, k) 1 - (1 - adj) * (n - k - 1) / (n - 1),
     inputs = list(
-      adj = interval_from_digits(r2_reported, r2_digits, rounding = rounding),
+      adj = interval_from_digits(r2, r2_digits, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )
@@ -193,33 +230,47 @@ diagnose_r2_label <- function(
 #' reports both intervals; if exactly one is consistent, the tail convention
 #' is the issue.
 #'
-#' @param t,df Numeric.
+#' @param t,df Numeric. Reported t and its degrees of freedom.
 #' @param p Numeric. Reported p.
 #' @param p_op,t_digits,df_digits,p_digits As in \code{recalc_p_from_t_df()}.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble.
 #' @examples
-#' diagnose_p_tails(t = 1.85, df = 200, p = 0.033)
+#' diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
+#' @family diagnostics
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 diagnose_p_tails <- function(
   t,
   df,
   p,
   p_op = "eq",
-  t_digits = 2,
-  df_digits = 0,
-  p_digits = 3,
-  rounding = "either"
+  t_digits = NULL,
+  df_digits = Inf,
+  p_digits = NULL,
+  rounding = "up_or_down"
 ) {
+  .validate_inputs()
+  .need_digits(
+    list(
+      t,
+      if (identical(p_op, "eq")) p
+    ),
+    list(
+      t_digits = t_digits,
+      p_digits = p_digits
+    )
+  )
   one <- recalc_p_from_t_df(
     t,
     df,
     p = p,
     p_op = p_op,
-    two_tailed = FALSE,
+    alternative = "one.sided",
     t_digits = t_digits,
     df_digits = df_digits,
-    p_digits = p_digits
+    p_digits = p_digits,
+    rounding = rounding
   )
   one$check <- "E3 (Interp A): one-tailed p"
   two <- recalc_p_from_t_df(
@@ -227,10 +278,11 @@ diagnose_p_tails <- function(
     df,
     p = p,
     p_op = p_op,
-    two_tailed = TRUE,
+    alternative = "two.sided",
     t_digits = t_digits,
     df_digits = df_digits,
-    p_digits = p_digits
+    p_digits = p_digits,
+    rounding = rounding
   )
   two$check <- "E3 (Interp B): two-tailed p"
   dplyr::bind_rows(one, two)

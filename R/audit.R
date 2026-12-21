@@ -25,16 +25,19 @@
 #' @param predictor_names Character vector of length k (optional).
 #' @param r_12 Numeric scalar (optional, k = 2 only).
 #' @param delta_r2_blocks Numeric vector (optional, B5 only).
-#' @param level Numeric. CI level. Default 0.95.
+#' @param conf_level Numeric. Confidence level of the reported CIs. Default
+#'   0.95.
 #' @param diagnostics Logical. If TRUE (default), run E1, E2, E3 diagnostics
 #'   where their inputs are available.
-#' @param n_digits,k_digits Integer.
-#' @param r2_digits,adj_r2_digits,f_digits,p_model_digits Integer.
-#' @param sd_y_digits Integer.
-#' @param b_digits,se_digits,t_digits,p_digits Integer.
-#' @param beta_digits,ci_digits Integer.
-#' @param r_y_digits,sd_x_digits,sr2_digits Integer.
-#' @param r_12_digits,delta_r2_blocks_digits Integer.
+#' @param n_digits,k_digits Integer. Decimal places of N and k. Default
+#'   \code{Inf}: counts are exact.
+#' @param r2_digits,adj_r2_digits,f_digits,p_model_digits,sd_y_digits,b_digits,se_digits,t_digits,p_digits,beta_digits,ci_digits,r_y_digits,sd_x_digits,sr2_digits,r_12_digits,delta_r2_blocks_digits
+#'   Integer. Number of decimal places each value was reported to. Required
+#'   for every value supplied (no defaults); \code{p_digits} and
+#'   \code{p_model_digits} are not needed when the p is reported as an
+#'   inequality.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #' @return Tibble of every applicable check, with an extra \code{predictor}
 #'   column (\code{"model"} or a predictor name/index).
 #' @examples
@@ -42,11 +45,12 @@
 #'   n = 1923, k = 2, r2 = 0.41,
 #'   beta = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
 #'   sd_y = 1.4, sd_x = c(1.2, 0.5),
+#'   r2_digits = 2, beta_digits = 2, r_y_digits = 2,
 #'   sd_y_digits = 1, sd_x_digits = 1,
 #'   predictor_names = c("AI_reliance", "override_freq")
 #' )
+#' @family regression
 #' @export
-#' @param rounding See \code{\link{recalc_rounding}} for the accepted values.
 audit_regression <- function(
   # Model-level
   n = NULL,
@@ -73,29 +77,71 @@ audit_regression <- function(
   # Cross-equation / hierarchical
   r_12 = NULL,
   delta_r2_blocks = NULL,
-  level = 0.95,
+  conf_level = 0.95,
   diagnostics = TRUE,
   # Digits
-  n_digits = 0,
-  k_digits = 0,
-  r2_digits = 2,
-  adj_r2_digits = 2,
-  f_digits = 2,
-  p_model_digits = 3,
-  sd_y_digits = 2,
-  b_digits = 2,
-  se_digits = 2,
-  t_digits = 2,
-  p_digits = 3,
-  beta_digits = 2,
-  ci_digits = 2,
-  r_y_digits = 2,
-  sd_x_digits = 2,
-  sr2_digits = 3,
-  r_12_digits = 2,
-  delta_r2_blocks_digits = 2,
-  rounding = "either"
+  n_digits = Inf,
+  k_digits = Inf,
+  r2_digits = NULL,
+  adj_r2_digits = NULL,
+  f_digits = NULL,
+  p_model_digits = NULL,
+  sd_y_digits = NULL,
+  b_digits = NULL,
+  se_digits = NULL,
+  t_digits = NULL,
+  p_digits = NULL,
+  beta_digits = NULL,
+  ci_digits = NULL,
+  r_y_digits = NULL,
+  sd_x_digits = NULL,
+  sr2_digits = NULL,
+  r_12_digits = NULL,
+  delta_r2_blocks_digits = NULL,
+  rounding = "up_or_down"
 ) {
+  .validate_inputs(
+    vector_ok = c("b", "se", "t", "p", "beta", "ci_lower", "ci_upper", "r_y", "sd_x", "sr2", "r_12", "delta_r2_blocks")
+  )
+  .validate_conf_level(conf_level)
+  .need_digits(
+    list(
+      r2,
+      adj_r2,
+      f,
+      if (identical(p_model_op, "eq")) p_model,
+      sd_y,
+      b,
+      se,
+      t,
+      if (identical(p_op, "eq")) p,
+      beta,
+      if (is.null(ci_lower) && is.null(ci_upper)) NULL else TRUE,
+      r_y,
+      sd_x,
+      sr2,
+      r_12,
+      delta_r2_blocks
+    ),
+    list(
+      r2_digits = r2_digits,
+      adj_r2_digits = adj_r2_digits,
+      f_digits = f_digits,
+      p_model_digits = p_model_digits,
+      sd_y_digits = sd_y_digits,
+      b_digits = b_digits,
+      se_digits = se_digits,
+      t_digits = t_digits,
+      p_digits = p_digits,
+      beta_digits = beta_digits,
+      ci_digits = ci_digits,
+      r_y_digits = r_y_digits,
+      sd_x_digits = sd_x_digits,
+      sr2_digits = sr2_digits,
+      r_12_digits = r_12_digits,
+      delta_r2_blocks_digits = delta_r2_blocks_digits
+    )
+  )
   has <- function(x) !is.null(x) && length(x) >= 1L && !any(is.na(x))
   vget <- function(v, i) if (length(v) >= i) v[i] else NULL
   results <- list()
@@ -162,7 +208,7 @@ audit_regression <- function(
           p = pi_,
           p_op = p_op,
           t_digits = t_digits,
-          df_digits = 0,
+          df_digits = Inf,
           p_digits = p_digits,
           rounding = rounding
         ),
@@ -176,11 +222,11 @@ audit_regression <- function(
           bi,
           sei,
           df,
-          level = level,
+          conf_level = conf_level,
           ci = ci_arg,
           b_digits = b_digits,
           se_digits = se_digits,
-          df_digits = 0,
+          df_digits = Inf,
           ci_digits = ci_digits,
           rounding = rounding
         ),
@@ -230,7 +276,7 @@ audit_regression <- function(
           sr2 = sri,
           t_digits = t_digits,
           r2_digits = r2_digits,
-          df_digits = 0,
+          df_digits = Inf,
           sr2_digits = sr2_digits,
           rounding = rounding
         ),
@@ -273,21 +319,21 @@ audit_regression <- function(
       p_op = p_model_op,
       f_digits = f_digits,
       df1_digits = k_digits,
-      df2_digits = 0,
+      df2_digits = Inf,
       p_digits = p_model_digits,
       rounding = rounding
     ))
   } else if (has(r2) && has(n) && has(k)) {
-    add(recalc_p_model_from_r2(
+    add(recalc_p_from_r2(
       r2,
       n,
       k,
-      p_model = p_model,
+      p = p_model,
       p_op = p_model_op,
       r2_digits = r2_digits,
       n_digits = n_digits,
       k_digits = k_digits,
-      p_model_digits = p_model_digits,
+      p_digits = p_model_digits,
       rounding = rounding
     ))
   }
@@ -316,7 +362,7 @@ audit_regression <- function(
   if (
     !is.null(beta) && length(beta) == 2 && !is.null(r_y) && length(r_y) == 2
   ) {
-    add(recalc_r12_from_normal_eqs(
+    add(recalc_r12_from_betas_corrs(
       beta[1],
       beta[2],
       r_y[1],
@@ -358,7 +404,7 @@ audit_regression <- function(
       has(k) &&
       length(beta) == length(r_y)
   ) {
-    add(recalc_betar_from_f(
+    add(recalc_f_from_betas_corrs(
       beta,
       r_y,
       f,
@@ -386,7 +432,7 @@ audit_regression <- function(
         has(r2)
     ) {
       add(diagnose_beta_label(
-        coef_reported = beta,
+        coef = beta,
         r_y = r_y,
         sd_x = sd_x,
         sd_y = sd_y,
@@ -409,7 +455,7 @@ audit_regression <- function(
         has(k)
     ) {
       add(diagnose_r2_label(
-        r2_reported = r2,
+        r2 = r2,
         betas = beta,
         r_y = r_y,
         n = n,
@@ -435,7 +481,7 @@ audit_regression <- function(
             p = pi_,
             p_op = p_op,
             t_digits = t_digits,
-            df_digits = 0,
+            df_digits = Inf,
             p_digits = p_digits,
             rounding = rounding
           ),
@@ -459,18 +505,20 @@ audit_regression <- function(
 #' "inconsistent as reported, but resolved by `labeling`".
 #'
 #' @param audit Tibble returned by \code{audit_regression()}.
-#' @param verbose Logical. If TRUE (default), \code{cat()}s the report.
+#' @param quiet Logical. If \code{FALSE} (default), print the report.
 #' @return Invisibly returns the report as a character scalar.
 #' @examples
 #' a <- audit_regression(
 #'   n = 1923, k = 2, r2 = 0.41,
 #'   beta = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
 #'   sd_y = 1.4, sd_x = c(1.2, 0.5),
+#'   r2_digits = 2, beta_digits = 2, r_y_digits = 2,
 #'   sd_y_digits = 1, sd_x_digits = 1
 #' )
 #' summarise_audit(a)
+#' @family regression
 #' @export
-summarise_audit <- function(audit, verbose = TRUE) {
+summarise_audit <- function(audit, quiet = FALSE) {
   if (!"predictor" %in% names(audit)) {
     audit$predictor <- "model"
   }
@@ -707,7 +755,7 @@ summarise_audit <- function(audit, verbose = TRUE) {
   }
 
   out <- paste(L, collapse = "\n")
-  if (verbose) {
+  if (!quiet) {
     cat(out, "\n", sep = "")
   }
   invisible(out)

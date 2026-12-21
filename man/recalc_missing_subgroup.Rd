@@ -5,42 +5,44 @@
 \title{Derive the implied N, mean, and SD of an unreported subgroup}
 \usage{
 recalc_missing_subgroup(
-  reported_ns,
-  reported_means,
-  reported_sds = NULL,
+  n,
+  m,
+  sd = NULL,
   overall_n,
-  overall_mean,
+  overall_m,
   overall_sd = NULL,
   scale_min = NULL,
   scale_max = NULL,
-  n_digits = NULL,
-  mean_digits = NULL,
+  n_digits = Inf,
+  m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{reported_ns, reported_means}{Numeric vectors. Statistics for the
+\item{n, m}{Numeric vectors. Statistics for the
 \eqn{k - 1} reported subgroups.}
 
-\item{reported_sds}{Numeric vector (optional).}
+\item{sd}{Numeric vector (optional).}
 
-\item{overall_n, overall_mean, overall_sd}{Numeric. Reported overall values.
+\item{overall_n, overall_m, overall_sd}{Numeric. Reported overall values.
 \code{overall_sd} is required to derive the SD row.}
 
 \item{scale_min, scale_max}{Numeric. Optional logical endpoints of the
 measurement scale (e.g. \code{1} and \code{7} for a 7-point Likert). When supplied,
 the \code{M_miss} row is checked against \verb{[scale_min, scale_max]} and the
-\code{SD_miss} row is additionally checked against the Bhatia-Davis bound. Both
-must be supplied together.}
+\code{SD_miss} row is additionally checked against the largest attainable SD
+from \code{\link[strait:sd_bounds]{strait::sd_bounds()}}, which needs the 'strait' package. Both must
+be supplied together.}
 
-\item{n_digits, mean_digits, sd_digits}{Integer. Number of decimal places each
-value was reported to. No defaults: the caller must specify the precision
-of every value they supply. \code{sd_digits} is required only when
-\code{reported_sds} and \code{overall_sd} are provided.
-Sample sizes are exact counts, so pass \code{n_digits = Inf} (a zero-width
-interval). \code{n_digits = 0} treats each n as rounded to the nearest
-integer (+/-0.5), which lets a reported N that differs from the sum of
+\item{n_digits, m_digits, sd_digits}{Integer. Number of decimal places each
+value was reported to. \code{m_digits} and \code{sd_digits} have no defaults:
+the caller must specify the precision of every value they supply.
+\code{sd_digits} is required only when
+\code{sd} and \code{overall_sd} are provided.
+Sample sizes are exact counts, so \code{n_digits} defaults to \code{Inf} (a
+zero-width interval). \code{n_digits = 0} treats each n as rounded to the
+nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 number of rounding corners per n.}
 
@@ -84,27 +86,33 @@ group of exactly one participant has no SD (bounds \code{NA}); it is
 \code{TRUE} if the leftover sum of squares can be exactly 0, which a
 single participant requires. When \code{scale_min}
 and \code{scale_max} are supplied, additionally \code{FALSE} if the implied
-SD exceeds the maximum Bhatia-Davis bound
-\eqn{\sqrt{n_\star/(n_\star - 1)\,(M_\star - a)(b - M_\star)}}
-attainable over the rounding box (with \code{a = scale_min},
-\code{b = scale_max}). The bound is the largest sample SD physically
-attainable by any \eqn{n_\star}-sample on \eqn{[a, b]} with mean
-\eqn{M_\star} (Bhatia & Davis, 2000), Bessel-corrected for the
-sample variance.}
+SD exceeds the largest SD attainable over the rounding box by any
+sample of \eqn{n_\star} values on \verb{[scale_min, scale_max]} with
+mean \eqn{M_\star}, as computed by \code{\link[strait:sd_bounds]{strait::sd_bounds()}}. This
+bound is sharper than the Bhatia-Davis bound (Bhatia & Davis, 2000)
+used before recalc 0.8.4. It needs the 'strait' package.}
 }
 }
 \examples{
-# 7-point Likert: bound checks via Bhatia-Davis and scale endpoints
-recalc_missing_subgroup(
-  reported_ns    = 50,
-  reported_means = 3.50,
-  reported_sds   = 1.40,
-  overall_n = 100, overall_mean = 4.50, overall_sd = 1.50,
-  scale_min = 1, scale_max = 7,
-  n_digits = Inf, mean_digits = 2, sd_digits = 2
-)
+# 7-point Likert: bound checks via the scale endpoints (needs 'strait')
+if (requireNamespace("strait", quietly = TRUE)) {
+  recalc_missing_subgroup(
+    n = 50,
+    m = 3.50,
+    sd = 1.40,
+    overall_n = 100, overall_m = 4.50, overall_sd = 1.50,
+    scale_min = 1, scale_max = 7,
+    n_digits = Inf, m_digits = 2, sd_digits = 2
+  )
+}
 }
 \references{
 Bhatia, R., & Davis, C. (2000). A better bound on the variance.
 \emph{American Mathematical Monthly}, 107(4), 353-357.
 }
+\seealso{
+Other subgroups: 
+\code{\link{recalc_sd_concentration}()},
+\code{\link{recalc_total_from_subgroups}()}
+}
+\concept{subgroups}

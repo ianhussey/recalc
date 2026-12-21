@@ -76,17 +76,16 @@
 #'   were reported to. Required for the proportion route. (For percentages
 #'   reported to whole numbers, pass proportions to 2 dp with
 #'   \code{prop_digits = 2}.)
-#' @param rounding One of \code{"either"} (default), \code{"half_up"},
-#'   \code{"bankers"}, \code{"truncate"}. See \code{\link{recalc_rounding}}.
+#' @param rounding How the reported values were rounded; see
+#'   \code{\link{recalc_rounding}}.
 #'   Only relevant on the proportion route.
 #' @param p Numeric. Reported p-value to compare against (optional).
 #' @param p_digits Integer. Number of decimal places the reported p uses.
 #'   Required if \code{p} is non-NULL; otherwise defaults to 3 for the
 #'   rounded-bound output.
-#' @param p_operator Character. Relationship between the reported p and the
-#'   actual calculated value. One of \code{"equals"}, \code{"less_than"},
-#'   \code{"greater_than"}, \code{"less_than_or_equal_to"},
-#'   \code{"greater_than_or_equal_to"}. Default \code{"equals"}.
+#' @param p_op Character. How the reported p relates to the true value: one
+#'   of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
+#'   \code{"ge"}.
 #' @param p_methods Character vector. Subset of \code{c("pearson", "yates",
 #'   "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
 #'   "fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.
@@ -95,6 +94,11 @@
 #'   (\code{simulate.p.value = TRUE}). Default FALSE.
 #' @param fisher_B Integer. Number of replicates when \code{fisher_simulate} is
 #'   TRUE. Default 1e5.
+#' @param fisher_seed Integer or \code{NULL}. Seed for the simulated Fisher
+#'   p-values, so the result is the same on every run. The random-number
+#'   state is restored afterwards. \code{NULL} (default) uses the current
+#'   state, so simulated p-values vary between runs unless you call
+#'   \code{set.seed()} first.
 #' @param include_or Logical. If TRUE, additionally run the opt-in odds-ratio
 #'   track (2x2 only). Switched on automatically if any of \code{odds_ratio},
 #'   \code{or_ci_lower} or \code{or_ci_upper} is supplied. Default FALSE, in
@@ -107,7 +111,7 @@
 #' @param or_ci_lower,or_ci_upper Numeric. Reported CI bounds for the odds ratio
 #'   to check against (optional).
 #' @param or_digits Integer. Decimal places the OR / its CI were reported to.
-#'   Default 2.
+#'   Required if \code{odds_ratio} or a CI bound is supplied.
 #' @param or_estimators Character vector. Subset of \code{c("uncond_mle",
 #'   "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
 #'   (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
@@ -120,15 +124,28 @@
 #' @param or_orientation One of \code{"both"} (default) or \code{"as_is"}.
 #'   \code{"both"} also carries the reciprocal (1/OR) so a reported OR expressed
 #'   against the other reference group is not flagged as non-reproducible.
-#' @param or_alpha Numeric. CI level for the OR track. Default 0.05.
+#' @param conf_level Numeric. Confidence level of the odds-ratio CI. Default
+#'   0.95.
 #' @param or_cc Numeric. Continuity-correction constant added to each cell
 #'   (set to 1 for the less-common +1 variant). Default 0.5.
 #' @param or_cc_apply One of \code{"on_zero"} (default; correct only when a cell
 #'   is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 #'   the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 #'   mid-p) CIs are computed on the raw integer table.
+#' @param quiet Logical. If \code{TRUE}, suppress the messages that say a
+#'   2x2-only method or the odds-ratio track was skipped for a larger table.
+#'   Default \code{FALSE}.
 #'
-#' @return A list with three elements:
+#'
+#' @return A tibble with the standard columns \code{check}, \code{reported},
+#'   \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
+#'   \code{recalculated_upper} and \code{consistent}: one row
+#'   (\code{"chi-squared: p"}), plus four odds-ratio rows when the odds-ratio
+#'   track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
+#'   is the gap-aware union decision described below.
+#'
+#'   The full multiverse is attached and returned by
+#'   \code{\link{multiverse}()}, a list with three elements:
 #'   \describe{
 #'     \item{\code{reproduced}}{One-row summary. \code{p_inbounds} is the
 #'       \strong{default, gap-aware union decision}: whether the reported
@@ -166,8 +183,17 @@
 #' @importFrom stats glm binomial confint setNames
 #' @importFrom dplyr summarise mutate case_when between bind_cols select
 #' @importFrom tibble tibble
+#' @examples
+#' counts <- matrix(c(30, 20,
+#'                    15, 35), nrow = 2, byrow = TRUE)
+#' recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
+#'
+#' # From reported percentages and group sizes
+#' recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
+#'              prop_digits = 2, p = 0.003, p_digits = 3)
+#' @family contingency tables
 #' @export
-recalc_chisq_p <- function(
+recalc_chisq <- function(
   counts = NULL,
   n_rows = NULL,
   n_cols = NULL,
@@ -176,33 +202,36 @@ recalc_chisq_p <- function(
   n1 = NULL,
   n2 = NULL,
   prop_digits = NULL,
-  rounding = "either",
   p = NULL,
   p_digits = NULL,
-  p_operator = c(
-    "equals",
-    "less_than",
-    "greater_than",
-    "less_than_or_equal_to",
-    "greater_than_or_equal_to"
-  ),
+  p_op = "eq",
   p_methods = NULL,
   fisher_simulate = FALSE,
   fisher_B = 1e5,
+  fisher_seed = NULL,
   include_or = FALSE,
   odds_ratio = NULL,
   or_ci_lower = NULL,
   or_ci_upper = NULL,
-  or_digits = 2L,
+  or_digits = NULL,
   or_estimators = NULL,
   or_ci_methods = NULL,
   or_orientation = c("both", "as_is"),
-  or_alpha = 0.05,
+  conf_level = 0.95,
   or_cc = 0.5,
-  or_cc_apply = c("on_zero", "always", "never")
+  or_cc_apply = c("on_zero", "always", "never"),
+  rounding = "up_or_down",
+  quiet = FALSE
 ) {
-  p_operator <- match.arg(p_operator)
-  rounding <- match.arg(rounding, .recalc_rounding_choices)
+  .validate_inputs(vector_ok = c("counts"))
+  if (isTRUE(fisher_simulate) && !is.null(fisher_seed)) {
+    .local_seed(fisher_seed)
+  }
+  p_op <- match.arg(p_op, .p_op_choices)
+  p_operator <- .op_to_p_operator(p_op)
+  .validate_conf_level(conf_level)
+  or_alpha <- 1 - conf_level
+  rounding <- .rw_mode(rounding)
   or_orientation <- match.arg(or_orientation)
   or_cc_apply <- match.arg(or_cc_apply)
 
@@ -224,18 +253,17 @@ recalc_chisq_p <- function(
       c("wald_logor", "cornfield_exact", "midp_exact", "profile_likelihood"),
       "or_ci_methods"
     )
+    if (is.null(or_digits)) {
+      if (or_requested) {
+        stop("You supplied 'odds_ratio' or its CI but not 'or_digits'.")
+      }
+      # No reported OR: still need a precision for rounded-bound output.
+      or_digits <- 2L
+    }
     .validate_digits(or_digits, "or_digits", min_val = 0L)
     or_digits <- as.integer(or_digits)
     if (!is.numeric(or_cc) || length(or_cc) != 1L || or_cc < 0) {
       stop("'or_cc' must be a single non-negative number.")
-    }
-    if (
-      !is.numeric(or_alpha) ||
-        length(or_alpha) != 1L ||
-        or_alpha <= 0 ||
-        or_alpha >= 1
-    ) {
-      stop("'or_alpha' must be a single number in (0, 1).")
     }
   }
 
@@ -277,7 +305,7 @@ recalc_chisq_p <- function(
     )
     keep <- setdiff(p_methods, twobytwo_only)
     dropped <- intersect(p_methods, twobytwo_only)
-    if (length(dropped) > 0) {
+    if (length(dropped) > 0 && !quiet) {
       message(
         "Dropping 2x2-only method(s) for a larger table: ",
         paste(dropped, collapse = ", ")
@@ -289,10 +317,10 @@ recalc_chisq_p <- function(
     p_methods <- keep
   }
 
-  if (!is.null(p)) {
-    if (is.null(p_digits)) {
-      stop("You supplied 'p' but not 'p_digits'.")
-    }
+  if (!is.null(p) && is.null(p_digits) && p_op == "eq") {
+    stop("You supplied 'p' but not 'p_digits'.")
+  }
+  if (!is.null(p_digits)) {
     .validate_digits(p_digits, "p_digits", min_val = 1L)
   }
   p_digits <- if (is.null(p_digits)) 3L else as.integer(p_digits)
@@ -349,9 +377,11 @@ recalc_chisq_p <- function(
 
   if (include_or) {
     if (!grid$is_2x2) {
-      message(
-        "Odds ratio is only defined for a 2x2 table; skipping the OR track."
-      )
+      if (!quiet) {
+        message(
+          "Odds ratio is only defined for a 2x2 table; skipping the OR track."
+        )
+      }
     } else {
       or_track <- .run_or_track(
         grid = grid,
@@ -379,7 +409,58 @@ recalc_chisq_p <- function(
     }
   }
 
-  out
+  rows <- .chisq_rows(
+    out,
+    p = p,
+    p_digits = p_digits,
+    p_op = p_op,
+    odds_ratio = odds_ratio,
+    or_ci_lower = or_ci_lower,
+    or_ci_upper = or_ci_upper,
+    or_digits = or_digits,
+    rounding = rounding
+  )
+  .attach_multiverse(rows, out)
+}
+
+#' @noRd
+.chisq_rows <- function(out, p, p_digits, p_op, odds_ratio, or_ci_lower,
+                        or_ci_upper, or_digits, rounding) {
+  rep <- out$reproduced
+  p_int <- if (is.null(p)) {
+    c(NA_real_, NA_real_)
+  } else {
+    reported_interval(p, p_digits, op = p_op, rounding = rounding)
+  }
+  rows <- list(.standard_row(
+    "chi-squared: p", p, p_int, rep$min_p, rep$max_p, rep$p_inbounds
+  ))
+  if (!is.null(out$or_results)) {
+    or_int <- function(x) {
+      if (is.null(x)) {
+        c(NA_real_, NA_real_)
+      } else {
+        reported_interval(x, or_digits, rounding = rounding)
+      }
+    }
+    or_p <- out$or_results$p_unrounded
+    or_p <- or_p[is.finite(or_p)]
+    rows <- c(rows, list(
+      .standard_row("odds ratio: OR", odds_ratio, or_int(odds_ratio),
+                    rep$min_or, rep$max_or, rep$or_inbounds),
+      .standard_row("odds ratio: CI lower", or_ci_lower, or_int(or_ci_lower),
+                    rep$min_or_ci_lower, rep$max_or_ci_lower,
+                    rep$or_ci_lower_inbounds),
+      .standard_row("odds ratio: CI upper", or_ci_upper, or_int(or_ci_upper),
+                    rep$min_or_ci_upper, rep$max_or_ci_upper,
+                    rep$or_ci_upper_inbounds),
+      .standard_row("odds ratio: Wald p", p, p_int,
+                    if (length(or_p)) min(or_p) else NA_real_,
+                    if (length(or_p)) max(or_p) else NA_real_,
+                    rep$or_p_inbounds)
+    ))
+  }
+  dplyr::bind_rows(rows)
 }
 
 #' Attach the chi-square statistic range and df to a p method-intervals frame.
@@ -387,7 +468,7 @@ recalc_chisq_p <- function(
 #' `method_intervals` has one row per test method; `p_results` carries the
 #' per-table `statistic`/`df`. Exact tests (Fisher family) have no statistic/df
 #' and stay NA.
-#' @keywords internal
+#' @noRd
 .attach_chisq_statistic <- function(method_intervals, p_results) {
   if (is.null(method_intervals) || nrow(method_intervals) == 0) {
     return(method_intervals)
@@ -415,51 +496,77 @@ recalc_chisq_p <- function(
 }
 
 
-#' @title Multiverse of contingency-table p-values (alias)
-#'
-#' @description
-#' Convenience wrapper around \code{\link{recalc_chisq_p}} that returns the
-#' same result list. Provided for naming symmetry with the other
-#' \code{recalc_*} families.
-#'
-#' @param ... Arguments passed to \code{\link{recalc_chisq_p}}.
-#'
-#' @return A list with elements \code{reproduced}, \code{p_results}, and
-#'   \code{method_intervals}; see \code{\link{recalc_chisq_p}}.
-#' @export
-recalc_chisq <- function(...) {
-  recalc_chisq_p(...)
-}
 
 
 #' @title Multiverse of 2x2 odds-ratio estimates, CIs and p-values
 #'
 #' @description
-#' Thin wrapper around \code{\link{recalc_chisq_p}} that turns the odds-ratio
-#' track on (\code{include_or = TRUE}) and presents the odds-ratio columns of
-#' \code{reproduced} first. It is the natural entry point when the reported
+#' Calls \code{\link{recalc_chisq}} with the odds-ratio track switched on
+#' (\code{include_or = TRUE}). It is the natural entry point when the reported
 #' statistic of interest is an odds ratio (with or without a CI and p) from a
-#' 2x2 table; the chi-square p multiverse is still computed and returned
-#' unchanged, so the association p-value is available alongside.
+#' 2x2 table; the chi-square p multiverse is still computed, so the
+#' association p-value is checked alongside.
 #'
-#' All arguments are passed straight through to \code{\link{recalc_chisq_p}};
-#' see there for the OR-specific options (\code{odds_ratio}, \code{or_ci_lower},
-#' \code{or_ci_upper}, \code{or_digits}, \code{or_estimators},
-#' \code{or_ci_methods}, \code{or_orientation}, \code{or_alpha}, \code{or_cc},
-#' \code{or_cc_apply}) and the shared table / p arguments.
+#' @inheritParams recalc_chisq
 #'
-#' @param ... Arguments passed to \code{\link{recalc_chisq_p}}.
-#'
-#' @return The same list as \code{\link{recalc_chisq_p}} with the OR track
-#'   active: \code{reproduced} (odds-ratio columns ordered first), plus
-#'   \code{p_results}, \code{method_intervals}, \code{or_results} and
-#'   \code{or_method_intervals}.
+#' @return The same tibble as \code{\link{recalc_chisq}}, with the
+#'   odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
+#'   \code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first. The
+#'   attached \code{\link{multiverse}()} list also has \code{or_results} and
+#'   \code{or_method_intervals}, and the odds-ratio columns come first in its
+#'   \code{reproduced}.
+#' @family contingency tables
+#' @examples
+#' counts <- matrix(c(30, 20,
+#'                    15, 35), nrow = 2, byrow = TRUE)
+#' recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
 #' @export
-recalc_oddsratio_p <- function(...) {
-  res <- recalc_chisq_p(..., include_or = TRUE)
+recalc_oddsratio <- function(
+  counts = NULL,
+  n_rows = NULL,
+  n_cols = NULL,
+  prop1 = NULL,
+  prop2 = NULL,
+  n1 = NULL,
+  n2 = NULL,
+  prop_digits = NULL,
+  p = NULL,
+  p_digits = NULL,
+  p_op = "eq",
+  p_methods = NULL,
+  fisher_simulate = FALSE,
+  fisher_B = 1e5,
+  fisher_seed = NULL,
+  odds_ratio = NULL,
+  or_ci_lower = NULL,
+  or_ci_upper = NULL,
+  or_digits = NULL,
+  or_estimators = NULL,
+  or_ci_methods = NULL,
+  or_orientation = c("both", "as_is"),
+  conf_level = 0.95,
+  or_cc = 0.5,
+  or_cc_apply = c("on_zero", "always", "never"),
+  rounding = "up_or_down",
+  quiet = FALSE
+) {
+  .validate_inputs(vector_ok = c("counts"))
+  res <- recalc_chisq(
+    counts = counts, n_rows = n_rows, n_cols = n_cols,
+    prop1 = prop1, prop2 = prop2, n1 = n1, n2 = n2,
+    prop_digits = prop_digits, p = p, p_digits = p_digits, p_op = p_op,
+    p_methods = p_methods, fisher_simulate = fisher_simulate,
+    fisher_B = fisher_B, fisher_seed = fisher_seed, include_or = TRUE, odds_ratio = odds_ratio,
+    or_ci_lower = or_ci_lower, or_ci_upper = or_ci_upper,
+    or_digits = or_digits, or_estimators = or_estimators,
+    or_ci_methods = or_ci_methods, or_orientation = or_orientation,
+    conf_level = conf_level, or_cc = or_cc, or_cc_apply = or_cc_apply,
+    rounding = rounding, quiet = quiet
+  )
+  detail <- multiverse(res)
 
-  # Present the OR columns first for legibility; keep every column.
-  rep <- res$reproduced
+  # Present the OR columns and rows first for legibility; keep everything.
+  rep <- detail$reproduced
   or_first <- c(
     "odds_ratio",
     "min_or",
@@ -478,19 +585,11 @@ recalc_oddsratio_p <- function(...) {
     "or_p_inbounds"
   )
   or_first <- intersect(or_first, names(rep))
-  res$reproduced <- rep[, c(or_first, setdiff(names(rep), or_first)), drop = FALSE]
-  res
-}
-
-
-#' @title Multiverse of 2x2 odds-ratio statistics (alias)
-#'
-#' @description Convenience alias for \code{\link{recalc_oddsratio_p}}.
-#' @param ... Arguments passed to \code{\link{recalc_oddsratio_p}}.
-#' @return See \code{\link{recalc_oddsratio_p}}.
-#' @export
-recalc_oddsratio <- function(...) {
-  recalc_oddsratio_p(...)
+  detail$reproduced <- rep[, c(or_first, setdiff(names(rep), or_first)),
+                           drop = FALSE]
+  is_or <- grepl("^odds ratio", res$check)
+  rows <- tibble::as_tibble(res)[c(which(is_or), which(!is_or)), ]
+  .attach_multiverse(rows, detail)
 }
 
 
@@ -501,7 +600,7 @@ recalc_oddsratio <- function(...) {
 #' Returns a list with `tables` (a list of integer count matrices), `labels`
 #' (a character label per table describing the input adjustment), and
 #' `is_2x2`.
-#' @keywords internal
+#' @noRd
 .build_chisq_grid <- function(
   counts,
   n_rows,
@@ -592,7 +691,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Coerce a count input to an integer-valued matrix.
-#' @keywords internal
+#' @noRd
 .as_count_matrix <- function(counts, n_rows, n_cols) {
   if (is.matrix(counts) || is.table(counts)) {
     tab <- matrix(as.numeric(counts), nrow = nrow(counts), ncol = ncol(counts))
@@ -635,7 +734,7 @@ recalc_oddsratio <- function(...) {
 #' Uses the same rounding-preimage interval machinery as the rest of the
 #' package (see [interval_from_digits]) on the proportion, then keeps the
 #' integer counts that fall inside.
-#' @keywords internal
+#' @noRd
 .feasible_events <- function(prop, n, prop_digits, rounding) {
   int_p <- interval_from_digits(
     prop,
@@ -657,12 +756,12 @@ recalc_oddsratio <- function(...) {
 
 # === Internal: chi-square / exact-test math ===================================
 
-#' @keywords internal
+#' @noRd
 .expected_counts <- function(tab) {
   outer(rowSums(tab), colSums(tab)) / sum(tab)
 }
 
-#' @keywords internal
+#' @noRd
 .chisq_pearson <- function(tab) {
   N <- sum(tab)
   if (N <= 0 || any(rowSums(tab) == 0) || any(colSums(tab) == 0)) {
@@ -679,7 +778,7 @@ recalc_oddsratio <- function(...) {
 #' Matches \code{stats::chisq.test(correct = TRUE)}: the correction subtracts
 #' \code{min(0.5, |O - E|)} from each absolute deviation, preventing
 #' over-correction when the deviation is itself below 0.5.
-#' @keywords internal
+#' @noRd
 .chisq_yates <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(list(statistic = NA_real_, df = NA_real_, p = NA_real_))
@@ -695,7 +794,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Likelihood-ratio (G^2) chi-square.
-#' @keywords internal
+#' @noRd
 .chisq_lr <- function(tab) {
   N <- sum(tab)
   if (N <= 0 || any(rowSums(tab) == 0) || any(colSums(tab) == 0)) {
@@ -709,7 +808,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Point (hypergeometric) probability of an observed 2x2 table.
-#' @keywords internal
+#' @noRd
 .hyper_point <- function(tab) {
   r1 <- sum(tab[1, ])
   r2 <- sum(tab[2, ])
@@ -718,7 +817,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Fisher's exact two-sided p-value.
-#' @keywords internal
+#' @noRd
 .fisher_p <- function(tab, simulate = FALSE, B = 1e5) {
   out <- tryCatch(
     suppressWarnings(
@@ -739,7 +838,7 @@ recalc_oddsratio <- function(...) {
 #' Halves the point probability off each one-sided exact tail, then doubles
 #' the smaller one-sided mid-p (the conventional "central" two-sided mid-p
 #' used by StatXact / OpenEpi / epitools).
-#' @keywords internal
+#' @noRd
 .fisher_midp <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(NA_real_)
@@ -764,7 +863,7 @@ recalc_oddsratio <- function(...) {
 #' Two-sided Fisher exact p minus half the point probability of the observed
 #' table, matching SAS \code{PROC FREQ} EXACT mid-p output. Reproduces the
 #' value implemented in the \code{reappraised} package as \code{midp.sas}.
-#' @keywords internal
+#' @noRd
 .fisher_midp_sas <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(NA_real_)
@@ -784,7 +883,7 @@ recalc_oddsratio <- function(...) {
 #' single-stratum SAS \code{PROC FREQ} Mantel-Haenszel chi-square ((N-1) r^2).
 #' Increasingly recommended as the asymptotic test, and a clean signature
 #' because it is usually reported only by grabbing the wrong output panel row.
-#' @keywords internal
+#' @noRd
 .chisq_n1 <- function(tab) {
   pr <- .chisq_pearson(tab)
   if (is.na(pr$statistic)) {
@@ -806,7 +905,7 @@ recalc_oddsratio <- function(...) {
 #' (and \code{"fisher"} here) use for asymmetric tables, and equal to the
 #' "double the smaller one-sided p" convention used by some SPSS / Prism paths.
 #' This is the non-mid-p analogue of \code{fisher_midp}.
-#' @keywords internal
+#' @noRd
 .fisher_central <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
     return(NA_real_)
@@ -831,7 +930,7 @@ recalc_oddsratio <- function(...) {
 #' \code{pearson}), the unpooled / Wald form gives a different p and will not
 #' reproduce Pearson. Proportions are of outcome level 1 (column 1) within each
 #' group (row).
-#' @keywords internal
+#' @noRd
 .wald_z <- function(tab) {
   na_out <- list(statistic = NA_real_, df = NA_real_, p = NA_real_)
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
@@ -853,7 +952,7 @@ recalc_oddsratio <- function(...) {
 }
 
 #' Dispatch a single test method on a single table.
-#' @keywords internal
+#' @noRd
 .chisq_one <- function(tab, method, fisher_simulate, fisher_B) {
   switch(
     method,
@@ -889,7 +988,7 @@ recalc_oddsratio <- function(...) {
 
 # === Internal: p multiverse ===================================================
 
-#' @keywords internal
+#' @noRd
 .multiverse_chisq_p_results <- function(
   grid,
   p_methods,

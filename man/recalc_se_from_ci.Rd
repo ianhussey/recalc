@@ -7,22 +7,25 @@
 recalc_se_from_ci(
   ci,
   df,
-  level = 0.95,
-  ci_digits = 2,
-  df_digits = 0,
-  rounding = "either"
+  conf_level = 0.95,
+  ci_digits = NULL,
+  df_digits = Inf,
+  rounding = "up_or_down"
 )
 }
 \arguments{
 \item{ci}{Length-2 numeric \code{c(lower, upper)}.}
 
-\item{df}{Numeric.}
+\item{df}{Numeric. Residual degrees of freedom.}
 
-\item{level}{Numeric. Default 0.95.}
+\item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
-\item{ci_digits, df_digits}{Integer.}
+\item{ci_digits, df_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{df_digits} defaults to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble. \code{reported} is NA; \code{recalculated_*} is the SE
@@ -35,5 +38,31 @@ Useful when the paper reports b and CI but not SE; the recovered SE feeds
 get p).
 }
 \examples{
-recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30)
+recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

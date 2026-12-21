@@ -1,0 +1,14 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{recalc}: Trustworthiness Assessments for Summary Statistics Using Recalculation Checks",
+  author = person("Ian", "Hussey"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  doi = "10.5281/zenodo.21439896",
+  url = "https://github.com/ianhussey/recalc",
+  textVersion = paste0(
+    "Hussey, I. (2026). recalc: Trustworthiness assessments for summary ",
+    "statistics using recalculation checks. R package version ",
+    meta$Version, ". https://doi.org/10.5281/zenodo.21439896"
+  )
+)

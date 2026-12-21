@@ -8,20 +8,23 @@ recalc_t_from_b_se(
   b,
   se,
   t = NULL,
-  b_digits = 2,
-  se_digits = 2,
-  t_digits = 2,
-  rounding = "either"
+  b_digits = NULL,
+  se_digits = NULL,
+  t_digits = NULL,
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{b, se}{Numeric.}
+\item{b, se}{Numeric. Reported unstandardised coefficient and its standard
+error.}
 
 \item{t}{Numeric. Reported t (optional).}
 
-\item{b_digits, se_digits, t_digits}{Integer.}
+\item{b_digits, se_digits, t_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble.
@@ -31,5 +34,32 @@ Identity: \eqn{t_i = b_i / \text{SE}_i}. Catches transcription errors and
 sign flips. Composes with \code{recalc_p_from_t_df()} to recover p.
 }
 \examples{
-recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56)
+recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
+                   b_digits = 2, se_digits = 2, t_digits = 2)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_delta_f}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

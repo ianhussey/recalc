@@ -11,27 +11,32 @@ recalc_delta_f(
   n,
   k_full,
   delta_f = NULL,
-  r2_full_digits = 2,
-  r2_reduced_digits = 2,
-  delta_k_digits = 0,
-  n_digits = 0,
-  k_full_digits = 0,
-  delta_f_digits = 2,
-  rounding = "either"
+  r2_full_digits = NULL,
+  r2_reduced_digits = NULL,
+  delta_k_digits = Inf,
+  n_digits = Inf,
+  k_full_digits = Inf,
+  delta_f_digits = NULL,
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{r2_full, r2_reduced}{Numeric.}
+\item{r2_full, r2_reduced}{Numeric. Reported R^2 of the full and the
+reduced model.}
 
 \item{delta_k}{Numeric. Number of predictors added.}
 
-\item{n, k_full}{Numeric.}
+\item{n, k_full}{Numeric. Sample size and number of predictors in the full
+model.}
 
 \item{delta_f}{Numeric. Reported Delta F (optional).}
 
-\item{r2_full_digits, r2_reduced_digits, delta_k_digits, n_digits, k_full_digits, delta_f_digits}{Integer.}
+\item{r2_full_digits, r2_reduced_digits, delta_k_digits, n_digits, k_full_digits, delta_f_digits}{Integer. Number of decimal places each value
+was reported to. Required for every value supplied (no defaults).
+\code{delta_k_digits}, \code{n_digits}, \code{k_full_digits} default to \code{Inf}: counts are exact.}
 
-\item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.}
 }
 \value{
 One-row tibble.
@@ -43,5 +48,33 @@ increment on (Delta k, N - k_2 - 1) df.
 }
 \examples{
 recalc_delta_f(r2_full = 0.41, r2_reduced = 0.18, delta_k = 1,
-              n = 1923, k_full = 2, delta_f = 750.1)
+               n = 1923, k_full = 2, delta_f = 750.1,
+               r2_full_digits = 2, r2_reduced_digits = 2,
+               delta_f_digits = 1)
 }
+\seealso{
+Other regression: 
+\code{\link{audit_regression}()},
+\code{\link{recalc_adj_r2}()},
+\code{\link{recalc_beta_from_b}()},
+\code{\link{recalc_betas_from_corrs_k2}()},
+\code{\link{recalc_ci_from_b_se}()},
+\code{\link{recalc_f_from_betas_corrs}()},
+\code{\link{recalc_f_from_r2}()},
+\code{\link{recalc_p_from_f}()},
+\code{\link{recalc_p_from_r2}()},
+\code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_r12_from_betas_corrs}()},
+\code{\link{recalc_r2_floor_from_correlations}()},
+\code{\link{recalc_r2_from_betas_corrs}()},
+\code{\link{recalc_r2_from_blocks}()},
+\code{\link{recalc_r2_from_f}()},
+\code{\link{recalc_regression_from_cor_mat}()},
+\code{\link{recalc_se_from_ci}()},
+\code{\link{recalc_semipartial_r2_from_t}()},
+\code{\link{recalc_t_bound_from_beta}()},
+\code{\link{recalc_t_from_b_se}()},
+\code{\link{summarise_audit}()},
+\code{\link{triangle_to_cor_matrix}()}
+}
+\concept{regression}

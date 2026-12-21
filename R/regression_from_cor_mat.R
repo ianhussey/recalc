@@ -15,6 +15,7 @@
 #'                                 c("y", "x1", "x2")))
 #' lower[lower.tri(lower, diag = TRUE)] <- c(1, 0.5, 0.3, 1, 0.2, 1)
 #' triangle_to_cor_matrix(lower)
+#' @family regression
 #' @export
 triangle_to_cor_matrix <- function(triangle) {
   if (is.data.frame(triangle)) {
@@ -62,35 +63,34 @@ triangle_to_cor_matrix <- function(triangle) {
 #'
 #' @param formula A Wilkinson-notation regression formula, e.g. `y ~ x1 + x2`.
 #'   Variables must appear as row and column names of `cor_mat` (and of
-#'   `sd_vector` when supplied).
+#'   `sd` when supplied).
 #' @param cor_mat Numeric. A symmetric correlation matrix with row and column
 #'   names. May contain extra variables not used in `formula`.
 #' @param n Integer. Sample size.
-#' @param sd_vector Optional named numeric vector of variable SDs. When
+#' @param sd Optional named numeric vector of variable SDs. When
 #'   supplied, unstandardized regression coefficients and their CIs are also
 #'   recalculated. Must include all variables in `formula`.
-#' @param reported_betas Optional named numeric vector of reported standardized
+#' @param betas Optional named numeric vector of reported standardized
 #'   regression coefficients, one per predictor. When supplied, each value is
 #'   compared against the recalculated `Std.Beta` interval and `consistent` is
 #'   filled in for those rows.
-#' @param reported_b Optional named numeric vector of reported unstandardized
+#' @param b Optional named numeric vector of reported unstandardized
 #'   regression coefficients, one per predictor. Compared against the
-#'   recalculated `b` interval. Only meaningful when `sd_vector` is supplied
+#'   recalculated `b` interval. Only meaningful when `sd` is supplied
 #'   (otherwise the function does not return `b` rows).
-#' @param cor_mat_digits,n_digits,sd_vector_digits,reported_betas_digits,reported_b_digits Integer.
-#'   Number of decimal places each value was reported to. `cor_mat_digits` has
-#'   no default - the caller must state the precision of the reported
-#'   correlations. `sd_vector_digits`, `reported_betas_digits`, and
-#'   `reported_b_digits` are required only when their corresponding inputs
-#'   are provided.
-#' @param level Numeric. CI level. Default 0.95.
-#' @param rounding See [recalc_rounding].
+#' @param cor_mat_digits,n_digits,sd_digits,betas_digits,b_digits Integer.
+#'   Number of decimal places each value was reported to. Required for every
+#'   value supplied (no defaults), except `n_digits`, which defaults to `Inf`
+#'   (counts are exact).
+#' @param conf_level Numeric. Confidence level of the CIs. Default 0.95.
+#' @param rounding How the reported values were rounded; see
+#'   [recalc_rounding].
 #' @return A long-format tibble with one row per (predictor x quantity). The
 #'   `check` column names the identity recomputed (e.g. `"Std.Beta"`,
 #'   `"Std.Beta CI lower"`, `"p"`, `"b"`); `predictor` is the predictor name
 #'   from `formula`. `reported`, `reported_lower`, `reported_upper`, and
-#'   `consistent` are populated for `Std.Beta` rows when `reported_betas` is
-#'   supplied, and for `b` rows when `reported_b` is supplied; `NA` otherwise.
+#'   `consistent` are populated for `Std.Beta` rows when `betas` is
+#'   supplied, and for `b` rows when `b` is supplied; `NA` otherwise.
 #' @examples
 #' # Haller et al. (2022) correlation matrix and N
 #' nm <- c("prosocial", "wellbeing", "support",
@@ -107,34 +107,44 @@ triangle_to_cor_matrix <- function(triangle) {
 #'   cor_mat = R, n = 9496,
 #'   cor_mat_digits = 2
 #' )
+#' @family regression
 #' @export
 recalc_regression_from_cor_mat <- function(
   formula,
   cor_mat,
   n,
-  sd_vector = NULL,
-  reported_betas = NULL,
-  reported_b = NULL,
+  sd = NULL,
+  betas = NULL,
+  b = NULL,
   cor_mat_digits = NULL,
-  n_digits = 0,
-  sd_vector_digits = NULL,
-  reported_betas_digits = NULL,
-  reported_b_digits = NULL,
-  level = 0.95,
-  rounding = "either"
+  n_digits = Inf,
+  sd_digits = NULL,
+  betas_digits = NULL,
+  b_digits = NULL,
+  conf_level = 0.95,
+  rounding = "up_or_down"
 ) {
+  .validate_inputs(vector_ok = c("cor_mat", "sd", "betas", "b"))
+  .validate_conf_level(conf_level)
+  .need_digits(
+    list(sd, betas, b),
+    list(sd_digits = sd_digits, betas_digits = betas_digits, b_digits = b_digits)
+  )
+  # Internal names.
+  sd_vector <- sd
+  sd_vector_digits <- sd_digits
+  reported_betas <- betas
+  reported_betas_digits <- betas_digits
+  reported_b <- b
+  reported_b_digits <- b_digits
+  level <- conf_level
   require_digits(cor_mat_digits = cor_mat_digits)
-  if (!is.null(sd_vector)) {
-    require_digits(sd_vector_digits = sd_vector_digits)
+  if (!inherits(formula, "formula")) {
+    stop("`formula` must be a formula, e.g. y ~ x1 + x2.", call. = FALSE)
   }
-  if (!is.null(reported_betas)) {
-    require_digits(reported_betas_digits = reported_betas_digits)
+  if (!is.matrix(cor_mat) || nrow(cor_mat) != ncol(cor_mat)) {
+    stop("`cor_mat` must be a square matrix.", call. = FALSE)
   }
-  if (!is.null(reported_b)) {
-    require_digits(reported_b_digits = reported_b_digits)
-  }
-  stopifnot(inherits(formula, "formula"))
-  stopifnot(is.matrix(cor_mat), nrow(cor_mat) == ncol(cor_mat))
   if (is.null(rownames(cor_mat)) || is.null(colnames(cor_mat))) {
     stop("cor_mat must have row and column names matching variables in formula")
   }
@@ -181,11 +191,11 @@ recalc_regression_from_cor_mat <- function(
   use_sd <- !is.null(sd_vector)
   if (use_sd) {
     if (is.null(names(sd_vector))) {
-      stop("sd_vector must be named to match variables in formula")
+      stop("sd must be named to match variables in formula")
     }
     missing_sd <- setdiff(vars, names(sd_vector))
     if (length(missing_sd) > 0L) {
-      stop("sd_vector missing variables: ", paste(missing_sd, collapse = ", "))
+      stop("sd is missing variables: ", paste(missing_sd, collapse = ", "))
     }
     sd_ordered <- sd_vector[vars]
     sd_intervals <- setNames(
@@ -214,33 +224,28 @@ recalc_regression_from_cor_mat <- function(
     vec[xs]
   }
   if (!is.null(reported_betas)) {
-    reported_betas <- validate_reported(reported_betas, "reported_betas")
+    reported_betas <- validate_reported(reported_betas, "betas")
   }
   if (!is.null(reported_b)) {
     if (!use_sd) {
       stop(
-        "reported_b requires sd_vector (b rows are only produced when ",
+        "b requires sd (b rows are only produced when ",
         "SDs are supplied)"
       )
     }
-    reported_b <- validate_reported(reported_b, "reported_b")
+    reported_b <- validate_reported(reported_b, "b")
   }
 
   all_inputs <- c(corr_intervals, list(n = n_interval), sd_intervals)
-  grid <- do.call(
-    expand.grid,
-    c(all_inputs, list(KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE))
-  )
-  grid_mat <- as.matrix(grid)
-
   n_quant <- if (use_sd) 7L else 4L # Std.Beta, CI_lo, CI_hi, p (+ b, b_CI_lo, b_CI_hi)
   n_out <- k * n_quant
-  vals <- matrix(NA_real_, nrow = nrow(grid_mat), ncol = n_out)
-
   alpha <- 1 - level
+  none <- rep(NA_real_, n_out)
 
-  for (g in seq_len(nrow(grid_mat))) {
-    row <- grid_mat[g, ]
+  # Every quantity at one corner of the input-rounding box; NA where the
+  # correlation matrix is not usable there.
+  corner_fn <- function(...) {
+    row <- c(...)
     R <- diag(length(vars))
     for (i in seq_len(n_corr)) {
       v <- row[[corr_names[i]]]
@@ -252,17 +257,17 @@ recalc_regression_from_cor_mat <- function(
     rxy <- R[-1, 1]
     Rxx_inv <- tryCatch(solve(Rxx), error = function(e) NULL)
     if (is.null(Rxx_inv)) {
-      next
+      return(none)
     }
     beta <- as.numeric(Rxx_inv %*% rxy)
     r2 <- sum(beta * rxy)
     df_resid <- n_val - k - 1
     if (df_resid <= 0 || r2 >= 1 || r2 < 0) {
-      next
+      return(none)
     }
     diag_inv <- diag(Rxx_inv)
     if (any(diag_inv <= 0)) {
-      next
+      return(none)
     }
     se_beta <- sqrt((1 - r2) / df_resid * diag_inv)
     t_crit <- stats::qt(1 - alpha / 2, df_resid)
@@ -280,12 +285,11 @@ recalc_regression_from_cor_mat <- function(
         numeric(1)
       )
       b <- beta * sd_y / sd_x
-      b_ci_l <- ci_lo * sd_y / sd_x
-      b_ci_u <- ci_hi * sd_y / sd_x
-      out <- c(out, b, b_ci_l, b_ci_u)
+      out <- c(out, b, ci_lo * sd_y / sd_x, ci_hi * sd_y / sd_x)
     }
-    vals[g, ] <- out
+    out
   }
+  vals <- do.call(rbind, .corner_values(corner_fn, all_inputs))
 
   lower <- suppressWarnings(apply(vals, 2, min, na.rm = TRUE))
   upper <- suppressWarnings(apply(vals, 2, max, na.rm = TRUE))
@@ -337,5 +341,5 @@ recalc_regression_from_cor_mat <- function(
     "predictor",
     setdiff(names(out), c("check", "predictor"))
   )]
-  tibble::as_tibble(out)
+  .new_recalc_tbl(tibble::as_tibble(out))
 }

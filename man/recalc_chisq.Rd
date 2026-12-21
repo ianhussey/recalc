@@ -2,19 +2,253 @@
 % Please edit documentation in R/recalc_chisq.R
 \name{recalc_chisq}
 \alias{recalc_chisq}
-\title{Multiverse of contingency-table p-values (alias)}
+\title{Multiverse of chi-square / contingency-table p-values}
 \usage{
-recalc_chisq(...)
+recalc_chisq(
+  counts = NULL,
+  n_rows = NULL,
+  n_cols = NULL,
+  prop1 = NULL,
+  prop2 = NULL,
+  n1 = NULL,
+  n2 = NULL,
+  prop_digits = NULL,
+  p = NULL,
+  p_digits = NULL,
+  p_op = "eq",
+  p_methods = NULL,
+  fisher_simulate = FALSE,
+  fisher_B = 1e+05,
+  fisher_seed = NULL,
+  include_or = FALSE,
+  odds_ratio = NULL,
+  or_ci_lower = NULL,
+  or_ci_upper = NULL,
+  or_digits = NULL,
+  or_estimators = NULL,
+  or_ci_methods = NULL,
+  or_orientation = c("both", "as_is"),
+  conf_level = 0.95,
+  or_cc = 0.5,
+  or_cc_apply = c("on_zero", "always", "never"),
+  rounding = "up_or_down",
+  quiet = FALSE
+)
 }
 \arguments{
-\item{...}{Arguments passed to \code{\link{recalc_chisq_p}}.}
+\item{counts}{A contingency table of cell counts: a numeric matrix, or a
+numeric vector in row-major order together with \code{n_rows} and
+\code{n_cols}. Supply this \emph{or} the proportion arguments, not both.}
+
+\item{n_rows, n_cols}{Integer. Dimensions, required only when \code{counts}
+is supplied as a flat vector.}
+
+\item{prop1, prop2}{Numeric in \verb{[0, 1]}. Reported proportion in the first
+outcome level for group 1 and group 2 (the 2x2 reconstruction route).}
+
+\item{n1, n2}{Integer. Group totals for the 2x2 reconstruction route.}
+
+\item{prop_digits}{Integer. Number of decimal places \code{prop1}/\code{prop2}
+were reported to. Required for the proportion route. (For percentages
+reported to whole numbers, pass proportions to 2 dp with
+\code{prop_digits = 2}.)}
+
+\item{p}{Numeric. Reported p-value to compare against (optional).}
+
+\item{p_digits}{Integer. Number of decimal places the reported p uses.
+Required if \code{p} is non-NULL; otherwise defaults to 3 for the
+rounded-bound output.}
+
+\item{p_op}{Character. How the reported p relates to the true value: one
+of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
+\code{"ge"}.}
+
+\item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
+"likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
+"fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.}
+
+\item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
+larger than 2x2 are obtained by Monte-Carlo simulation
+(\code{simulate.p.value = TRUE}). Default FALSE.}
+
+\item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
+TRUE. Default 1e5.}
+
+\item{fisher_seed}{Integer or \code{NULL}. Seed for the simulated Fisher
+p-values, so the result is the same on every run. The random-number
+state is restored afterwards. \code{NULL} (default) uses the current
+state, so simulated p-values vary between runs unless you call
+\code{set.seed()} first.}
+
+\item{include_or}{Logical. If TRUE, additionally run the opt-in odds-ratio
+track (2x2 only). Switched on automatically if any of \code{odds_ratio},
+\code{or_ci_lower} or \code{or_ci_upper} is supplied. Default FALSE, in
+which case the output is exactly the chi-square p multiverse and no
+\code{or_*} elements are returned. Note that score, likelihood-ratio and
+exact-conditional tests of OR != 1 coincide with the \code{pearson},
+\code{likelihood_ratio} and \code{fisher} p-methods already in the p track,
+so the only new OR-specific p here is the Wald test on log(OR).}
+
+\item{odds_ratio}{Numeric. Reported odds ratio to check against (optional).}
+
+\item{or_ci_lower, or_ci_upper}{Numeric. Reported CI bounds for the odds ratio
+to check against (optional).}
+
+\item{or_digits}{Integer. Decimal places the OR / its CI were reported to.
+Required if \code{odds_ratio} or a CI bound is supplied.}
+
+\item{or_estimators}{Character vector. Subset of \code{c("uncond_mle",
+  "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
+(noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
+uses both.}
+
+\item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
+  "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
+uses all four. \code{profile_likelihood} is the default CI from
+\code{confint()} on a logistic \code{glm} and from SAS
+\code{PROC LOGISTIC CLODDS=PL}.}
+
+\item{or_orientation}{One of \code{"both"} (default) or \code{"as_is"}.
+\code{"both"} also carries the reciprocal (1/OR) so a reported OR expressed
+against the other reference group is not flagged as non-reproducible.}
+
+\item{conf_level}{Numeric. Confidence level of the odds-ratio CI. Default
+0.95.}
+
+\item{or_cc}{Numeric. Continuity-correction constant added to each cell
+(set to 1 for the less-common +1 variant). Default 0.5.}
+
+\item{or_cc_apply}{One of \code{"on_zero"} (default; correct only when a cell
+is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
+the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
+mid-p) CIs are computed on the raw integer table.}
+
+\item{rounding}{How the reported values were rounded; see
+\code{\link{recalc_rounding}}.
+Only relevant on the proportion route.}
+
+\item{quiet}{Logical. If \code{TRUE}, suppress the messages that say a
+2x2-only method or the odds-ratio track was skipped for a larger table.
+Default \code{FALSE}.}
 }
 \value{
-A list with elements \code{reproduced}, \code{p_results}, and
-\code{method_intervals}; see \code{\link{recalc_chisq_p}}.
+A tibble with the standard columns \code{check}, \code{reported},
+\code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
+\code{recalculated_upper} and \code{consistent}: one row
+(\code{"chi-squared: p"}), plus four odds-ratio rows when the odds-ratio
+track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
+is the gap-aware union decision described below.
+
+The full multiverse is attached and returned by
+\code{\link{multiverse}()}, a list with three elements:
+\describe{
+\item{\code{reproduced}}{One-row summary. \code{p_inbounds} is the
+\strong{default, gap-aware union decision}: whether the reported
+\code{p} falls inside the union of the per-method intervals rather than
+merely their convex hull. \code{p_inbounds_hull} keeps the convex-hull
+decision for legibility (it is always at least as permissive). The
+hull bounds \code{min_p}, \code{max_p}, \code{min_p_rounded},
+\code{max_p_rounded} are retained, plus \code{n_method_intervals}
+(number of disjoint reproducible intervals), \code{covered_width}
+(total width of those intervals at reporting resolution),
+\code{hull_width}, and \code{covered_fraction = covered_width /
+      hull_width} (how much of the hull is actually reproducible; small means
+mostly gap).}
+\item{\code{p_results}}{Long-format data frame with \code{p_unrounded}
+for each combination of analytic choices; compatible with
+\code{\link{plot_multiverse_p}}.}
+\item{\code{method_intervals}}{Per-method \code{[p_min, p_max]} (and the
+rounded bounds), one row per test method. Also carries
+\code{statistic_min}, \code{statistic_max} and \code{df} for the
+chi-square-family methods (NA for the exact Fisher methods).}
+}
+
+When the odds-ratio track is active (\code{include_or}, 2x2 only), the list
+additionally contains \code{or_results} (long-format OR multiverse, one row
+per estimator / CI-method / orientation / continuity-correction
+combination) and \code{or_method_intervals} (per-method OR point-estimate
+intervals), and \code{reproduced} gains OR-prefixed columns: the reported
+\code{odds_ratio}, hull bounds \code{min_or}/\code{max_or} (+ rounded), the
+gap-aware union decision \code{or_inbounds} with its \code{or_inbounds_hull}
+fallback, the CI-bound reconciliations \code{or_ci_lower_inbounds} /
+\code{or_ci_upper_inbounds}, and the OR-specific Wald p decision
+\code{or_p_inbounds}.
 }
 \description{
-Convenience wrapper around \code{\link{recalc_chisq_p}} that returns the
-same result list. Provided for naming symmetry with the other
-\code{recalc_*} families.
+Explores the multiverse of \emph{p}-values for a contingency-table test of
+association that are compatible with a reported table of cell counts (or
+with a 2x2 table reconstructed from reported proportions). The aim is that
+whichever statistical package produced a reported \emph{p}-value, that value is
+covered somewhere in the returned multiverse.
+
+The multiverse is generated by varying:
+\itemize{
+\item \strong{Test method} (\code{p_methods}). The chosen tests and the
+packages whose default output they reproduce:
+\itemize{
+\item \code{"pearson"} - Pearson chi-square \emph{without}
+continuity correction. Stata \code{tabulate, chi2}; the
+"Pearson Chi-Square" row in SPSS Crosstabs; the "Chi-Square"
+row in SAS \code{PROC FREQ}; R \code{chisq.test(correct = FALSE)}.
+\item \code{"yates"} - Pearson chi-square \emph{with} Yates'
+continuity correction (2x2 only). R's \code{chisq.test()}
+\emph{default} (\code{correct = TRUE}); the "Continuity
+Correction" row in SPSS.
+\item \code{"likelihood_ratio"} - likelihood-ratio (G\eqn{^2})
+chi-square. The "Likelihood Ratio" row printed by default in
+SPSS and SAS.
+\item \code{"n1_chisq"} - the N\eqn{-}1 (Campbell / Richardson)
+chi-square, \eqn{(N-1)/N} times Pearson. For a 2x2 this is the
+SPSS "Linear-by-Linear Association" value and the
+single-stratum SAS \code{PROC FREQ} Mantel-Haenszel
+chi-square.
+\item \code{"fisher"} - Fisher's exact test, two-sided, "minlike"
+convention. SPSS/SAS "Fisher's Exact Test"; R
+\code{fisher.test()} default.
+\item \code{"fisher_central"} - Fisher's exact test, two-sided,
+"central" (equal-tailed) convention =
+\code{2 * min(one-sided tails)}; differs from \code{"fisher"}
+for asymmetric tables, and equals the "double the one-sided"
+path used by some SPSS / Prism versions.
+\item \code{"fisher_midp"} - central two-sided mid-\emph{p}
+adjusted Fisher test (StatXact, OpenEpi, \code{epitools}
+mid-\emph{p}).
+\item \code{"fisher_midp_sas"} - the exact mid-\emph{p} as computed
+by SAS \code{PROC FREQ} (two-sided Fisher \emph{p} minus half
+the point probability of the observed table).
+\item \code{"wald_z"} - unpooled (Wald) two-sample proportion
+\emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
+already covered: its square equals \code{"pearson"}.)
 }
+For tables larger than 2x2, \code{"yates"}, \code{"fisher_central"},
+\code{"fisher_midp"}, \code{"fisher_midp_sas"} and \code{"wald_z"} are
+undefined and are dropped (with a message) since they apply only to
+2x2 tables; \code{"n1_chisq"} (scaled Pearson) is kept.
+\item \strong{Input rounding (optional)}: when the 2x2 table is supplied
+via reported proportions (\code{prop1}, \code{prop2}) and group
+totals (\code{n1}, \code{n2}), each proportion has been rounded to
+\code{prop_digits} decimal places, so the underlying event count is
+only known to within an integer interval. Every integer cell-count
+table consistent with the reported, rounded proportions is
+enumerated and run through each test method. See
+\code{\link{recalc_rounding}}. When exact \code{counts} are supplied
+instead, there is a single table and no input-rounding multiverse.
+}
+
+Chi-square tests of association are inherently two-sided, so there is no
+\code{alternative}/\code{direction} axis as in the t-test functions.
+}
+\examples{
+counts <- matrix(c(30, 20,
+                   15, 35), nrow = 2, byrow = TRUE)
+recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
+
+# From reported percentages and group sizes
+recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
+             prop_digits = 2, p = 0.003, p_digits = 3)
+}
+\seealso{
+Other contingency tables: 
+\code{\link{recalc_oddsratio}()}
+}
+\concept{contingency tables}

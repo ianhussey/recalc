@@ -5,35 +5,36 @@
 \title{Recalculate overall N, mean, and SD from subgroup statistics}
 \usage{
 recalc_total_from_subgroups(
-  subgroup_ns,
-  subgroup_means,
-  subgroup_sds = NULL,
+  n,
+  m,
+  sd = NULL,
   overall_n = NULL,
-  overall_mean = NULL,
+  overall_m = NULL,
   overall_sd = NULL,
-  n_digits = NULL,
-  mean_digits = NULL,
+  n_digits = Inf,
+  m_digits = NULL,
   sd_digits = NULL,
-  rounding = "either"
+  rounding = "up_or_down"
 )
 }
 \arguments{
-\item{subgroup_ns}{Integer vector of subgroup sample sizes.}
+\item{n}{Integer vector of subgroup sample sizes.}
 
-\item{subgroup_means}{Numeric vector of subgroup means.}
+\item{m}{Numeric vector of subgroup means.}
 
-\item{subgroup_sds}{Numeric vector of subgroup SDs (optional; if \code{NULL}
+\item{sd}{Numeric vector of subgroup SDs (optional; if \code{NULL}
 the SD row is omitted).}
 
-\item{overall_n, overall_mean, overall_sd}{Reported overall values (optional).}
+\item{overall_n, overall_m, overall_sd}{Reported overall values (optional).}
 
-\item{n_digits, mean_digits, sd_digits}{Integer. Number of decimal places each
-value was reported to. No defaults: the caller must specify the precision
-of every value they supply. \code{sd_digits} is required only when
-\code{subgroup_sds} is provided.
-Sample sizes are exact counts, so pass \code{n_digits = Inf} (a zero-width
-interval). \code{n_digits = 0} treats each n as rounded to the nearest
-integer (+/-0.5), which lets a reported N that differs from the sum of
+\item{n_digits, m_digits, sd_digits}{Integer. Number of decimal places each
+value was reported to. \code{m_digits} and \code{sd_digits} have no defaults:
+the caller must specify the precision of every value they supply.
+\code{sd_digits} is required only when
+\code{sd} is provided.
+Sample sizes are exact counts, so \code{n_digits} defaults to \code{Inf} (a
+zero-width interval). \code{n_digits = 0} treats each n as rounded to the
+nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 number of rounding corners per n.}
 
@@ -62,10 +63,16 @@ misreported, or rounding was applied differently across rows.
 }
 \examples{
 recalc_total_from_subgroups(
-  subgroup_ns    = c(16, 16),
-  subgroup_means = c(4.50, 4.90),
-  subgroup_sds   = c(2.30, 2.50),
-  overall_n = 32, overall_mean = 4.70, overall_sd = 2.42,
-  n_digits = Inf, mean_digits = 2, sd_digits = 2
+  n    = c(16, 16),
+  m = c(4.50, 4.90),
+  sd   = c(2.30, 2.50),
+  overall_n = 32, overall_m = 4.70, overall_sd = 2.42,
+  n_digits = Inf, m_digits = 2, sd_digits = 2
 )
 }
+\seealso{
+Other subgroups: 
+\code{\link{recalc_missing_subgroup}()},
+\code{\link{recalc_sd_concentration}()}
+}
+\concept{subgroups}
