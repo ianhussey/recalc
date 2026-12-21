@@ -7,6 +7,10 @@
   `recalc_semipartial_r2_from_t()` treated a t that was rounded to 0 as if it
   could not have been exactly 0. A correct p close to 1, such as t(48) = 0.00,
   p = 1.000, was flagged as inconsistent.
+* `recalc_r2_floor_from_correlations()` had the same problem when every
+  correlation was rounded to 0: a correct R^2 of 0.000 could be flagged.
+* `recalc_regression_from_cor_mat()` gave too low an upper limit for p when the
+  range of a coefficient includes 0. The limit is now 1.
 
 # recalc 0.8.9
 

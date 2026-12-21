@@ -201,7 +201,9 @@ recalc_r2_floor_from_correlations <- function(
   )
   k <- length(r_y)
   inputs <- setNames(
-    lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
+    lapply(r_y, function(r) {
+      .with_zero(interval_from_digits(r, r_y_digits, rounding = rounding))
+    }),
     paste0("r", seq_len(k))
   )
   fn <- function(...) max(unlist(list(...))^2)

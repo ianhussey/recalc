@@ -295,6 +295,9 @@ recalc_regression_from_cor_mat <- function(
   upper <- suppressWarnings(apply(vals, 2, max, na.rm = TRUE))
   lower[!is.finite(lower)] <- NA_real_
   upper[!is.finite(upper)] <- NA_real_
+  # p peaks at 1 where a coefficient is 0, which lies between the corners.
+  spans_zero <- which(lower[seq_len(k)] < 0 & upper[seq_len(k)] > 0)
+  upper[3L * k + spans_zero] <- 1
 
   # Each predictor contributes n_quant rows. For predictor i and quantity q,
   # the column index in vals is (q - 1) * k + i.

@@ -49,8 +49,9 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 
 # Internal: add 0 to an interval that spans it. For functions of |x| or x^2,
 # which turn at 0: the ends of the interval alone would miss the extreme there.
+# An NA interval (value not reported) is returned as it is.
 .with_zero <- function(interval) {
-  if (interval[1] < 0 && interval[2] > 0) c(interval, 0) else interval
+  if (isTRUE(interval[1] < 0 && interval[2] > 0)) c(interval, 0) else interval
 }
 
 # === Shared: per-method intervals and gap-aware union ========================

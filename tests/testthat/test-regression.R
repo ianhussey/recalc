@@ -223,3 +223,36 @@ test_that("a t that was rounded to 0 can have been exactly 0", {
                                       t_digits = 1, r2_digits = 1)
   expect_equal(sr2$recalculated_lower, 0)
 })
+
+test_that("a missing t or z gives an NA row, not an error", {
+  expect_true(is.na(recalc_p_from_t_df(t = NA_real_, df = 48, t_digits = 2,
+                                       p = 0.5, p_digits = 2)$consistent))
+  expect_true(is.na(recalc_semipartial_r2_from_t(
+    t = NA_real_, df = 48, r2 = 0.3, t_digits = 2, r2_digits = 1
+  )$recalculated_upper))
+  expect_true(is.na(recalc_p_from_z(z = NA_real_, z_digits = 2,
+                                    p = 0.5, p_digits = 2)$consistent))
+})
+
+test_that("the R^2 floor is 0 when every correlation was rounded to 0", {
+  res <- recalc_r2_floor_from_correlations(r_y = c(0, 0), r2 = 0,
+                                           r_y_digits = 1, r2_digits = 3)
+  expect_equal(res$recalculated_lower, 0)
+  expect_true(res$consistent)
+  # one correlation clearly above 0 still sets the floor
+  expect_false(recalc_r2_floor_from_correlations(
+    r_y = c(0, 0.3), r2 = 0.01, r_y_digits = 1, r2_digits = 2
+  )$consistent)
+})
+
+test_that("p from a correlation matrix reaches 1 if the coefficient can be 0", {
+  nm <- c("y", "x1", "x2")
+  R <- matrix(c(1, 0, 0.3, 0, 1, 0, 0.3, 0, 1), 3, dimnames = list(nm, nm))
+  res <- recalc_regression_from_cor_mat(y ~ x1 + x2, R, n = 100,
+                                        cor_mat_digits = 2)
+  p <- res[res$check == "p", ]
+  expect_equal(p$recalculated_upper[p$predictor == "x1"], 1)
+  expect_lt(p$recalculated_lower[p$predictor == "x1"], 0.95)
+  # x2 cannot be 0, so its p stays small
+  expect_lt(p$recalculated_upper[p$predictor == "x2"], 0.01)
+})
