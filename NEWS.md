@@ -1,3 +1,8 @@
+# recalc 0.8.10
+
+* Redesigned hex logo: the hex itself is the face of the calculator, with
+  labelled keys and a larger display. The favicons match.
+
 # recalc 0.8.9
 
 * New hex logo: a pocket calculator with the package name on its display. It is

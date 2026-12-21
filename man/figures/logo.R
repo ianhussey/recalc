@@ -1,65 +1,33 @@
 # This script draws man/figures/logo.png and the website's favicons; run from
-# the package root. The name is drawn from a bitmap, so no font is needed.
+# the package root. The keys are labelled in Space Grotesk, an open font. Before
+# drawing, install it.
 #
-# A pocket calculator in the manner of Braun: an off-white body on orange, round
-# keys without labels, and one key picked out in the colour of the background.
-# That key sits where "=" usually is: recalc presses it again on numbers that
-# have already been reported. The LCD spells the name in dot-matrix letters.
+# The hex is the face of a pocket calculator, after the Braun ET66 and the iOS
+# calculator that descends from it: round domed keys on a dark case, below a
+# display that spells the name in dot-matrix letters. Recalculating is what the
+# package does, and the orange "=" is the key that does it.
 
-background <- "#e8501e"
-border <- "#a93410"
-body <- "#f1eee6"
-key_dark <- "#2c2c2e"
-key_grey <- "#8a8a86"
-frame <- key_dark
-lcd_top <- "#b4b9b3"
-lcd_bottom <- "#cbcfc8"
-ink <- "#111312"
+# rsvg falls back to another font without a word, so check it is installed
+stopifnot("Space Grotesk" %in% systemfonts::system_fonts()$family)
+
+case_light <- "#3a404a"
+case_dark <- "#1d2126"
+border <- "#a34a2c"
+shade <- "#0f1215"
+key_light <- "#fbf5e6"
+key_dark <- "#e0d5bd"
+key_ink <- "#23272e"
+accent_light <- "#f6a865"
+accent_dark <- "#dd7a38"
+lcd <- "#b9c6a2"
+dot_on <- "#1f2619"
+dot_off <- "#b0bd99"
 
 pts <- function(x, y) paste(sprintf("%.1f,%.1f", x, y), collapse = " ")
-hexs <- pts(
-  c(260, 520, 520, 260, 0, 0),
-  c(0, 150, 450, 600, 450, 150)
-)
 
-rounded <- function(x, y, width, height, rx, fill, extra = "") {
-  sprintf(
-    '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="%s" %s/>',
-    x,
-    y,
-    width,
-    height,
-    rx,
-    fill,
-    extra
-  )
-}
-
-# The body is as wide as it can be with its corners clear of the border. A soft
-# shadow falls just below it.
-calculator <- c(
-  rounded(
-    112,
-    116,
-    296,
-    380,
-    30,
-    "#000",
-    'fill-opacity="0.35" filter="url(#shadow)"'
-  ),
-  rounded(112, 110, 296, 380, 30, body)
-)
-
-# The display is as wide as the keypad. The frame is thin, to leave as much of
-# the screen as possible for the name.
-display <- c(
-  rounded(134, 130, 252, 96, 9, frame),
-  rounded(139, 135, 242, 86, 5, "url(#lcd)")
-)
-
-# The name is in the 5x7 dot matrix of a character LCD, which can spell it in
-# lowercase; seven segments can't. The dots nearly touch, so that the letters
-# hold together at README size.
+# The display is a 5x7 dot matrix, as on a character LCD, so it can spell the
+# name in lowercase. Seven segments cannot draw an "r" in capitals, and the
+# mixed-case word they force is hard to read at small sizes.
 font <- list(
   r = c(".....", ".....", "X.XX.", "XX..X", "X....", "X....", "X...."),
   e = c(".....", ".....", ".XXX.", "X...X", "XXXXX", "X....", ".XXX."),
@@ -68,45 +36,127 @@ font <- list(
   l = c(".XX..", "..X..", "..X..", "..X..", "..X..", "..X..", ".XXX.")
 )
 
-dot_pitch <- 6.8
-dot_size <- 0.97 * dot_pitch
-name_y <- 174 # the middle of the letters, slightly above that of the screen
+dot_pitch <- 8.6
+dot_size <- 7.6
+char_pitch <- 51
+char_w <- 4 * dot_pitch + dot_size
+char_h <- 6 * dot_pitch + dot_size
 
-# The dots of each letter, as rows and columns counted from its own left edge.
-# A real display gives every letter five columns, but that would leave gaps on
-# both sides of the narrow l.
-letter_dots <- lapply(font[strsplit("recalc", "")[[1]]], function(rows) {
-  on <- which(do.call(rbind, strsplit(rows, "")) == "X", arr.ind = TRUE)
-  data.frame(row = on[, "row"] - 1, col = on[, "col"] - min(on[, "col"]))
-})
-widths <- vapply(letter_dots, function(d) max(d$col) + 1, numeric(1))
-starts <- cumsum(c(0, widths[-length(widths)] + 1)) # one empty column between
-name_width <- sum(widths) + length(widths) - 1
+# As wide as the slanted edges allow at this height
+lcd_w <- 324
+lcd_h <- 92
+lcd_x <- 260 - lcd_w / 2
+lcd_y <- 142
 
-name <- unlist(Map(
-  function(dots, start) {
-    sprintf(
-      '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="%s"/>',
-      260 + (start + dots$col - name_width / 2) * dot_pitch,
-      name_y + (dots$row - 7 / 2) * dot_pitch,
-      dot_size,
-      dot_size,
-      ink
-    )
-  },
-  letter_dots,
-  starts
-))
+char_x <- 260 - (5 * char_pitch + char_w) / 2 + char_pitch * 0:5
+char_y <- lcd_y + (lcd_h - char_h) / 2
 
-# The keys: digits dark, operators grey, and "=" in the background's orange
-keys <- expand.grid(col = 0:3, row = 0:2)
-keys$fill <- ifelse(keys$col == 3, key_grey, key_dark)
-keys$fill[keys$col == 3 & keys$row == 2] <- background
-keypad <- sprintf(
-  '<circle cx="%g" cy="%g" r="27" fill="%s"/>',
-  161 + 66 * keys$col,
-  292 + 66 * keys$row,
-  keys$fill
+character <- function(x0, y0, ch) {
+  on <- do.call(rbind, strsplit(font[[ch]], "")) == "X"
+  rc <- expand.grid(row = 1:7, col = 1:5)
+  sprintf(
+    '<rect x="%.1f" y="%.1f" width="%g" height="%g" rx="0.6" fill="%s"/>',
+    x0 + (rc$col - 1) * dot_pitch,
+    y0 + (rc$row - 1) * dot_pitch,
+    dot_size,
+    dot_size,
+    ifelse(on[cbind(rc$row, rc$col)], dot_on, dot_off)
+  )
+}
+
+display <- c(
+  sprintf(
+    '<rect x="%g" y="%g" width="%g" height="%g" rx="10" fill="%s"/>',
+    lcd_x - 7,
+    lcd_y - 7,
+    lcd_w + 14,
+    lcd_h + 14,
+    shade
+  ),
+  sprintf(
+    '<rect x="%g" y="%g" width="%g" height="%g" rx="4" fill="%s"/>',
+    lcd_x,
+    lcd_y,
+    lcd_w,
+    lcd_h,
+    lcd
+  ),
+  unlist(Map(character, char_x, char_y, strsplit("recalc", "")[[1]]))
+)
+
+# The keypad narrows with the hex: three full rows, then only the middle two
+# keys of the fourth, where "=" is picked out in orange.
+# fmt: skip
+labels <- c(
+  "7", "8", "9", "×",
+  "4", "5", "6", "−",
+  "1", "2", "3", "+",
+       "0", "="
+)
+key_col <- c(rep(0:3, 3), 1:2)
+key_row <- c(rep(0:2, each = 4), 3, 3)
+key_r <- 30
+key_x <- 260 + (key_col - 1.5) * 80
+key_y <- 287 + key_row * 71
+
+# The signs are small for their font size, so they are set larger than digits
+label_size <- ifelse(labels %in% 0:9, 34, 46)
+
+keypad <- c(
+  sprintf(
+    '<circle cx="%g" cy="%g" r="%g" fill="%s"/>',
+    key_x,
+    key_y + 4,
+    key_r,
+    shade
+  ),
+  sprintf(
+    '<circle cx="%g" cy="%g" r="%g" fill="url(#%s)"/>',
+    key_x,
+    key_y,
+    key_r,
+    ifelse(labels == "=", "equals", "key")
+  ),
+  sprintf(
+    paste(
+      '<text x="%g" y="%g" text-anchor="middle"',
+      'font-family="Space Grotesk, sans-serif" font-weight="bold"',
+      'font-size="%g" fill="%s">%s</text>'
+    ),
+    key_x,
+    key_y + 0.35 * label_size,
+    label_size,
+    key_ink,
+    labels
+  )
+)
+
+hexs <- pts(
+  c(260, 520, 520, 260, 0, 0),
+  c(0, 150, 450, 600, 450, 150)
+)
+
+# Light from above, on the case and on each domed key
+gradient <- function(id, from, to) {
+  sprintf(
+    paste(
+      '<linearGradient id="%s" x1="0" y1="0" x2="0" y2="1">',
+      '<stop offset="0" stop-color="%s"/>',
+      '<stop offset="1" stop-color="%s"/></linearGradient>'
+    ),
+    id,
+    from,
+    to
+  )
+}
+
+defs <- c(
+  "<defs>",
+  gradient("case", case_light, case_dark),
+  gradient("key", key_light, key_dark),
+  gradient("equals", accent_light, accent_dark),
+  sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hexs),
+  "</defs>"
 )
 
 svg <- c(
@@ -114,23 +164,11 @@ svg <- c(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600"',
     'width="520" height="600">'
   ),
-  "<defs>",
-  sprintf('<clipPath id="hex"><polygon points="%s"/></clipPath>', hexs),
-  '<filter id="shadow" x="-40%" y="-40%" width="180%" height="190%">',
-  '<feGaussianBlur stdDeviation="4"/>',
-  "</filter>",
-  '<linearGradient id="lcd" x1="0" y1="0" x2="0" y2="1">',
-  sprintf('<stop offset="0" stop-color="%s"/>', lcd_top),
-  sprintf('<stop offset="1" stop-color="%s"/>', lcd_bottom),
-  "</linearGradient>",
-  "</defs>",
+  defs,
   '<g clip-path="url(#hex)">',
-  sprintf('<rect width="520" height="600" fill="%s"/>', background),
-  calculator,
+  '<rect width="520" height="600" fill="url(#case)"/>',
   display,
-  name,
   keypad,
-  # the clip hides the outer half of the stroke and keeps the corners sharp
   sprintf(
     '<polygon points="%s" fill="none" stroke="%s" stroke-width="42"/>',
     hexs,
