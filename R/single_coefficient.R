@@ -108,7 +108,7 @@ recalc_p_from_t_df <- function(
   recomp <- propagate_intervals(
     fn,
     inputs = list(
-      t = interval_from_digits(t, t_digits, rounding = rounding),
+      t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )
   )
@@ -381,7 +381,7 @@ recalc_semipartial_r2_from_t <- function(
   recomp <- propagate_intervals(
     fn = function(t, r2, df) t^2 * (1 - r2) / df,
     inputs = list(
-      t = interval_from_digits(t, t_digits, rounding = rounding),
+      t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
       r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )

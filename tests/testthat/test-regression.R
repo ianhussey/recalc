@@ -207,3 +207,19 @@ test_that("audit_regression runs every applicable check", {
   expect_type(report, "character")
   expect_silent(summarise_audit(a, quiet = TRUE))
 })
+
+test_that("a t that was rounded to 0 can have been exactly 0", {
+  for (p in c(0.997, 1)) {
+    expect_true(recalc_p_from_t_df(t = 0, df = 48, t_digits = 2,
+                                   p = p, p_digits = 3)$consistent)
+  }
+  expect_false(recalc_p_from_t_df(t = 0, df = 48, t_digits = 2,
+                                  p = 0.990, p_digits = 3)$consistent)
+  one <- recalc_p_from_t_df(t = 0, df = 48, t_digits = 2,
+                            alternative = "one.sided")
+  expect_equal(one$recalculated_upper, 0.5)
+
+  sr2 <- recalc_semipartial_r2_from_t(t = 0, df = 48, r2 = 0.3,
+                                      t_digits = 1, r2_digits = 1)
+  expect_equal(sr2$recalculated_lower, 0)
+})

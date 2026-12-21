@@ -47,6 +47,12 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
   .mapply(fn, grid, NULL)
 }
 
+# Internal: add 0 to an interval that spans it. For functions of |x| or x^2,
+# which turn at 0: the ends of the interval alone would miss the extreme there.
+.with_zero <- function(interval) {
+  if (interval[1] < 0 && interval[2] > 0) c(interval, 0) else interval
+}
+
 # === Shared: per-method intervals and gap-aware union ========================
 #
 # The recalculated values in a multiverse are not a continuous band: each

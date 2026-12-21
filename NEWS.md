@@ -1,3 +1,10 @@
+# recalc (development version)
+
+* `recalc_p_from_t_df()`, `diagnose_p_tails()` and
+  `recalc_semipartial_r2_from_t()` treated a t that was rounded to 0 as if it
+  could not have been exactly 0. A correct p close to 1, such as t(48) = 0.00,
+  p = 1.000, was flagged as inconsistent.
+
 # recalc 0.8.9
 
 * New hex logo: a pocket calculator with the package name on its display. It is
