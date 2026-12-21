@@ -1,5 +1,11 @@
 # Changelog
 
+## recalc 0.8.9
+
+- New hex logo: a pocket calculator with the package name on its
+  display. It is drawn by `man/figures/logo.R`, which also draws the
+  website’s favicons.
+
 ## recalc 0.8.8
 
 Closes the remaining items of the package-upkeep issue
