@@ -314,7 +314,9 @@ recalc_t_bound_from_beta <- function(
   recomp <- propagate_intervals(
     fn = function(beta, r2, n, k) abs(beta) * sqrt((n - k - 1) / (1 - r2)),
     inputs = list(
-      beta = interval_from_digits(beta, beta_digits, rounding = rounding),
+      beta = .with_zero(
+        interval_from_digits(beta, beta_digits, rounding = rounding)
+      ),
       r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)

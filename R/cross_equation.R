@@ -199,15 +199,14 @@ recalc_r2_floor_from_correlations <- function(
       r2_digits = r2_digits
     )
   )
-  k <- length(r_y)
-  inputs <- setNames(
-    lapply(r_y, function(r) {
-      .with_zero(interval_from_digits(r, r_y_digits, rounding = rounding))
-    }),
-    paste0("r", seq_len(k))
-  )
-  fn <- function(...) max(unlist(list(...))^2)
-  recomp <- propagate_intervals(fn, inputs)
+  # Each r^2 is smallest at the end of its interval closer to 0, or at 0, and
+  # largest at the end further from 0. So the limits of max r^2 follow
+  # directly, without the 2^k corners.
+  ints <- vapply(r_y, interval_from_digits, numeric(2), r_y_digits,
+                 rounding = rounding)
+  smallest <- ifelse(ints[1, ] <= 0 & ints[2, ] >= 0, 0,
+                     pmin(ints[1, ]^2, ints[2, ]^2))
+  recomp <- c(lower = max(smallest), upper = max(ints^2))
   r2_int <- reported_interval(r2, r2_digits, rounding = rounding)
   out <- recalc_result("C4: R^2 >= max_i r_Yi^2", r2, r2_int, recomp)
   if (!is.null(r2)) {

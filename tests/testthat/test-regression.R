@@ -256,3 +256,22 @@ test_that("p from a correlation matrix reaches 1 if the coefficient can be 0", {
   # x2 cannot be 0, so its p stays small
   expect_lt(p$recalculated_upper[p$predictor == "x2"], 0.01)
 })
+
+test_that("the |t| bound is 0 when beta was rounded to 0", {
+  res <- recalc_t_bound_from_beta(beta = 0, r2 = 0.5, n = 60, k = 2,
+                                  beta_digits = 1, r2_digits = 1)
+  expect_equal(res$recalculated_lower, 0)
+})
+
+test_that("the R^2 floor is quick with many correlations, and exact", {
+  expect_lt(system.time(res <- recalc_r2_floor_from_correlations(
+    r_y = rep(0, 20), r_y_digits = 2
+  ))[["elapsed"]], 1)
+  expect_equal(c(res$recalculated_lower, res$recalculated_upper),
+               c(0, 0.005^2))
+  res <- recalc_r2_floor_from_correlations(r_y = c(-0.30, 0.10, 0), r2 = 0.09,
+                                           r_y_digits = 2, r2_digits = 2)
+  expect_equal(c(res$recalculated_lower, res$recalculated_upper),
+               c(0.295^2, 0.305^2))
+  expect_true(res$consistent)
+})
