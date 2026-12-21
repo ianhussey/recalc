@@ -41,13 +41,15 @@ Required if \code{p} is non-NULL.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
-\code{"gt"} or \code{"ge"}.}
+\code{"gt"} or \code{"ge"}. For the inequalities, \code{p} is a
+threshold taken at face value and compared with the unrounded recalculated
+p: a recalculated .0503 is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("student_t",
 "welch_t")}. NULL (default) uses both.}
 
 \item{alternative}{Character vector. Subset of \code{c("two.sided",
-  "less", "greater")}. Default \code{"two.sided"}. Passing a vector
+"less", "greater")}. Default \code{"two.sided"}. Passing a vector
 iterates the multiverse over all of them.}
 
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
@@ -55,7 +57,10 @@ iterates the multiverse over all of them.}
 
 \item{mu}{Numeric. The null value for the mean difference, i.e. the
 hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
-difference). A non-zero value gives \eqn{t = (\text{difference} - \mu)/SE}
+difference). It is always stated for M1 - M2, whatever \code{direction}
+is: for M2 - M1 the null value is \eqn{-\mu}, so the two-sided p is the
+same in both directions. A non-zero value gives
+\eqn{t = (\text{difference} - \text{null})/SE}
 for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 

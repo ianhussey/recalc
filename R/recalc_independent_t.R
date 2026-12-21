@@ -39,7 +39,9 @@
 #'   Required if \code{p} is non-NULL.
 #' @param p_op Character. How the reported p relates to the true value: one
 #'   of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
-#'   \code{"gt"} or \code{"ge"}.
+#'   \code{"gt"} or \code{"ge"}. For the inequalities, \code{p} is a
+#'   threshold taken at face value and compared with the unrounded recalculated
+#'   p: a recalculated .0503 is not consistent with "p < .05".
 #' @param p_methods Character vector. Subset of \code{c("student_t",
 #'   "welch_t")}. NULL (default) uses both.
 #' @param alternative Character vector. Subset of \code{c("two.sided",
@@ -49,7 +51,10 @@
 #'   \code{"m2_minus_m1"}, \code{"both"}.
 #' @param mu Numeric. The null value for the mean difference, i.e. the
 #'   hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
-#'   difference). A non-zero value gives \eqn{t = (\text{difference} - \mu)/SE}
+#'   difference). It is always stated for M1 - M2, whatever \code{direction}
+#'   is: for M2 - M1 the null value is \eqn{-\mu}, so the two-sided p is the
+#'   same in both directions. A non-zero value gives
+#'   \eqn{t = (\text{difference} - \text{null})/SE}
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
 #' @param include_se_sd_confusion Logical. Default FALSE.
@@ -1323,7 +1328,8 @@ plot_multiverse_p <- function(res) {
     for (sd_mode in sd_modes) {
       sd1_eff <- if (sd_mode == "sd") sd1_star else sd1_star * sqrt(n1)
       sd2_eff <- if (sd_mode == "sd") sd2_star else sd2_star * sqrt(n2)
-      if (sd1_eff <= 0 || sd2_eff <= 0) {
+      # One SD of 0 (an SD that rounds to 0) still gives a t; two do not.
+      if (sd1_eff <= 0 && sd2_eff <= 0) {
         next
       }
 
@@ -1332,10 +1338,10 @@ plot_multiverse_p <- function(res) {
 
       for (dir_mode in dir_modes) {
         sign_factor <- if (dir_mode == "m1_minus_m2") 1 else -1
-        # t = (signed difference - mu) / se. With stat$t = (m1-m2)/se this is
-        # stat$t * sign_factor - mu/se (mu = 0 reduces to the usual statistic).
-        t_s <- stat_s$t * sign_factor - mu / stat_s$se
-        t_w <- stat_w$t * sign_factor - mu / stat_w$se
+        # mu is the null value of m1 - m2, so reversing the direction flips the
+        # sign of the difference and of mu together.
+        t_s <- sign_factor * (m1_star - m2_star - mu) / stat_s$se
+        t_w <- sign_factor * (m1_star - m2_star - mu) / stat_w$se
 
         for (p_method in p_methods) {
           tt <- if (p_method == "student_t") t_s else t_w
@@ -1378,6 +1384,23 @@ plot_multiverse_p <- function(res) {
   }
 
   out <- .rows_to_df(rows)
+
+  # A two-sided p peaks at 1 where the difference equals mu. When that point is
+  # inside the rounding box but on none of its grid points, add it: the corners
+  # on either side of it only reach values below 1.
+  diffs <- outer(g$m1_vals, g$m2_vals, "-") - mu
+  if (min(diffs) < 0 && max(diffs) > 0 && "two.sided" %in% alternative) {
+    keys <- c("source", "direction", "p_method", "alternative",
+              "sd_interpretation")
+    peak <- unique(out[out$alternative == "two.sided", keys, drop = FALSE])
+    peak$input_adj_stats <- "interior:difference equals mu"
+    peak$t_used <- 0
+    peak$df_used <- NA_real_
+    peak$p_unrounded <- 1
+    if (!any(out$t_used == 0)) {
+      out <- rbind(out, peak[names(out)])
+    }
+  }
   out[order(out$p_unrounded), ]
 }
 
@@ -1446,7 +1469,7 @@ plot_multiverse_p <- function(res) {
     for (sd_mode in sd_modes) {
       sd1_eff <- if (sd_mode == "sd") sd1_star else sd1_star * sqrt(n1)
       sd2_eff <- if (sd_mode == "sd") sd2_star else sd2_star * sqrt(n2)
-      if (sd1_eff <= 0 || sd2_eff <= 0) {
+      if (sd1_eff <= 0 && sd2_eff <= 0) {
         next
       }
 
@@ -1637,12 +1660,13 @@ plot_multiverse_p <- function(res) {
           .data$min_p_rounded,
           .data$max_p_rounded
         ),
-        p_operator %in%
-          c("less_than", "less_than_or_equal_to") ~ .data$min_p_rounded <=
+        # an inequality is a threshold, so it takes the unrounded bounds
+        TRUE ~ .meets_threshold(
+          .data$min_p,
+          .data$max_p,
           .data$p,
-        p_operator %in%
-          c("greater_than", "greater_than_or_equal_to") ~ .data$max_p_rounded >=
-          .data$p
+          p_operator
+        )
       )
     ) |>
     dplyr::select(
@@ -1660,12 +1684,7 @@ plot_multiverse_p <- function(res) {
 #'
 #' A CI "method" is a combination of every discrete choice, since the CI-only
 #' choices (CI method, SE formula) move the bounds as well as those that move
-#' d. For each method, the range of each bound across the input-rounding
-#' corners is rounded to `d_digits`. A reported bound is consistent if it lies
-#' in that range for at least one method, and the reported CI is consistent if
-#' a single method contains both of its bounds. Each bound's range is taken
-#' separately within a method, so the joint check allows the two bounds to be
-#' matched at different roundings of the inputs.
+#' d. See `.ci_consistency()` for the rule.
 #' @noRd
 .reproduced_ci_summary <- function(
   d_results,
@@ -1674,98 +1693,30 @@ plot_multiverse_p <- function(res) {
   d_digits,
   rounding
 ) {
-  na_summary <- tibble::tibble(
-    d_ci_lower = d_ci_lower_num,
-    d_ci_upper = d_ci_upper_num,
-    min_ci_lower = NA_real_,
-    max_ci_lower = NA_real_,
-    min_ci_upper = NA_real_,
-    max_ci_upper = NA_real_,
-    ci_lower_inbounds = NA,
-    ci_upper_inbounds = NA,
-    ci_inbounds = NA
-  )
-  if (
-    is.null(d_results) ||
-      nrow(d_results) == 0 ||
-      !all(c("ci_lower_unrounded", "ci_upper_unrounded") %in% names(d_results))
-  ) {
-    return(list(summary = na_summary, method_intervals = NULL))
+  if (!is.null(d_results) && nrow(d_results) > 0) {
+    # the noncentral-t CI uses no SE formula; label it so it is not dropped
+    d_results$se_formula[is.na(d_results$se_formula)] <- "none"
   }
-  # the noncentral-t CI uses no SE formula; label it so it is not dropped as NA
-  d_results$se_formula[is.na(d_results$se_formula)] <- "none"
-  cols <- c(
-    "d_formula",
-    "hedges_correction",
-    "direction",
-    "sd_interpretation",
-    "ci_method",
-    "se_formula"
-  )
-  lower <- .method_intervals(
+  out <- .ci_consistency(
     d_results,
-    "ci_lower_unrounded",
-    cols,
+    c(
+      "d_formula",
+      "hedges_correction",
+      "direction",
+      "sd_interpretation",
+      "ci_method",
+      "se_formula"
+    ),
+    d_ci_lower_num,
+    d_ci_upper_num,
     d_digits,
     rounding
   )
-  upper <- .method_intervals(
-    d_results,
-    "ci_upper_unrounded",
-    cols,
-    d_digits,
-    rounding
+  out$summary <- dplyr::bind_cols(
+    tibble::tibble(d_ci_lower = d_ci_lower_num, d_ci_upper = d_ci_upper_num),
+    out$summary
   )
-  if (is.null(lower) || is.null(upper)) {
-    return(list(summary = na_summary, method_intervals = NULL))
-  }
-  names(lower)[-1] <- sub("^v_", "ci_lower_", names(lower)[-1])
-  names(upper)[-1] <- sub("^v_", "ci_upper_", names(upper)[-1])
-  intervals <- merge(lower, upper, by = "method")
-
-  tol <- 10^(-d_digits) * 1e-6
-  within <- function(v, lo, hi) v >= lo - tol & v <= hi + tol
-  lower_ok <- if (is.na(d_ci_lower_num)) {
-    rep(NA, nrow(intervals))
-  } else {
-    within(
-      d_ci_lower_num,
-      intervals$ci_lower_min_rounded,
-      intervals$ci_lower_max_rounded
-    )
-  }
-  upper_ok <- if (is.na(d_ci_upper_num)) {
-    rep(NA, nrow(intervals))
-  } else {
-    within(
-      d_ci_upper_num,
-      intervals$ci_upper_min_rounded,
-      intervals$ci_upper_max_rounded
-    )
-  }
-  intervals$ci_lower_inbounds <- lower_ok
-  intervals$ci_upper_inbounds <- upper_ok
-  intervals$ci_inbounds <- lower_ok & upper_ok
-
-  summary <- tibble::tibble(
-    d_ci_lower = d_ci_lower_num,
-    d_ci_upper = d_ci_upper_num,
-    min_ci_lower = min(intervals$ci_lower_min),
-    max_ci_lower = max(intervals$ci_lower_max),
-    min_ci_upper = min(intervals$ci_upper_min),
-    max_ci_upper = max(intervals$ci_upper_max),
-    ci_lower_inbounds = if (is.na(d_ci_lower_num)) NA else any(lower_ok),
-    ci_upper_inbounds = if (is.na(d_ci_upper_num)) NA else any(upper_ok),
-    ci_inbounds = if (is.na(d_ci_lower_num) || is.na(d_ci_upper_num)) {
-      NA
-    } else {
-      any(lower_ok & upper_ok)
-    }
-  )
-  list(
-    summary = summary,
-    method_intervals = intervals[order(intervals$method), , drop = FALSE]
-  )
+  out
 }
 
 #' @noRd

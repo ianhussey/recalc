@@ -43,7 +43,7 @@ recalc_f_from_r2 <- function(
   recomp <- propagate_intervals(
     fn = function(r2, n, k) (r2 / k) / ((1 - r2) / (n - k - 1)),
     inputs = list(
-      r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
+      r2 = interval_from_digits(r2, r2_digits, lo = 0, hi = 1, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )
@@ -98,7 +98,7 @@ recalc_r2_from_f <- function(
   recomp <- propagate_intervals(
     fn = function(f, n, k) (f * k) / (f * k + (n - k - 1)),
     inputs = list(
-      f = interval_from_digits(f, f_digits, rounding = rounding),
+      f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )
@@ -162,7 +162,7 @@ recalc_p_from_f <- function(
       stats::pf(f, df1 = df1, df2 = df2, lower.tail = FALSE)
     },
     inputs = list(
-      f = interval_from_digits(f, f_digits, rounding = rounding),
+      f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
       df1 = interval_from_digits(df1, df1_digits, rounding = rounding),
       df2 = interval_from_digits(df2, df2_digits, rounding = rounding)
     )
@@ -220,7 +220,7 @@ recalc_adj_r2 <- function(
   recomp <- propagate_intervals(
     fn = function(r2, n, k) 1 - (1 - r2) * (n - 1) / (n - k - 1),
     inputs = list(
-      r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
+      r2 = interval_from_digits(r2, r2_digits, lo = 0, hi = 1, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )

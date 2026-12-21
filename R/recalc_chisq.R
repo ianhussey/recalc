@@ -41,7 +41,8 @@
 #'                 mid-\emph{p}).
 #'           \item \code{"fisher_midp_sas"} - the exact mid-\emph{p} as computed
 #'                 by SAS \code{PROC FREQ} (two-sided Fisher \emph{p} minus half
-#'                 the point probability of the observed table).
+#'                 the probability of all tables exactly as likely as the
+#'                 observed one, itself included).
 #'           \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 #'                 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 #'                 already covered: its square equals \code{"pearson"}.)
@@ -85,7 +86,9 @@
 #'   rounded-bound output.
 #' @param p_op Character. How the reported p relates to the true value: one
 #'   of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
-#'   \code{"ge"}.
+#'   \code{"ge"}. For the inequalities, \code{p} is a threshold taken at face
+#'   value and compared with the unrounded recalculated p: a recalculated .0503
+#'   is not consistent with "p < .05".
 #' @param p_methods Character vector. Subset of \code{c("pearson", "yates",
 #'   "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
 #'   "fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.
@@ -140,7 +143,7 @@
 #' @return A tibble with the standard columns \code{check}, \code{reported},
 #'   \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
 #'   \code{recalculated_upper} and \code{consistent}: one row
-#'   (\code{"chi-squared: p"}), plus four odds-ratio rows when the odds-ratio
+#'   (\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
 #'   track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 #'   is the gap-aware union decision described below.
 #'
@@ -171,12 +174,16 @@
 #'   When the odds-ratio track is active (\code{include_or}, 2x2 only), the list
 #'   additionally contains \code{or_results} (long-format OR multiverse, one row
 #'   per estimator / CI-method / orientation / continuity-correction
-#'   combination) and \code{or_method_intervals} (per-method OR point-estimate
-#'   intervals), and \code{reproduced} gains OR-prefixed columns: the reported
+#'   combination), \code{or_method_intervals} (per-method OR point-estimate
+#'   intervals) and \code{or_ci_method_intervals} (the range and verdict of each
+#'   CI bound per combination of CI method, orientation and continuity
+#'   correction), and \code{reproduced} gains OR-prefixed columns: the reported
 #'   \code{odds_ratio}, hull bounds \code{min_or}/\code{max_or} (+ rounded), the
 #'   gap-aware union decision \code{or_inbounds} with its \code{or_inbounds_hull}
-#'   fallback, the CI-bound reconciliations \code{or_ci_lower_inbounds} /
-#'   \code{or_ci_upper_inbounds}, and the OR-specific Wald p decision
+#'   fallback, the CI decisions \code{or_ci_lower_inbounds} /
+#'   \code{or_ci_upper_inbounds} (each bound is reproduced by at least one
+#'   combination) and \code{or_ci_inbounds} (a single combination reproduces
+#'   both bounds; \code{NA} unless both are reported), and the OR-specific Wald p decision
 #'   \code{or_p_inbounds}.
 #'
 #' @importFrom stats pchisq dhyper phyper fisher.test pnorm qnorm uniroot
@@ -406,6 +413,7 @@ recalc_chisq <- function(
       )
       out$or_results <- or_track$or_results
       out$or_method_intervals <- or_track$or_method_intervals
+      out$or_ci_method_intervals <- or_track$or_ci_method_intervals
     }
   }
 
@@ -459,6 +467,19 @@ recalc_chisq <- function(
                     if (length(or_p)) max(or_p) else NA_real_,
                     rep$or_p_inbounds)
     ))
+    if (!is.null(or_ci_lower) && !is.null(or_ci_upper)) {
+      # Joint check: one combination of choices reproduces both bounds. The
+      # reported interval is the reported CI itself.
+      joint <- .standard_row(
+        "odds ratio: CI (both bounds from one combination)",
+        NA_real_,
+        c(or_ci_lower, or_ci_upper),
+        NA_real_,
+        NA_real_,
+        rep$or_ci_inbounds
+      )
+      rows <- c(rows[1:4], list(joint), rows[5])
+    }
   }
   dplyr::bind_rows(rows)
 }
@@ -511,7 +532,9 @@ recalc_chisq <- function(
 #'
 #' @return The same tibble as \code{\link{recalc_chisq}}, with the
 #'   odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
-#'   \code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first. The
+#'   \code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first, plus
+#'   \code{"odds ratio: CI (both bounds from one combination)"} when both CI
+#'   bounds are reported. The
 #'   attached \code{\link{multiverse}()} list also has \code{or_results} and
 #'   \code{or_method_intervals}, and the odds-ratio columns come first in its
 #'   \code{reproduced}.
@@ -581,6 +604,7 @@ recalc_oddsratio <- function(
     "or_ci_upper",
     "or_ci_lower_inbounds",
     "or_ci_upper_inbounds",
+    "or_ci_inbounds",
     "or_p",
     "or_p_inbounds"
   )
@@ -860,9 +884,13 @@ recalc_oddsratio <- function(
 
 #' SAS PROC FREQ exact mid-p (2x2).
 #'
-#' Two-sided Fisher exact p minus half the point probability of the observed
-#' table, matching SAS \code{PROC FREQ} EXACT mid-p output. Reproduces the
-#' value implemented in the \code{reappraised} package as \code{midp.sas}.
+#' SAS defines the mid-p as the exact p minus half the exact point probability,
+#' which is the probability that the test statistic \emph{equals} its observed
+#' value. For Fisher's two-sided test the statistic is the table probability, so
+#' that is the total probability of every table tied with the observed one (e.g.
+#' its mirror image when the margins are balanced), not of the observed table
+#' alone. The \code{midp.sas} option of the \code{reappraised} package
+#' subtracts only the latter, and differs from SAS when there are ties.
 #' @noRd
 .fisher_midp_sas <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
@@ -872,8 +900,14 @@ recalc_oddsratio <- function(
   if (is.na(pf)) {
     return(NA_real_)
   }
+  r1 <- sum(tab[1, ])
+  r2 <- sum(tab[2, ])
+  c1 <- sum(tab[, 1])
+  probs <- dhyper(max(0, c1 - r2):min(r1, c1), m = r1, n = r2, k = c1)
   pt_obs <- .hyper_point(tab)
-  max(0, min(1, pf - 0.5 * pt_obs))
+  # same relative tolerance for ties as stats::fisher.test()
+  ties <- abs(probs - pt_obs) <= 1e-7 * pt_obs
+  max(0, min(1, pf - 0.5 * sum(probs[ties])))
 }
 
 #' N-1 (Campbell / Richardson) chi-square: (N-1)/N times Pearson.

@@ -53,13 +53,21 @@ recalc_r12_from_betas_corrs <- function(
     r_y1 = interval_from_digits(r_y1, r_y1_digits, rounding = rounding),
     r_y2 = interval_from_digits(r_y2, r_y2_digits, rounding = rounding)
   )
-  recomp1 <- propagate_intervals(
-    fn = function(beta1, beta2, r_y1, r_y2) (r_y1 - beta1) / beta2,
-    inputs = inputs
+  # The identity divides by a beta. When that beta could be 0, r_12 can take any
+  # value, however large, so the corners say nothing: the range is unbounded.
+  implied_r12 <- function(fn, divisor) {
+    if (inputs[[divisor]][1] <= 0 && inputs[[divisor]][2] >= 0) {
+      return(c(lower = -Inf, upper = Inf))
+    }
+    propagate_intervals(fn, inputs)
+  }
+  recomp1 <- implied_r12(
+    function(beta1, beta2, r_y1, r_y2) (r_y1 - beta1) / beta2,
+    "beta2"
   )
-  recomp2 <- propagate_intervals(
-    fn = function(beta1, beta2, r_y1, r_y2) (r_y2 - beta2) / beta1,
-    inputs = inputs
+  recomp2 <- implied_r12(
+    function(beta1, beta2, r_y1, r_y2) (r_y2 - beta2) / beta1,
+    "beta1"
   )
   dplyr::bind_rows(
     recalc_result(
@@ -129,15 +137,17 @@ recalc_betas_from_corrs_k2 <- function(
   inputs <- list(
     r_y1 = interval_from_digits(r_y1, r_y1_digits, rounding = rounding),
     r_y2 = interval_from_digits(r_y2, r_y2_digits, rounding = rounding),
-    r_12 = interval_from_digits(r_12, r_12_digits, rounding = rounding)
+    r_12 = interval_from_digits(r_12, r_12_digits, lo = -1, hi = 1, rounding = rounding)
   )
   rec1 <- propagate_intervals(
     fn = function(r_y1, r_y2, r_12) (r_y1 - r_12 * r_y2) / (1 - r_12^2),
-    inputs = inputs
+    inputs = inputs,
+    na.rm = TRUE
   )
   rec2 <- propagate_intervals(
     fn = function(r_y1, r_y2, r_12) (r_y2 - r_12 * r_y1) / (1 - r_12^2),
-    inputs = inputs
+    inputs = inputs,
+    na.rm = TRUE
   )
   dplyr::bind_rows(
     recalc_result(
@@ -201,7 +211,9 @@ recalc_r2_floor_from_correlations <- function(
   )
   k <- length(r_y)
   inputs <- setNames(
-    lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
+    lapply(r_y, function(x) {
+      .with_zero(interval_from_digits(x, r_y_digits, rounding = rounding))
+    }),
     paste0("r", seq_len(k))
   )
   fn <- function(...) max(unlist(list(...))^2)
@@ -275,11 +287,15 @@ recalc_delta_f <- function(
       r2_full = interval_from_digits(
         r2_full,
         r2_full_digits,
+        lo = 0,
+        hi = 1,
         rounding = rounding
       ),
       r2_reduced = interval_from_digits(
         r2_reduced,
         r2_reduced_digits,
+        lo = 0,
+        hi = 1,
         rounding = rounding
       ),
       delta_k = interval_from_digits(
@@ -289,7 +305,8 @@ recalc_delta_f <- function(
       ),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k_full = interval_from_digits(k_full, k_full_digits, rounding = rounding)
-    )
+    ),
+    na.rm = TRUE
   )
   recalc_result(
     "C5: Delta F = ((R^2_2 - R^2_1)/Dk) / ((1 - R^2_2)/(N-k_2-1))",
@@ -351,7 +368,7 @@ recalc_f_from_betas_corrs <- function(
   rep_int <- propagate_intervals(
     fn = function(f, n, k) (f * k) / (f * k + (n - k - 1)),
     inputs = list(
-      f = interval_from_digits(f, f_digits, rounding = rounding),
+      f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )

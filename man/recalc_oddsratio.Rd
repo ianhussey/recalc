@@ -60,7 +60,9 @@ rounded-bound output.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
-\code{"ge"}.}
+\code{"ge"}. For the inequalities, \code{p} is a threshold taken at face
+value and compared with the unrounded recalculated p: a recalculated .0503
+is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
@@ -88,12 +90,12 @@ to check against (optional).}
 Required if \code{odds_ratio} or a CI bound is supplied.}
 
 \item{or_estimators}{Character vector. Subset of \code{c("uncond_mle",
-  "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
+"cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
 (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
 uses both.}
 
 \item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
-  "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
+"cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
 uses all four. \code{profile_likelihood} is the default CI from
 \code{confint()} on a logistic \code{glm} and from SAS
 \code{PROC LOGISTIC CLODDS=PL}.}
@@ -124,7 +126,9 @@ Default \code{FALSE}.}
 \value{
 The same tibble as \code{\link{recalc_chisq}}, with the
 odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
-\code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first. The
+\code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first, plus
+\code{"odds ratio: CI (both bounds from one combination)"} when both CI
+bounds are reported. The
 attached \code{\link{multiverse}()} list also has \code{or_results} and
 \code{or_method_intervals}, and the odds-ratio columns come first in its
 \code{reproduced}.

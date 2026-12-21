@@ -293,6 +293,11 @@ recalc_regression_from_cor_mat <- function(
 
   lower <- suppressWarnings(apply(vals, 2, min, na.rm = TRUE))
   upper <- suppressWarnings(apply(vals, 2, max, na.rm = TRUE))
+  # A two-sided p peaks at 1 where its beta is 0. If beta changes sign between
+  # corners that point is inside the box, though no corner sits on it.
+  p_cols <- 3L * k + seq_len(k)
+  crosses_zero <- which(lower[seq_len(k)] < 0 & upper[seq_len(k)] > 0)
+  upper[p_cols[crosses_zero]] <- 1
   lower[!is.finite(lower)] <- NA_real_
   upper[!is.finite(upper)] <- NA_real_
 

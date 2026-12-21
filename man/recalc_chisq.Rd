@@ -61,7 +61,9 @@ rounded-bound output.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
-\code{"ge"}.}
+\code{"ge"}. For the inequalities, \code{p} is a threshold taken at face
+value and compared with the unrounded recalculated p: a recalculated .0503
+is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
@@ -98,12 +100,12 @@ to check against (optional).}
 Required if \code{odds_ratio} or a CI bound is supplied.}
 
 \item{or_estimators}{Character vector. Subset of \code{c("uncond_mle",
-  "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
+"cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
 (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
 uses both.}
 
 \item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
-  "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
+"cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
 uses all four. \code{profile_likelihood} is the default CI from
 \code{confint()} on a logistic \code{glm} and from SAS
 \code{PROC LOGISTIC CLODDS=PL}.}
@@ -135,7 +137,7 @@ Default \code{FALSE}.}
 A tibble with the standard columns \code{check}, \code{reported},
 \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
 \code{recalculated_upper} and \code{consistent}: one row
-(\code{"chi-squared: p"}), plus four odds-ratio rows when the odds-ratio
+(\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
 track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 is the gap-aware union decision described below.
 
@@ -166,12 +168,16 @@ chi-square-family methods (NA for the exact Fisher methods).}
 When the odds-ratio track is active (\code{include_or}, 2x2 only), the list
 additionally contains \code{or_results} (long-format OR multiverse, one row
 per estimator / CI-method / orientation / continuity-correction
-combination) and \code{or_method_intervals} (per-method OR point-estimate
-intervals), and \code{reproduced} gains OR-prefixed columns: the reported
+combination), \code{or_method_intervals} (per-method OR point-estimate
+intervals) and \code{or_ci_method_intervals} (the range and verdict of each
+CI bound per combination of CI method, orientation and continuity
+correction), and \code{reproduced} gains OR-prefixed columns: the reported
 \code{odds_ratio}, hull bounds \code{min_or}/\code{max_or} (+ rounded), the
 gap-aware union decision \code{or_inbounds} with its \code{or_inbounds_hull}
-fallback, the CI-bound reconciliations \code{or_ci_lower_inbounds} /
-\code{or_ci_upper_inbounds}, and the OR-specific Wald p decision
+fallback, the CI decisions \code{or_ci_lower_inbounds} /
+\code{or_ci_upper_inbounds} (each bound is reproduced by at least one
+combination) and \code{or_ci_inbounds} (a single combination reproduces
+both bounds; \code{NA} unless both are reported), and the OR-specific Wald p decision
 \code{or_p_inbounds}.
 }
 \description{
@@ -215,7 +221,8 @@ adjusted Fisher test (StatXact, OpenEpi, \code{epitools}
 mid-\emph{p}).
 \item \code{"fisher_midp_sas"} - the exact mid-\emph{p} as computed
 by SAS \code{PROC FREQ} (two-sided Fisher \emph{p} minus half
-the point probability of the observed table).
+the probability of all tables exactly as likely as the
+observed one, itself included).
 \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 already covered: its square equals \code{"pearson"}.)

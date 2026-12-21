@@ -9,7 +9,8 @@ propagate_intervals(fn, inputs, na.rm = FALSE)
 \arguments{
 \item{fn}{Function of the named inputs, returning a single number.}
 
-\item{inputs}{Named list of \code{c(lower, upper)} intervals.}
+\item{inputs}{Named list of \code{c(lower, upper)} intervals, each optionally
+with further values to try.}
 
 \item{na.rm}{Logical. Leave out corners where \code{fn} returns \code{NA}.}
 }
@@ -18,9 +19,10 @@ A named numeric vector \code{c(lower = , upper = )}.
 }
 \description{
 Returns the min and max of \code{fn} over the Cartesian product of input
-intervals. Exact when \code{fn} is monotone in each input over the interval
-(which holds for every identity in this package over typical reporting
-ranges).
+intervals. Exact when \code{fn} is monotone in each input over the interval.
+Where it is not, add the turning point to that input's vector, e.g.
+\code{c(lower, upper, 0)} for a function of \code{abs(x)} when 0 is inside the
+interval: \code{fn} is evaluated at every value given.
 }
 \examples{
 # Range of a / b when a = 1.2 and b = 0.4 were each reported to 1 decimal

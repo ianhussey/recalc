@@ -255,24 +255,24 @@ recalc_prepost_r_from_f <- function(
   }
   inputs <- list(
     f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
-    m1b = mi(m1b),
+    # The means enter only through |difference in change|, which turns at 0.
+    diff_change = .with_zero(c(
+      (mi(m1p)[1] - mi(m1b)[2]) - (mi(m2p)[2] - mi(m2b)[1]),
+      (mi(m1p)[2] - mi(m1b)[1]) - (mi(m2p)[1] - mi(m2b)[2])
+    )),
     sd1b = sdi(sd1b),
-    m1p = mi(m1p),
     sd1p = sdi(sd1p),
-    m2b = mi(m2b),
     sd2b = sdi(sd2b),
-    m2p = mi(m2p),
     sd2p = sdi(sd2p)
   )
-  fn <- function(f, m1b, sd1b, m1p, sd1p, m2b, sd2b, m2p, sd2p) {
-    diff_change <- (m1p - m1b) - (m2p - m2b)
+  fn <- function(f, diff_change, sd1b, sd1p, sd2b, sd2p) {
     s_pooled <- abs(diff_change) / (sqrt(f) * sqrt(1 / n1 + 1 / n2))
     Nden <- n1 + n2 - 2
     A <- ((n1 - 1) * (sd1b^2 + sd1p^2) + (n2 - 1) * (sd2b^2 + sd2p^2)) / Nden
     B <- ((n1 - 1) * (2 * sd1b * sd1p) + (n2 - 1) * (2 * sd2b * sd2p)) / Nden
     (A - s_pooled^2) / B
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- propagate_intervals(fn, inputs, na.rm = TRUE)
   recalc_result(
     "implied common pre-post r from 2x2 (group x time) RM-ANOVA interaction F",
     r,

@@ -123,6 +123,7 @@ recalc_total_from_subgroups <- function(
           subgroup_sds,
           interval_from_digits,
           sd_digits,
+          lo = 0,
           rounding = rounding
         ),
         s_names
@@ -346,13 +347,14 @@ recalc_missing_subgroup <- function(
     inputs_all <- c(
       inputs_nm,
       list(
-        SD = interval_from_digits(overall_sd, sd_digits, rounding = rounding)
+        SD = interval_from_digits(overall_sd, sd_digits, lo = 0, rounding = rounding)
       ),
       setNames(
         lapply(
           reported_sds,
           interval_from_digits,
           sd_digits,
+          lo = 0,
           rounding = rounding
         ),
         s_names
@@ -591,6 +593,7 @@ recalc_sd_concentration <- function(
         subgroup_sds,
         interval_from_digits,
         sd_digits,
+        lo = 0,
         rounding = rounding
       ),
       s_names
@@ -609,7 +612,7 @@ recalc_sd_concentration <- function(
     K2 <- M / C
     stats::pchisq(K2, df = k - 1)
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- propagate_intervals(fn, inputs, na.rm = TRUE)
   recalc_result(
     "E3: Bartlett K^2 lower-tail p (SD concentration)",
     NULL,

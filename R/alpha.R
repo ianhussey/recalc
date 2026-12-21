@@ -71,6 +71,7 @@ recalc_alpha_from_cor_sd <- function(
         sd,
         interval_from_digits,
         sd_digits,
+        lo = 0,
         rounding = rounding
       ),
       s_names
@@ -95,7 +96,7 @@ recalc_alpha_from_cor_sd <- function(
     V <- sum_ss + 2 * sum(rr * ss[idx[, 1]] * ss[idx[, 2]])
     (p / (p - 1)) * (1 - sum_ss / V)
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- propagate_intervals(fn, inputs, na.rm = TRUE)
   recalc_result(
     "D1: alpha = (p/(p-1))(1 - sum s_j^2 / V)",
     alpha,

@@ -106,7 +106,7 @@ recalc_p_from_r2 <- function(
       stats::pf(f, df1 = k, df2 = n - k - 1, lower.tail = FALSE)
     },
     inputs = list(
-      r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
+      r2 = interval_from_digits(r2, r2_digits, lo = 0, hi = 1, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )

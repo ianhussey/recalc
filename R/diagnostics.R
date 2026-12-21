@@ -90,14 +90,14 @@ diagnose_beta_label <- function(
       paste0("b", seq_len(k))
     ),
     setNames(
-      lapply(sd_x, interval_from_digits, sd_x_digits, rounding = rounding),
+      lapply(sd_x, interval_from_digits, sd_x_digits, lo = 0, rounding = rounding),
       paste0("sx", seq_len(k))
     ),
     setNames(
       lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
       paste0("r", seq_len(k))
     ),
-    list(sy = interval_from_digits(sd_y, sd_y_digits, rounding = rounding))
+    list(sy = interval_from_digits(sd_y, sd_y_digits, lo = 0, rounding = rounding))
   )
   fn_B <- function(...) {
     args <- list(...)
@@ -107,7 +107,7 @@ diagnose_beta_label <- function(
     sy <- args[["sy"]]
     sum((bs * sxs / sy) * rs)
   }
-  recomp_B <- propagate_intervals(fn_B, inputs_B)
+  recomp_B <- propagate_intervals(fn_B, inputs_B, na.rm = TRUE)
   res_B <- recalc_result(
     "E1 (Interp B): column is b mislabeled as beta",
     r2,
