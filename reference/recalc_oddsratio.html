@@ -15,7 +15,7 @@ association p-value is checked alongside."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,7 +147,9 @@ rounded-bound output.</p></dd>
 <dt id="arg-p-op">p_op<a class="anchor" aria-label="anchor" href="#arg-p-op"></a></dt>
 <dd><p>Character. How the reported p relates to the true value: one
 of <code>"eq"</code> (default), <code>"lt"</code>, <code>"le"</code>, <code>"gt"</code> or
-<code>"ge"</code>.</p></dd>
+<code>"ge"</code>. For the inequalities, <code>p</code> is a threshold taken at face
+value and compared with the unrounded recalculated p: a recalculated .0503
+is not consistent with "p &lt; .05".</p></dd>
 
 
 <dt id="arg-p-methods">p_methods<a class="anchor" aria-label="anchor" href="#arg-p-methods"></a></dt>
@@ -191,14 +193,14 @@ Required if <code>odds_ratio</code> or a CI bound is supplied.</p></dd>
 
 <dt id="arg-or-estimators">or_estimators<a class="anchor" aria-label="anchor" href="#arg-or-estimators"></a></dt>
 <dd><p>Character vector. Subset of <code>c("uncond_mle",
-  "cond_mle")</code>: the unconditional MLE \((ad)/(bc)\) and the conditional MLE
+"cond_mle")</code>: the unconditional MLE \((ad)/(bc)\) and the conditional MLE
 (noncentral-hypergeometric, as from <code>fisher.test</code>). NULL (default)
 uses both.</p></dd>
 
 
 <dt id="arg-or-ci-methods">or_ci_methods<a class="anchor" aria-label="anchor" href="#arg-or-ci-methods"></a></dt>
 <dd><p>Character vector. Subset of <code>c("wald_logor",
-  "cornfield_exact", "midp_exact", "profile_likelihood")</code>. NULL (default)
+"cornfield_exact", "midp_exact", "profile_likelihood")</code>. NULL (default)
 uses all four. <code>profile_likelihood</code> is the default CI from
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> on a logistic <code>glm</code> and from SAS
 <code>PROC LOGISTIC CLODDS=PL</code>.</p></dd>
@@ -243,7 +245,9 @@ Default <code>FALSE</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The same tibble as <code><a href="recalc_chisq.html">recalc_chisq</a></code>, with the
 odds-ratio rows (<code>"odds ratio: OR"</code>, <code>"odds ratio: CI lower"</code>,
-<code>"odds ratio: CI upper"</code>, <code>"odds ratio: Wald p"</code>) first. The
+<code>"odds ratio: CI upper"</code>, <code>"odds ratio: Wald p"</code>) first, plus
+<code>"odds ratio: CI (both bounds from one combination)"</code> when both CI
+bounds are reported. The
 attached <code><a href="multiverse.html">multiverse()</a></code> list also has <code>or_results</code> and
 <code>or_method_intervals</code>, and the odds-ratio columns come first in its
 <code>reproduced</code>.</p>

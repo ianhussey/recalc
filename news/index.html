@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,24 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.8.10" id="recalc-0810">recalc 0.8.10<a class="anchor" aria-label="anchor" href="#recalc-0810"></a></h2>
+<p>Fixes errors that gave wrong verdicts. Some results change as a result.</p>
+<div class="section level3">
+<h3 id="fixes-0-8-10">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-8-10"></a></h3>
+<ul><li>Inequalities such as “p &lt; .05” are compared with the unrounded recalculated p in <code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="../reference/recalc_independent_t_p.html">recalc_independent_t_p()</a></code>, <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code>. The recalculated p was rounded first, so .0503 could pass as “p &lt; .05”.</li>
+<li>
+<code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> judges a reported CI against each combination of CI method, orientation and continuity correction, as <code><a href="../reference/recalc_independent_t_d.html">recalc_independent_t_d()</a></code> already did. Each bound was compared with a range spanning all of them, which accepted impossible CIs. When both bounds are reported, a new row, “odds ratio: CI (both bounds from one combination)”, says whether one combination reproduces both. <code><a href="../reference/multiverse.html">multiverse()</a></code> gains <code>or_ci_method_intervals</code>.</li>
+<li>The <code>"fisher_midp_sas"</code> p subtracts half the probability of every table tied with the observed one, as SAS does, not only of the observed table.</li>
+<li>Correct results are no longer flagged where a rounding interval contains a turning point or passes a natural limit: a t, or a mean difference minus <code>mu</code>, that could be 0 (where two-sided p peaks at 1); SDs and SEs that round to 0; R^2 and correlations that round to 1; correlations that round to 0 in <code><a href="../reference/recalc_r2_floor_from_correlations.html">recalc_r2_floor_from_correlations()</a></code>; betas that could be 0 in <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code>. <code><a href="../reference/recalc_r12_from_betas_corrs.html">recalc_r12_from_betas_corrs()</a></code> returns an unbounded range when it would divide by a beta that could be 0.</li>
+<li>Before a reported value is called inconsistent, the inside of the rounding box is searched for inputs that reproduce it, not only its corners. This can only clear a flag, and only when it finds such inputs.</li>
+<li>
+<code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code> finds the highest alpha when it lies between the ends of the SD intervals. It is also much faster with many items.</li>
+<li>When both SDs of a t-test round to 0, d, its CI and t have no upper limit, and correct values are no longer flagged.</li>
+<li>
+<code>mu</code> is the null value of M1 - M2 in both directions. With <code>direction = "m2_minus_m1"</code> its sign was not reversed.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.9" id="recalc-089">recalc 0.8.9<a class="anchor" aria-label="anchor" href="#recalc-089"></a></h2>
 <ul><li>New hex logo: a pocket calculator with the package name on its display. It is drawn by <code>man/figures/logo.R</code>, which also draws the website’s favicons.</li>

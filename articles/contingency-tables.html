@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,8 +116,8 @@ them reproduces the reported one.</p>
 <span><span class="co">#&gt; 5 likelihood_ratio 0.002367635 0.002367635         0.002         0.002      9.240166      9.240166  1</span></span>
 <span><span class="co">#&gt; 7          pearson 0.002568832 0.002568832         0.003         0.003      9.090909      9.090909  1</span></span>
 <span><span class="co">#&gt; 6         n1_chisq 0.002699796 0.002699796         0.003         0.003      9.000000      9.000000  1</span></span>
+<span><span class="co">#&gt; 4  fisher_midp_sas 0.002908699 0.002908699         0.003         0.003            NA            NA NA</span></span>
 <span><span class="co">#&gt; 3      fisher_midp 0.002908699 0.002908699         0.003         0.003            NA            NA NA</span></span>
-<span><span class="co">#&gt; 4  fisher_midp_sas 0.003771859 0.003771859         0.004         0.004            NA            NA NA</span></span>
 <span><span class="co">#&gt; 1           fisher 0.004635020 0.004635020         0.005         0.005            NA            NA NA</span></span>
 <span><span class="co">#&gt; 2   fisher_central 0.004635020 0.004635020         0.005         0.005            NA            NA NA</span></span>
 <span><span class="co">#&gt; 9            yates 0.004891311 0.004891311         0.005         0.005      7.919192      7.919192  1</span></span></code></pre></div>
@@ -147,15 +147,16 @@ both orientations of the table:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_oddsratio.html">recalc_oddsratio</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="va">counts</span>, odds_ratio <span class="op">=</span> <span class="fl">3.5</span>,</span>
 <span>                 or_ci_lower <span class="op">=</span> <span class="fl">1.5</span>, or_ci_upper <span class="op">=</span> <span class="fl">8.1</span>, or_digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 7</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 3 reported values consistent; 2 rows with no reported value</span></span></span>
-<span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> odds ratio: OR            3.5           3.45           3.55            0.286              3.5     TRUE      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> odds ratio: CI lower      1.5           1.45           1.55            0.115              1.55    TRUE      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> odds ratio: CI upper      8.1           8.05           8.15            0.644              8.73    TRUE      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> odds ratio: Wald p       <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.003<span style="text-decoration: underline;">03</span>            0.003<span style="text-decoration: underline;">03</span> <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> chi-squared: p           <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.001<span style="text-decoration: underline;">57</span>            0.004<span style="text-decoration: underline;">89</span> <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 4 reported values consistent; 2 rows with no reported value</span></span></span>
+<span><span class="co">#&gt;   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> odds ratio: OR                      3.5           3.45           3.55            0.286              3.5     TRUE      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> odds ratio: CI lower                1.5           1.45           1.55            0.115              1.55    TRUE      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> odds ratio: CI upper                8.1           8.05           8.15            0.644              8.73    TRUE      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> odds ratio: CI (both bounds f…     <span style="color: #BB0000;">NA</span>             1.5            8.1            <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       TRUE      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> odds ratio: Wald p                 <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.003<span style="text-decoration: underline;">03</span>            0.003<span style="text-decoration: underline;">03</span> <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> chi-squared: p                     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.001<span style="text-decoration: underline;">57</span>            0.004<span style="text-decoration: underline;">89</span> <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>If the paper says which way round the ratio is, set
 <code>or_orientation = "as_is"</code> for a sharper check.</p>
 </div>

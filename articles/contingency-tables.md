@@ -37,8 +37,8 @@ multiverse(recalc_chisq(counts = counts, p = 0.002, p_digits = 3))$method_interv
 #> 5 likelihood_ratio 0.002367635 0.002367635         0.002         0.002      9.240166      9.240166  1
 #> 7          pearson 0.002568832 0.002568832         0.003         0.003      9.090909      9.090909  1
 #> 6         n1_chisq 0.002699796 0.002699796         0.003         0.003      9.000000      9.000000  1
+#> 4  fisher_midp_sas 0.002908699 0.002908699         0.003         0.003            NA            NA NA
 #> 3      fisher_midp 0.002908699 0.002908699         0.003         0.003            NA            NA NA
-#> 4  fisher_midp_sas 0.003771859 0.003771859         0.004         0.004            NA            NA NA
 #> 1           fisher 0.004635020 0.004635020         0.005         0.005            NA            NA NA
 #> 2   fisher_central 0.004635020 0.004635020         0.005         0.005            NA            NA NA
 #> 9            yates 0.004891311 0.004891311         0.005         0.005      7.919192      7.919192  1
@@ -73,15 +73,16 @@ profile likelihood) and both orientations of the table:
 
 recalc_oddsratio(counts = counts, odds_ratio = 3.5,
                  or_ci_lower = 1.5, or_ci_upper = 8.1, or_digits = 1)
-#> # A tibble: 5 × 7
-#> # recalc:   3 of 3 reported values consistent; 2 rows with no reported value
-#>   check                reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 odds ratio: OR            3.5           3.45           3.55            0.286              3.5     TRUE      
-#> 2 odds ratio: CI lower      1.5           1.45           1.55            0.115              1.55    TRUE      
-#> 3 odds ratio: CI upper      8.1           8.05           8.15            0.644              8.73    TRUE      
-#> 4 odds ratio: Wald p       NA            NA             NA               0.00303            0.00303 NA        
-#> 5 chi-squared: p           NA            NA             NA               0.00157            0.00489 NA
+#> # A tibble: 6 × 7
+#> # recalc:   4 of 4 reported values consistent; 2 rows with no reported value
+#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
+#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
+#> 1 odds ratio: OR                      3.5           3.45           3.55            0.286              3.5     TRUE      
+#> 2 odds ratio: CI lower                1.5           1.45           1.55            0.115              1.55    TRUE      
+#> 3 odds ratio: CI upper                8.1           8.05           8.15            0.644              8.73    TRUE      
+#> 4 odds ratio: CI (both bounds f…     NA             1.5            8.1            NA                 NA       TRUE      
+#> 5 odds ratio: Wald p                 NA            NA             NA               0.00303            0.00303 NA        
+#> 6 chi-squared: p                     NA            NA             NA               0.00157            0.00489 NA
 ```
 
 If the paper says which way round the ratio is, set

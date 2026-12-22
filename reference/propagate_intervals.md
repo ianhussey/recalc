@@ -1,9 +1,10 @@
 # Propagate input rounding intervals through a function by corner enumeration
 
 Returns the min and max of `fn` over the Cartesian product of input
-intervals. Exact when `fn` is monotone in each input over the interval
-(which holds for every identity in this package over typical reporting
-ranges).
+intervals. Exact when `fn` is monotone in each input over the interval.
+Where it is not, add the turning point to that input's vector, e.g.
+`c(lower, upper, 0)` for a function of `abs(x)` when 0 is inside the
+interval: `fn` is evaluated at every value given.
 
 ## Usage
 
@@ -19,7 +20,8 @@ propagate_intervals(fn, inputs, na.rm = FALSE)
 
 - inputs:
 
-  Named list of `c(lower, upper)` intervals.
+  Named list of `c(lower, upper)` intervals, each optionally with
+  further values to try.
 
 - na.rm:
 
@@ -28,6 +30,12 @@ propagate_intervals(fn, inputs, na.rm = FALSE)
 ## Value
 
 A named numeric vector `c(lower = , upper = )`.
+
+## Details
+
+The checks in this package go one step further. When the corners alone
+say that a reported value is inconsistent, they search the inside of the
+box for inputs that reproduce it before returning that verdict.
 
 ## See also
 

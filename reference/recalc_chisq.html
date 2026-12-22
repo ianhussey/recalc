@@ -36,7 +36,8 @@ adjusted Fisher test (StatXact, OpenEpi, epitools
 mid-p).
 &quot;fisher_midp_sas&quot; - the exact mid-p as computed
 by SAS PROC FREQ (two-sided Fisher p minus half
-the point probability of the observed table).
+the probability of all tables exactly as likely as the
+observed one, itself included).
 &quot;wald_z&quot; - unpooled (Wald) two-sample proportion
 z-test. (The pooled two-proportion z is
 already covered: its square equals &quot;pearson&quot;.)
@@ -93,7 +94,8 @@ adjusted Fisher test (StatXact, OpenEpi, epitools
 mid-p).
 &quot;fisher_midp_sas&quot; - the exact mid-p as computed
 by SAS PROC FREQ (two-sided Fisher p minus half
-the point probability of the observed table).
+the probability of all tables exactly as likely as the
+observed one, itself included).
 &quot;wald_z&quot; - unpooled (Wald) two-sample proportion
 z-test. (The pooled two-proportion z is
 already covered: its square equals &quot;pearson&quot;.)
@@ -121,7 +123,7 @@ alternative/direction axis as in the t-test functions."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -204,7 +206,8 @@ adjusted Fisher test (StatXact, OpenEpi, <code>epitools</code>
 mid-<em>p</em>).</p></li>
 <li><p><code>"fisher_midp_sas"</code> - the exact mid-<em>p</em> as computed
 by SAS <code>PROC FREQ</code> (two-sided Fisher <em>p</em> minus half
-the point probability of the observed table).</p></li>
+the probability of all tables exactly as likely as the
+observed one, itself included).</p></li>
 <li><p><code>"wald_z"</code> - unpooled (Wald) two-sample proportion
 <em>z</em>-test. (The <em>pooled</em> two-proportion <em>z</em> is
 already covered: its square equals <code>"pearson"</code>.)</p></li>
@@ -303,7 +306,9 @@ rounded-bound output.</p></dd>
 <dt id="arg-p-op">p_op<a class="anchor" aria-label="anchor" href="#arg-p-op"></a></dt>
 <dd><p>Character. How the reported p relates to the true value: one
 of <code>"eq"</code> (default), <code>"lt"</code>, <code>"le"</code>, <code>"gt"</code> or
-<code>"ge"</code>.</p></dd>
+<code>"ge"</code>. For the inequalities, <code>p</code> is a threshold taken at face
+value and compared with the unrounded recalculated p: a recalculated .0503
+is not consistent with "p &lt; .05".</p></dd>
 
 
 <dt id="arg-p-methods">p_methods<a class="anchor" aria-label="anchor" href="#arg-p-methods"></a></dt>
@@ -358,14 +363,14 @@ Required if <code>odds_ratio</code> or a CI bound is supplied.</p></dd>
 
 <dt id="arg-or-estimators">or_estimators<a class="anchor" aria-label="anchor" href="#arg-or-estimators"></a></dt>
 <dd><p>Character vector. Subset of <code>c("uncond_mle",
-  "cond_mle")</code>: the unconditional MLE \((ad)/(bc)\) and the conditional MLE
+"cond_mle")</code>: the unconditional MLE \((ad)/(bc)\) and the conditional MLE
 (noncentral-hypergeometric, as from <code>fisher.test</code>). NULL (default)
 uses both.</p></dd>
 
 
 <dt id="arg-or-ci-methods">or_ci_methods<a class="anchor" aria-label="anchor" href="#arg-or-ci-methods"></a></dt>
 <dd><p>Character vector. Subset of <code>c("wald_logor",
-  "cornfield_exact", "midp_exact", "profile_likelihood")</code>. NULL (default)
+"cornfield_exact", "midp_exact", "profile_likelihood")</code>. NULL (default)
 uses all four. <code>profile_likelihood</code> is the default CI from
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> on a logistic <code>glm</code> and from SAS
 <code>PROC LOGISTIC CLODDS=PL</code>.</p></dd>
@@ -411,7 +416,7 @@ Default <code>FALSE</code>.</p></dd>
     <p>A tibble with the standard columns <code>check</code>, <code>reported</code>,
 <code>reported_lower</code>, <code>reported_upper</code>, <code>recalculated_lower</code>,
 <code>recalculated_upper</code> and <code>consistent</code>: one row
-(<code>"chi-squared: p"</code>), plus four odds-ratio rows when the odds-ratio
+(<code>"chi-squared: p"</code>), plus the odds-ratio rows when the odds-ratio
 track is active (see <code><a href="recalc_oddsratio.html">recalc_oddsratio</a></code>). <code>consistent</code>
 is the gap-aware union decision described below.</p>
 <p>The full multiverse is attached and returned by
@@ -444,12 +449,16 @@ chi-square-family methods (NA for the exact Fisher methods).</p></dd>
 </dl><p>When the odds-ratio track is active (<code>include_or</code>, 2x2 only), the list
 additionally contains <code>or_results</code> (long-format OR multiverse, one row
 per estimator / CI-method / orientation / continuity-correction
-combination) and <code>or_method_intervals</code> (per-method OR point-estimate
-intervals), and <code>reproduced</code> gains OR-prefixed columns: the reported
+combination), <code>or_method_intervals</code> (per-method OR point-estimate
+intervals) and <code>or_ci_method_intervals</code> (the range and verdict of each
+CI bound per combination of CI method, orientation and continuity
+correction), and <code>reproduced</code> gains OR-prefixed columns: the reported
 <code>odds_ratio</code>, hull bounds <code>min_or</code>/<code>max_or</code> (+ rounded), the
 gap-aware union decision <code>or_inbounds</code> with its <code>or_inbounds_hull</code>
-fallback, the CI-bound reconciliations <code>or_ci_lower_inbounds</code> /
-<code>or_ci_upper_inbounds</code>, and the OR-specific Wald p decision
+fallback, the CI decisions <code>or_ci_lower_inbounds</code> /
+<code>or_ci_upper_inbounds</code> (each bound is reproduced by at least one
+combination) and <code>or_ci_inbounds</code> (a single combination reproduces
+both bounds; <code>NA</code> unless both are reported), and the OR-specific Wald p decision
 <code>or_p_inbounds</code>.</p>
     </div>
     <div class="section level2">

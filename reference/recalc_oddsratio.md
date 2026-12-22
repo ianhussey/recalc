@@ -82,7 +82,10 @@ recalc_oddsratio(
 - p_op:
 
   Character. How the reported p relates to the true value: one of `"eq"`
-  (default), `"lt"`, `"le"`, `"gt"` or `"ge"`.
+  (default), `"lt"`, `"le"`, `"gt"` or `"ge"`. For the inequalities, `p`
+  is a threshold taken at face value and compared with the unrounded
+  recalculated p: a recalculated .0503 is not consistent with "p \<
+  .05".
 
 - p_methods:
 
@@ -177,7 +180,9 @@ recalc_oddsratio(
 The same tibble as
 [`recalc_chisq`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
 with the odds-ratio rows (`"odds ratio: OR"`, `"odds ratio: CI lower"`,
-`"odds ratio: CI upper"`, `"odds ratio: Wald p"`) first. The attached
+`"odds ratio: CI upper"`, `"odds ratio: Wald p"`) first, plus
+`"odds ratio: CI (both bounds from one combination)"` when both CI
+bounds are reported. The attached
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
 list also has `or_results` and `or_method_intervals`, and the odds-ratio
 columns come first in its `reproduced`.

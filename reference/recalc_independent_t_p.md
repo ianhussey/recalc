@@ -84,7 +84,10 @@ recalc_independent_t_p(
 - p_op:
 
   Character. How the reported p relates to the true value: one of `"eq"`
-  (default; p = .012), `"lt"` (p \< .05), `"le"`, `"gt"` or `"ge"`.
+  (default; p = .012), `"lt"` (p \< .05), `"le"`, `"gt"` or `"ge"`. For
+  the inequalities, `p` is a threshold taken at face value and compared
+  with the unrounded recalculated p: a recalculated .0503 is not
+  consistent with "p \< .05".
 
 - p_methods:
 
@@ -105,10 +108,13 @@ recalc_independent_t_p(
 - mu:
 
   Numeric. The null value for the mean difference, i.e. the hypothesised
-  \\\mu_1 - \mu_2\\. Default `0` (the usual test of no difference). A
-  non-zero value gives \\t = (\text{difference} - \mu)/SE\\ for
-  non-inferiority / equivalence / TOST-style reports where the disclosed
-  null is a margin rather than zero. A single finite number.
+  \\\mu_1 - \mu_2\\. Default `0` (the usual test of no difference). It
+  is always stated for M1 - M2, whatever `direction` is: for M2 - M1 the
+  null value is \\-\mu\\, so the two-sided p is the same in both
+  directions. A non-zero value gives \\t = (\text{difference} -
+  \text{null})/SE\\ for non-inferiority / equivalence / TOST-style
+  reports where the disclosed null is a margin rather than zero. A
+  single finite number.
 
 - include_se_sd_confusion:
 

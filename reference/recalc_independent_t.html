@@ -11,7 +11,7 @@ single result list."><meta property="og:image" content="https://ianhussey.github
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,7 +129,9 @@ Required if <code>p</code> is non-NULL.</p></dd>
 <dt id="arg-p-op">p_op<a class="anchor" aria-label="anchor" href="#arg-p-op"></a></dt>
 <dd><p>Character. How the reported p relates to the true value: one
 of <code>"eq"</code> (default; p = .012), <code>"lt"</code> (p &lt; .05), <code>"le"</code>,
-<code>"gt"</code> or <code>"ge"</code>.</p></dd>
+<code>"gt"</code> or <code>"ge"</code>. For the inequalities, <code>p</code> is a
+threshold taken at face value and compared with the unrounded recalculated
+p: a recalculated .0503 is not consistent with "p &lt; .05".</p></dd>
 
 
 <dt id="arg-p-methods">p_methods<a class="anchor" aria-label="anchor" href="#arg-p-methods"></a></dt>
@@ -139,14 +141,17 @@ of <code>"eq"</code> (default; p = .012), <code>"lt"</code> (p &lt; .05), <code>
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
 <dd><p>Character vector. Subset of <code>c("two.sided",
-  "less", "greater")</code>. Default <code>"two.sided"</code>. Passing a vector
+"less", "greater")</code>. Default <code>"two.sided"</code>. Passing a vector
 iterates the multiverse over all of them.</p></dd>
 
 
 <dt id="arg-mu">mu<a class="anchor" aria-label="anchor" href="#arg-mu"></a></dt>
 <dd><p>Numeric. The null value for the mean difference, i.e. the
 hypothesised \(\mu_1 - \mu_2\). Default <code>0</code> (the usual test of no
-difference). A non-zero value gives \(t = (\text{difference} - \mu)/SE\)
+difference). It is always stated for M1 - M2, whatever <code>direction</code>
+is: for M2 - M1 the null value is \(-\mu\), so the two-sided p is the
+same in both directions. A non-zero value gives
+\(t = (\text{difference} - \text{null})/SE\)
 for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.</p></dd>
 
@@ -171,7 +176,7 @@ Required if <code>d</code> is non-NULL.</p></dd>
 
 <dt id="arg-hedges-correction">hedges_correction<a class="anchor" aria-label="anchor" href="#arg-hedges-correction"></a></dt>
 <dd><p>Character vector. Subset of <code>c("none",
-  "approx", "exact")</code>. NULL (default) uses all three. Logical
+"approx", "exact")</code>. NULL (default) uses all three. Logical
 <code>TRUE</code>/<code>FALSE</code> are also accepted for back-compat
 (<code>TRUE</code> -&gt; <code>c("approx", "exact")</code>, <code>FALSE</code> -&gt;
 <code>"none"</code>).</p></dd>
@@ -184,7 +189,7 @@ Required if <code>d</code> is non-NULL.</p></dd>
 
 <dt id="arg-se-formulas">se_formulas<a class="anchor" aria-label="anchor" href="#arg-se-formulas"></a></dt>
 <dd><p>Character vector. Subset of <code>c("hedges_olkin",
-  "cumming", "uncorrected")</code>. NULL (default) uses all three. Only used
+"cumming", "uncorrected")</code>. NULL (default) uses all three. Only used
 by the Wald CI methods.</p></dd>
 
 
