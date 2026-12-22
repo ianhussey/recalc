@@ -66,7 +66,7 @@ The same 2×2 table yields materially different *p*-values depending on which te
 
 The tools span different method sets:
 
-- `reappraised`'s **package** `pval_cat_fn()` implements **four** tests, selected by its `stat` argument: `"chisq"` (Pearson, `correct = FALSE`), `"fisher"` (Fisher's exact), `"midp"` / `"midp.epitools"` (central mid-*p* via `epitools::riskratio.wald()`), and `"midp.sas"` (SAS `PROC FREQ` exact mid-*p*). It has **no** Yates or likelihood-ratio option, and — because cell counts are exact integers — **no** rounding multiverse.
+- `reappraised`'s **package** `pval_cat_fn()` implements **four** tests, selected by its `stat` argument: `"chisq"` (Pearson, `correct = FALSE`), `"fisher"` (Fisher's exact), `"midp"` / `"midp.epitools"` (central mid-*p* via `epitools::riskratio.wald()`), and `"midp.sas"` (its version of the SAS `PROC FREQ` exact mid-*p*; `reappraised` subtracts half the probability of the observed table only, whereas SAS subtracts half the probability of every table tied with it, so the two differ when tables tie, which is usual with equal groups). It has **no** Yates or likelihood-ratio option, and — because cell counts are exact integers — **no** rounding multiverse.
 - `reappraised`'s **web app** (`app_dichotomous.R`) computes **seven** tests — the four above plus Yates, the likelihood ratio, and the single-stratum CMH (= N−1) — and flags the reported *p* if it matches **any** of them (a gap-aware union). It lacks only `fisher_central` and `wald_z`.
 - `recalc::recalc_chisq()` spans **nine** methods (`pearson`, `yates`, `likelihood_ratio`, `n1_chisq`, `fisher`, `fisher_central`, `fisher_midp`, `fisher_midp_sas`, `wald_z`) and additionally offers an input-rounding route (reconstructing integer tables from rounded proportions).
 
@@ -81,17 +81,17 @@ Four coverage series are reported throughout — `recalc` against **three differ
 
 The **failure modes** of interest are the five analytic choices outside the `reappraised` *package*'s four-test set: **Yates' correction** (R's `chisq.test()` default; SPSS "Continuity Correction"), the **likelihood ratio** (SPSS/SAS "Likelihood Ratio"), the **N−1 / Campbell** chi-square (SPSS "Linear-by-Linear"; SAS single-stratum Mantel-Haenszel), the **central-convention Fisher** exact, and the **unpooled Wald** two-proportion *z*. The web app reproduces three of these five (Yates, likelihood ratio, N−1), so its only failure modes are `fisher_central` and `wald_z`.
 
-For the shared tests, `recalc` and `reappraised` should agree numerically to floating point (verified in the fidelity section — four package tests and all seven web-app tests); the coverage differences therefore come entirely from method *breadth*, not from disagreement on shared methods.
+For the shared tests, `recalc` and `reappraised` should agree numerically to floating point (checked in the fidelity section), except for the SAS mid-*p*, where `reappraised` subtracts half the probability of the observed table only, whereas SAS subtracts half the probability of every table tied with it, so the two differ when tables tie, which is usual with equal groups. The coverage differences come from method *breadth*: tied SAS values with equal groups are the same as the epitools mid-*p*, which `reappraised` also computes.
 
 **Which `reappraised` is this?** All three readings are benchmarked. The `web app` reading is extracted verbatim from `apps/app_dichotomous.R` into `reappraised_webapp.R` (its CMH equals `recalc`'s `n1_chisq` = (N−1)/N × Pearson to machine precision); the `span` and `default` readings come from the **package** function `pval_cat_fn()` v0.2. The app additionally performs a missing-data reconstruction search not modelled here (so its web-app numbers are a lower bound on what it would flag reproducible).
 
 ## Prior related work
 
-The companion file `validation/chi squared/simulation_p_recalc.qmd` validates `recalc_chisq()` against independent oracles (including `reappraised`'s own SAS mid-*p* algorithm). This file is the head-to-head against `reappraised` over a shared DGP, parallel to `validation/t-test/simulation_p_recalc_vs_reappraised.qmd` for the continuous case.
+The earlier file `validation/superseded/chi squared/simulation_p_recalc.qmd` compared `recalc_chisq()` with independent oracles. This file is the head-to-head against `reappraised` over a shared DGP, parallel to `validation/t-test/simulation_p_recalc_vs_reappraised.qmd` for the continuous case.
 
 ## Aims
 
-1. **Numerical fidelity** — confirm `recalc` reproduces `reappraised`'s categorical *p*-value to floating-point tolerance for each shared test (the four package tests and all seven web-app tests).
+1. **Numerical fidelity** — confirm `recalc` reproduces `reappraised`'s categorical *p*-value to floating-point tolerance for each shared test, other than the SAS mid-*p* when tables tie.
 2. **Coverage across unknown analytic choices** — quantify, for `recalc` and for all three readings of `reappraised` (web app, span, default), the fraction of reports they cover when the report could have been produced by any of the nine tests.
 3. **Quantify the failure modes** — measure how often `reappraised` misses reports produced by the five tests outside its set (Yates, likelihood ratio, N−1, central Fisher, Wald *z*), and how that varies with table sparsity.
 4. **Coverage / width trade-off** — report each tool's *covered-region* width (for `recalc`, its default **union** width, not the convex hull) alongside its coverage, to show that broad coverage need not cost a wide consistent region.
@@ -163,7 +163,7 @@ The only failure mode is a **degenerate table** (an empty margin, hence an undef
 
 ### Interpretation of performance measures
 
-`recalc` should cover all nine analytic choices (every candidate test is in its union). `reappraised (web app)` should cover seven and miss only `fisher_central` and `wald_z`. `reappraised (span)` should cover its four implemented tests and miss a fraction of the five reports it cannot reproduce (`yates`, `likelihood_ratio`, `n1_chisq`, `fisher_central`, `wald_z`); `reappraised (default)` should cover only the analytic choices whose *p* rounds to its single `chi_midp` value. On the shared tests the tools should agree to floating-point tolerance.
+`recalc` should cover all nine analytic choices (every candidate test is in its union). `reappraised (web app)` should cover seven in full (where tables tie, SAS's mid-*p* equals the epitools mid-*p*, which it also computes) and miss a fraction of `fisher_central` and `wald_z`. `reappraised (span)` should cover its implemented tests, and miss a fraction of the five reports it cannot reproduce (`yates`, `likelihood_ratio`, `n1_chisq`, `fisher_central`, `wald_z`); `reappraised (default)` should cover only the analytic choices whose *p* rounds to its single `chi_midp` value. On the shared tests the tools should agree to floating-point tolerance, apart from those ties.
 
 # Methods
 
@@ -316,20 +316,17 @@ oracle_midp_central <- function(tab) {
                  sum(probs[support >= a]) - 0.5 * p_obs))
 }
 
+# SAS PROC FREQ exact mid-p: the exact p minus half the probability of every
+# table tied with the observed one, not of the observed table alone. This
+# definition gives SAS's own printed value on all 14 datasets of the
+# recalc-verification repository; the version in reappraised (midp.sas) does not.
 oracle_midp_sas <- function(tab) {
-  pf <- tryCatch(suppressWarnings(fisher.test(tab)$p.value), error = function(e) NA_real_)
-  if (is.na(pf)) return(NA_real_)
-  d1 <- tab[1, 1]; d2 <- tab[1, 2]; d3 <- tab[2, 1]; d4 <- tab[2, 2]; d5 <- d1 + d2 + d3 + d4
-  num   <- c(seq(max(d1 + d2, 1), 1, -1), seq(max(d3 + d4, 1), 1, -1),
-             seq(max(d1 + d3, 1), 1, -1), seq(max(d2 + d4, 1), 1, -1))
-  denom <- c(seq(max(d5, 1), 1, -1), seq(max(d1, 1), 1, -1), seq(max(d2, 1), 1, -1),
-             seq(max(d3, 1), 1, -1), seq(max(d4, 1), 1, -1))
-  len <- length(num) - length(denom)
-  if (len > 0) denom <- c(denom, rep(1, len))
-  if (len < 0) num   <- c(num,   rep(1, abs(len)))
-  num <- sort(num, decreasing = TRUE); denom <- sort(denom, decreasing = TRUE)
-  p <- 100000; for (j in seq_along(denom)) p <- p * num[j] / denom[j]; p <- p / 100000
-  round(pf - 0.5 * p, 9)
+  r1 <- sum(tab[1, ]); r2 <- sum(tab[2, ]); c1 <- sum(tab[, 1]); N <- r1 + r2
+  if (r1 == 0 || r2 == 0 || c1 == 0 || c1 == N) return(NA_real_)
+  probs <- dhyper(max(0, c1 - r2):min(r1, c1), m = r1, n = r2, k = c1)
+  p_obs <- dhyper(tab[1, 1], m = r1, n = r2, k = c1)
+  tied  <- abs(probs / p_obs - 1) < 1e-7
+  sum(probs[probs < p_obs & !tied]) + sum(probs[tied]) / 2
 }
 
 oracle_n1 <- function(tab) {
@@ -551,7 +548,7 @@ if (file.exists("simulation_p_recalc_vs_reappraised.rds")) {
 
 ## Numerical fidelity on the shared tests
 
-Before any coverage analysis, confirm that the tools agree on the tests they both implement. On a deterministic grid of 2×2 tables, `recalc`'s per-method *p*-value is compared against `reappraised`'s value for the corresponding `stat` — four tests for the package, then all seven tests for the web app. Differences should be at floating-point tolerance (the SAS mid-*p* carries `reappraised`'s own `round(., 9)`).
+Before any coverage analysis, confirm that the tools agree on the tests they both implement. On a deterministic grid of 2×2 tables, `recalc`'s per-method *p*-value is compared against `reappraised`'s value for the corresponding `stat` — four tests for the package, then all seven tests for the web app. Differences should be at floating-point tolerance, except for the SAS mid-*p*: `reappraised` subtracts half the probability of the observed table only, whereas SAS subtracts half the probability of every table tied with it, so the two differ when tables tie, which is usual with equal groups. `recalc` follows SAS, whose printed values it reproduces on all 14 datasets of the recalc-verification repository.
 
 ```{r}
 shared_map <- tibble::tribble(
@@ -597,7 +594,7 @@ fidelity |>
   kable_styling(full_width = FALSE)
 ```
 
-The web app shares **seven** tests with `recalc`. The table below confirms its inlined functions reproduce `recalc`'s values for all seven to floating-point tolerance.
+The web app shares **seven** tests with `recalc`. The table below shows that its inlined functions reproduce `recalc`'s values for six of them to floating-point tolerance; the seventh is the SAS mid-*p*, for the same reason.
 
 ```{r}
 webapp_fidelity <- map_dfr(seq_along(fidelity_tables), function(i) {
@@ -648,7 +645,7 @@ simulation |>
 
 ### Coverage by analytic choice (the key table)
 
-Each cell is `recalc / reappraised (web app) / reappraised (span) / reappraised (default)`. The web app lacks only two of recalc's nine methods (`fisher_central`, `wald_z`), but `fisher_central` is usually *covered anyway* — the central two-sided Fisher typically coincides with the minlike Fisher or a mid-*p* value after rounding — so the web app's one substantial coverage gap is `wald_z`. `yates`, `likelihood_ratio` and `n1_chisq` are additionally outside the package span/default.
+Each cell is `recalc / reappraised (web app) / reappraised (span) / reappraised (default)`. The web app lacks two of recalc's nine methods (`fisher_central`, `wald_z`) and computes `fisher_midp_sas` differently from SAS when tables tie. With equal groups the central Fisher equals the ordinary Fisher, so `fisher_central` is a gap only for unequal groups. The SAS difference is not a gap in coverage: with equal groups the tied SAS value equals the epitools mid-*p*, which the web app also computes. `yates`, `likelihood_ratio` and `n1_chisq` are additionally outside the package span/default.
 
 ```{r}
 coverage_by_method <- simulation |>
@@ -676,7 +673,7 @@ coverage_by_method |>
 
 ### Coverage by analytic choice × sample size
 
-`reappraised`'s misses concentrate in the sparse (small-n) regime, where the nine tests diverge most.
+`reappraised`'s misses are most frequent with small or unequal groups, where the nine tests diverge most.
 
 ```{r}
 simulation |>
@@ -792,7 +789,7 @@ simulation |>
 
 ## Pairwise disagreements
 
-Per-replication, each series can flag (out-of-bounds) or cover (in-bounds) the reported *p*. The first table counts disagreements for every pair; the second gives the joint pattern for the two unions (`recalc` vs the web app), the meaningful frontier — they differ only on the two tests `recalc` adds (`fisher_central`, `wald_z`). `recalc` is expected to be uniformly equal-or-more-permissive than any `reappraised` reading under method uncertainty (it spans a superset of tests), so there should be essentially no "recalc flags / reappraised covers" rows.
+Per-replication, each series can flag (out-of-bounds) or cover (in-bounds) the reported *p*. The first table counts disagreements for every pair; the second gives the joint pattern for the two unions (`recalc` vs the web app), the meaningful frontier — they differ only on the two tests `recalc` adds (`fisher_central`, `wald_z`). Every report here comes from one of `recalc`'s methods, so there should be no "recalc flags / reappraised covers" rows.
 
 ```{r}
 simulation |>
@@ -822,7 +819,7 @@ simulation |>
 simulation |>
   mutate(pattern = dplyr::case_when(
      inbounds_recalc &  inbounds_reapp_web ~ "both unions cover",
-     inbounds_recalc & !inbounds_reapp_web ~ "recalc covers, web app flags (fisher_central / wald_z)",
+     inbounds_recalc & !inbounds_reapp_web ~ "recalc covers, web app flags",
     !inbounds_recalc &  inbounds_reapp_web ~ "web app covers, recalc flags (should be ~0)",
     !inbounds_recalc & !inbounds_reapp_web ~ "both unions flag",
     TRUE ~ "other / NA"
@@ -837,7 +834,7 @@ simulation |>
 
 The width that matters is the **decision region** — the set of *p*-values each rule actually declares consistent. For `recalc` that is its **default union** (`covered_width`), the total width of the per-method cells, *not* the convex hull; the hull would be wide, but the gaps between methods are rejected, so they don't count. The **web app** is also a union — over its seven test cells — so its covered width is the analogous union-of-cells width (computed as the distinct rounded test cells × the reporting resolution). For `reappraised (span)` the decision region is its contiguous `[min, max]` (it has no gap-aware rule, so the span *is* its covered width); for `reappraised (default)` it is a single value (≈ 0). This table pairs coverage with these covered widths.
 
-The result is that there is essentially **no trade-off**: both union rules (`recalc`, web app) cover their methods *and* declare a smaller region than `reappraised (span)`, because the span fills in the gaps the unions exclude. The web app's union is slightly narrower than `recalc`'s (seven cells vs nine) but also covers two fewer methods. (`recalc`'s hull width is shown for reference — it is wide, but it is not the decision region.)
+The result is that there is essentially **no trade-off**: averaged over all tables, both union rules (`recalc`, web app) cover more reports *and* declare a smaller region than `reappraised (span)`, because the span fills in the gaps the unions exclude. The exception is *p* < .05, where the span is narrower because it lacks several tests (see the subset analysis). The web app's union is about as wide as `recalc`'s. (`recalc`'s hull width is shown for reference — it is wide, but it is not the decision region.)
 
 ```{r}
 simulation |>
@@ -879,7 +876,7 @@ simulation |>
 
 ### Width and coverage by p-value bin
 
-The covered region varies along the *p*-axis: `reappraised`'s span is widest at moderate *p* (where its tests spread out) and shrinks toward the boundaries, whereas `recalc`'s union covered width stays small everywhere (it is only the method cells). Pairing covered width with coverage per *p*-bin shows the union is both narrower and higher-coverage across the axis; the `p < .05` bins are the practically important ones for inconsistency detection.
+The covered region varies along the *p*-axis: `reappraised`'s span is widest at moderate *p* (where its tests spread out) and shrinks toward the boundaries, whereas `recalc`'s union covered width stays small everywhere (it is only the method cells). The union has higher coverage in every bin. It is much narrower for *p* above .05, but slightly wider for *p* below .05, where the package's four tests almost agree and `recalc` adds the values of the tests the package lacks.
 
 ```{r}
 p_breaks <- c(0, 0.001, 0.01, 0.05, 0.10, 0.50, 1.0)
@@ -1006,7 +1003,7 @@ simulation |>
 
 ## Failure-mode breakdown
 
-The fraction of reports each `reappraised` reading **misses**, for the five tests outside the package's set, by reporting test. The readings have different blind spots: the **package span/default** miss all five (`yates`, `likelihood_ratio`, `n1_chisq`, `fisher_central`, `wald_z`), but the **web app** computes Yates, the likelihood ratio and the N−1 (CMH) value, so its only *method-set* gaps are `fisher_central` and `wald_z`. Of those two, `fisher_central` is still mostly covered (its value usually coincides with the minlike Fisher / mid-*p* after rounding), so the web app's one substantial miss rate is on `wald_z`. (`recalc` covers all five by construction.)
+The fraction of reports each `reappraised` reading **misses**, for the five tests outside the package's set, by reporting test. The readings have different blind spots: the **package span/default** miss all five (`yates`, `likelihood_ratio`, `n1_chisq`, `fisher_central`, `wald_z`), but the **web app** computes Yates, the likelihood ratio and the N−1 (CMH) value, so its only *method-set* gaps are `fisher_central` (missed only with unequal groups) and `wald_z`. (`recalc` covers all five by construction.)
 
 ```{r}
 simulation |>
@@ -1022,7 +1019,7 @@ simulation |>
     .groups = "drop"
   ) |>
   kable(digits = 4,
-        caption = "Miss rate of each reappraised reading on the five package failure modes (Yates, likelihood ratio, N-1, central Fisher, Wald z), with recalc coverage for reference. The web app reproduces Yates, likelihood ratio and N-1; of its two method-set gaps, fisher_central is mostly covered incidentally, leaving wald_z as its one substantial miss.") |>
+        caption = "Miss rate of each reappraised reading on the five package failure modes (Yates, likelihood ratio, N-1, central Fisher, Wald z), with recalc coverage for reference. The web app reproduces Yates, likelihood ratio and N-1; its two method-set gaps are fisher_central (unequal groups only) and wald_z.") |>
   kable_styling(full_width = FALSE)
 ```
 
@@ -1040,7 +1037,7 @@ tibble::tribble(
   "Fisher's exact (two-sided, minlike)",    "yes",    "yes (fisher)",  "yes", "SPSS / SAS / R fisher.test default",
   "Fisher's exact (two-sided, central)",    "yes",    "no",            "no",  "exact2x2(tsmethod='central'); 'double the one-sided' (some SPSS/Prism)",
   "Central mid-p (epitools)",               "yes",    "yes (midp)",    "yes", "StatXact / OpenEpi / epitools",
-  "SAS PROC FREQ mid-p",                    "yes",    "yes (midp.sas)","yes", "SAS PROC FREQ exact mid-p",
+  "SAS PROC FREQ mid-p",                    "yes",    "differs when tables tie","differs when tables tie", "SAS PROC FREQ exact mid-p",
   "Unpooled / Wald two-proportion z",       "yes",    "no",            "no",  "hand-rolled / some calculators; != Pearson",
   "Input rounding (proportions -> counts)", "yes",    "no",            "no",  "reconstruct integer tables from rounded %",
 ) |>
@@ -1054,7 +1051,7 @@ The first simulation measures **sensitivity** — does each tool's interval cont
 
 This second simulation probes specificity directly. For each simulated 2×2 table we sweep a grid of candidate reported *p*-values across the whole axis (`0.001` to `0.999` in steps of `0.001`, i.e. the reporting-precision grid at `p_digits = 3`) and record, for each tool, the fraction of candidates it **rejects** (declares not reproducible). A sharper rule rejects more of the axis — higher power to catch an incorrect, miscalculated, or fabricated *p* — provided it does not also reject the values that *are* reproducible.
 
-**Reference set.** A categorical *p* is "legitimately reproducible" iff it matches some standard test on the table; the union of `recalc`'s nine methods *is* that set, so we take it as ground truth. Against it, `recalc`'s union rule is exact by construction (it accepts exactly the reproducible cells); the value here is quantifying how far the other rules deviate — `recalc (hull)` and `reappraised (span)` accept gap values they should reject (low power), `reappraised (span)`/`(default)` additionally reject reproducible Yates / likelihood-ratio / non-default values (low sensitivity), and the **web app** — itself a match-any union, over seven tests — has an acceptance set that is a *subset* of `recalc`'s nine-method union (it lacks the `fisher_central` and `wald_z` cells). So the web app keeps full **power** (it rejects every truly-incorrect value, by construction) but loses a little **sensitivity**: it rejects the genuinely reproducible `fisher_central` / `wald_z` values when those fall in a between-method gap of its own seven.
+**Reference set.** A categorical *p* is "legitimately reproducible" iff it matches some standard test on the table; the union of `recalc`'s nine methods *is* that set, so we take it as ground truth. Against it, `recalc`'s union rule is exact by construction (it accepts exactly the reproducible cells); the value here is quantifying how far the other rules deviate — `recalc (hull)` and `reappraised (span)` accept gap values they should reject (low power), `reappraised (span)`/`(default)` additionally reject reproducible Yates / likelihood-ratio / non-default values (low sensitivity), and the **web app** — itself a match-any union, over seven tests — has an acceptance set that is almost a subset of `recalc`'s nine-method union (it lacks the `fisher_central` and `wald_z` cells, and its SAS mid-*p* is a different value when tables tie). So the web app keeps almost full **power** but loses some **sensitivity**: it rejects reproducible `fisher_central`, `wald_z` and tied SAS mid-*p* values when no other of its seven tests gives them.
 
 ```{r}
 p_grid    <- seq(0.001, 0.999, by = 0.001)   # candidate reported p-values
@@ -1110,7 +1107,7 @@ rejection_for_table <- function(s1, s2, n1, n2,
     # power = correct rejection among truly-incorrect candidates
     pow_recalc_union = saferate((!union_accept)[truly_incorrect]),  # = 1 by construction
     pow_recalc_hull  = saferate((!hull_accept)[truly_incorrect]),
-    pow_reapp_web    = saferate((!web_accept)[truly_incorrect]),    # = 1 (web subset of union)
+    pow_reapp_web    = saferate((!web_accept)[truly_incorrect]),    # just under 1: SAS mid-p ties
     pow_reapp_span   = saferate((!span_accept)[truly_incorrect]),
     pow_reapp_def    = saferate((!def_accept)[truly_incorrect]),
     # sensitivity = acceptance among truly-reproducible candidates
@@ -1157,7 +1154,7 @@ rej |>
   ) |>
   tidyr::pivot_longer(everything(), names_to = "tool", values_to = "mean_rejection_rate") |>
   kable(digits = 4,
-        caption = "Mean proportion of candidate p-values rejected (higher = more power to flag an incorrect p). The web app, also a union, rejects slightly more of the axis than recalc's union (seven cells vs nine) -- at a small sensitivity cost shown in the next table.") |>
+        caption = "Mean proportion of candidate p-values rejected (higher = more power to flag an incorrect p). The web app, also a union, rejects slightly more of the axis than recalc's union (seven cells vs nine) -- at the sensitivity cost shown in the power and sensitivity table.") |>
   kable_styling(full_width = FALSE)
 ```
 
@@ -1237,7 +1234,7 @@ band_summary |>
 
 ## Power vs sensitivity (against the recalc-union reference)
 
-`power` = fraction of truly-incorrect candidates correctly rejected; `sensitivity` = fraction of truly-reproducible candidates correctly accepted. `recalc (union)` is 1 / 1 by construction; the hull rules trade one off against the other; the **web app** is the closest competitor — power = 1 (its accept set is a subset of the reference) with only a small sensitivity shortfall from the two methods it lacks.
+`power` = fraction of truly-incorrect candidates correctly rejected; `sensitivity` = fraction of truly-reproducible candidates correctly accepted. `recalc (union)` is 1 / 1 by construction; the hull rules trade one off against the other; the **web app** is the closest competitor, with power just under 1 and a sensitivity shortfall from the two methods it lacks.
 
 ```{r}
 rej |>
@@ -1256,7 +1253,7 @@ rej |>
   tidyr::pivot_longer(everything(),
     names_to = c("tool", ".value"), names_sep = "_(?=power$|sens$)") |>
   kable(digits = 4,
-        caption = "Power (correct rejection of incorrect p) and sensitivity (acceptance of reproducible p). recalc union dominates: power AND sensitivity = 1. The web app is power = 1, sensitivity slightly below 1.") |>
+        caption = "Power (correct rejection of incorrect p) and sensitivity (acceptance of reproducible p). recalc union dominates: power AND sensitivity = 1. The web app has power just under 1 and lower sensitivity.") |>
   kable_styling(full_width = FALSE)
 ```
 
@@ -1364,7 +1361,7 @@ ggplot(ex_df, aes(x = p, y = tool, fill = accepted)) +
 
 ## Numerical fidelity
 
-On the four tests the `reappraised` *package* implements, `recalc` reproduces its value to floating-point tolerance: Pearson, Fisher, and the central mid-*p* at machine epsilon, and the SAS mid-*p* at the ~1e-9 level carried by `reappraised`'s own `round(., 9)`. The `reappraised` *web app* shares **seven** tests with `recalc`, and all seven match to floating-point tolerance as well (Pearson, Yates, Fisher, likelihood ratio, CMH = N−1, epitools mid-*p*, SAS mid-*p*). The coverage differences below therefore come entirely from method *breadth*, not from disagreement on shared methods.
+Of the four tests the `reappraised` *package* implements, `recalc` reproduces three to floating-point tolerance (Pearson, Fisher, and the central mid-*p*), but not the SAS mid-*p* when tables tie. `reappraised` (package and web app) subtracts half the probability of the observed table only; SAS subtracts half the probability of every table tied with it, and `recalc` follows SAS, whose printed values it reproduces on all 14 datasets of the recalc-verification repository. The other tests the *web app* shares with `recalc` (Pearson, Yates, Fisher, likelihood ratio, CMH = N−1, epitools mid-*p*) match to floating-point tolerance. The coverage differences below come from method *breadth*, because the tied SAS values equal the epitools mid-*p* with equal groups, and ties are rare otherwise.
 
 ## Coverage when the analyst's method is unknown
 
@@ -1372,7 +1369,7 @@ Treating each tool as a multiverse over the methods it knows, `recalc` covers th
 
 `reappraised (default)` — the single `chi_midp` value the package emits out of the box — covers only the analytic choices whose *p* happens to round to that one number, so its coverage is high only for `pearson`-style reports (and `midp` in the sparse cells where the fallback fires) and low elsewhere. This is the realistic cost of a point reproduction when the analyst's method is unknown.
 
-`reappraised (web app)` — the seven-test match-any union from `app_dichotomous.R` — is by far the strongest `reappraised` reading and tracks `recalc` closely: it covers `pearson`, `yates`, `likelihood_ratio`, `n1_chisq` (its CMH), `fisher`, and both mid-*p* forms. The two methods it lacks are `fisher_central` and `wald_z`, but empirically only `wald_z` produces a real coverage gap — central two-sided Fisher reports are almost always covered incidentally, because that value usually coincides with the minlike Fisher or a mid-*p* after rounding. In other words, the package's span/default understate what `reappraised`'s tooling can do; the web app closes most of the gap, and the residual difference from `recalc` is essentially `wald_z` (plus `recalc`'s proportion-rounding multiverse, not exercised here).
+`reappraised (web app)` — the seven-test match-any union from `app_dichotomous.R` — is by far the strongest `reappraised` reading. It covers `pearson`, `yates`, `likelihood_ratio`, `n1_chisq` (its CMH), `fisher`, `fisher_midp` and `fisher_midp_sas` in full. Its formula for the SAS mid-*p* is not SAS's when tables tie, but no report is missed for that reason: with equal groups the tied SAS value equals the epitools mid-*p*, which it also computes. It misses reports in two cases: `wald_z`, which it does not compute; and `fisher_central`, also not computed, which matters only with unequal groups, because with equal groups it is the same as the ordinary Fisher test. An earlier version of this simulation used equal groups only, which hid the second.
 
 ## Coverage / width trade-off
 
@@ -1380,13 +1377,13 @@ There is essentially **no** coverage/width trade-off once the right width is use
 
 ## Rejection power (second simulation)
 
-The width result above is about the *hull*; the rejection result is about what the hull conceals. Sweeping the whole *p*-axis shows that `recalc`'s default **union** rule rejects far more of the axis than either hull rule, because it accepts only the discrete method cells and rejects the between-method gaps — while still accepting every reproducible value (sensitivity = 1). `recalc (hull)` and `reappraised (span)` accept those gaps, so they have lower power to flag an incorrect *p*; the advantage is largest for sparse tables, where the gaps are widest. `reappraised (default)` rejects the most of all, but that is over-rejection: its sensitivity is a small fraction (it accepts only its single `chi_midp` value and rejects the reproducible values from every other test). The `reappraised (web app)` union behaves almost identically to `recalc`'s union — unsurprising, since it is the *same kind of rule* (match-any over discrete test cells), just over seven tests instead of nine: it keeps power = 1 and rejects marginally more of the axis than `recalc`, paying only a small sensitivity cost on the `fisher_central` / `wald_z` values it cannot compute. The upshot is that a gap-aware union — whether `recalc`'s nine-method version or the web app's seven-method one — is the only rule that is simultaneously high-power and high-sensitivity; the contiguous-hull and single-point readings are not. The headline first-simulation coverage numbers (all ≈ 1) hide this entirely, which is why the second simulation is needed.
+The width result above is about the *hull*; the rejection result is about what the hull conceals. Sweeping the whole *p*-axis shows that `recalc`'s default **union** rule rejects far more of the axis than either hull rule, because it accepts only the discrete method cells and rejects the between-method gaps — while still accepting every reproducible value (sensitivity = 1). `recalc (hull)` and `reappraised (span)` accept those gaps, so they have lower power to flag an incorrect *p*; the advantage is largest for sparse tables, where the gaps are widest. `reappraised (default)` rejects the most of all, but that is over-rejection: its sensitivity is a small fraction (it accepts only its single `chi_midp` value and rejects the reproducible values from every other test). The `reappraised (web app)` union behaves almost identically to `recalc`'s union — unsurprising, since it is the *same kind of rule* (match-any over discrete test cells), just over seven tests instead of nine: its power is just under 1 and it rejects a similar share of the axis, at a sensitivity cost on the `fisher_central` and `wald_z` values it does not reproduce. The upshot is that a gap-aware union — whether `recalc`'s nine-method version or the web app's seven-method one — is the only rule that is simultaneously high-power and high-sensitivity; the contiguous-hull and single-point readings are not. The headline first-simulation coverage numbers (all ≈ 1) hide this entirely, which is why the second simulation is needed.
 
 ## Conclusions
 
-1. **Fidelity** — `recalc` reproduces all of `reappraised`'s categorical tests to floating-point tolerance: the four package tests, and all seven web-app tests.
-2. **Coverage under method uncertainty** — `recalc` covers all nine analytic choices. The `reappraised` web app covers seven (all but `fisher_central` and `wald_z`); the package span covers four; the package default is a single value. The choice of `reappraised` *reading* therefore matters as much as the choice of *tool*.
-3. **Trade-off** — both gap-aware unions (`recalc`, web app) dominate the contiguous/point readings: they cover their methods *and* declare a smaller, sharper decision region (higher rejection power) with no sensitivity cost. `recalc`'s residual edge over the web app is the two extra methods and the proportion-rounding multiverse.
+1. **Fidelity** — `recalc` and `reappraised` agree to floating-point tolerance on every shared test except the SAS mid-*p*, which `reappraised` computes differently from SAS when tables tie.
+2. **Coverage under method uncertainty** — `recalc` covers all nine analytic choices. The `reappraised` web app covers seven in full (not `fisher_central` or `wald_z`); the package span covers four in full; the package default is a single value. The choice of `reappraised` *reading* therefore matters as much as the choice of *tool*.
+3. **Trade-off** — both gap-aware unions (`recalc`, web app) dominate the contiguous/point readings: they cover their methods *and* declare a smaller, sharper decision region (higher rejection power). `recalc`'s edge over the web app is the two extra methods and the proportion-rounding multiverse.
 
 As with the continuous comparison, this says nothing about `reappraised`'s *primary* claim — the distribution of baseline categorical *p*-values across a corpus of trials evaluated against a reference distribution (the AUC machinery of `pval_cat_fn()`). That use case is upstream of the per-table *p*-value computation exercised here.
 
@@ -1394,8 +1391,8 @@ As with the continuous comparison, this says nothing about `reappraised`'s *prim
 
 - **2×2 tables only.** Both tools handle larger tables for the asymptotic and Fisher tests; that path is not compared here.
 - **Two independent binomials.** A fixed-total or case-control design would change the sampling distribution but not the tests' *p*-value definitions.
-- **`reappraised`'s per-table code is lifted out of `pval_cat_fn()` rather than called through it — deliberately, and verified faithful.** This is the right unit of analysis: `pval_cat_fn()`'s *purpose* is the corpus-level *distribution* of baseline *p*-values evaluated against a reference distribution (its simulation + AUC + bootstrap machinery), which is a different question from, and orthogonal to, the per-table reproducibility of a single reported *p* — the reference/AUC steps do not change the per-table calculated *p*. Three further reasons make the entry point unsuitable for this loop: (i) it emits only **one** test's *p* per table (the chosen `stat`, i.e. the "default" reading), so the "span" reading must be built from the per-table test functions regardless; (ii) it is corpus-oriented and fragile in this setting — its bootstrap-CI step errors on small or degenerate corpora — and runs a reference simulation plus plotting on every call, making per-table use in a Monte-Carlo loop impractical; (iii) the installed CRAN v0.2 uses different stat names (`midp.exact`/`midp.classic`) and return structure than the dev-repo source the lifted code mirrors. To rule out fidelity loss, the lifted per-table *p* was checked against the actual installed `pval_cat_fn()` output and matches to floating-point tolerance (`chisq` and `fisher` to ≈ 5e-16; the two mid-*p* forms are independently confirmed against epitools and SAS conventions elsewhere in this document). Lifting therefore introduces no numerical difference — it is faster, more robust, and the only way to obtain the span.
-- **Three `reappraised` readings are benchmarked; both the package and its Shiny app are covered.** The package's `pval_cat_fn()` supplies the `span` (four-test hull) and `default` (single value) readings; the Shiny app (`apps/app_dichotomous.R`) supplies the `web app` reading — its seven-test match-any union, the app's `m_any` rule. The seven app tests are extracted verbatim into `reappraised_webapp.R` and verified against `recalc` to floating-point tolerance. **What is *not* reproduced** is the app's *missing-data reconstruction* search (it progressively removes counts to find a table whose *p* matches the report) and its threshold-matching for censored `>`/`<` reports beyond the simple convention used here; those would only *increase* the app's apparent coverage, so the web-app numbers here are a lower bound on what the app flags as reproducible. The two methods the app lacks relative to `recalc` are `fisher_central` and `wald_z`.
+- **`reappraised`'s per-table code is lifted out of `pval_cat_fn()` rather than called through it — deliberately, and verified faithful.** This is the right unit of analysis: `pval_cat_fn()`'s *purpose* is the corpus-level *distribution* of baseline *p*-values evaluated against a reference distribution (its simulation + AUC + bootstrap machinery), which is a different question from, and orthogonal to, the per-table reproducibility of a single reported *p* — the reference/AUC steps do not change the per-table calculated *p*. Three further reasons make the entry point unsuitable for this loop: (i) it emits only **one** test's *p* per table (the chosen `stat`, i.e. the "default" reading), so the "span" reading must be built from the per-table test functions regardless; (ii) it is corpus-oriented and fragile in this setting — its bootstrap-CI step errors on small or degenerate corpora — and runs a reference simulation plus plotting on every call, making per-table use in a Monte-Carlo loop impractical; (iii) the installed CRAN v0.2 uses different stat names (`midp.exact`/`midp.classic`) and return structure than the dev-repo source the lifted code mirrors. To rule out fidelity loss, the lifted per-table *p* was checked against the actual installed `pval_cat_fn()` output and matches to floating-point tolerance (`chisq` and `fisher` to ≈ 5e-16; the lifted mid-*p* forms are `reappraised`'s own, including its difference from SAS). Lifting therefore introduces no numerical difference — it is faster, more robust, and the only way to obtain the span.
+- **Three `reappraised` readings are benchmarked; both the package and its Shiny app are covered.** The package's `pval_cat_fn()` supplies the `span` (four-test hull) and `default` (single value) readings; the Shiny app (`apps/app_dichotomous.R`) supplies the `web app` reading — its seven-test match-any union, the app's `m_any` rule. The seven app tests are extracted verbatim into `reappraised_webapp.R` and compared with `recalc` in the fidelity section. **What is *not* reproduced** is the app's *missing-data reconstruction* search (it progressively removes counts to find a table whose *p* matches the report) and its threshold-matching for censored `>`/`<` reports beyond the simple convention used here; those would only *increase* the app's apparent coverage, so the web-app numbers here are a lower bound on what the app flags as reproducible. The two methods the app lacks relative to `recalc` are `fisher_central` and `wald_z`.
 - **Version-specific.** Results are pinned to `reappraised` v0.2 (CRAN, 2026-03-05); a future version that adds Yates or likelihood-ratio options would change the coverage gap.
 - **Precision sweep is coarse-grained.** Only `p_digits` ∈ {2, 3} is swept (cell counts are exact integers, so there is no proportion-precision axis on the categorical side); finer or coarser *p* reporting could be added.
 - **Specificity is assessed by sweep, not by a fitted error model.** The second simulation measures specificity by sweeping the whole *p*-axis and asking what fraction each rule rejects, taking `recalc`'s nine-method union as the reference set of reproducible values. This is a deliberately simple error model (every off-reference value is treated as equally likely to be reported in error); a more realistic error-injection DGP — perturbing a true *p* by plausible typo/miscalculation mechanisms, or computing it from a slightly different table — would weight the *p*-axis by how errors actually arise and is left to future work.
