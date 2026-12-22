@@ -89,14 +89,15 @@ recalc_total_from_subgroups <- function(
     fn = function(...) sum(unlist(list(...))),
     inputs = inputs_nm[n_names]
   )
+  # The overall mean rises with every subgroup mean, so they move together.
+  means_at <- .move_together(subgroup_means, mean_digits, rounding = rounding)
   recomp_M <- .propagate(
     fn = function(...) {
       args <- list(...)
       ns <- unlist(args[n_names])
-      ms <- unlist(args[m_names])
-      sum(ns * ms) / sum(ns)
+      sum(ns * means_at(args$m_pos)) / sum(ns)
     },
-    inputs = inputs_nm
+    inputs = c(inputs_nm[n_names], list(m_pos = c(0, 1)))
   )
 
   out <- dplyr::bind_rows(
@@ -115,33 +116,24 @@ recalc_total_from_subgroups <- function(
   )
 
   if (!is.null(subgroup_sds)) {
-    s_names <- paste0("s", seq_len(k))
-    inputs_all <- c(
-      inputs_nm,
-      setNames(
-        lapply(
-          subgroup_sds,
-          interval_from_digits,
-          sd_digits,
-          lo = 0,
-          rounding = rounding
-        ),
-        s_names
-      )
-    )
+    # The overall SD rises with every subgroup SD, so they move together. (It
+    # does not rise or fall with every mean.)
+    sds_at <- .move_together(subgroup_sds, sd_digits, lo = 0,
+                             rounding = rounding)
     recomp_SD <- .propagate(
       fn = function(...) {
         args <- list(...)
         ns <- unlist(args[n_names])
         ms <- unlist(args[m_names])
-        ss <- unlist(args[s_names])
+        ss <- sds_at(args$s_pos)
         N <- sum(ns)
         M <- sum(ns * ms) / N
-        within_ss <- sum((ns - 1) * ss^2)
+        # an n of 1 has no within-group part, and may be rounded below 1
+        within_ss <- sum(pmax(ns - 1, 0) * ss^2)
         between_ss <- sum(ns * (ms - M)^2)
         sqrt((within_ss + between_ss) / (N - 1))
       },
-      inputs = inputs_all
+      inputs = c(inputs_nm, list(s_pos = c(0, 1)))
     )
     out <- dplyr::bind_rows(
       out,
@@ -303,16 +295,16 @@ recalc_missing_subgroup <- function(
     },
     inputs = inputs_nm[c("N", n_names)]
   )
+  # The reported subgroups' means all move the implied mean the same way.
+  means_at <- .move_together(reported_means, mean_digits, rounding = rounding)
   recomp_m <- .propagate(
     fn = function(...) {
       args <- list(...)
       N <- args$N
-      M <- args$M
       ns <- unlist(args[n_names])
-      ms <- unlist(args[m_names])
-      (N * M - sum(ns * ms)) / (N - sum(ns))
+      (N * args$M - sum(ns * means_at(args$m_pos))) / (N - sum(ns))
     },
-    inputs = inputs_nm
+    inputs = c(inputs_nm[c("N", "M", n_names)], list(m_pos = c(0, 1)))
   )
 
   out <- dplyr::bind_rows(
@@ -343,21 +335,15 @@ recalc_missing_subgroup <- function(
   }
 
   if (!is.null(reported_sds) && !is.null(overall_sd)) {
-    s_names <- paste0("s", seq_len(k))
+    # Every reported SD lowers what is left for the missing group, so they move
+    # together.
+    sds_at <- .move_together(reported_sds, sd_digits, lo = 0,
+                             rounding = rounding)
     inputs_all <- c(
       inputs_nm,
       list(
-        SD = interval_from_digits(overall_sd, sd_digits, lo = 0, rounding = rounding)
-      ),
-      setNames(
-        lapply(
-          reported_sds,
-          interval_from_digits,
-          sd_digits,
-          lo = 0,
-          rounding = rounding
-        ),
-        s_names
+        SD = interval_from_digits(overall_sd, sd_digits, lo = 0, rounding = rounding),
+        s_pos = c(0, 1)
       )
     )
     # The missing group's sum of squares: what is left of the whole sample's
@@ -368,12 +354,12 @@ recalc_missing_subgroup <- function(
       M <- args$M
       ns <- unlist(args[n_names])
       ms <- unlist(args[m_names])
-      sds <- unlist(args[s_names])
+      sds <- sds_at(args$s_pos)
       n_miss <- N - sum(ns)
       m_miss <- (N * M - sum(ns * ms)) / n_miss
       leftover <- (N - 1) *
         args$SD^2 -
-        sum((ns - 1) * sds^2) -
+        sum(pmax(ns - 1, 0) * sds^2) -
         n_miss * (m_miss - M)^2 -
         sum(ns * (ms - M)^2)
       c(n_miss = n_miss, ss = leftover)
@@ -461,45 +447,37 @@ recalc_missing_subgroup <- function(
     } else if (single_feasible) {
       out$consistent[3] <- TRUE
     } else if (has_scale) {
-      # Largest attainable SD over the rounding box, from strait::sd_bounds()
-      # (scale limits, n and mean). Corners where the implied missing group is
-      # itself infeasible (n_miss < 2 or m_miss outside the scale) contribute
-      # 0 and so do not raise the max; corners with a non-whole n_miss are not
-      # real group sizes and are skipped.
+      # Largest attainable SD, from strait::sd_bounds() (scale limits, n and
+      # mean), over the means the missing group can have. It is largest near the
+      # middle of the scale, so the means between the limits matter too.
       .need_strait()
-      bd_recomp <- .propagate(
-        fn = function(...) {
-          args <- list(...)
-          N <- args$N
-          M <- args$M
-          ns <- unlist(args[n_names])
-          ms <- unlist(args[m_names])
-          n_miss <- N - sum(ns)
-          m_miss <- (N * M - sum(ns * ms)) / n_miss
-          if (!is.finite(n_miss) || n_miss < 2) {
-            return(0)
-          }
-          if (abs(n_miss - round(n_miss)) > 1e-8) {
-            return(NA_real_)
-          }
-          if (
-            !is.finite(m_miss) ||
-              m_miss < scale_min ||
-              m_miss > scale_max
-          ) {
-            return(0)
-          }
-          strait::sd_bounds(
-            scale_min = scale_min,
-            scale_max = scale_max,
-            n = round(n_miss),
-            mean = m_miss
-          )$max_sd
-        },
-        inputs = inputs_nm,
-        na.rm = TRUE
+      middle <- (scale_min + scale_max) / 2
+      m_range <- c(
+        max(recomp_m[["lower"]], scale_min),
+        min(recomp_m[["upper"]], scale_max)
       )
-      bd_max <- bd_recomp[["upper"]]
+      n_whole <- seq(max(2, ceiling(n_lo - 1e-8)), floor(n_hi + 1e-8))
+      bd_max <- if (anyNA(m_range)) {
+        NA_real_
+      } else if (m_range[1] > m_range[2]) {
+        0
+      } else {
+        max(vapply(n_whole, function(n_miss) {
+          # ... and so do the means of samples with every value at a limit
+          at_limits <- scale_min +
+            (scale_max - scale_min) * seq(0, n_miss) / n_miss
+          means <- c(m_range, min(max(middle, m_range[1]), m_range[2]),
+                     at_limits[at_limits > m_range[1] & at_limits < m_range[2]])
+          max(vapply(means, function(m_miss) {
+            strait::sd_bounds(
+              scale_min = scale_min,
+              scale_max = scale_max,
+              n = n_miss,
+              mean = m_miss
+            )$max_sd
+          }, numeric(1)))
+        }, numeric(1)))
+      }
       out$consistent[3] <- if (is.na(bd_max)) NA else sd_lo <= bd_max
     } else {
       out$consistent[3] <- TRUE
@@ -622,10 +600,26 @@ recalc_sd_concentration <- function(
     stats::pchisq(K2, df = k - 1)
   }
   recomp <- .propagate(fn, inputs, na.rm = TRUE)
+  # The p is lowest where the SDs are most alike, which can be between the ends
+  # of their intervals, so its lower limit always needs the search.
+  if (!anyNA(recomp)) {
+    recomp[] <- .search_box(recomp, c(0, 0), fn, inputs)
+    attr(recomp, "box") <- NULL
+  }
   recalc_result(
     "E3: Bartlett K^2 lower-tail p (SD concentration)",
     NULL,
     c(NA_real_, NA_real_),
     recomp
   )
+}
+
+# Internal: inputs that push a result in the same direction can be moved
+# together, because its extremes then have all of them at the same end of their
+# intervals. `n` intervals of `values` become one input between 0 and 1, which
+# keeps the number of corners from doubling with every subgroup.
+.move_together <- function(values, digits, lo = -Inf, rounding) {
+  ends <- vapply(values, interval_from_digits, numeric(2), digits, lo = lo,
+                 rounding = rounding)
+  function(position) ends[1, ] + position * (ends[2, ] - ends[1, ])
 }

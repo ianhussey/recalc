@@ -113,12 +113,12 @@ recalc_p_from_t_df <- function(
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )
   )
-  recalc_result(
+  .with_significance(recalc_result(
     "A2: p = 2(1 - F_t(|t|, df))",
     p,
     reported_interval(p, p_digits, op = p_op, rounding = rounding),
     recomp
-  )
+  ))
 }
 
 #' Recalculate a Wald CI from b, SE, and df

@@ -32,7 +32,7 @@ it is the default of one of them.}
 example, one offered only by a web calculator, or printed by the common
 packages under a different name (Glass's delta reported as Cohen's d).}
 \item{error}{A known way of misreporting a result, such as SEs labelled
-as SDs. Considered only when you ask for it.}
+as SDs. Looked for when nothing else reproduces the value.}
 }
 A result that needs several choices has the tier of the least common one.
 }

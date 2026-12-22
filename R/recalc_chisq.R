@@ -508,9 +508,9 @@ recalc_chisq <- function(
   } else {
     reported_interval(p, p_digits, op = p_op, rounding = rounding)
   }
-  rows <- list(.standard_row(
+  rows <- list(.with_significance(.standard_row(
     "chi-squared: p", p, p_int, rep$min_p, rep$max_p, rep$p_inbounds
-  ))
+  )))
   if (!is.null(out$or_results)) {
     or_int <- function(x) {
       if (is.null(x)) {

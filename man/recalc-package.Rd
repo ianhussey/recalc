@@ -28,7 +28,10 @@ reported value could have been rounded from), \code{recalculated_lower} and
 overlap, \code{NA} when nothing was reported to compare). Two more columns
 qualify it: \code{verdict} says whether a common analytic choice reproduces the
 value, or only a niche one, or one that the stated \code{software} does not
-make, and \code{matched_by} names the choice (see \code{\link[=recalc_choices]{recalc_choices()}}). Some checks add
+make, and \code{matched_by} names the choice (see \code{\link[=recalc_choices]{recalc_choices()}}). Rows that
+check a p also have \code{significance}: whether the recalculated p is on the
+"same" side of .05 as the reported one, "reversed", or "depends" on the
+choices made. Some checks add
 columns after these (e.g. \code{predictor}, \code{label}). Printing a result shows
 how many reported values were consistent; \code{summary()} lists the
 inconsistent ones (see \link{recalc_summary}). Each check takes one reported

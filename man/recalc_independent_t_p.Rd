@@ -20,7 +20,7 @@ recalc_independent_t_p(
   alternative = "two.sided",
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 )
@@ -65,11 +65,13 @@ same in both directions. A non-zero value gives
 for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE. If TRUE, a value
+\item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
 reproduced only by reading the SDs as SEs has the verdict
 \code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
 \code{FALSE} either way, and the recalculated range leaves this reading
-out. In \code{\link{multiverse}()} it is included throughout.}
+out. By default this explanation is looked for only when a value is
+inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
+adds it to the multiverse; FALSE does not look for it.}
 
 \item{software}{Character. The program the paper says it used, one of
 \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
@@ -126,9 +128,10 @@ and \code{rounding}. See \code{\link{recalc_rounding}}.
 \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 are allowed and iterate the multiverse.
 \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
-\item \strong{SD vs SE confusion (optional)}: if
+\item \strong{SD vs SE confusion}: tried as an explanation when the
+reported value is inconsistent; with
 \code{include_se_sd_confusion = TRUE}, the multiverse also includes
-a branch where \code{sd1}/\code{sd2} are reinterpreted as SEs and
+this branch, where \code{sd1}/\code{sd2} are reinterpreted as SEs and
 converted via \eqn{SD = SE \sqrt{n}}.
 }
 

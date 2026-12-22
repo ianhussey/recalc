@@ -37,6 +37,10 @@ res
 
 - `verdict` and `matched_by` say how the reported value can be reproduced;
   see the next section.
+- `significance`, on rows that check a *p*, says whether the recalculated *p*
+  is on the same side of .05 as the reported one: "same", "reversed", or
+  "depends" when the choices or the rounding decide it. An inconsistent *p*
+  that is also "reversed" changes the conclusion of the test.
 
 ## Which choices were needed: `verdict`
 
@@ -90,8 +94,8 @@ misconduct by itself. Common innocent causes are:
 - **A different analysis from the one described**, such as covariates, a
   different sample after exclusions, or a paired test reported as
   independent.
-- **Mislabelled statistics**: SEs reported as SDs (try
-  `include_se_sd_confusion = TRUE`), unstandardised *b* in a beta column
+- **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks look for
+  this themselves), unstandardised *b* in a beta column
   (`diagnose_beta_label()`), adjusted R² reported as R²
   (`diagnose_r2_label()`), one-tailed *p* (`diagnose_p_tails()`).
 - **Truncation instead of rounding**: try `rounding = "trunc"`.

@@ -6,7 +6,23 @@
   if (is.null(consistent)) {
     consistent <- logical(0)
   }
-  verdict <- x[["verdict"]]
+  # The readings compared by a label diagnostic are not checks of a reported
+  # value: at least one of them is meant to fail.
+  reading <- if (is.null(x[["check"]])) {
+    rep(FALSE, length(consistent))
+  } else {
+    .is_interpretation(x[["check"]])
+  }
+  readings <- sum(reading & !is.na(consistent))
+  readings_fit <- sum(reading & consistent %in% TRUE)
+  consistent <- consistent[!reading]
+  verdict <- x[["verdict"]][!reading]
+  # only rows that check a p have this column
+  significance <- if ("significance" %in% names(x)) {
+    x[["significance"]][!reading]
+  } else {
+    rep(NA_character_, length(consistent))
+  }
   errors <- if ("error" %in% names(x)) sum(!is.na(x[["error"]])) else 0L
   c(
     rows = length(consistent) - errors,
@@ -16,8 +32,19 @@
     errors = errors,
     niche = sum(verdict %in% "niche choice only"),
     other_software = sum(verdict %in% "other software only"),
-    error_only = sum(verdict %in% "error only")
+    error_only = sum(verdict %in% "error only"),
+    reversed = sum(
+      consistent %in% FALSE & significance %in% "reversed"
+    ),
+    readings = readings,
+    readings_fit = readings_fit
   )
+}
+
+# Internal: rows of a label diagnostic (diagnose_*()), which come one per
+# reading of a value.
+.is_interpretation <- function(check) {
+  grepl("^E[123] \\(Interp", check)
 }
 
 # Internal: how many of the consistent values need a qualification, in words.
@@ -39,7 +66,14 @@
   } else {
     ""
   }
+  readings <- if (n[["readings"]] > 0) {
+    paste0(n[["readings_fit"]], " of ", n[["readings"]],
+           " possible readings of a label fit")
+  }
   if (n[["checked"]] == 0) {
+    if (!is.null(readings)) {
+      return(paste0(readings, errors))
+    }
     return(paste0("no reported value to check", errors))
   }
   out <- paste0(
@@ -49,9 +83,7 @@
   if (n[["inconsistent"]] > 0) {
     out <- paste0(
       out, ", ", n[["inconsistent"]], " inconsistent",
-      if (n[["error_only"]] > 0) {
-        paste0(" (", n[["error_only"]], " explained by a known misreporting)")
-      }
+      .recalc_inconsistent_notes(n)
     )
   }
   unchecked <- n[["rows"]] - n[["checked"]]
@@ -61,7 +93,23 @@
       " with no reported value"
     )
   }
+  if (!is.null(readings)) {
+    out <- paste0(out, "; ", readings)
+  }
   paste0(out, errors)
+}
+
+# Internal: what else is known about the inconsistent values, in words.
+.recalc_inconsistent_notes <- function(n) {
+  notes <- c(
+    if (n[["error_only"]] > 0) {
+      paste(n[["error_only"]], "explained by a known misreporting")
+    },
+    if (n[["reversed"]] > 0) {
+      paste(n[["reversed"]], "on the other side of p = .05")
+    }
+  )
+  if (length(notes) > 0L) paste0(" (", paste(notes, collapse = ", "), ")")
 }
 
 #' Print and summarise recalc results
@@ -84,7 +132,9 @@
 #' @return `summary()` returns a list of class `summary_recalc_tbl` with the
 #'   counts (`rows`, `checked`, `consistent`, `inconsistent`, `errors`, how
 #'   many of the consistent ones are `niche` or `other_software`, and how many
-#'   of the inconsistent ones are `error_only`), the inconsistent rows (`inconsistent_rows`), the rows that
+#'   of the inconsistent ones are `error_only`, or `reversed`: on the other
+#'   side of p = .05), the readings compared by a `diagnose_*()` function, which
+#'   are not counted as checks (`readings`), the inconsistent rows (`inconsistent_rows`), the rows that
 #'   are consistent with a qualification (`qualified_rows`) and, for [recalc_batch()]
 #'   results, the rows that failed (`failed_rows`). `print()` returns its input
 #'   invisibly.
@@ -101,9 +151,14 @@
 #' @export
 summary.recalc_tbl <- function(object, ...) {
   counts <- .recalc_counts(object)
-  bad <- object[object[["consistent"]] %in% FALSE, , drop = FALSE]
+  reading <- if (is.null(object[["check"]])) {
+    rep(FALSE, nrow(object))
+  } else {
+    .is_interpretation(object[["check"]])
+  }
+  bad <- object[object[["consistent"]] %in% FALSE & !reading, , drop = FALSE]
   qualified <- object[
-    object[["consistent"]] %in% TRUE &
+    object[["consistent"]] %in% TRUE & !reading &
       !object[["verdict"]] %in% c("consistent", NA), , drop = FALSE
   ]
   failed <- if (!"error" %in% names(object)) {
@@ -117,6 +172,7 @@ summary.recalc_tbl <- function(object, ...) {
       verdict = .recalc_verdict(object),
       inconsistent_rows = tibble::as_tibble(bad),
       qualified_rows = tibble::as_tibble(qualified),
+      readings = tibble::as_tibble(object[reading, , drop = FALSE]),
       failed_rows = failed
     ),
     class = "summary_recalc_tbl"
@@ -144,8 +200,14 @@ print.summary_recalc_tbl <- function(x, ...) {
       bad$verdict %in% "error only",
       paste0("; error only: ", bad$matched_by), ""
     )
-    cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, cause,
-               "\n"),
+    reversed <- if ("significance" %in% names(bad)) {
+      ifelse(bad$significance %in% "reversed",
+             "; on the other side of p = .05", "")
+    } else {
+      ""
+    }
+    cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, reversed,
+               cause, "\n"),
         sep = "")
   }
   qualified <- x$qualified_rows
@@ -155,6 +217,13 @@ print.summary_recalc_tbl <- function(x, ...) {
                .row_reported(qualified), ", ", qualified$verdict, ": ",
                qualified$matched_by, "\n"),
         sep = "")
+  }
+  readings <- x$readings
+  if (!is.null(readings) && nrow(readings) > 0) {
+    cat("\nPossible readings of a label:\n")
+    fits <- ifelse(is.na(readings$consistent), "cannot be checked",
+                   ifelse(readings$consistent, "fits", "does not fit"))
+    cat(paste0("  ", .row_label(readings), ": ", fits, "\n"), sep = "")
   }
   failed <- x$failed_rows
   if (!is.null(failed) && nrow(failed) > 0) {

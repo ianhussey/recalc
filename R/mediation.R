@@ -290,7 +290,7 @@ recalc_mediation_p <- function(
     bound(results$recalculated_upper, max),
     any_or_na(results$consistent)
   )
-  out <- .with_verdict(out, .judge(
+  out <- .with_verdict(.with_significance(out), .judge(
     paste(results$method, ifelse(is.na(results$df_t), "z", "t"), sep = "|"),
     c("mediation", "reference"),
     "indirect effect p",

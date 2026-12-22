@@ -23,7 +23,7 @@ recalc_independent_t_d(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 )
@@ -43,9 +43,10 @@ Required if \code{d} is non-NULL.}
 "from_t")}. NULL (default) uses all of them.}
 
 \item{hedges_correction}{Character vector. Subset of \code{c("none",
-"approx", "exact")}. NULL (default) uses all three. Logical
-\code{TRUE}/\code{FALSE} are also accepted for back-compat
-(\code{TRUE} -> \code{c("approx", "exact")}, \code{FALSE} ->
+"approx", "exact", "exact_unequal")}. NULL (default) uses all of them.
+\code{"exact_unequal"} applies only to the \code{d_formulas} that do not
+assume equal variances. Logical \code{TRUE}/\code{FALSE} are also accepted
+for back-compat (\code{TRUE} -> all but \code{"none"}, \code{FALSE} ->
 \code{"none"}).}
 
 \item{ci_methods}{Character vector. Subset of \code{c("wald_t", "wald_z",
@@ -161,11 +162,14 @@ The last four \code{d_formulas} are combined with the
 noncentral-t CIs and the two Hedges-Olkin SEs only.
 \item \strong{Direction}: \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, or both.
-\item \strong{SD vs SE confusion (optional)}: as for the p-value version.
+\item \strong{SD vs SE confusion}: as for the p-value version.
 }
 
-Hedges' correction is applied to both the point estimate and the CI bounds
-(i.e. \eqn{g_L = J\,d_L}).
+For the noncentral-t CIs, Hedges' correction J multiplies the CI bounds as
+well as the point estimate. The other CIs are built around the corrected
+estimate g, as g plus or minus the critical value times the SE. That SE is
+computed from g and is itself multiplied by J only for
+\code{"hedges_olkin_j"}.
 }
 \examples{
 res <- recalc_independent_t_d(

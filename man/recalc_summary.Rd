@@ -22,7 +22,9 @@
 \code{summary()} returns a list of class \code{summary_recalc_tbl} with the
 counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \code{errors}, how
 many of the consistent ones are \code{niche} or \code{other_software}, and how many
-of the inconsistent ones are \code{error_only}), the inconsistent rows (\code{inconsistent_rows}), the rows that
+of the inconsistent ones are \code{error_only}, or \code{reversed}: on the other
+side of p = .05), the readings compared by a \verb{diagnose_*()} function, which
+are not counted as checks (\code{readings}), the inconsistent rows (\code{inconsistent_rows}), the rows that
 are consistent with a qualification (\code{qualified_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
 results, the rows that failed (\code{failed_rows}). \code{print()} returns its input
 invisibly.

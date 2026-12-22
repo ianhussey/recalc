@@ -71,7 +71,8 @@ res <- recalc_independent_t(
   #   "none"   — plain Cohen's d
   #   "approx" — 1 - 3/(4*df - 1)  (standard small-sample approximation)
   #   "exact"  — gamma-based exact correction
-  hedges_correction = NULL,         # NULL = all three
+  #   "exact_unequal" — the same, with the unequal-variance df (effectsize)
+  hedges_correction = NULL,         # NULL = all of them
   # CI method:
   #   "wald_t"  — d ± qt(.975, df_pooled) × SE(d)
   #   "wald_z"  — d ± qnorm(.975)         × SE(d)
@@ -87,7 +88,7 @@ res <- recalc_independent_t(
 
   # ---- direction and the SE / SD confusion branch ----------------------
   direction               = "m1_minus_m2",   # or "m2_minus_m1", "both"
-  include_se_sd_confusion = FALSE
+  include_se_sd_confusion = NULL   # NULL = only when nothing else fits
 )
 ```
 
@@ -180,9 +181,9 @@ Each constraint narrows the multiverse and makes any inconsistency easier to det
 
 # Direction of effect and SE / SD confusion
 
-The package exposes two further axes that are not enabled by default:
+Two further axes do not widen the default multiverse:
 
 - `direction = "both"` iterates over M1 − M2 and M2 − M1, useful when the report's sign convention is unclear.
-- `include_se_sd_confusion = TRUE` adds a branch where the reported "SDs" are reinterpreted as misreported SEs (`SD = SE × sqrt(n)`). This is a known reporting error in some literatures; enabling the branch shows whether that interpretation would explain the reported numbers. They stay inconsistent, with the verdict "error only".
+- `include_se_sd_confusion` controls whether the reported "SDs" are read as misreported SEs (`SD = SE × sqrt(n)`), a known reporting error in some literatures. By default this is tried only for a value that nothing else reproduces. If it explains the value, the value stays inconsistent, with the verdict "error only". `TRUE` also adds the reading to the multiverse and its plots; `FALSE` leaves it out altogether.
 
 `direction = "both"` makes more values consistent, so enable it only when you have a specific reason to.

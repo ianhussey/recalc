@@ -1,3 +1,42 @@
+# recalc 0.10.0
+
+## Verdicts
+
+* SEs labelled as SDs are now looked for automatically when nothing else
+  reproduces a reported p or d, like every other tier. The value stays
+  inconsistent, with the verdict "error only". The default of
+  `include_se_sd_confusion` is now `NULL`; `TRUE` also adds the reading to the
+  multiverse, and `FALSE` does not look for it.
+* Rows that check a p gain a `significance` column, which says whether the
+  recalculated p is on the same side of .05 as the reported one: "same",
+  "reversed" or "depends" on the choices made. `summary()` counts and marks the
+  inconsistent values that are "reversed".
+* `recalc_prepost_r()` and `recalc_prepost_r_from_f()` return
+  `consistent = FALSE` when the implied correlation cannot lie between -1 and 1,
+  even if no r was reported.
+* The readings compared by `diagnose_*()` functions are no longer counted as
+  failed checks. Printing and `summary()` list them separately.
+
+## Choices added
+
+* Hedges' g corrected with the unequal-variance degrees of freedom, as the
+  effectsize package does for a d that does not use the pooled SD (niche).
+
+## Other changes
+
+* `audit_regression()` takes one `p_op` per predictor, for tables that mix
+  "p = .04" and "p < .001".
+* `recalc_total_from_subgroups()` and `recalc_missing_subgroup()` are much
+  faster with many subgroups (12 s to 0.1 s with 8).
+
+## Fixes
+
+* `recalc_missing_subgroup()` compared the missing subgroup's SD with the
+  largest possible one at the ends of its mean's range only, although it is
+  larger in between. Correct results could be flagged.
+* `recalc_independent_t_d()` no longer fails when `ci_methods` leaves some d
+  formulas without a CI, as `ci_methods = "nct_unequal"` did.
+
 # recalc 0.9.0
 
 Results now say what kind of analytic choice was needed to reproduce a reported

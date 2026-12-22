@@ -83,7 +83,7 @@ inputs <- data.frame(
     params$d_digits,
     if (is.null(params$hedges_correction)) "NULL" else as.character(params$hedges_correction),
     if (is.null(params$ci_methods)) "NULL" else as.character(params$ci_methods),
-    as.character(params$include_se_sd_confusion)
+    if (is.null(params$include_se_sd_confusion)) "NULL" else as.character(params$include_se_sd_confusion)
   ),
   stringsAsFactors = FALSE
 )

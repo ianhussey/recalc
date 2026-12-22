@@ -41,7 +41,7 @@ recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
 
 $$p_i = 2 \cdot \left[1 - F_t(|t_i|;\,\text{df})\right]$$
 
-Use `p_op = "lt"` for reports of the form `p < .001`. Composes with A1 (recover $t$ first if only $b$ and SE are reported).
+Use `p_op = "lt"` for reports of the form `p < .001`. `audit_regression()` takes one `p_op` per predictor, so a table can mix `p = .04` and `p < .001`. Composes with A1 (recover $t$ first if only $b$ and SE are reported).
 
 ```{r}
 recalc_p_from_t_df(t = -9.56, df = 30, p = 0.001, p_op = "lt", t_digits = 2)

@@ -81,6 +81,9 @@
             "Hedges' correction (approximate)", "R", "Stata"),
     .choice(d, "hedges_correction", "exact", "standard",
             "Hedges' correction (exact)", c("Stata", "R")),
+    .choice(d, "hedges_correction", "exact_unequal", "niche",
+            "Hedges' correction with unequal-variance df", "R",
+            c("Stata", "jamovi")),
     # d: CI
     .choice(d_ci, "ci_methods", "nct", "standard", "noncentral t CI",
             c("Stata", "R", "jamovi", "JASP")),
@@ -207,7 +210,7 @@
 #'     example, one offered only by a web calculator, or printed by the common
 #'     packages under a different name (Glass's delta reported as Cohen's d).}
 #'   \item{error}{A known way of misreporting a result, such as SEs labelled
-#'     as SDs. Considered only when you ask for it.}
+#'     as SDs. Looked for when nothing else reproduces the value.}
 #' }
 #' A result that needs several choices has the tier of the least common one.
 #'

@@ -21,7 +21,8 @@ $$SD_{change}^2 = SD_{pre}^2 + SD_{post}^2 - 2 r \, SD_{pre} SD_{post}$$
 So a paper that reports all three SDs implies a pre-post correlation, which
 must lie between -1 and 1 and is usually positive. In Gauhar (2016), the
 table's SDs imply a strongly negative correlation, which is implausible for a
-repeated measure:
+repeated measure. A correlation that could not lie between -1 and 1 at all
+would give `consistent = FALSE`:
 
 ```{r}
 recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,

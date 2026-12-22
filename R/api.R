@@ -82,6 +82,32 @@ multiverse <- function(x) {
 
 # Build one standard row from a recalculated interval and a verdict that the
 # multiverse code has already computed.
+# Internal: does the recalculated p fall on the same side of .05 as the reported
+# one? "same" or "reversed" when the whole recalculated range is on one side,
+# "depends" when it straddles .05, NA when nothing was reported or the reported
+# p does not say which side it is on (p = .05, p < .10).
+#' @noRd
+.with_significance <- function(row) {
+  alpha <- 0.05
+  tol <- 1e-9
+  side <- function(low, high) {
+    ifelse(high < alpha + tol, "below", ifelse(low > alpha - tol, "above", NA))
+  }
+  reported <- side(row$reported_lower, row$reported_upper)
+  # a rounded p whose interval contains .05 is read at face value
+  point <- is.na(reported) & row$reported > row$reported_lower + tol &
+    row$reported < row$reported_upper - tol
+  point <- point %in% TRUE & abs(row$reported - alpha) > tol
+  reported[point] <- ifelse(row$reported[point] < alpha, "below", "above")
+  recalculated <- side(row$recalculated_lower, row$recalculated_upper)
+  row$significance <- ifelse(
+    is.na(reported) | is.na(row$recalculated_lower), NA_character_,
+    ifelse(is.na(recalculated), "depends",
+           ifelse(recalculated == reported, "same", "reversed"))
+  )
+  row
+}
+
 #' @noRd
 .standard_row <- function(
   check,
