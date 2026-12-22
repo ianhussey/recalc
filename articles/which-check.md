@@ -8,6 +8,9 @@ also needs the number of decimals each value was reported to
 | The paper reports | Check | Minimum inputs |
 |----|----|----|
 | Two group means, SDs and Ns, with a *p* and/or Cohen’s *d* | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) (or `_p()`, `_d()`) | `m1`, `m2`, `sd1`, `sd2`, `n1`, `n2`, plus `p` or `d` |
+| Means, SDs and Ns of three or more groups, with a one-way ANOVA | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | `m`, `sd`, `n`, plus `f`, `p` or `eta2` |
+| Mean and SD at two times (or of the change) and N, with a paired *t*-test | [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md) | `m1`, `m2`, `sd1`, `sd2` (or `m_diff`, `sd_diff`), `n`, plus `t` or `p` |
+| A mean difference, coefficient or ratio with its CI and *p* | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | `counts` (or proportions) and `odds_ratio` |
 | A *t* statistic and df with a *p* | [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) | `t`, `df`, `p` |

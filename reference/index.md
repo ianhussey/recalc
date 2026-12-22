@@ -37,6 +37,17 @@ multiverse of rounding and analytic choices.
 - [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md)
   : Plot multiverse of Cohen's d / Hedges' g and 95% CIs
 
+## Other t-tests, ANOVA and confidence intervals
+
+- [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
+  : Recalculate a paired t-test from the mean, SD and n at each time
+- [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md)
+  : Recalculate a one-way between-groups ANOVA from group means, SDs and
+  Ns
+- [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md)
+  : Check that an estimate, its confidence interval and its p-value
+  agree
+
 ## Contingency tables
 
 - [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)

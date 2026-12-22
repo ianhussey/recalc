@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +54,22 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.0" id="recalc-0150">recalc 0.15.0<a class="anchor" aria-label="anchor" href="#recalc-0150"></a></h2>
+<div class="section level3">
+<h3 id="three-new-checks-0-15-0">Three new checks<a class="anchor" aria-label="anchor" href="#three-new-checks-0-15-0"></a></h3>
+<ul><li>
+<code><a href="../reference/recalc_oneway_anova.html">recalc_oneway_anova()</a></code> recalculates F, <em>p</em>, the error df and eta-squared from the mean, SD and n of each group, for Fisher’s and Welch’s ANOVA.</li>
+<li>
+<code><a href="../reference/recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code> checks that an estimate, its confidence interval and its <em>p</em> agree. It works for mean differences, coefficients, and odds, risk and hazard ratios, also if they are adjusted for covariates.</li>
+<li>
+<code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code> recalculates a paired <em>t</em>-test from the mean and SD at each time, and shows the pre-post correlation that the reported values imply. By default any correlation from -1 to 1 is allowed. Give <code>r</code> for the correlation in the paper, or <code>r_range</code> for a range of your own; values that need another correlation are then inconsistent.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-to-verdicts-0-15-0">Changes to verdicts<a class="anchor" aria-label="anchor" href="#changes-to-verdicts-0-15-0"></a></h3>
+<ul><li>There is a new verdict, “not judged”, with <code>consistent = NA</code>. It is used when a ratio does not fit its interval as a Wald interval and the paper does not say how the interval was made: a profile-likelihood or exact interval could fit.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.14.0" id="recalc-0140">recalc 0.14.0<a class="anchor" aria-label="anchor" href="#recalc-0140"></a></h2>
 <ul><li>

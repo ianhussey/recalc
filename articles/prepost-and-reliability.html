@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,6 +126,62 @@ of r when none is reported:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="a-paired-t-test-and-the-correlation-it-implies">A paired <em>t</em>-test and the correlation it implies<a class="anchor" aria-label="anchor" href="#a-paired-t-test-and-the-correlation-it-implies"></a>
+</h2>
+<p>A paired <em>t</em>-test needs the pre-post correlation, which papers
+rarely report. <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code> allows any correlation
+from -1 to 1, and shows the one that the reported <em>t</em> and
+<em>p</em> imply:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  m1 <span class="op">=</span> <span class="fl">24.7</span>, m2 <span class="op">=</span> <span class="fl">21.9</span>, sd1 <span class="op">=</span> <span class="fl">6.1</span>, sd2 <span class="op">=</span> <span class="fl">6.8</span>, n <span class="op">=</span> <span class="fl">40</span>, m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  t <span class="op">=</span> <span class="fl">3.02</span>, t_digits <span class="op">=</span> <span class="fl">2</span>, p <span class="op">=</span> <span class="fl">0.004</span>, p_digits <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_paired_t</span>, <span class="va">args</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 11</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 3 reported values consistent; 1 row with no reported value</span></span></span>
+<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> paired t-t…    3.02          3.02           3.02             1.31<span style="color: #949494;">e</span>+ 0             30.6   TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> paired t-t…    0.004         0.003<span style="text-decoration: underline;">5</span>         0.004<span style="text-decoration: underline;">5</span>           7.34<span style="color: #949494;">e</span><span style="color: #BB0000;">-29</span>              0.197 TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> paired t-t…   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>                <span style="color: #BB0000;">NA</span>     TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> paired t-t…   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                5.53<span style="color: #949494;">e</span><span style="color: #BB0000;">- 1</span>              0.628 <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+<p>If the paper reports the correlation, give it with its decimals. The
+values must then fit that correlation, within its rounding:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_paired_t</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args</span>, r <span class="op">=</span> <span class="fl">0.59</span>, r_digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 11</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 4 reported values consistent</span></span></span>
+<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> paired t-t…    3.02          3.02           3.02              2.87               3.17    TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> paired t-t…    0.004         0.003<span style="text-decoration: underline;">5</span>         0.004<span style="text-decoration: underline;">5</span>            0.003<span style="text-decoration: underline;">00</span>            0.006<span style="text-decoration: underline;">64</span> TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> paired t-t…   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> paired t-t…    0.59          0.585          0.595             0.553              0.628   TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+<p>You can also set a range. Values that need a correlation outside it
+are then inconsistent:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_paired_t</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>r_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.7</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 11</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 2 reported values consistent, 2 inconsistent; 1 row with no reported value</span></span></span>
+<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> paired t-t…    3.02          3.02           3.02          3.36                   6.23    FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> paired t-t…    0.004         0.003<span style="text-decoration: underline;">5</span>         0.004<span style="text-decoration: underline;">5</span>        0.000<span style="text-decoration: underline;">000</span>245            0.001<span style="text-decoration: underline;">73</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> paired t-t…   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             0.553                  0.628   <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+<p>Choose a range with care. Published pre-post correlations vary so
+much that a narrow range flags many correct results. In simulations with
+50 people and correlations spread like those in a review of 811
+published ones, a range of .25 to .9 flagged 15% of correct
+<em>p</em>-values, and .40 to .81 flagged 32%.</p>
+<p>An implied correlation near 0 in every row of a table is worth a
+look. An independent-samples test, used by mistake, would give the
+same.</p>
+</div>
+<div class="section level2">
 <h2 id="the-correlation-implied-by-a-group-time-f">The correlation implied by a group × time F<a class="anchor" aria-label="anchor" href="#the-correlation-implied-by-a-group-time-f"></a>
 </h2>
 <p>In a two-group pre-post design, the interaction <em>F</em> depends on
@@ -134,7 +190,7 @@ recovers the correlation the reported <em>F</em> implies. In Pu et
 al. (2026) it is about .885, high but plausible for a depression scale
 measured twice; an implied correlation near or beyond 1, or negative,
 would point to an error:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f</a></span><span class="op">(</span></span>
 <span>  f <span class="op">=</span> <span class="fl">117.055</span>,</span>
 <span>  m_pre1 <span class="op">=</span> <span class="fl">24.71</span>, sd_pre1 <span class="op">=</span> <span class="fl">4.137</span>, m_post1 <span class="op">=</span> <span class="fl">8.96</span>, sd_post1 <span class="op">=</span> <span class="fl">5.237</span>, n1 <span class="op">=</span> <span class="fl">52</span>,</span>
@@ -157,7 +213,7 @@ eta-squared against the <em>F</em> and its degrees of freedom.</p>
 is determined by them. <code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code> checks a
 reported alpha. In this example the reported .78 is higher than the .74
 the table implies:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.00</span>, <span class="fl">0.50</span>, <span class="fl">0.40</span>,</span>
 <span>              <span class="fl">0.50</span>, <span class="fl">1.00</span>, <span class="fl">0.60</span>,</span>
 <span>              <span class="fl">0.40</span>, <span class="fl">0.60</span>, <span class="fl">1.00</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span></span>

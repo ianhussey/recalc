@@ -39,6 +39,7 @@
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_choices.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_delta_f.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_independent_t.html</loc></url>
@@ -49,9 +50,11 @@
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_mediation_p.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_oddsratio.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_p_from_f.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_paired_t.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_prepost_r.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.html</loc></url>

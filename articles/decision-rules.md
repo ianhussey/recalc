@@ -30,6 +30,7 @@ are about several results from the same article or table.
 | inconsistent, fits if one-tailed | `FALSE` | Would fit if the test were one-tailed |
 | inconsistent, fits if SE | `FALSE` | Would fit if the SDs were SEs |
 | inconsistent | `FALSE` | Nothing considered gives the value |
+| not judged | `NA` | The value does not fit, but the paper leaves open a method that recalc cannot check |
 
 ### 2. Printed numbers are ranges
 
@@ -89,6 +90,13 @@ choice. A choice that the program is known to make is first tier. If
 only choices that it does not offer fit, the verdict is “other software
 only”.
 
+The correlation between two measurements works like this too. By default
+[`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
+allows any correlation from -1 to 1, because a narrower range would flag
+correct results. If the user gives the reported correlation (`r`) or a
+range (`r_range`), a value that fits inside it is “consistent”, and one
+that needs another correlation is inconsistent.
+
 One argument is an exception: `df_t` in
 [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
 adds a *t* distribution to the usual *z*, and does not replace it.
@@ -127,21 +135,33 @@ left out. The wording is always conditional. recalc cannot detect that
 SEs were reported as SDs, only that the value would fit if they had
 been.
 
+A ratio, such as an odds ratio, can have a confidence interval that
+recalc cannot rebuild from the printed numbers (profile likelihood,
+exact). If the estimate or *p* does not fit a Wald interval,
+[`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md)
+gives “not judged”, unless the user says that the interval is a Wald
+interval.
+
 ### 8. Harmless differences in reporting are not errors
 
 - **Sign.** A *t* or *d* that fits with the opposite sign is consistent,
   because papers often leave out which mean was subtracted. `matched_by`
   says so. Setting `direction` allows one order only.
-- **Values calculated from a printed *t*.** A *p* or *d* that is exactly
-  what the reported, rounded *t* gives is consistent.
+- **Values calculated from a printed *t* or *F*.** A *p*, *d* or
+  eta-squared that is exactly what the reported, rounded statistic gives
+  is consistent.
 
 ### 9. Values must also fit together
 
 Each of *p*, *t* and *d* can be possible while no single set of means
 and SDs gives all of them.
 [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
-checks this in a row of its own. The two limits of a confidence interval
-must also come from the same method.
+checks this in a row of its own. So do
+[`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
+for one *F*, and
+[`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
+for one correlation. The two limits of a confidence interval must also
+come from the same method.
 
 ### 10. Say how far off, not only that it is off
 

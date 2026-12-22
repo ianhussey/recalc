@@ -211,6 +211,10 @@ and a result tibble with a `consistent` column); see
 | [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md) | *p*-value multiverse only |
 | [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md) | Cohen’s *d* / Hedges’ *g* and CI multiverse only |
 | [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md), [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md) | plot the *p* / *d* multiverse against the reported value |
+| **Other *t*-tests and ANOVA** |  |
+| [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md) | paired *t*-test from the mean and SD at each time, and the pre-post correlation it implies |
+| [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | *F*, *p* and eta-squared of a one-way ANOVA (Fisher’s or Welch’s) from group means, SDs and Ns |
+| [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | whether an estimate, its confidence interval and its *p* agree |
 | **Contingency tables** |  |
 | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | multiverse of 2x2 odds ratios, their CIs and *p*-values |

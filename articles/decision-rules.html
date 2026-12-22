@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,6 +149,12 @@ value</td>
 <td><code>FALSE</code></td>
 <td>Nothing considered gives the value</td>
 </tr>
+<tr class="odd">
+<td>not judged</td>
+<td><code>NA</code></td>
+<td>The value does not fit, but the paper leaves open a method that
+recalc cannot check</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -213,6 +219,12 @@ of them is first tier.</p>
 and not a choice. A choice that the program is known to make is first
 tier. If only choices that it does not offer fit, the verdict is “other
 software only”.</p>
+<p>The correlation between two measurements works like this too. By
+default <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code> allows any correlation from -1 to
+1, because a narrower range would flag correct results. If the user
+gives the reported correlation (<code>r</code>) or a range
+(<code>r_range</code>), a value that fits inside it is “consistent”, and
+one that needs another correlation is inconsistent.</p>
 <p>One argument is an exception: <code>df_t</code> in
 <code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code> adds a <em>t</em> distribution to the
 usual <em>z</em>, and does not replace it.</p>
@@ -254,6 +266,11 @@ inconsistent, because in both cases something was reported wrongly or
 left out. The wording is always conditional. recalc cannot detect that
 SEs were reported as SDs, only that the value would fit if they had
 been.</p>
+<p>A ratio, such as an odds ratio, can have a confidence interval that
+recalc cannot rebuild from the printed numbers (profile likelihood,
+exact). If the estimate or <em>p</em> does not fit a Wald interval,
+<code><a href="../reference/recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code> gives “not judged”, unless the user
+says that the interval is a Wald interval.</p>
 </div>
 <div class="section level3">
 <h3 id="harmless-differences-in-reporting-are-not-errors">8. Harmless differences in reporting are not errors<a class="anchor" aria-label="anchor" href="#harmless-differences-in-reporting-are-not-errors"></a>
@@ -265,9 +282,9 @@ opposite sign is consistent, because papers often leave out which mean
 was subtracted. <code>matched_by</code> says so. Setting
 <code>direction</code> allows one order only.</li>
 <li>
-<strong>Values calculated from a printed <em>t</em>.</strong> A
-<em>p</em> or <em>d</em> that is exactly what the reported, rounded
-<em>t</em> gives is consistent.</li>
+<strong>Values calculated from a printed <em>t</em> or
+<em>F</em>.</strong> A <em>p</em>, <em>d</em> or eta-squared that is
+exactly what the reported, rounded statistic gives is consistent.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -275,9 +292,10 @@ was subtracted. <code>matched_by</code> says so. Setting
 </h3>
 <p>Each of <em>p</em>, <em>t</em> and <em>d</em> can be possible while
 no single set of means and SDs gives all of them.
-<code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code> checks this in a row of its own. The
-two limits of a confidence interval must also come from the same
-method.</p>
+<code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code> checks this in a row of its own. So
+do <code><a href="../reference/recalc_oneway_anova.html">recalc_oneway_anova()</a></code>, for one <em>F</em>, and
+<code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code>, for one correlation. The two limits of a
+confidence interval must also come from the same method.</p>
 </div>
 <div class="section level3">
 <h3 id="say-how-far-off-not-only-that-it-is-off">10. Say how far off, not only that it is off<a class="anchor" aria-label="anchor" href="#say-how-far-off-not-only-that-it-is-off"></a>

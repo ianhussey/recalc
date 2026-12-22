@@ -50,6 +50,74 @@ recalc_change_sd_from_r(sd_pre = 14.58, sd_post = 7.79, r = 0.46,
 #> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
+## A paired *t*-test and the correlation it implies
+
+A paired *t*-test needs the pre-post correlation, which papers rarely
+report.
+[`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
+allows any correlation from -1 to 1, and shows the one that the reported
+*t* and *p* imply:
+
+``` r
+
+args <- list(
+  m1 = 24.7, m2 = 21.9, sd1 = 6.1, sd2 = 6.8, n = 40, m_digits = 1, sd_digits = 1,
+  t = 3.02, t_digits = 2, p = 0.004, p_digits = 3
+)
+do.call(recalc_paired_t, args)
+#> # A tibble: 4 × 11
+#> # recalc:   3 of 3 reported values consistent; 1 row with no reported value
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 paired t-t…    3.02          3.02           3.02             1.31e+ 0             30.6   TRUE       consis… NA        
+#> 2 paired t-t…    0.004         0.0035         0.0045           7.34e-29              0.197 TRUE       consis… NA        
+#> 3 paired t-t…   NA            NA             NA               NA                    NA     TRUE       consis… NA        
+#> 4 paired t-t…   NA            NA             NA                5.53e- 1              0.628 NA         NA      NA        
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
+```
+
+If the paper reports the correlation, give it with its decimals. The
+values must then fit that correlation, within its rounding:
+
+``` r
+
+do.call(recalc_paired_t, c(args, r = 0.59, r_digits = 2))
+#> # A tibble: 4 × 11
+#> # recalc:   4 of 4 reported values consistent
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 paired t-t…    3.02          3.02           3.02              2.87               3.17    TRUE       consis… NA        
+#> 2 paired t-t…    0.004         0.0035         0.0045            0.00300            0.00664 TRUE       consis… NA        
+#> 3 paired t-t…   NA            NA             NA                NA                 NA       TRUE       consis… NA        
+#> 4 paired t-t…    0.59          0.585          0.595             0.553              0.628   TRUE       consis… NA        
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
+```
+
+You can also set a range. Values that need a correlation outside it are
+then inconsistent:
+
+``` r
+
+do.call(recalc_paired_t, c(args, list(r_range = c(0.7, 0.9))))
+#> # A tibble: 3 × 11
+#> # recalc:   0 of 2 reported values consistent, 2 inconsistent; 1 row with no reported value
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 paired t-t…    3.02          3.02           3.02          3.36                   6.23    FALSE      incons… NA        
+#> 2 paired t-t…    0.004         0.0035         0.0045        0.000000245            0.00173 FALSE      incons… NA        
+#> 3 paired t-t…   NA            NA             NA             0.553                  0.628   NA         NA      NA        
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
+```
+
+Choose a range with care. Published pre-post correlations vary so much
+that a narrow range flags many correct results. In simulations with 50
+people and correlations spread like those in a review of 811 published
+ones, a range of .25 to .9 flagged 15% of correct *p*-values, and .40 to
+.81 flagged 32%.
+
+An implied correlation near 0 in every row of a table is worth a look.
+An independent-samples test, used by mistake, would give the same.
+
 ## The correlation implied by a group × time F
 
 In a two-group pre-post design, the interaction *F* depends on the

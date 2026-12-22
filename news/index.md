@@ -1,5 +1,30 @@
 # Changelog
 
+## recalc 0.15.0
+
+### Three new checks
+
+- [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md)
+  recalculates F, *p*, the error df and eta-squared from the mean, SD
+  and n of each group, for Fisher’s and Welch’s ANOVA.
+- [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md)
+  checks that an estimate, its confidence interval and its *p* agree. It
+  works for mean differences, coefficients, and odds, risk and hazard
+  ratios, also if they are adjusted for covariates.
+- [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
+  recalculates a paired *t*-test from the mean and SD at each time, and
+  shows the pre-post correlation that the reported values imply. By
+  default any correlation from -1 to 1 is allowed. Give `r` for the
+  correlation in the paper, or `r_range` for a range of your own; values
+  that need another correlation are then inconsistent.
+
+### Changes to verdicts
+
+- There is a new verdict, “not judged”, with `consistent = NA`. It is
+  used when a ratio does not fit its interval as a Wald interval and the
+  paper does not say how the interval was made: a profile-likelihood or
+  exact interval could fit.
+
 ## recalc 0.14.0
 
 - `recalc_sd_concentration()`, the test of whether subgroup SDs are too

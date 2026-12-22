@@ -80,12 +80,18 @@ The `verdict` column of every result is one of:
 
   No choice considered reproduces it.
 
-`consistent` is `TRUE` for the first three and `FALSE` for the others.
-"Inconsistent, fits if SE" does not show that SEs were reported as SDs.
-It says what would follow if they had been, and a value that is wrong
-for another reason can fit too. The same holds for "fits if one-tailed".
-`matched_by` names the choices that reproduce the value, with the
-software known to make them.
+- not judged:
+
+  A ratio that does not fit its CI as a Wald interval, but could fit
+  another kind; see
+  [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md).
+
+`consistent` is `TRUE` for the first three, `NA` for "not judged" and
+`FALSE` for the others. "Inconsistent, fits if SE" does not show that
+SEs were reported as SDs. It says what would follow if they had been,
+and a value that is wrong for another reason can fit too. The same holds
+for "fits if one-tailed". `matched_by` names the choices that reproduce
+the value, with the software known to make them.
 
 ## Software
 
