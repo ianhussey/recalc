@@ -70,7 +70,7 @@ For each simulated dataset and analytic recipe, both packages return a `[p_min, 
 Three structural differences between `reappraised` and `recalc` drive the results:
 
 1. **`reappraised` computes two-sided *p*-values only.** The F-test against the group-difference contrast equals the *t*-test two-sided *p* (for the equal-variance branch) and the Welch two-sided *p* (for the unequal-variance branch). There is no `"less"` or `"greater"` branch. A report that was generated with a one-sided alternative cannot be reproduced — the reported *p* will fall in `[1 − p_any_max, 1 − p_any_min]` rather than `[p_any_min, p_any_max]`. `recalc` exposes `alternative` as an argument and the user can supply the matched value.
-2. **`reappraised` assumes half-up symmetric input rounding** (its `max_round()` helper expands the preimage by ±½ ULP around each reported value). It has no branch for asymmetric truncation. `recalc` has an explicit `rounding` argument with `"truncate"` as one of the supported modes.
+2. **`reappraised` assumes half-up symmetric input rounding** (its `max_round()` helper expands the preimage by ±½ ULP around each reported value). It has no branch for asymmetric truncation. `recalc` has an explicit `rounding` argument with `"trunc"` as one of the supported modes.
 3. **`reappraised` infers significant figures from the stored value** (via its `sigfigs()` helper, which counts cleaned digits in `sprintf("%g", x)`). `recalc` takes `m_digits` and `sd_digits` as explicit user arguments. When trailing zeros are dropped by R's numeric storage (e.g. an SD reported as "2.00" stored as `2`), `reappraised` undercounts the significant figures and inflates the preimage; `recalc` is unaffected because the precision is supplied.
 
 The simulation will quantify all three. The DGP and analytic-recipe grid are unchanged from `simulation.qmd` so its outputs can be read in parallel.
@@ -109,7 +109,7 @@ The DGP allows unequal SDs between groups so that Welch's *t* and Student's pool
 
 <!-- What will be the different factors of the DGP? -->
 
-1. `n_per_condition` — common per-group sample size.
+1. `n_per_condition` — the sample sizes of group 1 and group 2.
 2. `mean_2` — population mean of group 2 (group 1 is fixed at 0). Drives the location of the *p*-value distribution (null vs alternative).
 3. `sd_2` — population SD of group 2 (group 1 is fixed at 1). When ≠ 1, the equal-variance assumption is violated and Welch ≠ Student.
 
@@ -119,11 +119,11 @@ The DGP allows unequal SDs between groups so that Welch's *t* and Student's pool
 
 **Factor values:**
 
-- `n_per_condition` ∈ {25, 100}.
+- `n_per_condition` ∈ {25/25, 20/60, 60/20, 100/100}. With equal groups the Student and Welch *t* statistics are identical and only their df differ, so an equal-group design barely tests the `p_methods` axis. In the unequal conditions the larger SD belongs to the larger group (20/60) or to the smaller one (60/20).
 - `mean_2` ∈ {0, 0.5} (true null vs medium effect).
 - `sd_2` ∈ {1, 2} (homoscedastic vs heteroscedastic).
 
-**Held constant:** `mean_1 = 0`, `sd_1 = 1`, balanced design.
+**Held constant:** `mean_1 = 0`, `sd_1 = 1`.
 
 ### Analytic-choice factors (applied to the simulated data to produce the "reported" result)
 
@@ -131,7 +131,7 @@ The same fully-crossed set of *reporting* choices used in `simulation.qmd` is re
 
 1. `analysis_test` ∈ {`"student_t"`, `"welch_t"`} — which *t*-test variant is reportedly used. `reappraised` covers both branches internally via the equal-variance and unequal-variance ANOVA `p`'s, then unions them into `p_any_min` / `p_any_max`.
 2. `analysis_alternative` ∈ {`"two.sided"`, `"less"`, `"greater"`} — which alternative is reportedly tested. **`reappraised` covers only the two-sided case**; the one-sided cells are expected to fail.
-3. `analysis_rounding` ∈ {`"half_up"`, `"bankers"`, `"truncate"`} — how the reported summary statistics and *p*-value were rounded for the report. **`reappraised` assumes half-up symmetric input rounding only**; the `"truncate"` cell is expected to degrade.
+3. `analysis_rounding` ∈ {`"up"`, `"even"`, `"trunc"`} — how the reported summary statistics and *p*-value were rounded for the report. **`reappraised` assumes half-up symmetric input rounding only**; the `"trunc"` cell is expected to degrade.
 
 ### Reporting-precision factors
 
@@ -142,7 +142,7 @@ The reporting precision is **swept** rather than fixed, so the width comparison 
 
 ### Factor combination and number of conditions
 
-Fully factorial: 2 × 2 × 2 × 2 × 3 × 3 (DGP + analytic choices) × 2 × 2 (precision sweep: `msd_digits` × `p_digits`) = **576 unique conditions**, each replicated K times.
+Fully factorial: 4 × 2 × 2 × 2 × 3 × 3 (DGP + analytic choices) × 2 × 2 (precision sweep: `msd_digits` × `p_digits`) = **1,152 unique conditions**, each replicated K times.
 
 ## Estimands and Targets
 
@@ -155,7 +155,7 @@ For each replication, after generating the data, we:
 1. Compute group means, SDs, and *n*s.
 2. Run the *t*-test specified by `analysis_test` with the alternative specified by `analysis_alternative`, obtaining a "true" *p*-value `p_unrounded`.
 3. Round the means, SDs, and *p*-value to a fixed precision using the function specified by `analysis_rounding`, producing the "reported" numbers `m1_rep`, `m2_rep`, `sd1_rep`, `sd2_rep`, `p_rep`.
-4. Determine the reporting operator: if the rounded *p*-value collapses to 0 at the given precision, report it as `p < 10^(-p_digits)` (`p_operator = "less_than"`); otherwise report it as `p = p_rep` (`p_operator = "equals"`). This mimics how journals report `p < .001` for very small *p*.
+4. Determine the reporting operator: if the rounded *p*-value collapses to 0 at the given precision, report it as `p < 10^(-p_digits)` (`p_op = "lt"`); otherwise report it as `p = p_rep` (`p_op = "eq"`). This mimics how journals report `p < .001` for very small *p*.
 5. Format these into the wide data frame layout `reappraised` expects (`study, var, m1, s1, n1, m2, s2, n2, p, p_num, p_dec.place, dpm*, dps*`) and call `chk_pvals()`, which internally calls `rng_p_fn()` → `ms()` to evaluate all 2^4 = 16 (M, SD)-corner combinations and returns `p_any_min`, `p_any_max`, and a `p_flag_any` indicator.
 6. Record `p_inbounds := (p_flag_any != "flag")`. This matches `reappraised`'s own consistency-check semantics: empty flag → reported p is consistent with the multiverse, `"flag"` → reported p falls outside it.
 
@@ -177,11 +177,11 @@ Binomial MCSE for the coverage proportion:
 
 $$\widehat{\text{MCSE}}(\widehat{C}) = \sqrt{\frac{\widehat{C}(1 - \widehat{C})}{K}}.$$
 
-At K = 500 and coverage near 1.0, the MCSE is essentially 0; at coverage = 0.5 the worst-case MCSE is 0.022.
+Coverage is reported for groups of conditions, which hold at least 640 replications each (worst-case MCSE 0.02).
 
 ### Number of simulation repetitions
 
-K = 500 per condition. Coverage near the boundary value of 1.0 is the regime we care about most, where the MCSE collapses; a K of 500 is sufficient to detect coverage gaps of order 1% with several MCSE of headroom.
+K = 20 per condition, 23,040 in all. No single condition is interpreted; each reported cell pools at least 32 conditions.
 
 ### Non-convergence and missing values
 
@@ -191,9 +191,9 @@ Both `t.test()` and `reappraised`'s `chk_pvals()` are closed-form. None are expe
 
 Per cell:
 
-- `analysis_alternative == "two.sided"` AND `analysis_rounding ∈ {"half_up", "bankers"}` — expected coverage = 1 (these are the cells `reappraised` is designed to cover).
+- `analysis_alternative == "two.sided"` AND `analysis_rounding ∈ {"up", "even"}` — expected coverage = 1 (these are the cells `reappraised` is designed to cover).
 - `analysis_alternative ∈ {"less", "greater"}` — expected coverage near 0 (no one-sided branch).
-- `analysis_rounding == "truncate"` — expected coverage degraded relative to half-up/bankers (asymmetric preimage not covered).
+- `analysis_rounding == "trunc"` — expected coverage degraded relative to half-up/bankers (asymmetric preimage not covered).
 
 # Methods
 
@@ -206,9 +206,6 @@ library(purrr)
 library(furrr)
 library(tibble)
 library(readr)
-library(janitor)
-library(parameters)
-library(simhelpers)
 library(ggplot2)
 library(scales)
 library(knitr)
@@ -463,14 +460,15 @@ chk_pvals <- function(dat, am, nm, nm_m, nm_s, nm_n, nm.m, nm.s, nm.sf) {
 ### Data-generating process
 
 ```{r}
-generate_data <- function(n_per_condition,
+generate_data <- function(n_per_condition,   # e.g. "20/60": group 1 / group 2
                           mean_1, mean_2,
                           sd_1,   sd_2) {
+  n <- as.integer(strsplit(as.character(n_per_condition), "/")[[1]])
   bind_rows(
     tibble(condition = "1",
-           score = rnorm(n = n_per_condition, mean = mean_1, sd = sd_1)),
+           score = rnorm(n = n[1], mean = mean_1, sd = sd_1)),
     tibble(condition = "2",
-           score = rnorm(n = n_per_condition, mean = mean_2, sd = sd_2))
+           score = rnorm(n = n[2], mean = mean_2, sd = sd_2))
   )
 }
 ```
@@ -482,10 +480,10 @@ generate_data <- function(n_per_condition,
 apply_rounding <- function(x, digits, rounding) {
   switch(
     rounding,
-    half_up   = roundwork::round_up(x,    digits),
-    half_down = roundwork::round_down(x,  digits),
-    bankers   = round(x, digits),                  # base R 'round' is bankers
-    truncate  = roundwork::round_trunc(x, digits),
+    up        = roundwork::round_up(x,    digits),
+    down      = roundwork::round_down(x,  digits),
+    even      = round(x, digits),                  # base R 'round' is bankers
+    trunc     = roundwork::round_trunc(x, digits),
     stop("Unknown rounding mode: ", rounding)
   )
 }
@@ -523,15 +521,15 @@ analyse <- function(data,
   #    p reported as 'p < 10^(-p_digits)' when the rounded value collapses to 0
   if (dplyr::near(p_rep, 0)) {
     p_rep      <- 10^(-p_digits)
-    p_operator <- "less_than"
+    p_op <- "lt"
   } else {
-    p_operator <- "equals"
+    p_op <- "eq"
   }
 
   tibble(
     m1_rep, m2_rep, sd1_rep, sd2_rep,
     n1 = summary_stats$n1, n2 = summary_stats$n2,
-    p_rep, p_operator,
+    p_rep, p_op,
     p_unrounded
   )
 }
@@ -540,7 +538,7 @@ analyse <- function(data,
 ### Generate-and-analyse wrapper
 
 Wrapping data generation and analysis in a single function avoids storing the
-per-replication `data` tibble (~50–200 rows each, times 72 000 replications)
+per-replication `data` tibble (~50–200 rows each, times 23 040 replications)
 in the simulation table. With the wrapper, only the small summary tibble
 returned by `analyse()` is kept, which substantially reduces both memory
 footprint and `future_pmap` serialisation overhead.
@@ -576,7 +574,7 @@ The older version differs from the current CRAN version (above) in four ways, ea
 1. **Equal-variance F only.** `pval_old()` returns the equal-variance ANOVA *p* and nothing else. The current version returns both equal- and unequal-variance *p* and unions them into `p_any_min` / `p_any_max`. The older version therefore cannot bracket the Welch *p* under heteroscedastic data.
 2. **Heuristic 2-step corner search.** `ms_old()` enumerates only the 2^k M-corners (4 corners for k = 2) and picks the extremal one; the SD adjustment is then applied as a shared ±`dfs` shift to all SDs simultaneously. The current version exhaustively enumerates 2^4 = 16 (M, SD) corners.
 3. **`dp` and `sf` are both inferred from the stored value.** `dec_places_old()` calls `dp_old()` on the raw numeric — there is no user-supplied `dpm`/`dps` column. So when R has dropped trailing zeros (e.g., a reported SD of "2.00" stored as `2`), *both* the decimal-place count and the sig-figs count are wrong, not just the sig-figs count.
-4. **No censored-report handling.** The 2024 simulation that uses this code compares the reported *p* directly against `[p_min, p_max]` with a simple `between()`, regardless of whether the report was `"<.001"`-style. So `p_operator == "less_than"` reports always misfire when their numeric floor exceeds `p_max`.
+4. **No censored-report handling.** The 2024 simulation that uses this code compares the reported *p* directly against `[p_min, p_max]` with a simple `between()`, regardless of whether the report was `"<.001"`-style. So `p_op == "lt"` reports always misfire when their numeric floor exceeds `p_max`.
 
 ```{r}
 # --- common_fns.R (older) ---
@@ -770,11 +768,11 @@ rng_p_fn_old <- function(dat, nm, nm_m, nm_s, nm_n, nm.m, nm.s, nm.sf) {
 #   * `p`     — a string (may contain "<" or ">" prefixes for censored reports)
 #   * `p_num` — numeric value, set to NA when `p` is censored
 # and the comparison logic handles them jointly. The "_adj" branches in
-# chk_pvals() are exactly the equivalent of our recalc `p_operator`.
+# chk_pvals() are exactly the equivalent of our recalc `p_op`.
 reconstruct_reappraised <- function(reported,
                                     m_digits, sd_digits, p_digits) {
 
-  if (reported$p_operator == "less_than") {
+  if (reported$p_op == "lt") {
     p_str <- paste0("<", format(reported$p_rep, scientific = FALSE,
                                 nsmall = p_digits))
     p_num <- NA_real_
@@ -858,19 +856,19 @@ reconstruct_recalc <- function(reported,
     rounding    = rounding_mode,
     p           = reported$p_rep,
     p_digits    = p_digits,
-    p_operator  = reported$p_operator,
+    p_op        = reported$p_op,
     p_methods   = c("student_t", "welch_t"),
     alternative = analysis_alternative
   ))
 
-  res$reproduced |>
+  multiverse(res)$reproduced |>
     transmute(min_p, max_p, min_p_rounded, max_p_rounded, p_inbounds)
 }
 ```
 
 ### Reconstruction C: older `reappraised` (`rng_p_fn_old()`)
 
-Mirrors the call pattern from the 2024 simulation Rmd (`reconstruct_bolland()`): pass only `(m1, m2, sd1, sd2, n1, n2)`; the older code infers all precision information from the stored values via `dp_old()` and `sigfigs_old()`. For consistency with the original, the inbounds check is the simple `between()` comparison the 2024 simulation used — no special handling of `p_operator == "less_than"`.
+Mirrors the call pattern from the 2024 simulation Rmd (`reconstruct_bolland()`): pass only `(m1, m2, sd1, sd2, n1, n2)`; the older code infers all precision information from the stored values via `dp_old()` and `sigfigs_old()`. For consistency with the original, the inbounds check is the simple `between()` comparison the 2024 simulation used — no special handling of `p_op == "lt"`.
 
 ```{r}
 reconstruct_reappraised_old <- function(reported) {
@@ -903,7 +901,7 @@ reconstruct_reappraised_old <- function(reported) {
 
   # Faithful reproduction of the 2024 simulation's comparison: numeric p
   # against unrounded [min_p, max_p]. Does NOT handle censored reports —
-  # for `p_operator == "less_than"`, reported$p_rep is the floor threshold
+  # for `p_op == "lt"`, reported$p_rep is the floor threshold
   # (e.g. 0.001), which is what the old simulation compared against.
   p_reported <- reported$p_rep
   p_inbounds <- (p_reported >= min_p_val) & (p_reported <= max_p_val)
@@ -920,19 +918,20 @@ reconstruct_reappraised_old <- function(reported) {
 
 ```{r}
 experiment_parameters <- expand_grid(
-  n_per_condition       = c(25, 100),
+  n_per_condition       = factor(c("25/25", "20/60", "60/20", "100/100"),
+                                 c("25/25", "20/60", "60/20", "100/100")),
   mean_1                = 0,
   mean_2                = c(0, 0.5),
   sd_1                  = 1,
   sd_2                  = c(1, 2),
   analysis_test         = c("student_t", "welch_t"),
   analysis_alternative  = c("two.sided", "less", "greater"),
-  analysis_rounding     = c("half_up", "bankers", "truncate"),
+  analysis_rounding     = c("up", "even", "trunc"),
   # Reporting-precision sweep. Means and SDs share one precision (msd_digits);
   # p has its own (p_digits).
   msd_digits            = c(1L, 2L),
   p_digits              = c(2L, 3L),
-  iteration             = 1:20L # 20 for testing, e.g. 1:1000L for full sim
+  iteration             = 1:20L
 ) |>
   mutate(
     m_digits  = msd_digits,
@@ -1384,13 +1383,14 @@ tt_rejection_for_dataset <- function(m1, m2, sd1, sd2, n1, n2,
                                      m_digits, sd_digits, p_digits, p_grid) {
   tol <- 0.5 * 10^(-p_digits)
   reported <- list(m1_rep = m1, m2_rep = m2, sd1_rep = sd1, sd2_rep = sd2,
-                   n1 = n1, n2 = n2, p_rep = 0.5, p_operator = "equals")  # p dummy
+                   n1 = n1, n2 = n2, p_rep = 0.5, p_op = "eq")  # p dummy
 
   # recalc: union (default) + hull, two-sided, Student & Welch
   rc <- suppressWarnings(recalc_independent_t_p(
     m1 = m1, m2 = m2, sd1 = sd1, sd2 = sd2, n1 = n1, n2 = n2,
-    m_digits = m_digits, sd_digits = sd_digits, rounding = "half_up",
+    m_digits = m_digits, sd_digits = sd_digits, rounding = "up",
     alternative = "two.sided", p_methods = c("student_t", "welch_t")))
+  rc <- multiverse(rc)
   mi <- rc$method_intervals
   union_accept <- rowSums(outer(p_grid, mi$p_min_rounded - tol, `>=`) &
                           outer(p_grid, mi$p_max_rounded + tol, `<=`)) > 0
@@ -1427,7 +1427,7 @@ if (file.exists("simulation_reappraised_reject.rds")) {
 } else {
   set.seed(123)
   base_tt <- simulation |>
-    filter(analysis_alternative == "two.sided", analysis_rounding == "half_up") |>
+    filter(analysis_alternative == "two.sided", analysis_rounding == "up") |>
     distinct(m1_rep, m2_rep, sd1_rep, sd2_rep, n1, n2, m_digits, sd_digits, p_digits)
   base_tt <- base_tt |> slice_sample(n = min(500L, nrow(base_tt)))
   rej_tt <- base_tt |>
@@ -1490,16 +1490,16 @@ rej_tt |>
 
 There are three regimes across the 9 alternative × rounding cells:
 
-- **`two.sided × {half_up, bankers}` (the cells either reappraised version is designed for).** `recalc` and `reappraised` (current) both cover at ≈ 1.0. `reappraised` (older) covers at ≈ 1.0 in the *homoscedastic* (`sd_2 = 1`) sub-cells but drops in the *heteroscedastic* (`sd_2 = 2`) sub-cells where the analysis_test is Welch: the older version computes the equal-variance F-test *p* only, so it cannot bracket a Welch *p* under unequal variance.
+- **`two.sided × {up, even}` (the cells either reappraised version is designed for).** `recalc` and `reappraised` (current) both cover at ≈ 1.0. `reappraised` (older) covers at ≈ 1.0 in the *homoscedastic* (`sd_2 = 1`) sub-cells but drops in the *heteroscedastic* (`sd_2 = 2`) sub-cells where the analysis_test is Welch: the older version computes the equal-variance F-test *p* only, so it cannot bracket a Welch *p* under unequal variance.
 - **`{less, greater} × any rounding`.** `recalc` covers at ≈ 1.0 because the user passes the matching `alternative` value; both reappraised versions cover at ≈ 0 because neither has a one-sided branch — the reported one-sided *p* (which is approximately `p_two_sided / 2` for the "correct" tail and `1 − p_two_sided / 2` for the "wrong" tail) falls outside the two-sided multiverse in essentially every replicate.
-- **`two.sided × truncate`.** `recalc` covers at ≈ 1.0 when passed `rounding = "truncate"`. Both reappraised versions drop in exactly the replicates where the truncated value sits at the upper edge of the asymmetric preimage (truncation rounds *down*, so the true value can be up to one ULP above the report rather than half a ULP either side; both versions assume only the symmetric ±½-ULP preimage).
+- **`two.sided × truncate`.** `recalc` covers at ≈ 1.0 when passed `rounding = "trunc"`. Both reappraised versions drop in exactly the replicates where the truncated value sits at the upper edge of the asymmetric preimage (truncation rounds *down*, so the true value can be up to one ULP above the report rather than half a ULP either side; both versions assume only the symmetric ±½-ULP preimage).
 
 The pairwise-disagreement table and the joint-pattern table quantify which package is in each disagreement. Effectively every `recalc says consistent / reappraised flags` row reflects one of the structural blind spots in reappraised. There is no cell where `reappraised says consistent / recalc flags` is a meaningful fraction — `recalc` is uniformly equal-or-stricter under matched-rounding use.
 
 The two reappraised versions also disagree with each other in some cells:
 
 - The older version's **lack of a Welch branch** drops its coverage on heteroscedastic Welch reports that the current version handles via its `p_uneq_min/max` union.
-- The older version's **no-censored-report handling** drops its coverage on `p_operator == "less_than"` cases that the current version handles via the `<x` string-parsing path in `chk_pvals()`. (See the earlier analysis of why the 2024 simulation showed apparently-poor reappraised performance; the cause was setting `p_num` to the floor threshold rather than NA, which the current version avoids by parsing the `<` prefix from the string.)
+- The older version's **no-censored-report handling** drops its coverage on `p_op == "lt"` cases that the current version handles via the `<x` string-parsing path in `chk_pvals()`. (See the earlier analysis of why the 2024 simulation showed apparently-poor reappraised performance; the cause was setting `p_num` to the floor threshold rather than NA, which the current version avoids by parsing the `<` prefix from the string.)
 - The older version's **heuristic 2-step corner search** (4 M-corners, then shared ±dfs SD shift) and **wholly storage-inferred precision** (both `dp` and `sf` from the value) give it a *wider* multiverse on average than the current version, so it occasionally *over-covers* relative to the current version — the older version's `inbounds = TRUE` is sometimes wrong-in-the-other-direction (e.g., for cases where the true *p* really is outside the intended-precision multiverse but lands inside the inflated one).
 
 ## Interval width

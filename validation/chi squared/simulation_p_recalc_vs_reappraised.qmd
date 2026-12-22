@@ -46,9 +46,9 @@ This introduction is structured following the ADEMP framework (Aims, Data-genera
 
 <!-- Provide a brief description of the project, including any empirical examples. -->
 
-This file runs `recalc::recalc_chisq_p()` and `reappraised`'s categorical machinery on identical simulated 2×2 tables and quantifies the **coverage of each tool when the analyst's test method is unknown**.
+This file runs `recalc::recalc_chisq()` and `reappraised`'s categorical machinery on identical simulated 2×2 tables and quantifies the **coverage of each tool when the analyst's test method is unknown**.
 
-- **`recalc::recalc_chisq_p()`** — current version of `recalc`.
+- **`recalc::recalc_chisq()`** — current version of `recalc`.
 - **`reappraised` (package)** — the per-table categorical *p*-value computation from `R/baseline_pvalues_cat.R` (`pval_cat_fn()`, Bolland et al.), inlined verbatim below; supplies the `span` and `default` readings.
 - **`reappraised` (web app)** — the seven-test match-any logic from the Shiny app `apps/app_dichotomous.R`, extracted verbatim into `reappraised_webapp.R` and sourced below; supplies the `web app` reading. The app is ahead of the package (more tests, a union rule, a missing-data search) and does not depend on it.
 
@@ -68,7 +68,7 @@ The tools span different method sets:
 
 - `reappraised`'s **package** `pval_cat_fn()` implements **four** tests, selected by its `stat` argument: `"chisq"` (Pearson, `correct = FALSE`), `"fisher"` (Fisher's exact), `"midp"` / `"midp.epitools"` (central mid-*p* via `epitools::riskratio.wald()`), and `"midp.sas"` (SAS `PROC FREQ` exact mid-*p*). It has **no** Yates or likelihood-ratio option, and — because cell counts are exact integers — **no** rounding multiverse.
 - `reappraised`'s **web app** (`app_dichotomous.R`) computes **seven** tests — the four above plus Yates, the likelihood ratio, and the single-stratum CMH (= N−1) — and flags the reported *p* if it matches **any** of them (a gap-aware union). It lacks only `fisher_central` and `wald_z`.
-- `recalc::recalc_chisq_p()` spans **nine** methods (`pearson`, `yates`, `likelihood_ratio`, `n1_chisq`, `fisher`, `fisher_central`, `fisher_midp`, `fisher_midp_sas`, `wald_z`) and additionally offers an input-rounding route (reconstructing integer tables from rounded proportions).
+- `recalc::recalc_chisq()` spans **nine** methods (`pearson`, `yates`, `likelihood_ratio`, `n1_chisq`, `fisher`, `fisher_central`, `fisher_midp`, `fisher_midp_sas`, `wald_z`) and additionally offers an input-rounding route (reconstructing integer tables from rounded proportions).
 
 So this simulation does **not** privilege either tool by treating one as ground truth. Instead, for each simulated table we generate a "reported" *p* under one of the **nine** analytic choices a real analyst could have made — using an **independent oracle** for each method (base R / closed-form / a separate mid-*p* implementation, never `recalc` or `reappraised` itself) — and then evaluate, for *both* tools, whether that reported *p* falls inside the multiverse the tool would build.
 
@@ -87,7 +87,7 @@ For the shared tests, `recalc` and `reappraised` should agree numerically to flo
 
 ## Prior related work
 
-The companion file `validation/chi squared/simulation_p_recalc.qmd` validates `recalc_chisq_p()` against independent oracles (including `reappraised`'s own SAS mid-*p* algorithm). This file is the head-to-head against `reappraised` over a shared DGP, parallel to `validation/t-test/simulation_p_recalc_vs_reappraised.qmd` for the continuous case.
+The companion file `validation/chi squared/simulation_p_recalc.qmd` validates `recalc_chisq()` against independent oracles (including `reappraised`'s own SAS mid-*p* algorithm). This file is the head-to-head against `reappraised` over a shared DGP, parallel to `validation/t-test/simulation_p_recalc_vs_reappraised.qmd` for the continuous case.
 
 ## Aims
 
@@ -109,17 +109,15 @@ Small group sizes and probabilities away from the extremes produce sparse tables
 
 ### DGP factors
 
-1. `n_per_group` — common per-group sample size.
+1. `n_per_group` — the sample sizes of the two groups.
 2. `pi_1` — success probability in group 1.
 3. `delta` — added to `pi_1` for group 2 (`pi_2 = pi_1 + delta`); `delta = 0` is the true null.
 
 ### Factor values and settings
 
-- `n_per_group` ∈ {20, 80, 200}.
+- `n_per_group` ∈ {20/20, 20/60, 80/80, 60/180, 200/200}.
 - `pi_1` ∈ {0.3, 0.5}.
 - `delta` ∈ {0, 0.2, 0.4} (true null, moderate, and strong association). The `0.4` level is included to populate the small-*p* region so interval width — which depends on where on the *p*-axis the multiverse sits — can be stratified by *p*.
-
-**Held constant:** balanced design.
 
 ### Analytic-choice factor
 
@@ -131,7 +129,7 @@ Small group sizes and probabilities away from the extremes produce sparse tables
 
 ### Factor combination and number of conditions
 
-Fully factorial: 3 × 2 × 3 × 9 (DGP + analytic choice) × 2 (precision sweep) = **324 unique conditions**, each replicated K times.
+Fully factorial: 5 × 2 × 3 × 9 (DGP + analytic choice) × 2 (precision sweep) = **540 unique conditions**, each replicated K times.
 
 ## Estimands and Targets
 
@@ -157,7 +155,7 @@ Binomial MCSE for each coverage proportion: $\widehat{\text{MCSE}}(\widehat{C}) 
 
 ### Number of simulation repetitions
 
-K = 500 per condition for the full run (the file ships with a smaller K for fast iteration; see the experiment grid). This resolves the failure-mode coverage gaps (Yates, likelihood ratio) to well within 1%.
+K = 50 per condition, 27,000 in all. Pooled over the other factors, this resolves the failure-mode coverage gaps (Yates, likelihood ratio) to well within 1%.
 
 ### Non-convergence and missing values
 
@@ -194,21 +192,8 @@ plan(multisession, workers = future::availableCores())
 
 ### Reproducibility: pinned `reappraised` version
 
-```{r}
-reappraised_version <- as.character(utils::packageVersion("reappraised"))
-reappraised_desc    <- utils::packageDescription("reappraised")
-tibble::tibble(
-  package    = "reappraised",
-  version    = reappraised_version,
-  date       = reappraised_desc$Date,
-  repository = ifelse(is.null(reappraised_desc$Repository), NA, reappraised_desc$Repository),
-  remote_sha = ifelse(is.null(reappraised_desc$RemoteSha),  NA, reappraised_desc$RemoteSha)
-) |>
-  kable(caption = "reappraised version used for this comparison") |>
-  kable_styling(full_width = FALSE)
-
-stopifnot(reappraised_version == "0.2")  # the version this file was written against
-```
+The functions used below are copied from `reappraised` v0.2 (CRAN mirror, `main`), so
+the comparison does not depend on the version installed.
 
 ### `reappraised` internals (inlined)
 
@@ -392,11 +377,11 @@ oracle_p <- function(tab, method) {
 ### Data-generating process
 
 ```{r}
-generate_table <- function(n_per_group, pi_1, pi_2) {
-  s1 <- rbinom(1, n_per_group, pi_1)
-  s2 <- rbinom(1, n_per_group, pi_2)
-  matrix(c(s1, n_per_group - s1,
-           s2, n_per_group - s2),
+generate_table <- function(n, pi_1, pi_2) {
+  s1 <- rbinom(1, n[1], pi_1)
+  s2 <- rbinom(1, n[2], pi_2)
+  matrix(c(s1, n[1] - s1,
+           s2, n[2] - s2),
          nrow = 2, byrow = TRUE)
 }
 ```
@@ -407,24 +392,25 @@ generate_table <- function(n_per_group, pi_1, pi_2) {
 generate_and_analyse <- function(n_per_group, pi_1, delta,
                                  analysis_method, p_digits) {
   pi_2 <- pi_1 + delta
-  tab  <- generate_table(n_per_group, pi_1, pi_2)
+  n    <- as.integer(strsplit(as.character(n_per_group), "/")[[1]])
+  tab  <- generate_table(n, pi_1, pi_2)
   s1 <- tab[1, 1]; s2 <- tab[2, 1]
 
   p_true <- oracle_p(tab, analysis_method)
   if (is.na(p_true)) {
-    return(tibble(s1, s2, n1 = n_per_group, n2 = n_per_group,
-                  p_true = NA_real_, p_rep = NA_real_, p_operator = NA_character_))
+    return(tibble(s1, s2, n1 = n[1], n2 = n[2],
+                  p_true = NA_real_, p_rep = NA_real_, p_op = NA_character_))
   }
 
   p_rep <- roundwork::round_up(p_true, p_digits)
   if (dplyr::near(p_rep, 0)) {
     p_rep      <- 10^(-p_digits)
-    p_operator <- "less_than"
+    p_op <- "lt"
   } else {
-    p_operator <- "equals"
+    p_op <- "eq"
   }
 
-  tibble(s1, s2, n1 = n_per_group, n2 = n_per_group, p_true, p_rep, p_operator)
+  tibble(s1, s2, n1 = n[1], n2 = n[2], p_true, p_rep, p_op)
 }
 ```
 
@@ -437,12 +423,12 @@ all_recalc_methods <- c("pearson", "yates", "likelihood_ratio", "n1_chisq",
 
 # Common rounded-bounds inbounds test (half-up rounding to p_digits), with
 # censored-report handling matching the recalc convention.
-inbounds_interval <- function(p_rep, p_operator, lo, hi, p_digits) {
+inbounds_interval <- function(p_rep, p_op, lo, hi, p_digits) {
   if (is.na(p_rep) || is.na(lo) || is.na(hi)) return(NA)
   lo_r <- roundwork::round_up(lo, p_digits)
   hi_r <- roundwork::round_up(hi, p_digits)
-  if (p_operator == "equals")    return(p_rep >= lo_r & p_rep <= hi_r)
-  if (p_operator == "less_than") return(lo_r <= p_rep)   # min bound below the < threshold
+  if (p_op == "eq")    return(p_rep >= lo_r & p_rep <= hi_r)
+  if (p_op == "lt") return(lo_r <= p_rep)   # min bound below the < threshold
   NA
 }
 
@@ -453,14 +439,14 @@ reconstruct_both <- function(reported, p_digits) {
 
   # recalc full nine-method multiverse. Pass the reported p so `reproduced`
   # carries the DEFAULT (gap-aware union) decision and the union covered width.
-  rc <- suppressMessages(suppressWarnings(recalc_chisq_p(
+  rc <- suppressMessages(suppressWarnings(recalc_chisq(
     counts     = tab,
     p          = reported$p_rep,
     p_digits   = p_digits,
-    p_operator = reported$p_operator,
+    p_op       = reported$p_op,
     p_methods  = all_recalc_methods,
-    rounding   = "half_up"
-  )))
+    rounding   = "up"
+  ))) |> multiverse()
 
   # reappraised span over its four tests
   rs <- reappraised_span(tab)
@@ -474,7 +460,7 @@ reconstruct_both <- function(reported, p_digits) {
   # match-any inbounds: accept iff the reported p matches any test (point cell)
   inbounds_web <- if (length(rw) == 0) NA else
     any(vapply(rw, function(pt)
-      isTRUE(inbounds_interval(reported$p_rep, reported$p_operator, pt, pt, p_digits)),
+      isTRUE(inbounds_interval(reported$p_rep, reported$p_op, pt, pt, p_digits)),
       logical(1)))
   # covered region = union of the distinct rounded test cells (analogue of recalc's union width)
   covered_width_web <- if (length(rw) == 0) NA_real_ else
@@ -497,8 +483,8 @@ reconstruct_both <- function(reported, p_digits) {
     # recalc inbounds is the union (default); reappraised span/default are hulls/points;
     # the web app is a match-any union over its seven tests.
     inbounds_recalc    = rc$reproduced$p_inbounds,
-    inbounds_reapp     = inbounds_interval(reported$p_rep, reported$p_operator, rs[1], rs[2], p_digits),
-    inbounds_reapp_def = inbounds_interval(reported$p_rep, reported$p_operator, rd, rd, p_digits),
+    inbounds_reapp     = inbounds_interval(reported$p_rep, reported$p_op, rs[1], rs[2], p_digits),
+    inbounds_reapp_def = inbounds_interval(reported$p_rep, reported$p_op, rd, rd, p_digits),
     inbounds_reapp_web = inbounds_web
   )
 }
@@ -508,12 +494,13 @@ reconstruct_both <- function(reported, p_digits) {
 
 ```{r}
 experiment_parameters <- expand_grid(
-  n_per_group     = c(20L, 80L, 200L),
+  n_per_group     = factor(c("20/20", "20/60", "80/80", "60/180", "200/200"),
+                           c("20/20", "20/60", "80/80", "60/180", "200/200")),
   pi_1            = c(0.3, 0.5),
   delta           = c(0, 0.2, 0.4),
   analysis_method = all_recalc_methods,   # the analyst's true (unknown) choice
   p_digits        = c(2L, 3L),            # reporting-precision sweep
-  iteration       = 1:50L # 50 for testing, e.g. 1:1500L for full sim
+  iteration       = 1:50L
 ) |>
   mutate(condition = paste0(
     "n=",      n_per_group,
@@ -546,7 +533,7 @@ if (file.exists("simulation_p_recalc_vs_reappraised.rds")) {
     )) |>
     unnest_wider(reported) |>
     filter(!is.na(p_true)) |>
-    nest(reported = c(s1, s2, n1, n2, p_true, p_rep, p_operator)) |>
+    nest(reported = c(s1, s2, n1, n2, p_true, p_rep, p_op)) |>
     mutate(rebuilt = future_pmap(
       .l = list(reported = reported, p_digits = p_digits),
       .f = reconstruct_both,
@@ -586,7 +573,8 @@ fidelity_tables <- list(
 )
 
 recalc_method_p <- function(tab, method) {
-  r <- suppressMessages(suppressWarnings(recalc_chisq_p(counts = tab, p_methods = method)))
+  r <- suppressMessages(suppressWarnings(recalc_chisq(counts = tab, p_methods = method))) |>
+    multiverse()
   if (nrow(r$p_results) == 0) return(NA_real_)
   r$p_results$p_unrounded[r$p_results$method == method][1]
 }
@@ -708,7 +696,7 @@ simulation |>
   pivot_wider(names_from = n_per_group, values_from = cell) |>
   kable(caption = "recalc / reappraised (web app) / reappraised (span) coverage by analytic choice and n per group") |>
   kable_styling(full_width = FALSE) |>
-  add_header_above(c(" " = 1, "n per group" = 3))
+  add_header_above(c(" " = 1, "n per group" = 5))
 ```
 
 ### Plot: coverage by analytic choice
@@ -1075,10 +1063,10 @@ ulp_sweep <- 10^(-pd_sweep)
 tol_sweep <- ulp_sweep * 0.5
 
 rejection_for_table <- function(s1, s2, n1, n2,
-                                p_grid, p_digits = 3, rounding = "half_up") {
+                                p_grid, p_digits = 3, rounding = "up") {
   tab <- matrix(c(s1, n1 - s1, s2, n2 - s2), nrow = 2, byrow = TRUE)
   rc  <- suppressMessages(suppressWarnings(
-    recalc_chisq_p(counts = tab, p_methods = all_recalc_methods, rounding = rounding)))
+    recalc_chisq(counts = tab, p_methods = all_recalc_methods, rounding = rounding))) |> multiverse()
   mi  <- rc$method_intervals
   if (is.null(mi) || nrow(mi) == 0) return(NULL)
 
@@ -1112,7 +1100,7 @@ rejection_for_table <- function(s1, s2, n1, n2,
   saferate <- function(x) if (length(x) == 0) NA_real_ else mean(x)
 
   tibble::tibble(
-    n_per_group = n1,
+    n_per_group = factor(paste(n1, n2, sep = "/"), levels(simulation$n_per_group)),
     # overall rejection rate across the swept axis
     rej_recalc_union = mean(!union_accept),
     rej_recalc_hull  = mean(!hull_accept),
@@ -1189,7 +1177,8 @@ rejection_by_band <- function(s1, s2, n1, n2, p_grid, p_band, p_digits = 3) {
   tab <- matrix(c(s1, n1 - s1, s2, n2 - s2), nrow = 2, byrow = TRUE)
   tol <- 0.5 * 10^(-p_digits)
   rc  <- suppressMessages(suppressWarnings(
-    recalc_chisq_p(counts = tab, p_methods = all_recalc_methods, rounding = "half_up")))
+    recalc_chisq(counts = tab, p_methods = all_recalc_methods, rounding = "up"))) |>
+    multiverse()
   mi  <- rc$method_intervals
   if (is.null(mi) || nrow(mi) == 0) return(NULL)
   union_acc <- rowSums(outer(p_grid, mi$p_min_rounded - tol, `>=`) &
@@ -1334,7 +1323,8 @@ ex <- c(s1 = 12, n1 = 20, s2 = 8, n2 = 20)
 ex_tab <- matrix(c(ex["s1"], ex["n1"] - ex["s1"],
                    ex["s2"], ex["n2"] - ex["s2"]), nrow = 2, byrow = TRUE)
 ex_grid <- seq(0.001, 0.6, by = 0.001)
-rc_ex   <- recalc_chisq_p(counts = ex_tab, p_methods = all_recalc_methods, rounding = "half_up")
+rc_ex   <- recalc_chisq(counts = ex_tab, p_methods = all_recalc_methods, rounding = "up") |>
+  multiverse()
 mi_ex   <- rc_ex$method_intervals
 rs_ex   <- reappraised_span(ex_tab)
 rd_ex   <- roundwork::round_up(reappraised_default(ex_tab), 3)

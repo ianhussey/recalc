@@ -545,10 +545,11 @@ in a *t*-test was caught in over 95% of cases. With 1 decimal it was caught in 5
 (N = 200) and 19% (N = 40). "Consistent" says little about n when M and SD have
 1 decimal.
 
-**A larger sample does not make errors easier to catch.** For a given number of
+**A larger sample does not generally make errors easier to catch.** For a given number of
 decimals, rounding spreads the recalculated *p* more when N is large, because the
-SE is smaller relative to the rounding. For most errors at 1 decimal, fewer
-were caught at N = 200 than at N = 40. The same holds for errors in the counts of
+SE is smaller relative to the rounding. In *t*-tests at 1 decimal, fewer
+swapped SDs, wrong n, one-tailed *p* and copied results were caught at N = 200 than
+at N = 40. The same holds for errors in the counts of
 a table, where one wrong count matters less in a larger table.
 
 **Some errors cannot be found this way:**
