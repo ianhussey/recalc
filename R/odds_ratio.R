@@ -539,6 +539,7 @@
   or_ci_lower,
   or_ci_upper,
   or_digits,
+  or_ci_digits,
   or_estimators,
   or_ci_methods,
   or_orientation,
@@ -585,7 +586,7 @@
     .or_ci_choices,
     or_ci_lower_num,
     or_ci_upper_num,
-    or_digits,
+    or_ci_digits,
     rounding
   )
   names(ci_out$summary) <- sub("ci_", "or_ci_", names(ci_out$summary))

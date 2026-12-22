@@ -16,7 +16,7 @@ recalc_total_from_subgroups(
   sd_digits = NULL,
   overall_m_digits = NULL,
   overall_sd_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

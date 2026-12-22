@@ -37,6 +37,9 @@ res
 
 - `verdict` and `matched_by` say how the reported value can be reproduced;
   see the next section.
+- `last_digits_off`, for an inconsistent value, is how many steps in its last
+  printed digit it is from the nearest value that would fit. A 1 may be no more
+  than rounding by hand.
 - `significance`, on rows that check a *p*, says whether the recalculated *p*
   is on the same side of .05 as the reported one: "same", "reversed", or
   "depends" when the choices or the rounding decide it. An inconsistent *p*
@@ -57,6 +60,12 @@ needed:
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
 | inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
 | inconsistent | `FALSE` | nothing considered does |
+
+Numbers that were cut off instead of rounded are a niche choice: recalc tries
+truncation for a value that is otherwise inconsistent, and `matched_by` says so.
+A choice that you set yourself, such as `rounding = "trunc"` or one formula for
+*d*, is taken as given: the value then either fits it and is "consistent", or it
+is inconsistent. The [decision rules](decision-rules.html) explain all of this.
 
 Here the reported *p* can be reproduced, but only by the N − 1 chi-squared:
 
@@ -121,7 +130,6 @@ misconduct by itself. Common innocent causes are:
   (`diagnose_beta_label()`), adjusted R² reported as R²
   (`diagnose_r2_label()`), one-tailed *p* (the *t*-test checks, and
   `diagnose_p_tails()` for regression).
-- **Truncation instead of rounding**: try `rounding = "trunc"`.
 
 One wrong value can make several checks inconsistent. If *b* is mistyped, the
 checks of *t*, *p*, the CI and beta that use it can all fail, so do not count them
@@ -140,7 +148,7 @@ width of the recalculated range before reading much into a pass.
 ## Flexibility trades sensitivity for fewer false alarms
 
 Each option that widens the multiverse (`direction = "both"`, several
-`alternative` values, `rounding = "up_or_down"`) makes a pass easier, and so makes a pass mean less. Here a
+`alternative` values) makes a pass easier, and so makes a pass mean less. Here a
 reported *p* = .0024 cannot come from a two-sided test of these summary
 statistics, but allowing one-sided tests in either direction stretches the
 recalculated range from .002 to nearly 1, and the same *p* passes:

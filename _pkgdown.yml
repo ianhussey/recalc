@@ -22,6 +22,7 @@ articles:
     contents:
       - articles/which-check
       - articles/interpreting-results
+      - articles/decision-rules
   - title: Worked examples
     navbar: Worked examples
     contents:

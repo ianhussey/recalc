@@ -26,7 +26,7 @@ recalc_independent_t_d(
   include_se_sd_confusion = NULL,
   software = NULL,
   d_ci_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -60,7 +60,8 @@ them. Only used by the Wald CI methods.}
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
 \item{d_ci_digits}{Integer. Number of decimal places the CI of d uses, if it
-differs from \code{d_digits}.}
+differs from \code{d_digits}. One number for both limits, or one for each,
+e.g. \code{c(2, 3)} for a CI from 0.46 to 0.941.}
 }
 \value{
 A tibble with the standard columns (see

@@ -146,7 +146,7 @@ test_that("SDs and SEs that round to 0 do not go negative", {
                             b_digits = 2, se_digits = 2, t_digits = 2)
   expect_true(res$consistent)
   expect_equal(res$recalculated_lower, 3)
-  expect_false(recalc_t_from_b_se(b = .02, se = 0, t = 2.5, b_digits = 2,
+  expect_false(recalc_t_from_b_se(b = .02, se = 0, t = 1.5, b_digits = 2,
                                   se_digits = 2, t_digits = 2)$consistent)
   # identical means and subgroup SDs of about .01, reported as 0.0
   res <- recalc_total_from_subgroups(
@@ -256,5 +256,7 @@ test_that("two SDs that round to 0 leave d and t unbounded", {
   expect_false(
     check(d = -60, d_digits = 0, direction = "m1_minus_m2")$consistent[2]
   )
-  expect_false(check(d = 1, d_digits = 0)$consistent[2])
+  expect_false(
+    check(d = 1, d_digits = 0, rounding = "up_or_down")$consistent[2]
+  )
 })

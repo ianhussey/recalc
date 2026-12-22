@@ -13,7 +13,7 @@ recalc_r12_from_betas_corrs(
   beta2_digits = NULL,
   r_y1_digits = NULL,
   r_y2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

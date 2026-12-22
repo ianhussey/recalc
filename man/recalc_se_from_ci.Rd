@@ -10,7 +10,7 @@ recalc_se_from_ci(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -22,6 +22,7 @@ recalc_se_from_ci(
 
 \item{ci_digits, df_digits}{Integer. Number of decimal places each value
 was reported to. Required for every value supplied (no defaults).
+\code{ci_digits} takes one number for both limits, or one for each.
 \code{df_digits} defaults to \code{Inf}: counts are exact.}
 
 \item{rounding}{How the reported values were rounded; see

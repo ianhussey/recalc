@@ -31,8 +31,9 @@ recalc_r12_from_betas_corrs <- function(
   beta2_digits = NULL,
   r_y1_digits = NULL,
   r_y2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_r12_from_betas_corrs"))
   .validate_inputs()
   .need_digits(
     list(
@@ -129,8 +130,9 @@ recalc_betas_from_corrs_k2 <- function(
   r_y2_digits = NULL,
   r_12_digits = NULL,
   betas_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_betas_from_corrs_k2"))
   .validate_inputs(vector_ok = c("betas"))
   .need_digits(
     list(
@@ -224,8 +226,9 @@ recalc_r2_floor_from_correlations <- function(
   r2 = NULL,
   r_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_r2_floor_from_correlations"))
   .validate_inputs(vector_ok = c("r_y"))
   .need_digits(
     list(
@@ -290,8 +293,9 @@ recalc_delta_f <- function(
   n_digits = Inf,
   k_full_digits = Inf,
   delta_f_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_delta_f"))
   .validate_inputs()
   .need_digits(
     list(
@@ -374,8 +378,9 @@ recalc_f_from_betas_corrs <- function(
   f_digits = NULL,
   n_digits = Inf,
   k_digits = Inf,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_f_from_betas_corrs"))
   .validate_inputs(vector_ok = c("betas", "r_y"))
   .need_digits(
     list(

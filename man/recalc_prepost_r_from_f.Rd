@@ -21,7 +21,7 @@ recalc_prepost_r_from_f(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -36,8 +36,9 @@ means and SDs, and its n.}
 \item{r, r_digits}{Optional reported r to check, and its decimal places.}
 
 \item{f_digits, m_digits, sd_digits}{Integer. Decimal places F, the means, and
-the SDs were reported to. Required. \code{n1}, \code{n2} are treated as
-exact.}
+the SDs were reported to. Required. \code{m_digits} and \code{sd_digits} take
+one number for all four values, or one for each, in the order pre 1, post 1,
+pre 2, post 2. \code{n1}, \code{n2} are treated as exact.}
 
 \item{rounding}{See \code{\link{recalc_rounding}}.}
 }

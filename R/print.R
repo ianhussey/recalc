@@ -48,7 +48,7 @@
   if (is.null(matched_by)) {
     return(rep(FALSE, length(consistent)))
   }
-  consistent %in% TRUE & startsWith(matched_by, .opposite_sign) %in% TRUE
+  consistent %in% TRUE & grepl(.opposite_sign, matched_by, fixed = TRUE)
 }
 
 # Internal: rows of a label diagnostic (diagnose_*()), which come one per
@@ -219,6 +219,10 @@ print.summary_recalc_tbl <- function(x, ...) {
       bad$verdict %in% c(.fits_if_se, .fits_if_one_tailed),
       paste0("; would be consistent with ", bad$matched_by), ""
     )
+    steps <- if (is.null(bad[["last_digits_off"]])) NA else bad$last_digits_off
+    off <- ifelse(is.na(steps), "", paste0(
+      "; off by ", format(steps, trim = TRUE, big.mark = ","), " in the last digit"
+    ))
     reversed <- if ("significance" %in% names(bad)) {
       ifelse(bad$significance %in% "reversed",
              "; on the other side of p = .05", "")
@@ -229,7 +233,7 @@ print.summary_recalc_tbl <- function(x, ...) {
       ifelse(
         bad$check %in% .one_set_check,
         paste0("  ", label, ": each is possible, but not all together\n"),
-        paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, reversed,
+        paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, off, reversed,
                if_se, "\n")
       ),
       sep = ""

@@ -11,7 +11,7 @@ recalc_alpha_from_cor_sd(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -25,7 +25,8 @@ recalc_alpha_from_cor_sd(
 decimal places each value was reported to. No defaults: the caller must
 specify the precision of every value they supply. \code{alpha_digits} is
 required only when \code{alpha} is provided.
-\code{sd_digits} takes one number for all items, or one per item.}
+\code{sd_digits} takes one number for all items, or one per item, and
+\code{cor_mat_digits} one number, or a matrix with one per correlation.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
 }

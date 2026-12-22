@@ -60,8 +60,9 @@ recalc_prepost_r <- function(
   sd_post_digits = NULL,
   sd_change_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_prepost_r"))
   .validate_inputs()
   rounding <- .rw_mode(rounding)
   require_digits(
@@ -153,8 +154,9 @@ recalc_change_sd_from_r <- function(
   sd_post_digits = NULL,
   r_digits = NULL,
   sd_change_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_change_sd_from_r"))
   .validate_inputs()
   rounding <- .rw_mode(rounding)
   require_digits(
@@ -212,8 +214,9 @@ recalc_change_sd_from_r <- function(
 #' @param m_pre2,sd_pre2,m_post2,sd_post2,n2 Numeric. Group 2 pre and post
 #'   means and SDs, and its n.
 #' @param f_digits,m_digits,sd_digits Integer. Decimal places F, the means, and
-#'   the SDs were reported to. Required. \code{n1}, \code{n2} are treated as
-#'   exact.
+#'   the SDs were reported to. Required. \code{m_digits} and \code{sd_digits} take
+#'   one number for all four values, or one for each, in the order pre 1, post 1,
+#'   pre 2, post 2. \code{n1}, \code{n2} are treated as exact.
 #' @param r,r_digits Optional reported r to check, and its decimal places.
 #' @param rounding See \code{\link{recalc_rounding}}.
 #' @return One-row tibble with the standard columns (see
@@ -246,9 +249,10 @@ recalc_prepost_r_from_f <- function(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
-  .validate_inputs()
+  if (is.null(rounding)) return(.or_truncated("recalc_prepost_r_from_f"))
+  .validate_inputs(vector_ok = c("m", "sd"))
   old_names <- c(
     m1b = "m_pre1", sd1b = "sd_pre1", m1p = "m_post1", sd1p = "sd_post1",
     m2b = "m_pre2", sd2b = "sd_pre2", m2p = "m_post2", sd2p = "sd_post2"
@@ -271,21 +275,27 @@ recalc_prepost_r_from_f <- function(
     require_digits(r_digits = r_digits)
   }
 
-  mi <- function(v) interval_from_digits(v, m_digits, rounding = rounding)
-  sdi <- function(v) {
-    interval_from_digits(v, sd_digits, lo = 0, rounding = rounding)
-  }
+  means <- .intervals(
+    c(m1b, m1p, m2b, m2p), .digits_each(m_digits, 4L, "m_digits"),
+    rounding = rounding
+  )
+  names(means) <- c("m1b", "m1p", "m2b", "m2p")
+  sds <- .intervals(
+    c(sd1b, sd1p, sd2b, sd2p), .digits_each(sd_digits, 4L, "sd_digits"),
+    lo = 0, rounding = rounding
+  )
+  names(sds) <- c("sd1b", "sd1p", "sd2b", "sd2p")
   inputs <- list(
     f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
     # The means enter only through |difference in change|, which turns at 0.
     diff_change = .with_zero(c(
-      (mi(m1p)[1] - mi(m1b)[2]) - (mi(m2p)[2] - mi(m2b)[1]),
-      (mi(m1p)[2] - mi(m1b)[1]) - (mi(m2p)[1] - mi(m2b)[2])
+      (means$m1p[1] - means$m1b[2]) - (means$m2p[2] - means$m2b[1]),
+      (means$m1p[2] - means$m1b[1]) - (means$m2p[1] - means$m2b[2])
     )),
-    sd1b = sdi(sd1b),
-    sd1p = sdi(sd1p),
-    sd2b = sdi(sd2b),
-    sd2p = sdi(sd2p)
+    sd1b = sds$sd1b,
+    sd1p = sds$sd1p,
+    sd2b = sds$sd2b,
+    sd2p = sds$sd2p
   )
   fn <- function(f, diff_change, sd1b, sd1p, sd2b, sd2p) {
     s_pooled <- abs(diff_change) / (sqrt(f) * sqrt(1 / n1 + 1 / n2))
@@ -332,8 +342,9 @@ recalc_partial_eta2_from_f <- function(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_partial_eta2_from_f"))
   .validate_inputs()
   rounding <- .rw_mode(rounding)
   require_digits(f_digits = f_digits)

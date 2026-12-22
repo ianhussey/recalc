@@ -131,8 +131,9 @@ recalc_mediation_ab <- function(
   a_digits = NULL,
   b_digits = NULL,
   ab_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_mediation_ab"))
   .validate_inputs()
   require_digits(a_digits = a_digits, b_digits = b_digits)
   if (!is.null(ab)) {
@@ -232,8 +233,9 @@ recalc_mediation_p <- function(
   method = NULL,
   label = NULL,
   software = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_mediation_p"))
   .validate_inputs(vector_ok = "df_t")
   two_sided <- .match_tails(alternative)
   software <- .match_software(software)
@@ -297,7 +299,8 @@ recalc_mediation_p <- function(
     "indirect effect p",
     results$consistent,
     out$consistent,
-    software
+    software,
+    .set_by_user(list(method = method, df_t = df_t), c("method", "df_t"))
   ))
   if (!is.null(label)) {
     out$label <- label
@@ -382,8 +385,9 @@ recalc_mediation <- function(
   method = NULL,
   label = NULL,
   software = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_mediation"))
   .validate_inputs(vector_ok = "df_t")
   row_ab <- recalc_mediation_ab(
     a,

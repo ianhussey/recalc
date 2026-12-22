@@ -23,7 +23,7 @@ recalc_mediation_p(
   method = NULL,
   label = NULL,
   software = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

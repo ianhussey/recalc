@@ -31,8 +31,9 @@ value, or only a niche one, or one that the stated \code{software} does not
 make, and \code{matched_by} names the choice (see \code{\link{recalc_choices}()}). Rows that
 check a p also have \code{significance}: whether the recalculated p is on the
 "same" side of .05 as the reported one, "reversed", or "depends" on the
-choices made. Some checks add
-columns after these (e.g. \code{predictor}, \code{label}). Printing a result shows
+choices made. For an inconsistent value, \code{last_digits_off} is the number of
+steps in its last printed digit to the nearest value that would fit. Some
+checks add columns after these (e.g. \code{predictor}, \code{label}). Printing a result shows
 how many reported values were consistent; \code{summary()} lists the
 inconsistent ones (see \link{recalc_summary}). Each check takes one reported
 result; \code{\link{recalc_batch}()} runs a check on every row of a data frame. The multiverse checks
@@ -44,6 +45,8 @@ of decimal places it was reported to. Digits have no defaults and are
 required for every value you supply, because guessing the precision would
 silently widen or narrow the intervals. Counts (\code{n}, \code{k}, degrees of
 freedom) are the exception: their digits default to \code{Inf}, meaning exact.
+A number rounded before the decimal point has negative digits: 1530 rounded to
+tens has \code{-1}.
 
 \strong{Names.} Means, SDs and sample sizes are \code{m}, \code{sd} and \code{n}: \code{m1}/\code{m2}
 for two groups, vectors \code{m}/\code{sd}/\code{n} for k groups, and \code{m_pre1}/\code{m_post1}
@@ -60,7 +63,7 @@ confidence level of a CI (default 0.95). Method selectors such as
 
 \strong{Lifecycle.} Checks whose behaviour or interpretation is still being
 validated carry an \emph{Experimental} badge on their help page: currently the
-mediation checks (\code{\link{recalc_mediation}()}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
+mediation checks (\code{\link[=recalc_mediation]{recalc_mediation()}}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
 \code{\link{recalc_mediation_p}()}) and \code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}. Their arguments
 and results may change without a deprecation period.
 

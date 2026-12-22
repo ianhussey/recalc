@@ -68,7 +68,7 @@ ui <- fluidPage(
       numericInput(
         "p_digits",
         "Digits used for p (p_digits)",
-        value = 3,
+        value = NA,
         min = 1,
         step = 1
       ),
@@ -141,18 +141,19 @@ ui <- fluidPage(
         "rounding",
         "Rounding mode for reported values",
         choices = c(
-          "Half up or half down (default)" = "up_or_down",
+          "Rounded, or truncated if only that fits (default)" = "NULL",
+          "Half up or half down" = "up_or_down",
           "Round half up" = "up",
           "Round half to even" = "even",
           "Truncated" = "trunc"
         ),
-        selected = "up_or_down"
+        selected = "NULL"
       ),
 
       numericInput(
         "d_digits",
         "Number of digits Cohens' d reported to",
-        value = 2,
+        value = NA,
         min = 0,
         step = 1
       ),
@@ -244,6 +245,21 @@ server <- function(input, output, session) {
     if (identical(input$ci_methods, "NULL")) NULL else input$ci_methods
   })
 
+  # An empty number box is NA
+  given <- function(value) if (!is.na(value)) value
+
+  # Digits must be given for every reported value, and only for those
+  digits_or_stop <- function(values, digits, what) {
+    if (all(is.na(values))) {
+      return(NULL)
+    }
+    validate(need(
+      !is.na(digits),
+      paste0("Enter the number of digits that ", what, " was reported to.")
+    ))
+    digits
+  }
+
   # Only runs when the button is clicked
   recalc_res <- eventReactive(
     input$run,
@@ -269,19 +285,21 @@ server <- function(input, output, session) {
         sd_digits = input$sd_digits,
 
         p_op = input$p_op,
-        p = input$p,
-        p_digits = input$p_digits,
+        p = given(input$p),
+        p_digits = digits_or_stop(input$p, input$p_digits, "p"),
         p_methods = get_p_methods(),
         alternative = input$alternative,
         conf_level = input$conf_level,
 
-        d = input$d,
-        d_ci_lower = input$d_ci_lower,
-        d_ci_upper = input$d_ci_upper,
+        d = given(input$d),
+        d_ci_lower = given(input$d_ci_lower),
+        d_ci_upper = given(input$d_ci_upper),
         direction = if (identical(input$direction, "NULL")) NULL else input$direction,
 
-        rounding = input$rounding,
-        d_digits = input$d_digits,
+        rounding = if (!identical(input$rounding, "NULL")) input$rounding,
+        d_digits = digits_or_stop(
+          c(input$d, input$d_ci_lower, input$d_ci_upper), input$d_digits, "d"
+        ),
         hedges_correction = get_hedges_correction(),
         ci_methods = get_ci_methods(),
         include_se_sd_confusion = if (isTRUE(input$include_se_sd_confusion)) TRUE
@@ -304,7 +322,9 @@ server <- function(input, output, session) {
         input$m_digits,
         input$sd_digits,
         input$p_digits,
-        input$d_digits
+        input$d_digits,
+        2,
+        na.rm = TRUE
       )
     }
   )

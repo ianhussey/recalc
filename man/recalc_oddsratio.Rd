@@ -33,7 +33,8 @@ recalc_oddsratio(
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
-  rounding = "up_or_down",
+  or_ci_digits = NULL,
+  rounding = NULL,
   quiet = FALSE
 )
 }
@@ -53,7 +54,7 @@ outcome level for group 1 and group 2 (the 2x2 reconstruction route).}
 \item{prop_digits}{Integer. Number of decimal places \code{prop1}/\code{prop2}
 were reported to. Required for the proportion route. (For percentages
 reported to whole numbers, pass proportions to 2 dp with
-\code{prop_digits = 2}.)}
+\code{prop_digits = 2}.) One number for both, or one for each.}
 
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
@@ -136,6 +137,11 @@ compared with the statistics of the \code{"pearson"}, \code{"yates"},
 
 \item{chi2_digits}{Integer. Number of decimal places \code{chi2} was
 reported to. Required if \code{chi2} is supplied.}
+
+\item{or_ci_digits}{Integer. Decimal places of the CI, if they differ from
+\code{or_digits}. One number for both limits, or one for each: software that
+prints three significant figures gives, e.g., 4.64 and 48.5, so
+\code{or_ci_digits = c(2, 1)}.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.

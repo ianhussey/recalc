@@ -86,7 +86,7 @@
 #' @param prop_digits Integer. Number of decimal places \code{prop1}/\code{prop2}
 #'   were reported to. Required for the proportion route. (For percentages
 #'   reported to whole numbers, pass proportions to 2 dp with
-#'   \code{prop_digits = 2}.)
+#'   \code{prop_digits = 2}.) One number for both, or one for each.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
 #'   Only relevant on the proportion route.
@@ -128,6 +128,10 @@
 #'   to check against (optional).
 #' @param or_digits Integer. Decimal places the OR / its CI were reported to.
 #'   Required if \code{odds_ratio} or a CI bound is supplied.
+#' @param or_ci_digits Integer. Decimal places of the CI, if they differ from
+#'   \code{or_digits}. One number for both limits, or one for each: software that
+#'   prints three significant figures gives, e.g., 4.64 and 48.5, so
+#'   \code{or_ci_digits = c(2, 1)}.
 #' @param or_estimators Character vector. Subset of \code{c("uncond_mle",
 #'   "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
 #'   (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
@@ -264,10 +268,17 @@ recalc_chisq <- function(
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
-  rounding = "up_or_down",
+  or_ci_digits = NULL,
+  rounding = NULL,
   quiet = FALSE
 ) {
-  .validate_inputs(vector_ok = c("counts"))
+  if (is.null(rounding)) return(.or_truncated("recalc_chisq"))
+  .validate_inputs(vector_ok = c("counts", "or_ci_digits", "prop"))
+  set <- .set_by_user(
+    list(p_methods = p_methods, or_estimators = or_estimators,
+         or_ci_methods = or_ci_methods),
+    c("p_methods", "or_estimators", "or_ci_methods")
+  )
   if (isTRUE(fisher_simulate) && !is.null(fisher_seed)) {
     .local_seed(fisher_seed)
   }
@@ -301,7 +312,7 @@ recalc_chisq <- function(
       "or_ci_methods"
     )
     if (is.null(or_digits)) {
-      if (or_requested) {
+      if (!is.null(odds_ratio) || or_requested && is.null(or_ci_digits)) {
         stop("You supplied 'odds_ratio' or its CI but not 'or_digits'.")
       }
       # No reported OR: still need a precision for rounded-bound output.
@@ -309,6 +320,9 @@ recalc_chisq <- function(
     }
     .validate_digits(or_digits, "or_digits", min_val = 0L)
     or_digits <- as.integer(or_digits)
+    or_ci_digits <- if (is.null(or_ci_digits)) or_digits else or_ci_digits
+    or_ci_digits <- .digits_each(or_ci_digits, 2L, "or_ci_digits")
+    for (one in or_ci_digits) .validate_digits(one, "or_ci_digits", min_val = 0L)
     if (!is.numeric(or_cc) || length(or_cc) != 1L || or_cc < 0) {
       stop("'or_cc' must be a single non-negative number.")
     }
@@ -448,6 +462,7 @@ recalc_chisq <- function(
         or_ci_lower = or_ci_lower,
         or_ci_upper = or_ci_upper,
         or_digits = or_digits,
+        or_ci_digits = or_ci_digits,
         or_estimators = or_estimators,
         or_ci_methods = or_ci_methods,
         or_orientation = or_orientation,
@@ -475,7 +490,8 @@ recalc_chisq <- function(
     "chi-squared p",
     .methods_reached(method_intervals, p_num, p_operator, p_digits, "v"),
     applied$reproduced$p_inbounds,
-    software
+    software,
+    set
   ))
   if (!is.null(out$or_results)) {
     or_num <- if (is.null(odds_ratio)) NA_real_ else as.numeric(odds_ratio)
@@ -487,7 +503,8 @@ recalc_chisq <- function(
         out$or_method_intervals, or_num, "equals", or_digits, "or"
       ),
       out$reproduced$or_inbounds,
-      software
+      software,
+      set
     )
     for (what in c("ci_lower", "ci_upper", "ci")) {
       flag <- paste0(what, "_inbounds")
@@ -497,7 +514,8 @@ recalc_chisq <- function(
         "odds ratio CI",
         out$or_ci_method_intervals[[flag]],
         out$reproduced[[paste0("or_", flag)]],
-        software
+        software,
+        set
       )
     }
   }
@@ -512,11 +530,12 @@ recalc_chisq <- function(
     or_ci_lower = or_ci_lower,
     or_ci_upper = or_ci_upper,
     or_digits = or_digits,
+    or_ci_digits = or_ci_digits,
     rounding = rounding
   )
   if (!is.null(chi2)) {
     rows <- dplyr::bind_rows(
-      .chisq_statistic_row(p_results, chi2, chi2_digits, software, rounding),
+      .chisq_statistic_row(p_results, chi2, chi2_digits, software, set, rounding),
       rows
     )
   }
@@ -525,7 +544,7 @@ recalc_chisq <- function(
 
 # The row for a reported chi-squared statistic, from the tests that have one.
 #' @noRd
-.chisq_statistic_row <- function(p_results, chi2, chi2_digits, software,
+.chisq_statistic_row <- function(p_results, chi2, chi2_digits, software, set,
                                  rounding) {
   tests <- c("pearson", "yates", "likelihood_ratio", "n1_chisq")
   results <- p_results[p_results$method %in% tests, , drop = FALSE]
@@ -541,13 +560,14 @@ recalc_chisq <- function(
                   max(now$v_max), union),
     .judge(now$method, "method", "chi-squared p",
            .methods_reached(now, chi2, "equals", chi2_digits, "v"), union,
-           software)
-  )
+           software, set)
+  ) |>
+    .with_distance(now$v_min, now$v_max)
 }
 
 #' @noRd
 .chisq_rows <- function(out, judged, p, p_digits, p_op, odds_ratio, or_ci_lower,
-                        or_ci_upper, or_digits, rounding) {
+                        or_ci_upper, or_digits, or_ci_digits, rounding) {
   rep <- out$reproduced
   p_int <- if (is.null(p)) {
     c(NA_real_, NA_real_)
@@ -558,20 +578,22 @@ recalc_chisq <- function(
     "chi-squared: p", p, p_int, rep$min_p, rep$max_p, rep$p_inbounds
   )))
   if (!is.null(out$or_results)) {
-    or_int <- function(x) {
+    or_int <- function(x, digits) {
       if (is.null(x)) {
         c(NA_real_, NA_real_)
       } else {
-        reported_interval(x, or_digits, rounding = rounding)
+        reported_interval(x, digits, rounding = rounding)
       }
     }
     rows <- c(rows, list(
-      .standard_row("odds ratio: OR", odds_ratio, or_int(odds_ratio),
+      .standard_row("odds ratio: OR", odds_ratio, or_int(odds_ratio, or_digits),
                     rep$min_or, rep$max_or, rep$or_inbounds),
-      .standard_row("odds ratio: CI lower", or_ci_lower, or_int(or_ci_lower),
+      .standard_row("odds ratio: CI lower", or_ci_lower,
+                    or_int(or_ci_lower, or_ci_digits[1]),
                     rep$min_or_ci_lower, rep$max_or_ci_lower,
                     rep$or_ci_lower_inbounds),
-      .standard_row("odds ratio: CI upper", or_ci_upper, or_int(or_ci_upper),
+      .standard_row("odds ratio: CI upper", or_ci_upper,
+                    or_int(or_ci_upper, or_ci_digits[2]),
                     rep$min_or_ci_upper, rep$max_or_ci_upper,
                     rep$or_ci_upper_inbounds)
     ))
@@ -590,6 +612,17 @@ recalc_chisq <- function(
     }
   }
   rows <- Map(.with_verdict, rows, unname(judged)[seq_along(rows)])
+  spans <- list(
+    list(out$method_intervals, "p"), list(out$or_method_intervals, "or"),
+    list(out$or_ci_method_intervals, "ci_lower"),
+    list(out$or_ci_method_intervals, "ci_upper")
+  )
+  for (i in seq_len(min(length(rows), 4L))) {
+    rows[[i]] <- .with_distance(
+      rows[[i]], spans[[i]][[1]][[paste0(spans[[i]][[2]], "_min")]],
+      spans[[i]][[1]][[paste0(spans[[i]][[2]], "_max")]]
+    )
+  }
   dplyr::bind_rows(rows)
 }
 
@@ -682,10 +715,12 @@ recalc_oddsratio <- function(
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
-  rounding = "up_or_down",
+  or_ci_digits = NULL,
+  rounding = NULL,
   quiet = FALSE
 ) {
-  .validate_inputs(vector_ok = c("counts"))
+  if (is.null(rounding)) return(.or_truncated("recalc_oddsratio"))
+  .validate_inputs(vector_ok = c("counts", "or_ci_digits", "prop"))
   res <- recalc_chisq(
     counts = counts, n_rows = n_rows, n_cols = n_cols,
     prop1 = prop1, prop2 = prop2, n1 = n1, n2 = n2,
@@ -697,6 +732,7 @@ recalc_oddsratio <- function(
     or_ci_methods = or_ci_methods, or_orientation = or_orientation,
     conf_level = conf_level, or_cc = or_cc, or_cc_apply = or_cc_apply,
     software = software, chi2 = chi2, chi2_digits = chi2_digits,
+    or_ci_digits = or_ci_digits,
     rounding = rounding, quiet = quiet
   )
   detail <- multiverse(res)
@@ -790,8 +826,8 @@ recalc_oddsratio <- function(
   if (is.null(prop_digits)) {
     stop("You must supply 'prop_digits' (decimal places of prop1/prop2).")
   }
-  .validate_digits(prop_digits, "prop_digits", min_val = 0L)
-  prop_digits <- as.integer(prop_digits)
+  prop_digits <- .digits_each(prop_digits, 2L, "prop_digits")
+  for (one in prop_digits) .validate_digits(one, "prop_digits", min_val = 0L)
 
   for (nm in c("prop1", "prop2")) {
     v <- get(nm)
@@ -804,8 +840,8 @@ recalc_oddsratio <- function(
     }
   }
 
-  e1 <- .feasible_events(prop1, n1, prop_digits, rounding)
-  e2 <- .feasible_events(prop2, n2, prop_digits, rounding)
+  e1 <- .feasible_events(prop1, n1, prop_digits[1], rounding)
+  e2 <- .feasible_events(prop2, n2, prop_digits[2], rounding)
   if (length(e1) == 0 || length(e2) == 0) {
     stop(
       "No integer event counts are consistent with the reported ",
