@@ -17,14 +17,7 @@ that a subgroup is missing or misreported, that overall and cell counts
 were not computed from the same observations, or that the table was
 hand-assembled.
 
-A further forensic check uses SDs alone. Sample SDs have their own
-sampling variability. A set of subgroup SDs that cluster *more tightly*
-than sampling theory predicts is a candidate for interpolated,
-rounded-then-propagated, or copy-pasted values — the
-descriptive-statistic analogue of [TIVA](https://datacolada.org/74),
-Test of Insufficient Variance, applied at the table level.
-
-This vignette catalogues three checks (`E1`–`E3`) for
+This vignette catalogues two checks (`E1` and `E2`) for
 descriptive-statistic consistency between whole sample and subgroups.
 
 **Inputs are rounded.** As with every other identity in
@@ -304,144 +297,11 @@ The implied missing mean is around 9, outside $`[1, 7]`$. Both the M and
 SD rows flag — the SD row because no real bounded subgroup can have a
 mean outside the scale.
 
-## E3. SD concentration: are subgroup SDs too uniform?
-
-### Status: exploratory
-
-E3 is offered as a candidate forensic signal, **not** as a calibrated
-hypothesis test. The χ²(k − 1) approximation underlying Bartlett’s
-$`K^2`$ is documented for the *upper* tail of variance-heterogeneity
-testing; calibration of the *lower* tail in the regimes psychology
-actually uses (k = 2–5, n_g = 20–100, mild non-normality) has not been
-validated. Power against fabrication patterns is also unstudied. Small p
-here means *worth looking at the table more closely*, not *fabricated*.
-Unlike E1 and E2 — which are exact mathematical identities — E3 will be
-flagged in any future `audit_*()` wrapper as a separate “diagnostic”
-rather than a “check”, and will not graduate until simulation work
-establishes its null calibration and detection power.
-
-Specific caveats: (i) genuinely homoscedastic sampling (stratified
-designs, capped or floored scales, treatments that homogenize the
-outcome) can produce small lower-tail p honestly; (ii) the χ²
-approximation is known to misbehave at small $`n_g`$ and under
-non-normality, in a direction not yet quantified for the lower tail;
-(iii) there is no published evidence on what specific pattern fabricated
-SDs produce, so the test’s sensitivity is unmeasured.
-
-Sample SDs have their own sampling variability. For normal data,
-$`\text{SE}(s) \approx \sigma / \sqrt{2(n - 1)}`$, and similar-order
-variability holds for non-pathological non-normal cases. A set of
-subgroup SDs clustering more tightly than this *should* be unusual.
-
-[`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
-implements **Bartlett’s test of homogeneity of variances** and returns
-the *lower-tail* p-value. Under a common-population null, Bartlett’s
-$`K^2`$ follows $`\chi^2_{k - 1}`$ approximately. Subgroup SDs more
-similar to each other than sampling theory allows produce a small
-$`K^2`$, hence a small lower-tail p — the TIVA logic applied at the
-descriptive-statistic level.
-
-A genuine sample shows nothing unusual:
-
-``` r
-
-set.seed(1)
-sds_real <- replicate(4, sd(rnorm(40, sd = 2.4)))
-
-recalc_sd_concentration(
-  n = rep(40, 4),
-  sd = round(sds_real, 2),
-  sd_digits = 2
-)
-#> # A tibble: 1 × 10
-#> # recalc:   no reported value to check
-#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
-#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E3: Bartle…       NA             NA             NA             0.0780              0.102 NA         NA      NA        
-#> # ℹ 1 more variable: last_digits_off <dbl>
-```
-
-Four subgroups with *identical* reported SDs are improbably uniform:
-
-``` r
-
-recalc_sd_concentration(
-  n = c(40, 40, 40, 40),
-  sd = c(2.40, 2.40, 2.40, 2.40),
-  sd_digits = 2
-)
-#> # A tibble: 1 × 10
-#> # recalc:   no reported value to check
-#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
-#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E3: Bartle…       NA             NA             NA                  0          0.0000130 NA         NA      NA        
-#> # ℹ 1 more variable: last_digits_off <dbl>
-```
-
-The recalculated lower-tail p-value bracket is essentially zero — the
-SDs are far flatter than sampling theory allows.
-
-Strongly *heterogeneous* SDs sit at the other end of the distribution
-and produce a lower-tail p near 1, no forensic concern:
-
-``` r
-
-recalc_sd_concentration(
-  n = c(40, 40, 40, 40),
-  sd = c(1.00, 2.00, 3.00, 4.00),
-  sd_digits = 2
-)
-#> # A tibble: 1 × 10
-#> # recalc:   no reported value to check
-#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
-#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E3: Bartle…       NA             NA             NA              1.000              1.000 NA         NA      NA        
-#> # ℹ 1 more variable: last_digits_off <dbl>
-```
-
-## Composing the three checks
-
-A typical use is to run all three on the same Table 1:
-
-``` r
-
-ns    <- c(40, 40, 40, 40)
-means <- c(4.50, 4.60, 4.55, 4.65)
-sds   <- c(2.40, 2.40, 2.40, 2.40)
-
-rbind(
-  recalc_total_from_subgroups(
-    n = ns, m = means, sd = sds,
-    overall_n = 160, overall_m = 4.58, overall_sd = 2.38,
-    m_digits = 2, sd_digits = 2
-  ),
-  recalc_sd_concentration(
-    n = ns, sd = sds,
-    sd_digits = 2
-  )
-)
-#> # A tibble: 4 × 10
-#> # recalc:   3 of 3 reported values consistent; 1 row with no reported value
-#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
-#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E1: N = su…   160            160            160                160           160         TRUE       consis… NA        
-#> 2 E1: M = (s…     4.58           4.58           4.58               4.57          4.58      TRUE       consis… NA        
-#> 3 E1: SD = s…     2.38           2.38           2.38               2.37          2.38      TRUE       consis… NA        
-#> 4 E3: Bartle…    NA             NA             NA                  0             0.0000130 NA         NA      NA        
-#> # ℹ 1 more variable: last_digits_off <dbl>
-```
-
-E1 passes — the aggregation identities are satisfied. E3 flags the row:
-the four reported SDs being identical to two decimal places is, on its
-own, a forensic concern, even though the overall statistics aggregate
-correctly. The two signals are independent, and both are worth running.
-
 ## Summary
 
-The package’s `E` group covers three checks on the relationship between
-whole-sample and subgroup descriptive statistics. **E1 and E2 are exact
-mathematical identities**; **E3 is an exploratory diagnostic** whose
-calibration and power have not yet been validated.
+The package’s `E` group covers two checks on the relationship between
+whole-sample and subgroup descriptive statistics. Both are exact
+mathematical identities.
 
 [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md)
 (E1) checks $`N`$, $`M`$, and $`\text{SD}`$ of the overall sample
@@ -455,20 +315,7 @@ bounds when the implied SD is strictly infeasible. Both are
 deterministic: they pass or fail on arithmetic, and rounding propagation
 has well-defined semantics.
 
-[`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
-(E3) implements Bartlett’s test interpreted as a lower-tail check for
-SDs that cluster more tightly than sampling theory allows — the
-descriptive-statistic analogue of TIVA. **It is currently exploratory.**
-The χ²(k − 1) approximation underlying $`K^2`$ is documented for the
-upper tail; lower-tail calibration in small-sample, mildly non-normal
-regimes is unvalidated, and power against fabricated-SD patterns is
-unstudied. Treat a small lower-tail p as a flag for closer inspection of
-the table, not as evidence on its own. Pending simulation work, E3 will
-not be included in any `audit_*()` wrapper.
-
 Each function follows the package convention: every reported value pairs
 with a `*_digits` argument, rounding is propagated through the identity,
-and the recalculated interval is returned as `[lower, upper]`. For E1
-and E2, checks pass iff the reported and recalculated intervals overlap.
-For E3 the recalculated interval brackets a forensic signal whose
-calibration is not yet established.
+and the recalculated interval is returned as `[lower, upper]`. Checks
+pass iff the reported and recalculated intervals overlap.

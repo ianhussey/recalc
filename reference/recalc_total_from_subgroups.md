@@ -86,8 +86,7 @@ missing or misreported, or rounding was applied differently across rows.
 ## See also
 
 Other subgroups:
-[`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md),
-[`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
+[`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
 
 ## Examples
 

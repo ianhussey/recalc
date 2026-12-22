@@ -1,5 +1,12 @@
 # Changelog
 
+## recalc 0.14.0
+
+- `recalc_sd_concentration()`, the test of whether subgroup SDs are too
+  similar, is removed. It was marked experimental. It should flag 5% of
+  correct tables, but it flagged 8% to 22% with uniform data and 11% to
+  61% with polarised Likert data. There is no replacement.
+
 ## recalc 0.13.0
 
 ### Results from one source, compared
@@ -644,11 +651,10 @@ summarises the conventions.
 - Means, SDs and sample sizes are `m`, `sd` and `n`:
   [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
   [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
-  and
-  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
-  take `n`, `m`, `sd`, `overall_m` and `m_digits` (were
-  `subgroup_ns`/`reported_ns`, `subgroup_means`/`reported_means`,
-  `subgroup_sds`/`reported_sds`, `overall_mean`, `mean_digits`);
+  and `recalc_sd_concentration()` take `n`, `m`, `sd`, `overall_m` and
+  `m_digits` (were `subgroup_ns`/`reported_ns`,
+  `subgroup_means`/`reported_means`, `subgroup_sds`/`reported_sds`,
+  `overall_mean`, `mean_digits`);
   [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md)
   takes `m_pre1`, `sd_pre1`, `m_post1`, `sd_post1` and the same for
   group 2 (were `m1b`, `sd1b`, `m1p`, `sd1p`, …);
@@ -693,9 +699,8 @@ summarises the conventions.
   and
   [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md)
   are exported, so you can build your own rounding-aware checks.
-- The mediation checks and
-  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
-  are marked experimental on their help pages.
+- The mediation checks and `recalc_sd_concentration()` are marked
+  experimental on their help pages.
 - Help pages are grouped into families (t-tests, contingency tables,
   regression, diagnostics, mediation, reliability, pre-post designs,
   subgroups, helpers), and the regression checks’ arguments are
@@ -735,11 +740,10 @@ summarises the conventions.
   and others), and `n_digits` defaults to `Inf` in
   [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
   [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
-  and
-  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
-  instead of being required. Previously a reported N of 120 was treated
-  as anything in \[119.5, 120.5\], which widened the recalculated
-  intervals. Pass `n_digits = 0` to get the old behaviour.
+  and `recalc_sd_concentration()` instead of being required. Previously
+  a reported N of 120 was treated as anything in \[119.5, 120.5\], which
+  widened the recalculated intervals. Pass `n_digits = 0` to get the old
+  behaviour.
 
 ### Improvements
 
@@ -855,14 +859,13 @@ summarises the conventions.
 - The subgroup checks
   ([`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
   [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md),
-  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md))
-  now recommend `n_digits = Inf`, treating sample sizes as the exact
-  counts they are. `n_digits = 0` gives each n a +/-0.5 interval, which
-  lets a reported N that differs from the sum of the subgroup ns by up
-  to (k + 1)/2 pass as consistent (e.g. 16 + 16 against a reported N of
-  33). The examples, the subgroup vignette, and the whole-vs-subgroup
-  Shiny app (which gains an “N values are exact counts” option, on by
-  default) use exact counts.
+  `recalc_sd_concentration()`) now recommend `n_digits = Inf`, treating
+  sample sizes as the exact counts they are. `n_digits = 0` gives each n
+  a +/-0.5 interval, which lets a reported N that differs from the sum
+  of the subgroup ns by up to (k + 1)/2 pass as consistent (e.g. 16 + 16
+  against a reported N of 33). The examples, the subgroup vignette, and
+  the whole-vs-subgroup Shiny app (which gains an “N values are exact
+  counts” option, on by default) use exact counts.
 
 ## recalc 0.6.1
 
@@ -930,8 +933,7 @@ First public release, prepared for CRAN submission.
 - Subgroup consistency:
   [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md),
   [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md),
-  and the exploratory
-  [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md).
+  and the exploratory `recalc_sd_concentration()`.
 - Visualisation:
   [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
   and

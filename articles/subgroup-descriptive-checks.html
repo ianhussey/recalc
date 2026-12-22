@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,15 +111,9 @@ the total-variance decomposition.</li>
 evidence that a subgroup is missing or misreported, that overall and
 cell counts were not computed from the same observations, or that the
 table was hand-assembled.</p>
-<p>A further forensic check uses SDs alone. Sample SDs have their own
-sampling variability. A set of subgroup SDs that cluster <em>more
-tightly</em> than sampling theory predicts is a candidate for
-interpolated, rounded-then-propagated, or copy-pasted values — the
-descriptive-statistic analogue of <a href="https://datacolada.org/74" class="external-link">TIVA</a>, Test of Insufficient
-Variance, applied at the table level.</p>
-<p>This vignette catalogues three checks
-(<code>E1</code>–<code>E3</code>) for descriptive-statistic consistency
-between whole sample and subgroups.</p>
+<p>This vignette catalogues two checks (<code>E1</code> and
+<code>E2</code>) for descriptive-statistic consistency between whole
+sample and subgroups.</p>
 <p><strong>Inputs are rounded.</strong> As with every other identity in
 <a href="https://ianhussey.github.io/recalc/">recalc</a>, each numeric input is paired with a
 <code>*_digits</code> argument specifying its reported precision.
@@ -411,140 +405,11 @@ subgroup can have a mean outside the scale.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="e3--sd-concentration-are-subgroup-sds-too-uniform">E3. SD concentration: are subgroup SDs too uniform?<a class="anchor" aria-label="anchor" href="#e3--sd-concentration-are-subgroup-sds-too-uniform"></a>
-</h2>
-<div class="section level3">
-<h3 id="status-exploratory">Status: exploratory<a class="anchor" aria-label="anchor" href="#status-exploratory"></a>
-</h3>
-<p>E3 is offered as a candidate forensic signal, <strong>not</strong> as
-a calibrated hypothesis test. The χ²(k − 1) approximation underlying
-Bartlett’s
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mn>2</mn></msup><annotation encoding="application/x-tex">K^2</annotation></semantics></math>
-is documented for the <em>upper</em> tail of variance-heterogeneity
-testing; calibration of the <em>lower</em> tail in the regimes
-psychology actually uses (k = 2–5, n_g = 20–100, mild non-normality) has
-not been validated. Power against fabrication patterns is also
-unstudied. Small p here means <em>worth looking at the table more
-closely</em>, not <em>fabricated</em>. Unlike E1 and E2 — which are
-exact mathematical identities — E3 will be flagged in any future
-<code>audit_*()</code> wrapper as a separate “diagnostic” rather than a
-“check”, and will not graduate until simulation work establishes its
-null calibration and detection power.</p>
-<p>Specific caveats: (i) genuinely homoscedastic sampling (stratified
-designs, capped or floored scales, treatments that homogenize the
-outcome) can produce small lower-tail p honestly; (ii) the χ²
-approximation is known to misbehave at small
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>g</mi></msub><annotation encoding="application/x-tex">n_g</annotation></semantics></math>
-and under non-normality, in a direction not yet quantified for the lower
-tail; (iii) there is no published evidence on what specific pattern
-fabricated SDs produce, so the test’s sensitivity is unmeasured.</p>
-</div>
-<p>Sample SDs have their own sampling variability. For normal data,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">SE</mtext><mo stretchy="false" form="prefix">(</mo><mi>s</mi><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>σ</mi><mi>/</mi><msqrt><mrow><mn>2</mn><mo stretchy="false" form="prefix">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">\text{SE}(s) \approx \sigma / \sqrt{2(n - 1)}</annotation></semantics></math>,
-and similar-order variability holds for non-pathological non-normal
-cases. A set of subgroup SDs clustering more tightly than this
-<em>should</em> be unusual.</p>
-<p><code><a href="../reference/recalc_sd_concentration.html">recalc_sd_concentration()</a></code> implements <strong>Bartlett’s
-test of homogeneity of variances</strong> and returns the
-<em>lower-tail</em> p-value. Under a common-population null, Bartlett’s
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mn>2</mn></msup><annotation encoding="application/x-tex">K^2</annotation></semantics></math>
-follows
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_{k - 1}</annotation></semantics></math>
-approximately. Subgroup SDs more similar to each other than sampling
-theory allows produce a small
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mn>2</mn></msup><annotation encoding="application/x-tex">K^2</annotation></semantics></math>,
-hence a small lower-tail p — the TIVA logic applied at the
-descriptive-statistic level.</p>
-<p>A genuine sample shows nothing unusual:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">sds_real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html" class="external-link">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span>, sd <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/recalc_sd_concentration.html">recalc_sd_concentration</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">sds_real</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>  sd_digits <span class="op">=</span> <span class="fl">2</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   no reported value to check</span></span></span>
-<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E3: Bartle…       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             0.078<span style="text-decoration: underline;">0</span>              0.102 <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
-<p>Four subgroups with <em>identical</em> reported SDs are improbably
-uniform:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_sd_concentration.html">recalc_sd_concentration</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">40</span><span class="op">)</span>,</span>
-<span>  sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.40</span>, <span class="fl">2.40</span>, <span class="fl">2.40</span>, <span class="fl">2.40</span><span class="op">)</span>,</span>
-<span>  sd_digits <span class="op">=</span> <span class="fl">2</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   no reported value to check</span></span></span>
-<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E3: Bartle…       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                  0          0.000<span style="text-decoration: underline;">013</span>0 <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
-<p>The recalculated lower-tail p-value bracket is essentially zero — the
-SDs are far flatter than sampling theory allows.</p>
-<p>Strongly <em>heterogeneous</em> SDs sit at the other end of the
-distribution and produce a lower-tail p near 1, no forensic concern:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_sd_concentration.html">recalc_sd_concentration</a></span><span class="op">(</span></span>
-<span>  n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">40</span><span class="op">)</span>,</span>
-<span>  sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.00</span>, <span class="fl">2.00</span>, <span class="fl">3.00</span>, <span class="fl">4.00</span><span class="op">)</span>,</span>
-<span>  sd_digits <span class="op">=</span> <span class="fl">2</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   no reported value to check</span></span></span>
-<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E3: Bartle…       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>              1.000              1.000 <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="composing-the-three-checks">Composing the three checks<a class="anchor" aria-label="anchor" href="#composing-the-three-checks"></a>
-</h2>
-<p>A typical use is to run all three on the same Table 1:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ns</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">40</span>, <span class="fl">40</span><span class="op">)</span></span>
-<span><span class="va">means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.50</span>, <span class="fl">4.60</span>, <span class="fl">4.55</span>, <span class="fl">4.65</span><span class="op">)</span></span>
-<span><span class="va">sds</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.40</span>, <span class="fl">2.40</span>, <span class="fl">2.40</span>, <span class="fl">2.40</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups</a></span><span class="op">(</span></span>
-<span>    n <span class="op">=</span> <span class="va">ns</span>, m <span class="op">=</span> <span class="va">means</span>, sd <span class="op">=</span> <span class="va">sds</span>,</span>
-<span>    overall_n <span class="op">=</span> <span class="fl">160</span>, overall_m <span class="op">=</span> <span class="fl">4.58</span>, overall_sd <span class="op">=</span> <span class="fl">2.38</span>,</span>
-<span>    m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/recalc_sd_concentration.html">recalc_sd_concentration</a></span><span class="op">(</span></span>
-<span>    n <span class="op">=</span> <span class="va">ns</span>, sd <span class="op">=</span> <span class="va">sds</span>,</span>
-<span>    sd_digits <span class="op">=</span> <span class="fl">2</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 3 reported values consistent; 1 row with no reported value</span></span></span>
-<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E1: N = su…   160            160            160                160           160         TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> E1: M = (s…     4.58           4.58           4.58               4.57          4.58      TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> E1: SD = s…     2.38           2.38           2.38               2.37          2.38      TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> E3: Bartle…    <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                  0             0.000<span style="text-decoration: underline;">013</span>0 <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
-<p>E1 passes — the aggregation identities are satisfied. E3 flags the
-row: the four reported SDs being identical to two decimal places is, on
-its own, a forensic concern, even though the overall statistics
-aggregate correctly. The two signals are independent, and both are worth
-running.</p>
-</div>
-<div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
-<p>The package’s <code>E</code> group covers three checks on the
+<p>The package’s <code>E</code> group covers two checks on the
 relationship between whole-sample and subgroup descriptive statistics.
-<strong>E1 and E2 are exact mathematical identities</strong>; <strong>E3
-is an exploratory diagnostic</strong> whose calibration and power have
-not yet been validated.</p>
+Both are exact mathematical identities.</p>
 <p><code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code> (E1) checks
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
@@ -560,24 +425,11 @@ subgroup would have to be, returning rounding-aware intervals and
 <code>NaN</code> bounds when the implied SD is strictly infeasible. Both
 are deterministic: they pass or fail on arithmetic, and rounding
 propagation has well-defined semantics.</p>
-<p><code><a href="../reference/recalc_sd_concentration.html">recalc_sd_concentration()</a></code> (E3) implements Bartlett’s
-test interpreted as a lower-tail check for SDs that cluster more tightly
-than sampling theory allows — the descriptive-statistic analogue of
-TIVA. <strong>It is currently exploratory.</strong> The χ²(k − 1)
-approximation underlying
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>K</mi><mn>2</mn></msup><annotation encoding="application/x-tex">K^2</annotation></semantics></math>
-is documented for the upper tail; lower-tail calibration in
-small-sample, mildly non-normal regimes is unvalidated, and power
-against fabricated-SD patterns is unstudied. Treat a small lower-tail p
-as a flag for closer inspection of the table, not as evidence on its
-own. Pending simulation work, E3 will not be included in any
-<code>audit_*()</code> wrapper.</p>
 <p>Each function follows the package convention: every reported value
 pairs with a <code>*_digits</code> argument, rounding is propagated
 through the identity, and the recalculated interval is returned as
-<code>[lower, upper]</code>. For E1 and E2, checks pass iff the reported
-and recalculated intervals overlap. For E3 the recalculated interval
-brackets a forensic signal whose calibration is not yet established.</p>
+<code>[lower, upper]</code>. Checks pass iff the reported and
+recalculated intervals overlap.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -125,9 +125,6 @@ summarise the verdict.
   : Recalculate overall N, mean, and SD from subgroup statistics
 - [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
   : Derive the implied N, mean, and SD of an unreported subgroup
-- [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md)
-  **\[experimental\]** : Test for insufficient variance among subgroup
-  SDs (Bartlett, lower tail)
 
 ## Pre-post designs
 

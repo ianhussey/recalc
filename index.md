@@ -233,7 +233,6 @@ and a result tibble with a `consistent` column); see
 | [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md) | partial eta-squared from *F* |
 | **Subgroups** |  |
 | [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md), [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md) | recover overall or missing-subgroup N / M / SD |
-| [`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md) | test for insufficient variance among subgroup SDs (experimental) |
 | **Helpers** |  |
 | [`triangle_to_cor_matrix()`](https://ianhussey.github.io/recalc/reference/triangle_to_cor_matrix.md) | expand a correlation triangle to a full symmetric matrix |
 | [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md) | run any check on every row of a data frame |

@@ -129,7 +129,6 @@ Bhatia, R., & Davis, C. (2000). A better bound on the variance.
 ## See also
 
 Other subgroups:
-[`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md),
 [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md)
 
 ## Examples

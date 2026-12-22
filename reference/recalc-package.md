@@ -74,9 +74,7 @@ validated carry an *Experimental* badge on their help page: currently
 the mediation checks
 ([`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md),
 [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md),
-[`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md))
-and
-[`recalc_sd_concentration()`](https://ianhussey.github.io/recalc/reference/recalc_sd_concentration.md).
+[`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)).
 Their arguments and results may change without a deprecation period.
 
 **Renamed in 0.7.0.** The 0.6 argument and function names were removed
