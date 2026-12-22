@@ -39,6 +39,7 @@ reference:
     contents:
       - recalc-package
       - recalc_batch
+      - recalc_sources
       - recalc_summary
       - recalc_choices
       - run_app

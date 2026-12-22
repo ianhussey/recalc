@@ -343,6 +343,9 @@ recalc_choices <- function(quantity = NULL) {
   if (length(reached) == 0L) {
     return(out)
   }
+  if (.recording$on) {
+    out$fits <- .fitting_choices(methods[reached], cols, quantity, software, set)
+  }
   parts <- .method_choices(methods[reached], cols)
   table <- .choices_table()
   table <- table[table$quantity %in% quantity, ]
@@ -452,5 +455,8 @@ recalc_choices <- function(quantity = NULL) {
   }
   row$verdict <- judged$verdict
   row$matched_by <- judged$matched_by
+  if (.recording$on) {
+    row$.fits <- list(judged$fits)
+  }
   row
 }

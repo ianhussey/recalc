@@ -1,3 +1,20 @@
+# recalc 0.13.0
+
+## Results from one source, compared
+
+* `recalc_batch()` has a new argument `source`: the name of the column that says
+  which rows come from the same article or table. The rows of each source are then
+  compared. Can one form of rounding, one test, one formula, one CI method and one
+  sign convention explain all of them? One call handles many sources.
+* `recalc_sources()` and `summary()` give two separate answers for each source: a
+  verdict ("consistent", "consistent but niche" or "inconsistent") and whether its
+  choices are "uniform" or "mixed". Neither changes the verdict on any value, and
+  mixed is not an error: authors can have a reason to switch, and one wrong row is
+  enough to cause it.
+* When a value fits only if truncated, `matched_by` now says so if another value in
+  the same check fits only if rounded. No single form of rounding then explains
+  both. The verdicts are the same as before.
+
 # recalc 0.12.0
 
 The rules behind the verdicts are now written down, in the article

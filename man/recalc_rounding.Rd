@@ -52,6 +52,7 @@ Other helpers:
 \code{\link{propagate_intervals}()},
 \code{\link{recalc_batch}()},
 \code{\link{recalc_choices}()},
+\code{\link{recalc_sources}()},
 \code{\link{recalc_summary}},
 \code{\link{reported_interval}()}
 }

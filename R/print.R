@@ -153,7 +153,8 @@
 #'   `reversed`: on the other side of p = .05), the readings compared by a `diagnose_*()` function, which
 #'   are not counted as checks (`readings`), the inconsistent rows (`inconsistent_rows`), the rows that
 #'   are consistent with a qualification (`qualified_rows`) and, for [recalc_batch()]
-#'   results, the rows that failed (`failed_rows`). `print()` returns its input
+#'   results, the rows that failed (`failed_rows`) and the comparison within each
+#'   source (`sources`, see [recalc_sources()]). `print()` returns its input
 #'   invisibly.
 #' @examples
 #' res <- recalc_independent_t(
@@ -192,7 +193,8 @@ summary.recalc_tbl <- function(object, ...) {
       inconsistent_rows = tibble::as_tibble(bad),
       qualified_rows = tibble::as_tibble(qualified),
       readings = tibble::as_tibble(object[reading, , drop = FALSE]),
-      failed_rows = failed
+      failed_rows = failed,
+      sources = .sources_of(object)
     ),
     class = "summary_recalc_tbl"
   )
@@ -265,6 +267,9 @@ print.summary_recalc_tbl <- function(x, ...) {
   if (!is.null(failed) && nrow(failed) > 0) {
     cat("\nFailed:\n")
     cat(paste0("  row ", failed$row, ": ", failed$error, "\n"), sep = "")
+  }
+  if (!is.null(x$sources) && nrow(x$sources$by_source) > 0) {
+    .print_sources(x$sources)
   }
   invisible(x)
 }

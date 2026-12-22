@@ -98,9 +98,12 @@ combinations.
 ### 6. The simplest explanation wins
 
 recalc reports the highest tier that fits. It tries truncation only for a value
-that ordinary rounding leaves inconsistent, with one form of rounding for all the
-numbers in that check. `matched_by` names the choices that were needed, including
-truncation or the opposite sign.
+that ordinary rounding leaves inconsistent. All the numbers in one calculation, such
+as the means, the SDs and the *p* from them, then share one form of rounding. Two
+values from the same check can still need different forms: *p* only rounded, and *d*
+only truncated. Each keeps its own verdict, and `matched_by` says that the other
+value fits only if rounded. `matched_by` names the choices that were needed,
+including truncation or the opposite sign.
 
 Truncation has a price. A *p* that is .001 too low often looks exactly like one that
 was cut off: a true .0327 is printed as .033 when rounded and as .032 when cut off. No check
@@ -137,6 +140,47 @@ printed digit separate it from the nearest value that fits. A *p* of .032 that
 would have to be .033 is off by 1. A small number may
 be no more than rounding by hand, but it does not make the value consistent.
 
+### 11. Rows from one source should share their choices, but need not
+
+A table is usually made in one go, so it is less plausible that one row was rounded
+and the next truncated, or that the formula for *d* changes halfway. With `source`,
+`recalc_batch()` compares the rows of each article or table and gives two separate
+answers:
+
+| `verdict` | Meaning |
+|---|---|
+| consistent | A standard choice gives every value |
+| consistent but niche | Every value can be reproduced, but at least one only with a niche choice, or with one that the named software does not offer |
+| inconsistent | At least one value cannot be reproduced |
+
+| `uniformity` | Meaning |
+|---|---|
+| uniform | For each kind of choice, at least one choice fits every row |
+| mixed | For at least one kind of choice, none does |
+| not compared | No kind of choice could be compared in two or more rows |
+
+- **Uniformity never changes a verdict**, of a value or of a source. Mixed is a reason
+  to look again, not an error. One wrong row is enough to cause it, and authors can
+  have a reason to switch, such as Fisher's test for small counts.
+- **Order.** With the same verdict, uniform is better than mixed. "Consistent, mixed"
+  and "consistent but niche, uniform" are not ranked. The first asks why the authors
+  switched, and the second why they chose something unusual.
+- **Sets are compared.** Each value keeps every choice that fits it. A source is
+  mixed only if no choice is in all the sets.
+- **If each value fits a standard choice, but only a niche one fits them all**, the
+  source is mixed, and a note names the niche choice.
+- **Like is compared with like.** Rounding and signs are compared within one kind of
+  value: *p* with *p*, *d* with *d*. If *p* fits only when rounded and *d* only when
+  truncated, that is mentioned, but it does not make the source mixed.
+- **Signs** have three conventions: group 1 minus group 2, group 2 minus group 1, and
+  printed without a sign.
+- **Left out:** inconsistent values, which fit no choice, and choices that the user
+  set, which are not in question.
+
+"Uniform" is weak evidence. Most values fit several choices, and with means and SDs to
+two decimals a correct *p* rarely rules out truncation. `rows_informative` in
+`recalc_sources(by_choice = TRUE)` says how many rows rule out anything.
+
 ## Examples
 
 By default this Glass's delta passes only as a niche choice, because papers rarely
@@ -165,12 +209,27 @@ show(do.call(recalc_t_from_b_se, c(coefficient, rounding = "trunc")))
 show(do.call(recalc_t_from_b_se, c(coefficient, rounding = "up_or_down")))
 ```
 
+Three coefficients from one table. The first two fit only if they were rounded, and
+the third only if it was truncated:
+
+```{r}
+coefficients <- data.frame(
+  table = "Table 2",
+  b = c(1.0213, 2.1342, 1), se = c(0.3207, 0.7126, 0.32),
+  b_digits = c(4, 4, 2), se_digits = c(4, 4, 2),
+  t = c(3.19, 3.00, 3.05), t_digits = 2
+)
+recalc_batch(coefficients, recalc_t_from_b_se, source = "table") |> summary()
+```
+
 ## For developers
 
 - Tiers of methods are in one table, in `R/tiers.R`. A new choice needs a source
   for each entry about software: documentation, source code or saved output.
 - A new check uses `rounding = NULL` as its default and starts with
   `.or_truncated()`, so that rules 4 to 6 hold.
+- A new choice of method that is compared within a source needs an entry in
+  `.choice_kinds` in `R/sources.R`.
 - A change to a rule on this page needs a change to the page in the same pull
   request, and a test.
 - Measure both sides of any change that adds leniency: how many correct results

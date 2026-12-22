@@ -83,6 +83,7 @@ Other helpers:
 \code{\link[=propagate_intervals]{propagate_intervals()}},
 \code{\link[=recalc_batch]{recalc_batch()}},
 \code{\link{recalc_rounding}},
+\code{\link[=recalc_sources]{recalc_sources()}},
 \code{\link{recalc_summary}},
 \code{\link[=reported_interval]{reported_interval()}}
 }

@@ -493,6 +493,9 @@ recalc_chisq <- function(
     software,
     set
   ))
+  if (.recording$on && !grid$is_2x2) {
+    judged$p$fits <- .yates_if_larger(judged$p$fits)
+  }
   if (!is.null(out$or_results)) {
     or_num <- if (is.null(odds_ratio)) NA_real_ else as.numeric(odds_ratio)
     judged$or <- .judge(
@@ -534,10 +537,11 @@ recalc_chisq <- function(
     rounding = rounding
   )
   if (!is.null(chi2)) {
-    rows <- dplyr::bind_rows(
-      .chisq_statistic_row(p_results, chi2, chi2_digits, software, set, rounding),
-      rows
-    )
+    row <- .chisq_statistic_row(p_results, chi2, chi2_digits, software, set, rounding)
+    if (.recording$on && !grid$is_2x2) {
+      row$.fits <- lapply(row[[".fits"]], .yates_if_larger)
+    }
+    rows <- dplyr::bind_rows(row, rows)
   }
   .attach_multiverse(rows, out)
 }

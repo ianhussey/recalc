@@ -264,15 +264,17 @@ reported_interval <- function(
   if (is.null(again)) rows else .take_truncated(rows, again)
 }
 
+# Internal: which value of a check each row is about, to find it in another run.
+.value_key <- function(x) {
+  k <- paste(x$check, x[["predictor"]], x[["label"]])
+  paste(k, stats::ave(seq_along(k), k, FUN = seq_along))
+}
+
 # Internal: `rows` with each inconsistent value replaced by its row in
 # `truncated` where that is consistent.
 #' @noRd
 .take_truncated <- function(rows, truncated) {
-  key <- function(x) {
-    k <- paste(x$check, x[["predictor"]], x[["label"]])
-    paste(k, stats::ave(seq_along(k), k, FUN = seq_along))
-  }
-  at <- match(key(rows), key(truncated))
+  at <- match(.value_key(rows), .value_key(truncated))
   fits <- rows$consistent %in% FALSE & truncated$consistent[at] %in% TRUE
   if (!any(fits)) {
     return(rows)
@@ -283,6 +285,22 @@ reported_interval <- function(
   new$matched_by <- ifelse(
     is.na(new$matched_by), .truncated, paste0(.truncated, ", ", new$matched_by)
   )
+  # A value elsewhere in the same check can rule truncation out for itself. That
+  # does not change either verdict, but one form of rounding then does not explain
+  # both.
+  others <- rows$check[rows$consistent %in% TRUE & truncated$consistent[at] %in% FALSE &
+                         !rows$check %in% .one_set_check]
+  if (length(others) > 0L) {
+    new$matched_by <- paste0(
+      new$matched_by, " (but ",
+      if (length(others) == 1L) {
+        paste0("\"", others, "\" fits")
+      } else {
+        paste(length(others), "other values fit")
+      },
+      " only if rounded)"
+    )
+  }
   rows[fits, ] <- new[names(rows)]
   # whether p, t and d fit together is asked only once each fits by itself
   extra <- truncated[truncated$check %in% .one_set_check, ]

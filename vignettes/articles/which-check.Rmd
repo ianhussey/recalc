@@ -56,3 +56,15 @@ summary(res)
 reproduce: here Study 2's *p* = .034, which its means, SDs and Ns cannot
 produce under any rounding or choice of t-test. The [interpretation guide](interpreting-results.html) explains
 what that does and does not mean.
+
+If the data frame holds results from several articles or tables, name the column that
+says which. Each source then also gets an answer to whether one form of rounding, one
+test and one formula explain all its rows
+([rule 11](decision-rules.html)):
+
+```{r}
+studies$article <- c("A", "B", "A")
+recalc_batch(studies, recalc_independent_t_p, source = "article",
+             m_digits = 1, sd_digits = 1, p_digits = 3) |>
+  recalc_sources()
+```
