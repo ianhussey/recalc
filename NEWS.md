@@ -8,9 +8,13 @@ value.
 * Every result has a `verdict`: "consistent", "niche choice only", "other
   software only", "error only" or "inconsistent". `matched_by` names the
   choices that reproduce the value, and the software known to make them.
-  `consistent` keeps its meaning: it is `FALSE` only for "inconsistent". Every
+  `consistent` is `FALSE` for "inconsistent" and for "error only", which is an
+  inconsistent value that a known misreporting would explain. Every
   tier is always run. Printing and `summary()` count and list the qualified
   values.
+* `include_se_sd_confusion = TRUE` can no longer make a value consistent. It
+  marks the values that SEs labelled as SDs would explain as "error only", and
+  the recalculated range in the results leaves that reading out.
 * New `software` argument in the t-test, contingency-table and mediation checks,
   for the program a paper says it used.
 * `recalc_choices()` lists the choices, their tiers, and what is known about 13

@@ -219,11 +219,14 @@
 #'   \item{niche choice only}{Only a niche choice reproduces it.}
 #'   \item{other software only}{You named the software, and every choice that
 #'     reproduces the value is one that this software is known not to offer.}
-#'   \item{error only}{It is reproduced only by assuming a misreporting.}
+#'   \item{error only}{No correct choice reproduces it, but assuming a known
+#'     misreporting does.}
 #'   \item{inconsistent}{No choice considered reproduces it.}
 #' }
-#' `consistent` is `TRUE` for all but the last. `matched_by` names the choices
-#' that reproduce the value, with the software known to make them.
+#' `consistent` is `TRUE` for the first three and `FALSE` for the last two: a
+#' value that only a misreporting explains is inconsistent, with a known
+#' possible cause. `matched_by` names the choices that reproduce the value, with
+#' the software known to make them.
 #'
 #' @section Software:
 #' Each software column is `"yes"`, `"no"`, `"unknown"`, or `"other name"` where
@@ -299,7 +302,8 @@ recalc_choices <- function(quantity = NULL) {
 #
 # `methods` are the combinations of choices (pasted with "|", in the order of
 # `cols`) and `reached` says which of them reproduce the reported value.
-# `consistent` is the decision already made; this only qualifies it.
+# `consistent` is the decision already made, over every combination including
+# the known errors; `.with_verdict()` turns it into FALSE for "error only".
 .judge <- function(methods, cols, quantity, reached, consistent,
                    software = NULL) {
   out <- list(verdict = NA_character_, matched_by = NA_character_)
@@ -402,8 +406,12 @@ recalc_choices <- function(quantity = NULL) {
   value >= col("min_rounded") - tol & value <= col("max_rounded") + tol
 }
 
-# Internal: put a judgement on a standard row.
+# Internal: put a judgement on a standard row. A value that only a known error
+# reproduces is inconsistent, with a cause to suggest.
 .with_verdict <- function(row, judged) {
+  if (judged$verdict %in% "error only") {
+    row$consistent <- FALSE
+  }
   row$verdict <- judged$verdict
   row$matched_by <- judged$matched_by
   row

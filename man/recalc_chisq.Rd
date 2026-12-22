@@ -156,7 +156,7 @@ track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 is the gap-aware union decision described below.
 \code{verdict} qualifies it: \code{"consistent"},
 \code{"niche choice only"}, \code{"other software only"},
-\code{"error only"} or \code{"inconsistent"}, with the choices that
+or \code{"inconsistent"}, with the choices that
 reproduce the value in \code{matched_by} (see
 \code{\link{recalc_choices}}).
 

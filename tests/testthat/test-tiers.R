@@ -130,9 +130,37 @@ test_that("SEs read as SDs give the verdict 'error only'", {
                m_digits = 1, sd_digits = 2, p = 0.097, p_digits = 3)
   expect_equal(do.call(recalc_independent_t_p, args)$verdict, "inconsistent")
   args$include_se_sd_confusion <- TRUE
-  expect_equal(do.call(recalc_independent_t_p, args)$verdict, "error only")
+  res <- do.call(recalc_independent_t_p, args)
+  expect_equal(res$verdict, "error only")
+  # inconsistent, with a cause; the range is that of the correct readings
+  expect_false(res$consistent)
+  expect_lt(res$recalculated_upper, 0.001)
+  expect_match(res$matched_by, "SEs reported as SDs")
+  expect_match(.recalc_verdict(res), "1 inconsistent (1 explained", fixed = TRUE)
+  expect_output(print(summary(res)), "error only: Student's t", fixed = TRUE)
+  expect_equal(nrow(summary(res)$qualified_rows), 0)
   args$software <- "SPSS"
   expect_equal(do.call(recalc_independent_t_p, args)$verdict, "error only")
+})
+
+test_that("SEs read as SDs do not excuse d or its CI", {
+  res <- recalc_independent_t_d(
+    m1 = 10.3, m2 = 8.7, sd1 = 0.70, sd2 = 0.63, n1 = 20, n2 = 20,
+    m_digits = 1, sd_digits = 2, d = 0.54, d_ci_lower = -0.10,
+    d_ci_upper = 1.17, d_digits = 2, include_se_sd_confusion = TRUE
+  )
+  expect_equal(unique(res$verdict), "error only")
+  expect_false(any(res$consistent))
+  expect_true(all(res$recalculated_lower[1:3] > res$reported_upper[1:3] |
+                    res$recalculated_upper[1:3] < res$reported_lower[1:3]))
+  # a value that a correct choice reproduces is unaffected by the setting
+  ok <- recalc_independent_t_d(
+    m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
+    m_digits = 1, sd_digits = 1, d = 0.54, d_digits = 2,
+    include_se_sd_confusion = TRUE
+  )
+  expect_true(ok$consistent[1])
+  expect_equal(ok$verdict[1], "consistent")
 })
 
 test_that("the Baptista-Pike CI matches exact2x2(tsmethod = 'minlike')", {

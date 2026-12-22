@@ -57,8 +57,11 @@
 #'   \eqn{t = (\text{difference} - \text{null})/SE}
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
-#' @param include_se_sd_confusion Logical. Default FALSE. A value reproduced
-#'   only by reading the SDs as SEs has the verdict \code{"error only"}.
+#' @param include_se_sd_confusion Logical. Default FALSE. If TRUE, a value
+#'   reproduced only by reading the SDs as SEs has the verdict
+#'   \code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+#'   \code{FALSE} either way, and the recalculated range leaves this reading
+#'   out. In \code{\link{multiverse}()} it is included throughout.
 #' @param software Character. The program the paper says it used, one of
 #'   \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
 #'   \code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
@@ -232,7 +235,8 @@ recalc_independent_t_p <- function(
   )
   .attach_multiverse(
     .with_verdict(
-      .t_p_rows(detail$reproduced, p, p_digits, p_op, rounding),
+      .t_p_rows(detail$reproduced, detail$method_intervals, p, p_digits, p_op,
+                rounding),
       judged
     ),
     detail
@@ -552,7 +556,8 @@ recalc_independent_t_d <- function(
     ci_method_intervals = ci_out$method_intervals
   )
   .attach_multiverse(
-    .t_d_rows(detail$reproduced, d, d_ci_lower, d_ci_upper, d_digits,
+    .t_d_rows(detail$reproduced, detail$method_intervals,
+              detail$ci_method_intervals, d, d_ci_lower, d_ci_upper, d_digits,
               rounding, judged),
     detail
   )
@@ -727,26 +732,46 @@ recalc_independent_t <- function(
 
 # === Standard rows ============================================================
 
+# The recalculated range shown in a row leaves out known misreportings, so that
+# a value only they reproduce lies outside it.
 #' @noRd
-.t_p_rows <- function(reproduced, p, p_digits, p_op, rounding) {
+.correct_range <- function(intervals, prefix) {
+  correct <- !grepl("se_converted", intervals$method, fixed = TRUE)
+  if (!any(correct)) {
+    return(c(NA_real_, NA_real_))
+  }
+  c(
+    min(intervals[[paste0(prefix, "_min")]][correct]),
+    max(intervals[[paste0(prefix, "_max")]][correct])
+  )
+}
+
+#' @noRd
+.t_p_rows <- function(reproduced, intervals, p, p_digits, p_op, rounding) {
   rep_int <- if (is.null(p)) {
     c(NA_real_, NA_real_)
   } else {
     reported_interval(p, p_digits, op = p_op, rounding = rounding)
   }
+  range <- .correct_range(intervals, "p")
   .standard_row(
     "t-test: p",
     p,
     rep_int,
-    reproduced$min_p,
-    reproduced$max_p,
+    range[1],
+    range[2],
     reproduced$p_inbounds
   )
 }
 
 #' @noRd
-.t_d_rows <- function(reproduced, d, d_ci_lower, d_ci_upper, d_digits,
-                      rounding, judged) {
+.t_d_rows <- function(reproduced, d_intervals, ci_intervals, d, d_ci_lower,
+                      d_ci_upper, d_digits, rounding, judged) {
+  range <- list(
+    d = .correct_range(d_intervals, "d"),
+    lower = .correct_range(ci_intervals, "ci_lower"),
+    upper = .correct_range(ci_intervals, "ci_upper")
+  )
   rep_int <- function(x) {
     if (is.null(x)) {
       c(NA_real_, NA_real_)
@@ -759,24 +784,24 @@ recalc_independent_t <- function(
       "t-test: d",
       d,
       rep_int(d),
-      reproduced$min_d,
-      reproduced$max_d,
+      range$d[1],
+      range$d[2],
       reproduced$d_inbounds
     ),
     .standard_row(
       "t-test: d CI lower",
       d_ci_lower,
       rep_int(d_ci_lower),
-      reproduced$min_ci_lower,
-      reproduced$max_ci_lower,
+      range$lower[1],
+      range$lower[2],
       reproduced$ci_lower_inbounds
     ),
     .standard_row(
       "t-test: d CI upper",
       d_ci_upper,
       rep_int(d_ci_upper),
-      reproduced$min_ci_upper,
-      reproduced$max_ci_upper,
+      range$upper[1],
+      range$upper[2],
       reproduced$ci_upper_inbounds
     )
   )

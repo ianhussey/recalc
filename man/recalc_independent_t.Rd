@@ -100,8 +100,11 @@ them. Only used by the Wald CI methods.}
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, \code{"both"}.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE. A value reproduced
-only by reading the SDs as SEs has the verdict \code{"error only"}.}
+\item{include_se_sd_confusion}{Logical. Default FALSE. If TRUE, a value
+reproduced only by reading the SDs as SEs has the verdict
+\code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+\code{FALSE} either way, and the recalculated range leaves this reading
+out. In \code{\link{multiverse}()} it is included throughout.}
 
 \item{software}{Character. The program the paper says it used, one of
 \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},

@@ -183,6 +183,6 @@ Each constraint narrows the multiverse and makes any inconsistency easier to det
 The package exposes two further axes that are not enabled by default:
 
 - `direction = "both"` iterates over M1 − M2 and M2 − M1, useful when the report's sign convention is unclear.
-- `include_se_sd_confusion = TRUE` adds a branch where the reported "SDs" are reinterpreted as misreported SEs (`SD = SE × sqrt(n)`). This is a known reporting error in some literatures; enabling the branch lets you check whether the reported numbers become consistent under that interpretation.
+- `include_se_sd_confusion = TRUE` adds a branch where the reported "SDs" are reinterpreted as misreported SEs (`SD = SE × sqrt(n)`). This is a known reporting error in some literatures; enabling the branch shows whether that interpretation would explain the reported numbers. They stay inconsistent, with the verdict "error only".
 
-Both widen the multiverse and should only be enabled when you have specific reason to consider them.
+`direction = "both"` makes more values consistent, so enable it only when you have a specific reason to.

@@ -68,7 +68,7 @@ plot_multiverse_p(res)  # every recalculated p against the reported one
 plot_multiverse_d(res)
 ```
 
-Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests.
+Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests. A value that only this reproduces is still inconsistent, with the verdict "error only".
 
 ### Many results at once
 

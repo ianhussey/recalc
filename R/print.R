@@ -25,8 +25,7 @@
   part <- function(count, text) if (count > 0) paste(count, text) else NULL
   parts <- c(
     part(n[["niche"]], "only with a niche choice"),
-    part(n[["other_software"]], "only with other software"),
-    part(n[["error_only"]], "only if misreported")
+    part(n[["other_software"]], "only with other software")
   )
   if (length(parts) == 0L) "" else paste0(" (", paste(parts, collapse = ", "), ")")
 }
@@ -48,7 +47,12 @@
     if (n[["checked"]] == 1) "" else "s", " consistent", .recalc_qualified(n)
   )
   if (n[["inconsistent"]] > 0) {
-    out <- paste0(out, ", ", n[["inconsistent"]], " inconsistent")
+    out <- paste0(
+      out, ", ", n[["inconsistent"]], " inconsistent",
+      if (n[["error_only"]] > 0) {
+        paste0(" (", n[["error_only"]], " explained by a known misreporting)")
+      }
+    )
   }
   unchecked <- n[["rows"]] - n[["checked"]]
   if (unchecked > 0) {
@@ -66,9 +70,9 @@
 #' [recalc]). When printed, its header says how many reported values were
 #' consistent with the recalculation. `summary()` lists only the
 #' inconsistent rows, with the reported value next to the range that could
-#' be recalculated, and the rows that are consistent only with a niche choice,
-#' with other software than you stated, or if something was misreported (see
-#' [recalc_choices()]).
+#' be recalculated and any known misreporting that would explain it, and the
+#' rows that are consistent only with a niche choice or with other software than
+#' you stated (see [recalc_choices()]).
 #'
 #' The result stays an ordinary tibble: dplyr verbs, `$` and `[` work as
 #' usual.
@@ -78,9 +82,9 @@
 #' @param x A summary returned by `summary()`.
 #' @param ... Ignored.
 #' @return `summary()` returns a list of class `summary_recalc_tbl` with the
-#'   counts (`rows`, `checked`, `consistent`, `inconsistent`, `errors`, and how
-#'   many of the consistent ones are `niche`, `other_software` or
-#'   `error_only`), the inconsistent rows (`inconsistent_rows`), the rows that
+#'   counts (`rows`, `checked`, `consistent`, `inconsistent`, `errors`, how
+#'   many of the consistent ones are `niche` or `other_software`, and how many
+#'   of the inconsistent ones are `error_only`), the inconsistent rows (`inconsistent_rows`), the rows that
 #'   are consistent with a qualification (`qualified_rows`) and, for [recalc_batch()]
 #'   results, the rows that failed (`failed_rows`). `print()` returns its input
 #'   invisibly.
@@ -136,7 +140,12 @@ print.summary_recalc_tbl <- function(x, ...) {
         .fmt(bad$recalculated_upper), "]"
       )
     )
-    cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, "\n"),
+    cause <- ifelse(
+      bad$verdict %in% "error only",
+      paste0("; error only: ", bad$matched_by), ""
+    )
+    cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, cause,
+               "\n"),
         sep = "")
   }
   qualified <- x$qualified_rows

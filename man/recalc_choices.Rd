@@ -46,11 +46,14 @@ choice made by the software you named in \code{software}.}
 \item{niche choice only}{Only a niche choice reproduces it.}
 \item{other software only}{You named the software, and every choice that
 reproduces the value is one that this software is known not to offer.}
-\item{error only}{It is reproduced only by assuming a misreporting.}
+\item{error only}{No correct choice reproduces it, but assuming a known
+misreporting does.}
 \item{inconsistent}{No choice considered reproduces it.}
 }
-\code{consistent} is \code{TRUE} for all but the last. \code{matched_by} names the choices
-that reproduce the value, with the software known to make them.
+\code{consistent} is \code{TRUE} for the first three and \code{FALSE} for the last two: a
+value that only a misreporting explains is inconsistent, with a known
+possible cause. \code{matched_by} names the choices that reproduce the value, with
+the software known to make them.
 }
 
 \section{Software}{
