@@ -192,7 +192,7 @@ Both `t.test()` and `reappraised`'s `chk_pvals()` are closed-form. None are expe
 Per cell:
 
 - `analysis_alternative == "two.sided"` AND `analysis_rounding ∈ {"up", "even"}` — expected coverage = 1 (these are the cells `reappraised` is designed to cover).
-- `analysis_alternative ∈ {"less", "greater"}` — expected coverage near 0 (no one-sided branch).
+- `analysis_alternative ∈ {"less", "greater"}` — expected coverage low (no one-sided branch).
 - `analysis_rounding == "trunc"` — expected coverage degraded relative to half-up/bankers (asymmetric preimage not covered).
 
 # Methods
@@ -1372,7 +1372,7 @@ ggplot(sig_plot_df,
 
 # Second simulation: rejection power for incorrect p-values
 
-The analysis above measures **sensitivity** (does each tool's interval contain a *p* it *should*?). It cannot measure **specificity**: does the tool correctly **reject** a *p* that no analysis of the reported summary statistics produces? For the *t*-test the relevant mechanism is **interval width**, not between-method gaps: with a single disclosed (two-sided) alternative the only discrete method axis is Student vs Welch, whose *p*-values nearly coincide, so `recalc`'s union and hull are essentially the same narrow interval. The contrast with `reappraised` is therefore about *width*: `recalc` uses the user-supplied precision, whereas `reappraised` infers significant figures from the stored value and inflates the preimage for round-number SDs — a wider interval rejects fewer incorrect values.
+The analysis above measures **sensitivity** (does each tool's interval contain a *p* it *should*?). It cannot measure **specificity**: does the tool correctly **reject** a *p* that no analysis of the reported summary statistics produces? For the *t*-test the main mechanism is **interval width**, not between-method gaps: with a single disclosed (two-sided) alternative the only discrete method axis is Student vs Welch. Their *p*-values nearly coincide with equal groups and can be far apart with unequal groups and SDs, so `recalc`'s union rejects slightly more than its hull. The contrast with `reappraised` is therefore mostly about *width*: `recalc` uses the user-supplied precision, whereas `reappraised` infers significant figures from the stored value and inflates the preimage for round-number SDs — a wider interval rejects fewer incorrect values.
 
 To isolate that mechanism we fix the analysis to **two-sided** and **half-up** rounding (the regime all three tools target), sweep a grid of candidate reported *p* (`0.001`–`0.999` by `0.001`), and record the fraction each rule rejects. As in the categorical companion, the union of `recalc`'s per-method intervals is the reference set of legitimately-reproducible values.
 
@@ -1458,7 +1458,7 @@ rej_tt |>
   ) |>
   tidyr::pivot_longer(everything(), names_to = "tool", values_to = "mean_rejection_rate") |>
   kable(digits = 4,
-        caption = "Mean proportion of candidate p-values rejected (two-sided, half-up). recalc's narrower (correct-precision) interval rejects more incorrect p than reappraised's inflated one; union and hull nearly coincide because the t-test has no between-method gaps.") |>
+        caption = "Mean proportion of candidate p-values rejected (two-sided, half-up). recalc's narrower (correct-precision) interval rejects more incorrect p than reappraised's inflated one; union and hull are close, because Student and Welch leave a gap only with unequal groups.") |>
   kable_styling(full_width = FALSE)
 ```
 
@@ -1491,7 +1491,7 @@ rej_tt |>
 There are three regimes across the 9 alternative × rounding cells:
 
 - **`two.sided × {up, even}` (the cells either reappraised version is designed for).** `recalc` and `reappraised` (current) both cover at ≈ 1.0. `reappraised` (older) covers at ≈ 1.0 in the *homoscedastic* (`sd_2 = 1`) sub-cells but drops in the *heteroscedastic* (`sd_2 = 2`) sub-cells where the analysis_test is Welch: the older version computes the equal-variance F-test *p* only, so it cannot bracket a Welch *p* under unequal variance.
-- **`{less, greater} × any rounding`.** `recalc` covers at ≈ 1.0 because the user passes the matching `alternative` value; both reappraised versions cover at ≈ 0 because neither has a one-sided branch — the reported one-sided *p* (which is approximately `p_two_sided / 2` for the "correct" tail and `1 − p_two_sided / 2` for the "wrong" tail) falls outside the two-sided multiverse in essentially every replicate.
+- **`{less, greater} × any rounding`.** `recalc` covers at ≈ 1.0 because the user passes the matching `alternative` value; both reappraised versions cover only about 16% to 42% because neither has a one-sided branch. The reported one-sided *p* is approximately `p_two_sided / 2` for the "correct" tail and `1 − p_two_sided / 2` for the "wrong" tail. The first can fall inside a wide two-sided interval by chance, or be reported as `p < .001` as the two-sided *p* is, which is why coverage is not near 0.
 - **`two.sided × truncate`.** `recalc` covers at ≈ 1.0 when passed `rounding = "trunc"`. Both reappraised versions drop in exactly the replicates where the truncated value sits at the upper edge of the asymmetric preimage (truncation rounds *down*, so the true value can be up to one ULP above the report rather than half a ULP either side; both versions assume only the symmetric ±½-ULP preimage).
 
 The pairwise-disagreement table and the joint-pattern table quantify which package is in each disagreement. Effectively every `recalc says consistent / reappraised flags` row reflects one of the structural blind spots in reappraised. There is no cell where `reappraised says consistent / recalc flags` is a meaningful fraction — `recalc` is uniformly equal-or-stricter under matched-rounding use.
@@ -1504,7 +1504,7 @@ The two reappraised versions also disagree with each other in some cells:
 
 ## Interval width
 
-For cells where all three packages cover, `recalc`'s mean widths are slightly smaller than either reappraised version's, and its *maximum* widths are dramatically smaller (~½ to ⅓ of current reappraised, and an order of magnitude smaller than older reappraised). The cause is precision inference, not corner enumeration or test-statistic choice (all three packages use the same `pf()` computation for the equal-variance branch).
+For cells where all three packages cover, `recalc`'s mean widths are smaller than either reappraised version's (two-sided, half up: .18 against .21 and .20). With means and SDs at 2 decimals its *maximum* width is about .25, against .93 to 1 for both reappraised versions. At 1 decimal every package has intervals that span almost the whole *p*-axis. The cause is precision inference, not corner enumeration or test-statistic choice (all three packages use the same `pf()` computation for the equal-variance branch).
 
 ### Why the maximum widths differ
 
@@ -1526,13 +1526,13 @@ For `|x| ≥ 1`, the reappraised preimage half-width is `0.5 × 10^(magnitude �
 | 2.13 | 0.005 | 0.005 | 1× |
 | **10.30** | **0.050** | 0.005 | **10×** |
 
-When a per-replicate SD lands on a "round" value like 1.50 or 2.00, the reappraised preimage explodes by 10× to 100×, and the resulting *p*-multiverse spans a much wider range than the intended ±½ ULP preimage would justify. These hits are rare — most generated SDs land at "generic" values like 2.13 — but they dominate the *maximum* width statistic over the K replicates in each cell, while leaving the *mean* width nearly unchanged. The older version inflates further because `dp` is *also* inferred from storage, so the `|x| < 1` branch suffers the same problem.
+When a per-replicate SD lands on a "round" value like 1.50 or 2.00, the reappraised preimage explodes by 10× to 100×, and the resulting *p*-multiverse spans a much wider range than the intended ±½ ULP preimage would justify. These hits are rare — most generated SDs land at "generic" values like 2.13 — but they dominate the *maximum* width statistic over the K replicates in each cell, and they raise the *mean* width less. The older version inflates further because `dp` is *also* inferred from storage, so the `|x| < 1` branch suffers the same problem.
 
 `recalc` avoids this by construction: the precision is supplied, not inferred from storage. A user-supplied `sd_digits = 2` gives the right preimage regardless of whether R drops the trailing zero.
 
 ## Why the older `reappraised` fails so badly
 
-The older version's max widths approach 1.0 — essentially the full *p*-axis — in every rounding mode. That is much worse than the current version's max widths (which sit around 0.2–0.8), even though both share the same `sigfigs()` heuristic. Four design choices in the older version compound, each multiplying the others:
+The older version's max widths approach 1.0 — essentially the full *p*-axis — in every rounding mode. The current version's max widths do so too in this design, but its intervals are narrower on average for truncated reports and it rejects more incorrect values. Both share the same `sigfigs()` heuristic. Four design choices in the older version compound, each multiplying the others:
 
 **1. Storage inference cascades.** The current version uses *user-supplied* `dpm` / `dps` (the `nm.m` / `nm.s` columns) and only the *sigfigs* branch inherits the storage problem. The older version uses `dec_places_old()` to compute `dp` from the stored value as well, so *both* halves of `max_round_old()` — the `|x| ≥ 1` sigfigs path and the `|x| < 1` dpm path — are wrong when storage strips trailing zeros. A stored SD of `2` (intended `2.00`) gets `dp_old(2) = 0` (because `2` is integer-valued; the older `dp_old()` returns 0 in that case) *and* `sigfigs(2) = 1`. The resulting preimage half-width is `0.5 × 10^0 = 0.5` — i.e., a reported SD of "2.00" is treated as having a preimage spanning `[1.5, 2.5]`. That is a 100× inflation already, before any other consideration.
 
@@ -1551,15 +1551,15 @@ What the older version still handles correctly is the narrowest possible use cas
 
 ## Rejection power (second simulation)
 
-Restricting to the two-sided / half-up regime where all three tools are comparable, the rejection sweep makes the width advantage concrete: `recalc` rejects a larger fraction of the candidate axis than either `reappraised` version, because its interval is narrower (precision is supplied, not inferred from stored significant figures, so it never inflates for round-number SDs). Unlike the categorical case, `recalc`'s union and hull reject almost identically — the *t*-test has no between-method gaps once a single alternative is fixed — so here the gain is purely width-driven rather than gap-driven. The older `reappraised` rejects the least (its preimage is the most inflated) and also loses sensitivity on heteroscedastic data (no Welch branch). So the specificity ordering mirrors the width ordering established above, and `recalc` is again the only tool that is simultaneously high-power and high-sensitivity.
+Restricting to the two-sided / half-up regime where all three tools are comparable, the rejection sweep makes the width advantage concrete: `recalc` rejects a larger fraction of the candidate axis than either `reappraised` version, because its interval is narrower (precision is supplied, not inferred from stored significant figures, so it never inflates for round-number SDs). `recalc`'s union rejects only slightly more than its hull (82.5% against 81.6%), because Student and Welch leave a gap only when groups and SDs are unequal, so here the gain is mostly width-driven rather than gap-driven. The older `reappraised` rejects the least (its preimage can be the most inflated) and also loses sensitivity on heteroscedastic data (no Welch branch). `recalc` is again the only tool that is simultaneously high-power and high-sensitivity.
 
 ## Conclusions
 
 1. **Coverage.** Across the 9 alternative × rounding cells, `recalc` covers in 9 of 9 (with matched-rounding and matched-alternative calls). `reappraised` (current) covers in 2 of 9 — the two-sided × symmetric-rounding cells. `reappraised` (older) covers in a smaller subset still — it loses the heteroscedastic Welch sub-cells (no Welch branch) and the censored-report sub-cases (no `<x` string handling).
-2. **Width.** Where multiple packages cover, `recalc`'s intervals are narrower in both the mean and (much more dramatically) the maximum. The older `reappraised` is wider than the current version, which is wider than `recalc`.
+2. **Width.** Where multiple packages cover, `recalc`'s intervals are narrower in the mean and, at 2 decimals, much more so in the maximum. The two reappraised versions have similar mean widths, except for truncated reports, where the older one is wider.
 3. **Architectural attribution per gap.**
-   - Missing `alternative` axis (both reappraised versions) → 6 cells of near-zero coverage.
-   - Missing asymmetric preimage (both reappraised versions) → 1 cell of ~92% coverage degraded from 1.0.
+   - Missing `alternative` axis (both reappraised versions) → 6 cells with coverage of only 16% to 42%.
+   - Missing asymmetric preimage (both reappraised versions) → 1 cell with coverage degraded from 1.0 (to 94% for the current version).
    - `sigfigs()` from storage (both reappraised versions) → max-width inflation in the 2 cells where they cover.
    - `dp` from storage (older only) → additional max-width inflation and additional coverage drops in the `|x| < 1` regime.
    - No Welch branch (older only) → systematic miss on heteroscedastic Welch reports.
