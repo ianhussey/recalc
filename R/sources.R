@@ -109,7 +109,8 @@
       )),
       error = function(e) NULL
     )
-    if (!is.null(runs$trunc) && any(rows$consistent %in% FALSE)) {
+    if (!is.null(runs$trunc) &&
+          any(rows$consistent %in% FALSE | rows$verdict %in% .not_judged)) {
       rows <- .take_truncated(rows, runs$trunc)
     }
   }
@@ -151,7 +152,7 @@
 # Internal: the sign conventions that a reported t or d fits. NULL if the
 # difference could have either sign, or the value was not compared with it.
 .fitting_signs <- function(row) {
-  if (!row$check %in% c("t-test: t", "t-test: d") || row$reported %in% c(0, NA) ||
+  if (!row$check %in% c("t-test: t", "t-test: d", "paired t-test: t") || row$reported %in% c(0, NA) ||
         row$matched_by %in% .from_t ||
         !isTRUE(row$recalculated_lower * row$recalculated_upper > 0)) {
     return(NULL)
@@ -159,8 +160,14 @@
   opposite <- .is_opposite_sign(TRUE, row$matched_by)
   signs <- data.frame(
     id = c("m1_minus_m2", "m2_minus_m1", "unsigned"), tier = 1L,
-    label = c("group 1 minus group 2", "group 2 minus group 1",
-              "printed without a sign"),
+    label = c(
+      if (startsWith(row$check, "paired")) {
+        c("time 1 minus time 2", "time 2 minus time 1")
+      } else {
+        c("group 1 minus group 2", "group 2 minus group 1")
+      },
+      "printed without a sign"
+    ),
     stringsAsFactors = FALSE
   )
   signs[c(!opposite, opposite, row$reported > 0), ]

@@ -340,13 +340,13 @@ recalc_independent_t_p <- function(
 # A p or d that does not fit the means and SDs, but is what the reported t gives
 # (`values`), was computed from that t as rounded.
 .from_t <- "computed from the reported t, as rounded"
-.from_reported_t <- function(row, values) {
+.from_reported_t <- function(row, values, text = .from_t) {
   values <- values[is.finite(values)]
   if (any(.at_least(values, row$reported_lower) &
             .at_least(row$reported_upper, values))) {
     row$consistent <- TRUE
     row$verdict <- "consistent"
-    row$matched_by <- .from_t
+    row$matched_by <- text
     # it says nothing about the test or the formula
     if (.recording$on) row$.fits <- list(NULL)
   }
@@ -1029,7 +1029,11 @@ recalc_independent_t <- function(
 
 # === p, t and d from one set of values ========================================
 
-.one_set_check <- "t-test: p, t and d from one set of means and SDs"
+.one_set_check <- c(
+  "t-test: p, t and d from one set of means and SDs",
+  "one-way ANOVA: F, p and eta-squared from one F",
+  "paired t-test: t, p and SD of the change from one correlation"
+)
 
 # Each reported value can be possible on its own, through different unrounded
 # means and SDs, while no single set gives all of them. This row asks for one
@@ -1307,7 +1311,7 @@ recalc_independent_t <- function(
       .at_least(m1 - m2, a$lo) && .at_least(a$hi, m1 - m2)
     }, logical(1)))
   }
-  row <- .standard_row(.one_set_check, NA_real_, c(NA_real_, NA_real_),
+  row <- .standard_row(.one_set_check[1], NA_real_, c(NA_real_, NA_real_),
                        NA_real_, NA_real_, fits)
   tibble::as_tibble(row)
 }

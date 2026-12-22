@@ -24,7 +24,7 @@ counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \co
 many of the consistent ones are \code{niche}, \code{other_software} or
 \code{opposite_sign}, and how many of the inconsistent ones are \code{fits_if_se}:
 consistent if the SDs were SEs, \code{fits_if_one_tailed}, or
-\code{reversed}: on the other side of p = .05), the readings compared by a \verb{diagnose_*()} function, which
+\code{reversed}: on the other side of p = .05), those \code{not_judged}, the readings compared by a \verb{diagnose_*()} function, which
 are not counted as checks (\code{readings}), the inconsistent rows (\code{inconsistent_rows}), the rows that
 are consistent with a qualification (\code{qualified_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
 results, the rows that failed (\code{failed_rows}) and the comparison within each

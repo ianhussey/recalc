@@ -254,7 +254,7 @@ reported_interval <- function(
     do.call(name, c(args, rounding = rounding), envir = asNamespace("recalc"))
   }
   rows <- run("up_or_down")
-  if (!any(rows$consistent %in% FALSE)) {
+  if (!any(rows$consistent %in% FALSE | rows$verdict %in% .not_judged)) {
     return(rows)
   }
   again <- tryCatch(
@@ -275,7 +275,8 @@ reported_interval <- function(
 #' @noRd
 .take_truncated <- function(rows, truncated) {
   at <- match(.value_key(rows), .value_key(truncated))
-  fits <- rows$consistent %in% FALSE & truncated$consistent[at] %in% TRUE
+  fits <- (rows$consistent %in% FALSE | rows$verdict %in% .not_judged) &
+    truncated$consistent[at] %in% TRUE
   if (!any(fits)) {
     return(rows)
   }
