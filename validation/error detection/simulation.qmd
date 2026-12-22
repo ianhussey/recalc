@@ -564,7 +564,7 @@ a table, where one wrong count matters less in a larger table.
 
 **"Fits if SE" does not detect SEs labelled as SDs.** Every caught result whose SDs
 really were SEs had this verdict. But so did 15% of the
-caught results that were copied from another analysis, and to 9% of those with a
+caught results that were copied from another analysis, and 9% of those with a
 wrong digit in an input, because reading the SDs as SEs gives a second, larger
 range of *p* near 1 and of *d* near 0, which a wrong value can match by chance. The value is inconsistent
 in either case.
