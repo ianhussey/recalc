@@ -38,12 +38,13 @@ recalc_t_from_b_se <- function(
       t_digits = t_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(b, se) b / se,
     inputs = list(
       b = interval_from_digits(b, b_digits, rounding = rounding),
-      se = interval_from_digits(se, se_digits, rounding = rounding)
-    )
+      se = interval_from_digits(se, se_digits, lo = 0, rounding = rounding)
+    ),
+    na.rm = TRUE
   )
   recalc_result(
     "A1: t = b / SE",
@@ -105,10 +106,10 @@ recalc_p_from_t_df <- function(
     factor <- if (two_sided) 2 else 1
     factor * stats::pt(abs(t), df = df, lower.tail = FALSE)
   }
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn,
     inputs = list(
-      t = interval_from_digits(t, t_digits, rounding = rounding),
+      t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )
   )
@@ -174,11 +175,11 @@ recalc_ci_from_b_se <- function(
   fn_upper <- function(b, se, df) b + stats::qt(1 - alpha / 2, df) * se
   inputs <- list(
     b = interval_from_digits(b, b_digits, rounding = rounding),
-    se = interval_from_digits(se, se_digits, rounding = rounding),
+    se = interval_from_digits(se, se_digits, lo = 0, rounding = rounding),
     df = interval_from_digits(df, df_digits, rounding = rounding)
   )
-  rec_lo <- propagate_intervals(fn_lower, inputs)
-  rec_hi <- propagate_intervals(fn_upper, inputs)
+  rec_lo <- .propagate(fn_lower, inputs)
+  rec_hi <- .propagate(fn_upper, inputs)
   dplyr::bind_rows(
     recalc_result(
       "A3: CI lower = b - t_crit SE",
@@ -248,13 +249,14 @@ recalc_beta_from_b <- function(
       beta_digits = beta_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(b, sd_x, sd_y) b * sd_x / sd_y,
     inputs = list(
       b = interval_from_digits(b, b_digits, rounding = rounding),
-      sd_x = interval_from_digits(sd_x, sd_x_digits, rounding = rounding),
-      sd_y = interval_from_digits(sd_y, sd_y_digits, rounding = rounding)
-    )
+      sd_x = interval_from_digits(sd_x, sd_x_digits, lo = 0, rounding = rounding),
+      sd_y = interval_from_digits(sd_y, sd_y_digits, lo = 0, rounding = rounding)
+    ),
+    na.rm = TRUE
   )
   recalc_result(
     "A4: beta = b * SD_X / SD_Y",
@@ -311,14 +313,15 @@ recalc_t_bound_from_beta <- function(
       t_digits = t_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(beta, r2, n, k) abs(beta) * sqrt((n - k - 1) / (1 - r2)),
     inputs = list(
-      beta = interval_from_digits(beta, beta_digits, rounding = rounding),
-      r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
+      beta = .with_zero(interval_from_digits(beta, beta_digits, rounding = rounding)),
+      r2 = interval_from_digits(r2, r2_digits, lo = 0, hi = 1, rounding = rounding),
       n = interval_from_digits(n, n_digits, rounding = rounding),
       k = interval_from_digits(k, k_digits, rounding = rounding)
-    )
+    ),
+    na.rm = TRUE
   )
   abs_t <- if (is.null(t)) NULL else abs(t)
   t_int <- reported_interval(abs_t, t_digits, rounding = rounding)
@@ -378,11 +381,11 @@ recalc_semipartial_r2_from_t <- function(
       sr2_digits = sr2_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(t, r2, df) t^2 * (1 - r2) / df,
     inputs = list(
-      t = interval_from_digits(t, t_digits, rounding = rounding),
-      r2 = interval_from_digits(r2, r2_digits, rounding = rounding),
+      t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
+      r2 = interval_from_digits(r2, r2_digits, lo = 0, hi = 1, rounding = rounding),
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )
   )

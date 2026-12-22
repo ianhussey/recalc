@@ -121,6 +121,14 @@ interval_from_digits <- function(
   c(max(b[1], lo), min(b[2], hi))
 }
 
+# Internal: add 0 to a c(lower, upper) interval that has it in its interior.
+# For quantities that depend on |x| or x^2, 0 is a turning point, so the corners
+# alone would miss the extreme value there. propagate_intervals() accepts any
+# number of points per input.
+.with_zero <- function(int) {
+  if (int[1] < 0 && int[2] > 0) c(int, 0) else int
+}
+
 #' Reported interval implied by a value, its digits, and the comparison op
 #'
 #' Use `op = "lt"` for reports of the form `p < .001`. The `rounding`

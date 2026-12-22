@@ -63,39 +63,50 @@ recalc_alpha_from_cor_sd <- function(
 
   s_names <- paste0("s", seq_len(p))
   idx <- which(upper.tri(cor_mat), arr.ind = TRUE)
-  r_names <- sprintf("r_%d_%d", idx[, 1], idx[, 2])
+  r_int <- vapply(
+    cor_mat[idx],
+    interval_from_digits,
+    numeric(2),
+    cor_mat_digits,
+    lo = -1,
+    hi = 1,
+    rounding = rounding
+  )
 
+  # Alpha rises with every correlation, so its extremes have all correlations
+  # at the same end of their intervals: one input, `r_pos`, moves them together.
   inputs <- c(
     setNames(
       lapply(
         sd,
         interval_from_digits,
         sd_digits,
+        lo = 0,
         rounding = rounding
       ),
       s_names
     ),
-    setNames(
-      lapply(seq_len(nrow(idx)), function(i) {
-        interval_from_digits(
-          cor_mat[idx[i, 1], idx[i, 2]],
-          cor_mat_digits,
-          rounding = rounding
-        )
-      }),
-      r_names
-    )
+    list(r_pos = c(0, 1))
   )
 
   fn <- function(...) {
     args <- list(...)
     ss <- unlist(args[s_names])
-    rr <- unlist(args[r_names])
+    rr <- r_int[1, ] + args$r_pos * (r_int[2, ] - r_int[1, ])
     sum_ss <- sum(ss^2)
     V <- sum_ss + 2 * sum(rr * ss[idx[, 1]] * ss[idx[, 2]])
+    # no real set of items has a total score with a variance of 0 or less
+    if (V <= 0) {
+      return(NA_real_)
+    }
     (p / (p - 1)) * (1 - sum_ss / V)
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs, na.rm = TRUE)
+  # Alpha is highest where the items contribute equally, which can be between
+  # the ends of the SD intervals, so its range always needs the search.
+  if (!anyNA(recomp)) {
+    recomp[] <- .search_box(recomp, c(1, 1), fn, inputs)
+  }
   recalc_result(
     "D1: alpha = (p/(p-1))(1 - sum s_j^2 / V)",
     alpha,

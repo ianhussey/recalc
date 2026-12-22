@@ -39,7 +39,9 @@
 #'   Required if \code{p} is non-NULL.
 #' @param p_op Character. How the reported p relates to the true value: one
 #'   of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
-#'   \code{"gt"} or \code{"ge"}.
+#'   \code{"gt"} or \code{"ge"}. For the inequalities, \code{p} is a
+#'   threshold taken at face value and compared with the unrounded recalculated
+#'   p: a recalculated .0503 is not consistent with "p < .05".
 #' @param p_methods Character vector. Subset of \code{c("student_t",
 #'   "welch_t")}. NULL (default) uses both.
 #' @param alternative Character vector. Subset of \code{c("two.sided",
@@ -49,7 +51,10 @@
 #'   \code{"m2_minus_m1"}, \code{"both"}.
 #' @param mu Numeric. The null value for the mean difference, i.e. the
 #'   hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
-#'   difference). A non-zero value gives \eqn{t = (\text{difference} - \mu)/SE}
+#'   difference). It is always stated for M1 - M2, whatever \code{direction}
+#'   is: for M2 - M1 the null value is \eqn{-\mu}, so the two-sided p is the
+#'   same in both directions. A non-zero value gives
+#'   \eqn{t = (\text{difference} - \text{null})/SE}
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
 #' @param include_se_sd_confusion Logical. Default FALSE.
@@ -159,14 +164,6 @@ recalc_independent_t_p <- function(
     mu
   )
 
-  reproduced_out <- .reproduced_p_summary(
-    p_results,
-    p_num,
-    p_operator,
-    p_digits = p_digits,
-    rounding = rounding
-  )
-
   # Sharper, gap-aware bounds (the default). A "method" here is a combination of
   # the discrete analytic choices (test variant, alternative, direction, SD
   # interpretation); within each, the input-rounding grid gives an interval.
@@ -177,6 +174,19 @@ recalc_independent_t_p <- function(
     c("p_method", "alternative", "direction", "sd_interpretation"),
     p_digits,
     rounding
+  )
+  box <- .msd_box(m1, m2, sd1, sd2, m_digits, sd_digits, rounding)
+  method_intervals <- .widen_p_intervals(
+    method_intervals, box, n1, n2, mu, p, p_digits, p_op, rounding
+  )
+  reproduced_out <- .reproduced_p_summary(
+    data.frame(
+      p_unrounded = c(method_intervals$v_min, method_intervals$v_max)
+    ),
+    p_num,
+    p_operator,
+    p_digits = p_digits,
+    rounding = rounding
   )
   applied <- .apply_union_default(
     reproduced_out,
@@ -418,15 +428,6 @@ recalc_independent_t_d <- function(
     include_se_sd_confusion
   )
 
-  reproduced_out <- .reproduced_d_summary(
-    d_results,
-    d_num,
-    d_ci_lower_num,
-    d_ci_upper_num,
-    d_digits = d_digits,
-    rounding = rounding
-  )
-
   # Sharper, gap-aware bounds for the point estimate (the default). A "method"
   # is a combination of the discrete choices that change d itself (denominator
   # formula, Hedges correction, direction, SD interpretation); the CI-only
@@ -438,6 +439,18 @@ recalc_independent_t_d <- function(
     c("d_formula", "hedges_correction", "direction", "sd_interpretation"),
     d_digits,
     rounding
+  )
+  box <- .msd_box(m1, m2, sd1, sd2, m_digits, sd_digits, rounding)
+  method_intervals <- .open_zero_sd(method_intervals, box, "v")
+  reproduced_out <- .reproduced_d_summary(
+    data.frame(
+      d_unrounded = c(method_intervals$v_min, method_intervals$v_max)
+    ),
+    d_num,
+    d_ci_lower_num,
+    d_ci_upper_num,
+    d_digits = d_digits,
+    rounding = rounding
   )
   applied <- .apply_union_default(
     reproduced_out,
@@ -454,7 +467,11 @@ recalc_independent_t_d <- function(
     d_ci_lower_num,
     d_ci_upper_num,
     d_digits = d_digits,
-    rounding = rounding
+    rounding = rounding,
+    box = box,
+    n1 = n1,
+    n2 = n2,
+    alpha = alpha
   )
 
   detail <- list(
@@ -1115,6 +1132,171 @@ plot_multiverse_p <- function(res) {
 }
 
 
+# === Internal: what the grid cannot show ======================================
+
+# The rounding intervals of the four inputs, and of the difference in means.
+.msd_box <- function(m1, m2, sd1, sd2, m_digits, sd_digits, rounding) {
+  box <- list(
+    m1 = interval_from_digits(m1, m_digits, rounding = rounding),
+    m2 = interval_from_digits(m2, m_digits, rounding = rounding),
+    sd1 = interval_from_digits(sd1, sd_digits, lo = 0, rounding = rounding),
+    sd2 = interval_from_digits(sd2, sd_digits, lo = 0, rounding = rounding)
+  )
+  list(
+    inputs = box,
+    diff = c(box$m1[1] - box$m2[2], box$m1[2] - box$m2[1]),
+    # both SDs round to 0, but were not reported as exactly 0
+    zero_sd = box$sd1[1] <= 0 && box$sd2[1] <= 0 &&
+      max(box$sd1[2], box$sd2[2]) > 0
+  )
+}
+
+# The discrete choices behind each row of a method-intervals frame, whose
+# `method` is those choices pasted with "|".
+.method_choices <- function(method, cols) {
+  out <- do.call(rbind, strsplit(method, "|", fixed = TRUE))
+  colnames(out) <- cols
+  as.data.frame(out, stringsAsFactors = FALSE)
+}
+
+# Re-round the bounds of a method-intervals frame after changing them.
+.reround_bounds <- function(intervals, prefix, digits, rounding) {
+  for (side in c("min", "max")) {
+    col <- paste0(prefix, "_", side)
+    intervals[[paste0(col, "_rounded")]] <- .round_for_report(
+      intervals[[col]], digits, rounding,
+      if (side == "min") "lower" else "upper"
+    )
+  }
+  intervals
+}
+
+# When both SDs could be (almost) 0, d and its CI have no limit in the
+# direction of the difference: open the interval on that side.
+.open_zero_sd <- function(intervals, box, prefix) {
+  if (is.null(intervals) || !box$zero_sd) {
+    return(intervals)
+  }
+  reversed <- grepl("m2_minus_m1", intervals$method, fixed = TRUE)
+  up <- ifelse(reversed, box$diff[1] < 0, box$diff[2] > 0)
+  down <- ifelse(reversed, box$diff[2] > 0, box$diff[1] < 0)
+  for (suffix in c("", "_rounded")) {
+    lo <- paste0(prefix, "_min", suffix)
+    hi <- paste0(prefix, "_max", suffix)
+    intervals[[lo]][down & !is.na(intervals[[lo]])] <- -Inf
+    intervals[[hi]][up & !is.na(intervals[[hi]])] <- Inf
+  }
+  intervals
+}
+
+# p-value intervals: open them where both SDs could be 0 (t is then unbounded),
+# and search the box before a reported p is called inconsistent. Only Welch's
+# test needs the search: its df has a turning point in the ratio of the SDs.
+.widen_p_intervals <- function(
+  intervals, box, n1, n2, mu, p, p_digits, p_op, rounding
+) {
+  if (is.null(intervals)) {
+    return(intervals)
+  }
+  choices <- .method_choices(
+    intervals$method,
+    c("p_method", "alternative", "direction", "sd_interpretation")
+  )
+  if (box$zero_sd) {
+    sign <- ifelse(choices$direction == "m1_minus_m2", 1, -1)
+    ends <- cbind(sign * (box$diff[1] - mu), sign * (box$diff[2] - mu))
+    up <- pmax(ends[, 1], ends[, 2]) > 0
+    down <- pmin(ends[, 1], ends[, 2]) < 0
+    alt <- choices$alternative
+    to_zero <- (alt == "two.sided" & (up | down)) |
+      (alt == "greater" & up) | (alt == "less" & down)
+    to_one <- (alt == "greater" & down) | (alt == "less" & up)
+    intervals$v_min[to_zero] <- 0
+    intervals$v_max[to_one] <- 1
+  }
+  if (!is.null(p) && !is.na(p)) {
+    target <- reported_interval(p, p_digits, op = p_op, rounding = rounding)
+    reached <- any(
+      intervals$v_max >= target[1] & intervals$v_min <= target[2]
+    )
+    for (i in which(choices$p_method == "welch_t")) {
+      if (reached) break
+      f <- if (choices$sd_interpretation[i] == "sd") c(1, 1) else sqrt(c(n1, n2))
+      sign <- if (choices$direction[i] == "m1_minus_m2") 1 else -1
+      found <- .search_box(
+        c(lower = intervals$v_min[i], upper = intervals$v_max[i]),
+        target,
+        function(m1, m2, sd1, sd2) {
+          w <- .welch_t(m1, m2, sd1 * f[1], sd2 * f[2], n1, n2)
+          .p_from_t(sign * (m1 - m2 - mu) / w$se, w$df, choices$alternative[i])
+        },
+        box$inputs
+      )
+      intervals$v_min[i] <- found[["lower"]]
+      intervals$v_max[i] <- found[["upper"]]
+      reached <- found[["upper"]] >= target[1] && found[["lower"]] <= target[2]
+    }
+  }
+  .reround_bounds(intervals, "v", p_digits, rounding)
+}
+
+# CI intervals for d with Welch's df: the same turning point, through the
+# critical t. The other CI methods depend on the inputs only through d, which
+# has its extremes at the corners.
+.widen_welch_ci <- function(
+  intervals, box, n1, n2, alpha, ci_lower, ci_upper, digits, rounding
+) {
+  is_welch <- grepl("|welch_t|", intervals$method, fixed = TRUE)
+  if (is.null(intervals) || !any(is_welch)) {
+    return(intervals)
+  }
+  choices <- .method_choices(intervals$method, .d_ci_choices)
+  for (side in c("lower", "upper")) {
+    value <- if (side == "lower") ci_lower else ci_upper
+    cols <- paste0("ci_", side, c("_min", "_max"))
+    if (is.na(value) || !all(cols %in% names(intervals))) next
+    target <- reported_interval(value, digits, rounding = rounding)
+    for (i in which(is_welch)) {
+      now <- c(lower = intervals[[cols[1]]][i], upper = intervals[[cols[2]]][i])
+      # the turning point adds little, so a distant target is out of reach
+      gap <- max(target[1] - now[["upper"]], now[["lower"]] - target[2])
+      if (is.na(gap) || gap <= 0 || gap > now[["upper"]] - now[["lower"]]) next
+      ch <- choices[i, ]
+      f <- if (ch$sd_interpretation == "sd") c(1, 1) else sqrt(c(n1, n2))
+      found <- .search_box(
+        now,
+        target,
+        function(m1, m2, sd1, sd2) {
+          s1 <- sd1 * f[1]
+          s2 <- sd2 * f[2]
+          sign <- if (ch$direction == "m1_minus_m2") 1 else -1
+          es <- .hedges_J(n1 + n2 - 2, ch$hedges_correction) * sign *
+            (m1 - m2) / .pooled_sd(s1, s2, n1, n2, ch$d_formula)
+          .ci_wald(
+            es,
+            .se_of_d(es, n1, n2, ch$se_formula),
+            .welch_t(m1, m2, s1, s2, n1, n2)$df,
+            "t",
+            alpha
+          )[[side]]
+        },
+        box$inputs
+      )
+      intervals[[cols[1]]][i] <- found[["lower"]]
+      intervals[[cols[2]]][i] <- found[["upper"]]
+    }
+    intervals <- .reround_bounds(
+      intervals, paste0("ci_", side), digits, rounding
+    )
+  }
+  intervals
+}
+
+.d_ci_choices <- c(
+  "d_formula", "hedges_correction", "direction", "sd_interpretation",
+  "ci_method", "se_formula"
+)
+
 # === Internal: t-test math ====================================================
 
 #' @noRd
@@ -1323,7 +1505,8 @@ plot_multiverse_p <- function(res) {
     for (sd_mode in sd_modes) {
       sd1_eff <- if (sd_mode == "sd") sd1_star else sd1_star * sqrt(n1)
       sd2_eff <- if (sd_mode == "sd") sd2_star else sd2_star * sqrt(n2)
-      if (sd1_eff <= 0 || sd2_eff <= 0) {
+      # One SD of 0 (an SD that rounds to 0) still gives a t; two do not.
+      if (sd1_eff <= 0 && sd2_eff <= 0) {
         next
       }
 
@@ -1332,10 +1515,10 @@ plot_multiverse_p <- function(res) {
 
       for (dir_mode in dir_modes) {
         sign_factor <- if (dir_mode == "m1_minus_m2") 1 else -1
-        # t = (signed difference - mu) / se. With stat$t = (m1-m2)/se this is
-        # stat$t * sign_factor - mu/se (mu = 0 reduces to the usual statistic).
-        t_s <- stat_s$t * sign_factor - mu / stat_s$se
-        t_w <- stat_w$t * sign_factor - mu / stat_w$se
+        # mu is the null value of m1 - m2, so reversing the direction flips the
+        # sign of the difference and of mu together.
+        t_s <- sign_factor * (m1_star - m2_star - mu) / stat_s$se
+        t_w <- sign_factor * (m1_star - m2_star - mu) / stat_w$se
 
         for (p_method in p_methods) {
           tt <- if (p_method == "student_t") t_s else t_w
@@ -1378,6 +1561,23 @@ plot_multiverse_p <- function(res) {
   }
 
   out <- .rows_to_df(rows)
+
+  # A two-sided p peaks at 1 where the difference equals mu. When that point is
+  # inside the rounding box but on none of its grid points, add it: the corners
+  # on either side of it only reach values below 1.
+  diffs <- outer(g$m1_vals, g$m2_vals, "-") - mu
+  if (min(diffs) < 0 && max(diffs) > 0 && "two.sided" %in% alternative) {
+    keys <- c("source", "direction", "p_method", "alternative",
+              "sd_interpretation")
+    peak <- unique(out[out$alternative == "two.sided", keys, drop = FALSE])
+    peak$input_adj_stats <- "interior:difference equals mu"
+    peak$t_used <- 0
+    peak$df_used <- NA_real_
+    peak$p_unrounded <- 1
+    if (!any(out$t_used == 0)) {
+      out <- rbind(out, peak[names(out)])
+    }
+  }
   out[order(out$p_unrounded), ]
 }
 
@@ -1446,7 +1646,7 @@ plot_multiverse_p <- function(res) {
     for (sd_mode in sd_modes) {
       sd1_eff <- if (sd_mode == "sd") sd1_star else sd1_star * sqrt(n1)
       sd2_eff <- if (sd_mode == "sd") sd2_star else sd2_star * sqrt(n2)
-      if (sd1_eff <= 0 || sd2_eff <= 0) {
+      if (sd1_eff <= 0 && sd2_eff <= 0) {
         next
       }
 
@@ -1637,12 +1837,13 @@ plot_multiverse_p <- function(res) {
           .data$min_p_rounded,
           .data$max_p_rounded
         ),
-        p_operator %in%
-          c("less_than", "less_than_or_equal_to") ~ .data$min_p_rounded <=
+        # an inequality is a threshold, so it takes the unrounded bounds
+        TRUE ~ .meets_threshold(
+          .data$min_p,
+          .data$max_p,
           .data$p,
-        p_operator %in%
-          c("greater_than", "greater_than_or_equal_to") ~ .data$max_p_rounded >=
-          .data$p
+          p_operator
+        )
       )
     ) |>
     dplyr::select(
@@ -1660,112 +1861,44 @@ plot_multiverse_p <- function(res) {
 #'
 #' A CI "method" is a combination of every discrete choice, since the CI-only
 #' choices (CI method, SE formula) move the bounds as well as those that move
-#' d. For each method, the range of each bound across the input-rounding
-#' corners is rounded to `d_digits`. A reported bound is consistent if it lies
-#' in that range for at least one method, and the reported CI is consistent if
-#' a single method contains both of its bounds. Each bound's range is taken
-#' separately within a method, so the joint check allows the two bounds to be
-#' matched at different roundings of the inputs.
+#' d. See `.ci_consistency()` for the rule.
 #' @noRd
 .reproduced_ci_summary <- function(
   d_results,
   d_ci_lower_num,
   d_ci_upper_num,
   d_digits,
-  rounding
+  rounding,
+  box,
+  n1,
+  n2,
+  alpha
 ) {
-  na_summary <- tibble::tibble(
-    d_ci_lower = d_ci_lower_num,
-    d_ci_upper = d_ci_upper_num,
-    min_ci_lower = NA_real_,
-    max_ci_lower = NA_real_,
-    min_ci_upper = NA_real_,
-    max_ci_upper = NA_real_,
-    ci_lower_inbounds = NA,
-    ci_upper_inbounds = NA,
-    ci_inbounds = NA
-  )
-  if (
-    is.null(d_results) ||
-      nrow(d_results) == 0 ||
-      !all(c("ci_lower_unrounded", "ci_upper_unrounded") %in% names(d_results))
-  ) {
-    return(list(summary = na_summary, method_intervals = NULL))
+  if (!is.null(d_results) && nrow(d_results) > 0) {
+    # the noncentral-t CI uses no SE formula; label it so it is not dropped
+    d_results$se_formula[is.na(d_results$se_formula)] <- "none"
   }
-  # the noncentral-t CI uses no SE formula; label it so it is not dropped as NA
-  d_results$se_formula[is.na(d_results$se_formula)] <- "none"
-  cols <- c(
-    "d_formula",
-    "hedges_correction",
-    "direction",
-    "sd_interpretation",
-    "ci_method",
-    "se_formula"
-  )
-  lower <- .method_intervals(
+  out <- .ci_consistency(
     d_results,
-    "ci_lower_unrounded",
-    cols,
+    .d_ci_choices,
+    d_ci_lower_num,
+    d_ci_upper_num,
     d_digits,
-    rounding
-  )
-  upper <- .method_intervals(
-    d_results,
-    "ci_upper_unrounded",
-    cols,
-    d_digits,
-    rounding
-  )
-  if (is.null(lower) || is.null(upper)) {
-    return(list(summary = na_summary, method_intervals = NULL))
-  }
-  names(lower)[-1] <- sub("^v_", "ci_lower_", names(lower)[-1])
-  names(upper)[-1] <- sub("^v_", "ci_upper_", names(upper)[-1])
-  intervals <- merge(lower, upper, by = "method")
-
-  tol <- 10^(-d_digits) * 1e-6
-  within <- function(v, lo, hi) v >= lo - tol & v <= hi + tol
-  lower_ok <- if (is.na(d_ci_lower_num)) {
-    rep(NA, nrow(intervals))
-  } else {
-    within(
-      d_ci_lower_num,
-      intervals$ci_lower_min_rounded,
-      intervals$ci_lower_max_rounded
-    )
-  }
-  upper_ok <- if (is.na(d_ci_upper_num)) {
-    rep(NA, nrow(intervals))
-  } else {
-    within(
-      d_ci_upper_num,
-      intervals$ci_upper_min_rounded,
-      intervals$ci_upper_max_rounded
-    )
-  }
-  intervals$ci_lower_inbounds <- lower_ok
-  intervals$ci_upper_inbounds <- upper_ok
-  intervals$ci_inbounds <- lower_ok & upper_ok
-
-  summary <- tibble::tibble(
-    d_ci_lower = d_ci_lower_num,
-    d_ci_upper = d_ci_upper_num,
-    min_ci_lower = min(intervals$ci_lower_min),
-    max_ci_lower = max(intervals$ci_lower_max),
-    min_ci_upper = min(intervals$ci_upper_min),
-    max_ci_upper = max(intervals$ci_upper_max),
-    ci_lower_inbounds = if (is.na(d_ci_lower_num)) NA else any(lower_ok),
-    ci_upper_inbounds = if (is.na(d_ci_upper_num)) NA else any(upper_ok),
-    ci_inbounds = if (is.na(d_ci_lower_num) || is.na(d_ci_upper_num)) {
-      NA
-    } else {
-      any(lower_ok & upper_ok)
+    rounding,
+    widen = function(intervals) {
+      intervals <- .open_zero_sd(intervals, box, "ci_lower")
+      intervals <- .open_zero_sd(intervals, box, "ci_upper")
+      .widen_welch_ci(
+        intervals, box, n1, n2, alpha,
+        d_ci_lower_num, d_ci_upper_num, d_digits, rounding
+      )
     }
   )
-  list(
-    summary = summary,
-    method_intervals = intervals[order(intervals$method), , drop = FALSE]
+  out$summary <- dplyr::bind_cols(
+    tibble::tibble(d_ci_lower = d_ci_lower_num, d_ci_upper = d_ci_upper_num),
+    out$summary
   )
+  out
 }
 
 #' @noRd

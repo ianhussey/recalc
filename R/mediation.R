@@ -137,7 +137,7 @@ recalc_mediation_ab <- function(
   if (!is.null(ab)) {
     require_digits(ab_digits = ab_digits)
   }
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(a, b) a * b,
     inputs = list(
       a = interval_from_digits(a, a_digits, rounding = rounding),
@@ -250,7 +250,7 @@ recalc_mediation_p <- function(
     fn <- function(a, b, p_a, p_b) {
       sobel_p(a, b, p_a, p_b, df = df_val, two_tailed = two_sided, method = m)
     }
-    recomp <- propagate_intervals(fn, inputs)
+    recomp <- .propagate(fn, inputs)
     out <- recalc_result(
       sprintf("M2: Sobel p (%s)", m),
       p,

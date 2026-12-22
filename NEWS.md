@@ -1,3 +1,38 @@
+# recalc 0.8.10
+
+Fixes errors that gave wrong verdicts. Some results change as a result.
+
+## Fixes
+
+* Inequalities such as "p < .05" are compared with the unrounded recalculated
+  p in `recalc_independent_t()`, `recalc_independent_t_p()`, `recalc_chisq()`
+  and `recalc_oddsratio()`. The recalculated p was rounded first, so .0503
+  could pass as "p < .05".
+* `recalc_oddsratio()` judges a reported CI against each combination of CI
+  method, orientation and continuity correction, as `recalc_independent_t_d()`
+  already did. Each bound was compared with a range spanning all of them, which
+  accepted impossible CIs. When both bounds are reported, a new row,
+  "odds ratio: CI (both bounds from one combination)", says whether one
+  combination reproduces both. `multiverse()` gains `or_ci_method_intervals`.
+* The `"fisher_midp_sas"` p subtracts half the probability of every table tied
+  with the observed one, as SAS does, not only of the observed table.
+* Correct results are no longer flagged where a rounding interval contains a
+  turning point or passes a natural limit: a t, or a mean difference minus
+  `mu`, that could be 0 (where two-sided p peaks at 1); SDs and SEs that round
+  to 0; R^2 and correlations that round to 1; correlations that round to 0 in
+  `recalc_r2_floor_from_correlations()`; betas that could be 0 in
+  `recalc_regression_from_cor_mat()`. `recalc_r12_from_betas_corrs()` returns
+  an unbounded range when it would divide by a beta that could be 0.
+* Before a reported value is called inconsistent, the inside of the rounding
+  box is searched for inputs that reproduce it, not only its corners. This can
+  only clear a flag, and only when it finds such inputs.
+* `recalc_alpha_from_cor_sd()` finds the highest alpha when it lies between the
+  ends of the SD intervals. It is also much faster with many items.
+* When both SDs of a t-test round to 0, d, its CI and t have no upper limit,
+  and correct values are no longer flagged.
+* `mu` is the null value of M1 - M2 in both directions. With
+  `direction = "m2_minus_m1"` its sign was not reversed.
+
 # recalc 0.8.9
 
 * New hex logo: a pocket calculator with the package name on its display. It is

@@ -85,11 +85,11 @@ recalc_total_from_subgroups <- function(
     )
   )
 
-  recomp_N <- propagate_intervals(
+  recomp_N <- .propagate(
     fn = function(...) sum(unlist(list(...))),
     inputs = inputs_nm[n_names]
   )
-  recomp_M <- propagate_intervals(
+  recomp_M <- .propagate(
     fn = function(...) {
       args <- list(...)
       ns <- unlist(args[n_names])
@@ -123,12 +123,13 @@ recalc_total_from_subgroups <- function(
           subgroup_sds,
           interval_from_digits,
           sd_digits,
+          lo = 0,
           rounding = rounding
         ),
         s_names
       )
     )
-    recomp_SD <- propagate_intervals(
+    recomp_SD <- .propagate(
       fn = function(...) {
         args <- list(...)
         ns <- unlist(args[n_names])
@@ -295,14 +296,14 @@ recalc_missing_subgroup <- function(
     )
   )
 
-  recomp_n <- propagate_intervals(
+  recomp_n <- .propagate(
     fn = function(...) {
       args <- list(...)
       args$N - sum(unlist(args[n_names]))
     },
     inputs = inputs_nm[c("N", n_names)]
   )
-  recomp_m <- propagate_intervals(
+  recomp_m <- .propagate(
     fn = function(...) {
       args <- list(...)
       N <- args$N
@@ -346,13 +347,14 @@ recalc_missing_subgroup <- function(
     inputs_all <- c(
       inputs_nm,
       list(
-        SD = interval_from_digits(overall_sd, sd_digits, rounding = rounding)
+        SD = interval_from_digits(overall_sd, sd_digits, lo = 0, rounding = rounding)
       ),
       setNames(
         lapply(
           reported_sds,
           interval_from_digits,
           sd_digits,
+          lo = 0,
           rounding = rounding
         ),
         s_names
@@ -386,7 +388,7 @@ recalc_missing_subgroup <- function(
     # inputs, an interval that straddles 0 means that a variance of exactly 0
     # is attainable, so the SD interval then starts at 0.
     var_recomp <- if (n_hi >= 2) {
-      propagate_intervals(
+      .propagate(
         fn = function(...) {
           v <- ss_miss(list(...))
           if (v[["n_miss"]] < 2) NA_real_ else v[["ss"]] / (v[["n_miss"]] - 1)
@@ -396,6 +398,15 @@ recalc_missing_subgroup <- function(
       )
     } else {
       c(lower = NA_real_, upper = NA_real_)
+    }
+    if (!is.null(attr(var_recomp, "box"))) {
+      # a variance of 0 or more may only be attainable inside the box
+      var_recomp <- .search_box(
+        var_recomp,
+        c(0, Inf),
+        attr(var_recomp, "box")$fn,
+        inputs_all
+      )
     }
     var_feasible <- isTRUE(var_recomp[["upper"]] >= 0)
     recomp_sd <- if (var_feasible) {
@@ -415,7 +426,7 @@ recalc_missing_subgroup <- function(
     # squares must be able to equal 0 somewhere in the rounding box.
     single_feasible <- FALSE
     if (n_lo <= 1 && n_hi >= 1) {
-      ss_recomp <- propagate_intervals(
+      ss_recomp <- .propagate(
         fn = function(...) {
           v <- ss_miss(list(...))
           if (v[["n_miss"]] != 1) NA_real_ else v[["ss"]]
@@ -456,7 +467,7 @@ recalc_missing_subgroup <- function(
       # 0 and so do not raise the max; corners with a non-whole n_miss are not
       # real group sizes and are skipped.
       .need_strait()
-      bd_recomp <- propagate_intervals(
+      bd_recomp <- .propagate(
         fn = function(...) {
           args <- list(...)
           N <- args$N
@@ -591,6 +602,7 @@ recalc_sd_concentration <- function(
         subgroup_sds,
         interval_from_digits,
         sd_digits,
+        lo = 0,
         rounding = rounding
       ),
       s_names
@@ -609,7 +621,7 @@ recalc_sd_concentration <- function(
     K2 <- M / C
     stats::pchisq(K2, df = k - 1)
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs, na.rm = TRUE)
   recalc_result(
     "E3: Bartlett K^2 lower-tail p (SD concentration)",
     NULL,

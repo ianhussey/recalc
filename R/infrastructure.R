@@ -1,11 +1,17 @@
 #' Propagate input rounding intervals through a function by corner enumeration
 #'
 #' Returns the min and max of `fn` over the Cartesian product of input
-#' intervals. Exact when `fn` is monotone in each input over the interval
-#' (which holds for every identity in this package over typical reporting
-#' ranges).
+#' intervals. Exact when `fn` is monotone in each input over the interval.
+#' Where it is not, add the turning point to that input's vector, e.g.
+#' `c(lower, upper, 0)` for a function of `abs(x)` when 0 is inside the
+#' interval: `fn` is evaluated at every value given.
+#'
+#' The checks in this package go one step further. When the corners alone say
+#' that a reported value is inconsistent, they search the inside of the box
+#' for inputs that reproduce it before returning that verdict.
 #' @param fn Function of the named inputs, returning a single number.
-#' @param inputs Named list of `c(lower, upper)` intervals.
+#' @param inputs Named list of `c(lower, upper)` intervals, each optionally
+#'   with further values to try.
 #' @param na.rm Logical. Leave out corners where `fn` returns `NA`.
 #' @return A named numeric vector `c(lower = , upper = )`.
 #' @family helpers
@@ -17,6 +23,14 @@
 #' )
 #' @export
 propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
+  out <- .propagate(fn, inputs, na.rm)
+  attr(out, "box") <- NULL
+  out
+}
+
+# Internal: propagate_intervals(), with `fn` and `inputs` attached so that
+# recalc_result() can search the box before it calls a value inconsistent.
+.propagate <- function(fn, inputs, na.rm = FALSE) {
   vals <- vapply(.corner_values(fn, inputs), as.numeric, numeric(1))
   # With na.rm = TRUE, corners where fn returns NA (e.g. where the quantity is
   # undefined) are left out; if every corner is NA, both bounds are NA.
@@ -26,7 +40,77 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
       return(c(lower = NA_real_, upper = NA_real_))
     }
   }
-  c(lower = min(vals), upper = max(vals))
+  structure(
+    c(lower = min(vals), upper = max(vals)),
+    box = list(fn = fn, inputs = inputs)
+  )
+}
+
+# Internal: look inside the rounding box for a value that reaches `target`.
+#
+# Corners give the exact range of `fn` only if it is monotone in each input. If
+# it has a turning point inside the box, the corners understate the range and an
+# honest value could be flagged. This is called when the corners miss `target`
+# (a c(lower, upper) interval): it maximises or minimises `fn` over the box,
+# in the direction of `target`, and returns `interval` widened to the most
+# extreme value found. Every value it adds is reproduced by inputs that round
+# to the reported ones, so it can clear a false flag but not a true one.
+.search_box <- function(interval, target, fn, inputs) {
+  if (anyNA(interval) || anyNA(target)) {
+    return(interval)
+  }
+  side <- if (interval[["upper"]] < target[1]) {
+    "upper"
+  } else if (interval[["lower"]] > target[2]) {
+    "lower"
+  } else {
+    return(interval)
+  }
+  lo <- vapply(inputs, min, numeric(1))
+  hi <- vapply(inputs, max, numeric(1))
+  free <- which(hi > lo & is.finite(lo) & is.finite(hi))
+  if (length(free) == 0L) {
+    return(interval)
+  }
+  sign <- if (side == "upper") -1 else 1
+  goal <- if (side == "upper") target[1] else target[2]
+  gap <- abs(goal - interval[[side]])
+  best <- interval[[side]]
+  # Position in the box as fractions of each interval; the objective is the
+  # remaining distance to the target, as a share of the gap left by the corners.
+  objective <- function(u) {
+    x <- lo
+    x[free] <- lo[free] + u * (hi[free] - lo[free])
+    value <- tryCatch(
+      suppressWarnings(as.numeric(do.call(fn, as.list(x)))),
+      error = function(e) NA_real_
+    )
+    if (length(value) != 1L || !is.finite(value)) {
+      return(1e6)
+    }
+    if (sign * value < sign * best) best <<- value
+    sign * (value - goal) / gap
+  }
+  reached <- function() sign * best <= sign * goal
+  k <- length(free)
+  starts <- c(
+    list(rep(0.5, k)),
+    # one input at a time towards each of its ends
+    lapply(seq_len(k), function(j) replace(rep(0.5, k), j, 0.95)),
+    lapply(seq_len(k), function(j) replace(rep(0.5, k), j, 0.05)),
+    list(rep(0.95, k), rep(0.05, k))
+  )
+  # the most promising starts first, so that most searches stop early
+  starts <- starts[order(vapply(starts, objective, numeric(1)))]
+  for (start in starts[seq_len(min(4L, length(starts)))]) {
+    if (reached()) break
+    tryCatch(
+      stats::optim(start, objective, method = "L-BFGS-B", lower = 0, upper = 1),
+      error = function(e) NULL
+    )
+  }
+  interval[[side]] <- best
+  interval
 }
 
 # Internal: fn evaluated at every corner of the box spanned by `inputs` (a
@@ -109,6 +193,19 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
   out[order(out$v_min, out$v_max), , drop = FALSE]
 }
 
+#' Can a recalculated range satisfy a reported inequality?
+#'
+#' `lower` and `upper` are unrounded and the threshold is taken at face value,
+#' as in `reported_interval()`. The range is treated as closed.
+#' @noRd
+.meets_threshold <- function(lower, upper, threshold, operator) {
+  if (operator %in% c("less_than", "less_than_or_equal_to")) {
+    lower <= threshold
+  } else {
+    upper >= threshold
+  }
+}
+
 #' Gap-aware union summary from per-method intervals.
 #'
 #' Merges the per-method rounded intervals (treating a gap of at most one
@@ -117,7 +214,10 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 #' width, and `covered_fraction = covered_width / hull_width` (small means the
 #' hull is mostly gap). Widths are measured at reporting resolution: each
 #' disjoint interval also covers its own ULP cell. For the inequality operators
-#' the union adds no sharpness (a half-line), so the hull rule is used.
+#' the union adds no sharpness (a half-line), so the hull rule is used. There
+#' the reported number is a threshold rather than a rounded result, so it is
+#' compared with the unrounded bounds (a recalculated p of .0503 does not
+#' satisfy "p < .05", although it rounds to .05).
 #' @noRd
 .union_summary <- function(method_intervals, value_num, operator, digits) {
   ulp <- 10^(-digits)
@@ -158,7 +258,7 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 
   covered_width <- sum((merged_hi - merged_lo) + ulp)
   hull_width <- (max(hi) - min(lo)) + ulp
-  covered_fraction <- if (hull_width > 0) {
+  covered_fraction <- if (is.finite(hull_width) && hull_width > 0) {
     covered_width / hull_width
   } else {
     NA_real_
@@ -168,11 +268,13 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
     inb <- NA
   } else if (operator == "equals") {
     inb <- any(value_num >= merged_lo - tol & value_num <= merged_hi + tol)
-  } else if (operator %in% c("less_than", "less_than_or_equal_to")) {
-    inb <- (min(lo) - tol) <= value_num
   } else {
-    # greater_than(_or_equal_to)
-    inb <- (max(hi) + tol) >= value_num
+    inb <- .meets_threshold(
+      min(method_intervals$v_min),
+      max(method_intervals$v_max),
+      value_num,
+      operator
+    )
   }
 
   tibble::tibble(
@@ -220,6 +322,81 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
   list(reproduced = reproduced, method_intervals = method_intervals)
 }
 
+#' Consistency of a reported CI with a multiverse of recalculated CIs
+#'
+#' `cols` are the discrete choices that make up one CI "method". For each
+#' method, the range of each bound across the input-rounding variation is
+#' rounded to `digits`. A reported bound is consistent if it lies in that range
+#' for at least one method, and the reported CI is consistent if a single
+#' method contains both of its bounds. Each bound's range is taken separately
+#' within a method, so the joint check allows the two bounds to be matched at
+#' different roundings of the inputs.
+#'
+#' A method with no finite value for a bound (e.g. an infinite upper limit from
+#' a table with an empty cell) cannot reproduce a reported finite one. If no
+#' method has a finite value for a bound, that bound cannot be judged (NA).
+#'
+#' `widen` may extend the per-method ranges beyond what `results` shows.
+#' @return A list with `summary` (one row) and `method_intervals`.
+#' @noRd
+.ci_consistency <- function(results, cols, ci_lower, ci_upper, digits,
+                            rounding, widen = identity) {
+  bound <- function(value_col, prefix) {
+    out <- .method_intervals(results, value_col, cols, digits, rounding)
+    if (is.null(out)) {
+      return(NULL)
+    }
+    names(out)[-1] <- sub("^v_", prefix, names(out)[-1])
+    out
+  }
+  lower <- bound("ci_lower_unrounded", "ci_lower_")
+  upper <- bound("ci_upper_unrounded", "ci_upper_")
+  ok <- function(value, intervals, side) {
+    lo <- intervals[[paste0("ci_", side, "_min_rounded")]]
+    hi <- intervals[[paste0("ci_", side, "_max_rounded")]]
+    if (is.na(value) || is.null(lo)) {
+      return(rep(NA, nrow(intervals)))
+    }
+    tol <- 10^(-digits) * 1e-6
+    !is.na(lo) & value >= lo - tol & value <= hi + tol
+  }
+  range_of <- function(intervals, side, fun) {
+    v <- intervals[[paste0("ci_", side, "_", fun)]]
+    if (is.null(v)) NA_real_ else match.fun(fun)(v, na.rm = TRUE)
+  }
+
+  intervals <- if (is.null(lower) || is.null(upper)) {
+    if (is.null(lower)) upper else lower
+  } else {
+    merge(lower, upper, by = "method", all = TRUE)
+  }
+  if (!is.null(intervals)) {
+    intervals <- widen(intervals)
+    intervals$ci_lower_inbounds <- ok(ci_lower, intervals, "lower")
+    intervals$ci_upper_inbounds <- ok(ci_upper, intervals, "upper")
+    intervals$ci_inbounds <-
+      intervals$ci_lower_inbounds & intervals$ci_upper_inbounds
+    intervals <- intervals[order(intervals$method), , drop = FALSE]
+  }
+  verdict <- function(x) if (is.null(x)) NA else any(x)
+  list(
+    summary = tibble::tibble(
+      min_ci_lower = range_of(intervals, "lower", "min"),
+      max_ci_lower = range_of(intervals, "lower", "max"),
+      min_ci_upper = range_of(intervals, "upper", "min"),
+      max_ci_upper = range_of(intervals, "upper", "max"),
+      ci_lower_inbounds = verdict(intervals$ci_lower_inbounds),
+      ci_upper_inbounds = verdict(intervals$ci_upper_inbounds),
+      ci_inbounds = if (is.na(ci_lower) || is.na(ci_upper)) {
+        NA
+      } else {
+        verdict(intervals$ci_inbounds)
+      }
+    ),
+    method_intervals = intervals
+  )
+}
+
 #' Standard return shape: tibble with reported and recalculated intervals
 #' @noRd
 recalc_result <- function(
@@ -228,6 +405,16 @@ recalc_result <- function(
   reported_int,
   recalculated_int
 ) {
+  box <- attr(recalculated_int, "box")
+  if (!is.null(box)) {
+    attr(recalculated_int, "box") <- NULL
+    recalculated_int <- .search_box(
+      recalculated_int,
+      reported_int,
+      box$fn,
+      box$inputs
+    )
+  }
   if (anyNA(reported_int)) {
     consistent <- NA
   } else {

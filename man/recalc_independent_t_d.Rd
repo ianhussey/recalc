@@ -41,7 +41,7 @@ Required if \code{d} is non-NULL.}
 "pooled_n", "simple_avg")}. NULL (default) uses all three.}
 
 \item{hedges_correction}{Character vector. Subset of \code{c("none",
-  "approx", "exact")}. NULL (default) uses all three. Logical
+"approx", "exact")}. NULL (default) uses all three. Logical
 \code{TRUE}/\code{FALSE} are also accepted for back-compat
 (\code{TRUE} -> \code{c("approx", "exact")}, \code{FALSE} ->
 \code{"none"}).}
@@ -50,7 +50,7 @@ Required if \code{d} is non-NULL.}
 "welch_t", "nct")}. NULL (default) uses all four.}
 
 \item{se_formulas}{Character vector. Subset of \code{c("hedges_olkin",
-  "cumming", "uncorrected")}. NULL (default) uses all three. Only used
+"cumming", "uncorrected")}. NULL (default) uses all three. Only used
 by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}

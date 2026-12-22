@@ -90,14 +90,14 @@ diagnose_beta_label <- function(
       paste0("b", seq_len(k))
     ),
     setNames(
-      lapply(sd_x, interval_from_digits, sd_x_digits, rounding = rounding),
+      lapply(sd_x, interval_from_digits, sd_x_digits, lo = 0, rounding = rounding),
       paste0("sx", seq_len(k))
     ),
     setNames(
       lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
       paste0("r", seq_len(k))
     ),
-    list(sy = interval_from_digits(sd_y, sd_y_digits, rounding = rounding))
+    list(sy = interval_from_digits(sd_y, sd_y_digits, lo = 0, rounding = rounding))
   )
   fn_B <- function(...) {
     args <- list(...)
@@ -107,7 +107,7 @@ diagnose_beta_label <- function(
     sy <- args[["sy"]]
     sum((bs * sxs / sy) * rs)
   }
-  recomp_B <- propagate_intervals(fn_B, inputs_B)
+  recomp_B <- .propagate(fn_B, inputs_B, na.rm = TRUE)
   res_B <- recalc_result(
     "E1 (Interp B): column is b mislabeled as beta",
     r2,
@@ -190,7 +190,7 @@ diagnose_r2_label <- function(
     rs <- unlist(args[paste0("r", seq_len(k_pred))])
     sum(bs * rs)
   }
-  recomp_br <- propagate_intervals(fn_br, inputs_br)
+  recomp_br <- .propagate(fn_br, inputs_br)
 
   # Interpretation A: reported value is raw R^2
   res_A <- recalc_result(
@@ -201,7 +201,7 @@ diagnose_r2_label <- function(
   )
 
   # Interpretation B: reported value is adjusted R^2 - invert to raw R^2
-  raw_int <- propagate_intervals(
+  raw_int <- .propagate(
     fn = function(adj, n, k) 1 - (1 - adj) * (n - k - 1) / (n - 1),
     inputs = list(
       adj = interval_from_digits(r2, r2_digits, rounding = rounding),
