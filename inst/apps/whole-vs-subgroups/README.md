@@ -6,10 +6,9 @@ breakdown. Two tabs:
 
 ## Decimals and rounding
 
-The decimals of the means and SDs can be left empty. The app then uses the most
-decimals among the values typed, and shows what it used under the table. A number
-box drops a final zero, so enter the decimals yourself if, say, every SD is
-printed like 2.40. By default a value that ordinary rounding does not reproduce is
+Enter the decimals of the means and SDs as the article prints them: 2 for 3.40.
+The app does not guess them, because number boxes and Excel drop a final zero or
+add false decimals. By default a value that ordinary rounding does not reproduce is
 also checked as truncated, and marked if it fits only then.
 
 ## Tab 1 — Whole vs subgroups

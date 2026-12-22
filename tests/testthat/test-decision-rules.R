@@ -196,3 +196,55 @@ test_that("a missing subgroup of nobody has no mean", {
   expect_false(res$consistent[1])
   expect_true(all(is.na(res$recalculated_upper[2])))
 })
+
+test_that("every value that shares a digits argument can have its own decimals", {
+  # proportions of 9/200 and 64/200
+  args <- list(prop1 = .045, prop2 = .32, n1 = 200, n2 = 200)
+  table <- do.call(recalc_chisq, c(args, list(prop_digits = c(3, 2))))
+  one <- do.call(recalc_chisq, c(args, list(prop_digits = 3)))
+  # .32 stands for 63 to 65 events, .320 for 64 only
+  p <- function(x) x$recalculated_upper[1] / x$recalculated_lower[1]
+  expect_gt(p(table), p(one))
+
+  R <- matrix(c(1, .045, .32, .045, 1, .4, .32, .4, 1), 3,
+              dimnames = rep(list(c("y", "a", "b")), 2))
+  digits <- matrix(c(2, 3, 2, 3, 2, 1, 2, 1, 2), 3)
+  alpha <- function(digits) {
+    x <- recalc_alpha_from_cor_sd(R, sd = c(1, 1, 1), cor_mat_digits = digits,
+                                  sd_digits = 2)
+    x$recalculated_upper - x$recalculated_lower
+  }
+  expect_gt(alpha(digits), alpha(3))
+  expect_error(alpha(digits[1:2, 1:2]), "cor_mat_digits")
+  # the digits follow the variables when the formula reorders them
+  fit <- function(f, digits) {
+    x <- recalc_regression_from_cor_mat(f, R, n = 50, cor_mat_digits = digits)
+    x <- x[order(x$predictor, x$check), ]
+    c(x$recalculated_lower, x$recalculated_upper)
+  }
+  expect_equal(fit(y ~ a + b, digits), fit(y ~ b + a, digits))
+  expect_equal(fit(y ~ a + b, 3), fit(y ~ a + b, matrix(3, 3, 3)))
+
+  prepost <- function(sd_digits) {
+    x <- recalc_prepost_r_from_f(
+      f = 117.055, m_pre1 = 24.71, sd_pre1 = 4.137, m_post1 = 8.96,
+      sd_post1 = 5.2, n1 = 52, m_pre2 = 24.81, sd_pre2 = 3.774,
+      m_post2 = 15.95, sd_post2 = 5.714, n2 = 26, f_digits = 3, m_digits = 2,
+      sd_digits = sd_digits
+    )
+    x$recalculated_upper - x$recalculated_lower
+  }
+  expect_gt(prepost(c(3, 1, 3, 3)), prepost(3))
+})
+
+test_that("a p that is .001 too low can look like a truncated p", {
+  # the p is .0327, printed as .033 when rounded and .032 when cut off
+  t <- stats::qt(.0327 / 2, 60, lower.tail = FALSE)
+  check <- function(p) {
+    recalc_p_from_t_df(t = trunc(t * 1e5) / 1e5, df = 60, p = p, t_digits = 5,
+                       p_digits = 3)$verdict
+  }
+  expect_equal(check(.033), "consistent")
+  expect_equal(check(.032), "niche choice only")
+  expect_equal(check(.034), "inconsistent")
+})

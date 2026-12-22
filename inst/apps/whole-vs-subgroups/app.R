@@ -76,17 +76,6 @@ collect_subgroups <- function(prefix, k, input, compare_sds) {
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
-# Decimals of the values as typed. A number box drops a final zero (2.40 becomes
-# 2.4), so the largest number of decimals among the values is used.
-count_decimals <- function(x) {
-  x <- x[is.finite(x)]
-  if (length(x) == 0L) {
-    return(0)
-  }
-  text <- vapply(x, format, "", digits = 15, scientific = FALSE)
-  max(nchar(sub("^[^.]*\\.?", "", text)))
-}
-
 # A digits box that may be left empty
 is_filled <- function(x) !is.null(x) && !is.na(x)
 
@@ -223,9 +212,9 @@ ui <- fluidPage(
             step = 1
           ),
           p(tags$small(
-            "Leave the decimals empty to use the most decimals that you typed ",
-            "below. Number boxes drop a final zero, so enter 2 here if 2.40 ",
-            "was reported."
+            "Enter the decimals that the article prints: 2 for 3.40. They ",
+            "cannot be read from the values, because number boxes and Excel ",
+            "drop a final zero or add false decimals."
           )),
           selectInput(
             "t1_rounding",
@@ -349,9 +338,9 @@ ui <- fluidPage(
             step = 1
           ),
           p(tags$small(
-            "Leave the decimals empty to use the most decimals that you typed ",
-            "below. Number boxes drop a final zero, so enter 2 here if 2.40 ",
-            "was reported."
+            "Enter the decimals that the article prints: 2 for 3.40. They ",
+            "cannot be read from the values, because number boxes and Excel ",
+            "drop a final zero or add false decimals."
           )),
           selectInput(
             "t2_rounding",
@@ -650,17 +639,16 @@ server <- function(input, output, session) {
 
   # --- Inputs shared by both checks ----------------------------------------
   # Decimals of the subgroup and overall mean or SD
-  digits_for <- function(tab, what, values) {
+  digits_for <- function(tab, what) {
     own <- input[[paste0(tab, "_", what, "_digits")]]
     overall <- input[[paste0(tab, "_overall_", what, "_digits")]]
-    all <- c(values, input[[paste0(tab, "_overall_", what)]])
-    # with its own number of decimals, the overall value says nothing about
-    # those of the subgroups
-    own <- if (is_filled(own)) {
-      own
-    } else {
-      count_decimals(if (is_filled(overall)) values else all)
-    }
+    validate(need(
+      is_filled(own),
+      paste0(
+        "Enter the decimals of the ", if (what == "sd") "SDs" else "means",
+        " as the article prints them, for example 2 for 3.40."
+      )
+    ))
     list(subgroups = own, overall = if (is_filled(overall)) overall else own)
   }
 
@@ -703,8 +691,8 @@ server <- function(input, output, session) {
         )
       ))
     }
-    m_digits <- digits_for(tab, "mean", sg$means)
-    sd_digits <- if (sds) digits_for(tab, "sd", sg$sds)
+    m_digits <- digits_for(tab, "mean")
+    sd_digits <- if (sds) digits_for(tab, "sd")
     list(
       n = sg$ns,
       m = sg$means,
@@ -945,11 +933,6 @@ server <- function(input, output, session) {
   # alongside the numeric digit values when openxlsx writes the column.
   build_settings_df <- function(tab) {
     get <- function(what) input[[paste0(tab, "_", what)]]
-    # an empty decimals box is saved as "auto"
-    decimals <- function(what) {
-      value <- get(what)
-      if (is_filled(value)) value else "auto"
-    }
     df <- data.frame(
       Statistic = c(
         "Digits N", "Digits Mean", "Digits SD", "Digits Overall Mean",
@@ -957,10 +940,10 @@ server <- function(input, output, session) {
       ),
       Value = as.character(c(
         if (isTRUE(get("n_exact"))) "exact" else get("n_digits"),
-        decimals("mean_digits"),
-        decimals("sd_digits"),
-        decimals("overall_mean_digits"),
-        decimals("overall_sd_digits"),
+        get("mean_digits"),
+        get("sd_digits"),
+        get("overall_mean_digits"),
+        get("overall_sd_digits"),
         get("rounding")
       )),
       stringsAsFactors = FALSE
@@ -1074,11 +1057,7 @@ server <- function(input, output, session) {
           overall_mean = "Digits Overall Mean", overall_sd = "Digits Overall SD"
         )[[what]], "character")
         # files from before 0.12.0 have no digits for the overall values
-        digits <- if (is.null(digits) || digits %in% c("auto", NA)) {
-          NA
-        } else {
-          as.numeric(digits)
-        }
+        digits <- if (is.null(digits)) NA else as.numeric(digits)
         updateNumericInput(
           session, paste0(tab, "_", what, "_digits"), value = digits
         )

@@ -82,7 +82,8 @@ triangle_to_cor_matrix <- function(triangle) {
 #'   Number of decimal places each value was reported to. Required for every
 #'   value supplied (no defaults), except `n_digits`, which defaults to `Inf`
 #'   (counts are exact). `sd_digits`, `betas_digits` and `b_digits` take one
-#'   number for all values, or one per value.
+#'   number for all values, or one per value. `cor_mat_digits` takes one number, or
+#'   a matrix like `cor_mat` with one per correlation.
 #' @param conf_level Numeric. Confidence level of the CIs. Default 0.95.
 #' @param rounding How the reported values were rounded; see
 #'   [recalc_rounding].
@@ -170,6 +171,7 @@ recalc_regression_from_cor_mat <- function(
   if (anyNA(R0)) {
     stop("cor_mat has missing values for the variables in formula", call. = FALSE)
   }
+  cor_mat_digits <- .cor_mat_digits(cor_mat_digits, cor_mat)[vars, vars]
   .check_cor_mat(R0, cor_mat_digits, rounding)
   idx <- which(upper.tri(R0), arr.ind = TRUE)
   n_corr <- nrow(idx)
@@ -179,7 +181,7 @@ recalc_regression_from_cor_mat <- function(
     lapply(seq_len(n_corr), function(i) {
       interval_from_digits(
         R0[idx[i, 1], idx[i, 2]],
-        cor_mat_digits,
+        cor_mat_digits[idx[i, 1], idx[i, 2]],
         lo = -1,
         hi = 1,
         rounding = rounding

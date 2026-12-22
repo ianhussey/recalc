@@ -86,7 +86,7 @@
 #' @param prop_digits Integer. Number of decimal places \code{prop1}/\code{prop2}
 #'   were reported to. Required for the proportion route. (For percentages
 #'   reported to whole numbers, pass proportions to 2 dp with
-#'   \code{prop_digits = 2}.)
+#'   \code{prop_digits = 2}.) One number for both, or one for each.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
 #'   Only relevant on the proportion route.
@@ -273,7 +273,7 @@ recalc_chisq <- function(
   quiet = FALSE
 ) {
   if (is.null(rounding)) return(.or_truncated("recalc_chisq"))
-  .validate_inputs(vector_ok = c("counts", "or_ci_digits"))
+  .validate_inputs(vector_ok = c("counts", "or_ci_digits", "prop"))
   set <- .set_by_user(
     list(p_methods = p_methods, or_estimators = or_estimators,
          or_ci_methods = or_ci_methods),
@@ -720,7 +720,7 @@ recalc_oddsratio <- function(
   quiet = FALSE
 ) {
   if (is.null(rounding)) return(.or_truncated("recalc_oddsratio"))
-  .validate_inputs(vector_ok = c("counts", "or_ci_digits"))
+  .validate_inputs(vector_ok = c("counts", "or_ci_digits", "prop"))
   res <- recalc_chisq(
     counts = counts, n_rows = n_rows, n_cols = n_cols,
     prop1 = prop1, prop2 = prop2, n1 = n1, n2 = n2,
@@ -826,8 +826,8 @@ recalc_oddsratio <- function(
   if (is.null(prop_digits)) {
     stop("You must supply 'prop_digits' (decimal places of prop1/prop2).")
   }
-  .validate_digits(prop_digits, "prop_digits", min_val = 0L)
-  prop_digits <- as.integer(prop_digits)
+  prop_digits <- .digits_each(prop_digits, 2L, "prop_digits")
+  for (one in prop_digits) .validate_digits(one, "prop_digits", min_val = 0L)
 
   for (nm in c("prop1", "prop2")) {
     v <- get(nm)
@@ -840,8 +840,8 @@ recalc_oddsratio <- function(
     }
   }
 
-  e1 <- .feasible_events(prop1, n1, prop_digits, rounding)
-  e2 <- .feasible_events(prop2, n2, prop_digits, rounding)
+  e1 <- .feasible_events(prop1, n1, prop_digits[1], rounding)
+  e2 <- .feasible_events(prop2, n2, prop_digits[2], rounding)
   if (length(e1) == 0 || length(e2) == 0) {
     stop(
       "No integer event counts are consistent with the reported ",

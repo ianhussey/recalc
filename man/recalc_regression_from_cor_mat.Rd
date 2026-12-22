@@ -48,7 +48,8 @@ recalculated \code{b} interval. Only meaningful when \code{sd} is supplied
 Number of decimal places each value was reported to. Required for every
 value supplied (no defaults), except \code{n_digits}, which defaults to \code{Inf}
 (counts are exact). \code{sd_digits}, \code{betas_digits} and \code{b_digits} take one
-number for all values, or one per value.}
+number for all values, or one per value. \code{cor_mat_digits} takes one number, or
+a matrix like \code{cor_mat} with one per correlation.}
 
 \item{conf_level}{Numeric. Confidence level of the CIs. Default 0.95.}
 

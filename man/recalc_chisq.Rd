@@ -55,7 +55,7 @@ outcome level for group 1 and group 2 (the 2x2 reconstruction route).}
 \item{prop_digits}{Integer. Number of decimal places \code{prop1}/\code{prop2}
 were reported to. Required for the proportion route. (For percentages
 reported to whole numbers, pass proportions to 2 dp with
-\code{prop_digits = 2}.)}
+\code{prop_digits = 2}.) One number for both, or one for each.}
 
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 

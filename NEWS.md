@@ -13,7 +13,8 @@ The rules behind the verdicts are now written down, in the article
   `d_ci_digits` and `ci_digits` take one number per limit, `recalc_chisq()` and
   `recalc_oddsratio()` have `or_ci_digits`, and `audit_regression()` has
   `ci_upper_digits`. Odds ratios printed to three significant figures were often
-  flagged before.
+  flagged before. `prop_digits`, `cor_mat_digits`, and the digits of
+  `recalc_prepost_r_from_f()` take one number per value too.
 * Means, SDs, regression coefficients and SEs that were rounded to tens or
   hundreds can be checked, with negative digits (`b_digits = -1` for 1530).
 * The check of whether p, t and d fit one set of means and SDs searches more
@@ -34,9 +35,9 @@ The rules behind the verdicts are now written down, in the article
 
 * Uploading a file with another number of subgroups fills in its values the first
   time, and changing the number of subgroups keeps what was typed.
-* The numbers of decimals can be left empty, and are then taken from the values.
-  They used to default to 2, so 2.4 was read as 2.40. The overall values can have
-  their own.
+* The app asks for the numbers of decimals. They used to default to 2, so 2.4 was
+  read as 2.40. The overall values can have their own. The t-test app no longer
+  assumes 3 decimals for p and 2 for d either.
 * It says what is missing or not allowed (an N of 15.5, one scale limit without the
   other) instead of showing an empty table, and accepts a subgroup of one person
   without an SD.

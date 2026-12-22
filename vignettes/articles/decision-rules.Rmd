@@ -42,6 +42,16 @@ its own range overlaps the range that one set of choices gives. Ranges from
 different choices are not joined, so a value in the gap between two methods is
 inconsistent.
 
+The user states how many decimals each number was printed with. recalc never
+counts them, because the number alone does not show it: 3.40 becomes 3.4 in R and
+Excel, and Excel can add false decimals. The
+[README](../index.html) has an example.
+
+Numbers printed to significant digits follow the same rule. Each has its own
+decimals, so 15.0 [4.64, 48.5] has 1, 2 and 1, and 1530 printed to three significant
+digits has -1. Wherever an argument covers several numbers, it takes one number of decimals for
+each of them.
+
 ### 3. Choices come in tiers
 
 Papers rarely say which formula or program they used, so recalc tries them all.
@@ -91,6 +101,12 @@ recalc reports the highest tier that fits. It tries truncation only for a value
 that ordinary rounding leaves inconsistent, with one form of rounding for all the
 numbers in that check. `matched_by` names the choices that were needed, including
 truncation or the opposite sign.
+
+Truncation has a price. A *p* that is .001 too low often looks exactly like one that
+was cut off: a true .0327 is printed as .033 when rounded and as .032 when cut off. No check
+can tell a slip from truncation there, so such a value gets "niche choice only"
+and not "inconsistent". A *p* that is .001 too high is caught almost as often as
+without truncation.
 
 ### 7. Some readings are mentioned, but never clear a value
 

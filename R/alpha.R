@@ -20,7 +20,8 @@
 #'   decimal places each value was reported to. No defaults: the caller must
 #'   specify the precision of every value they supply. \code{alpha_digits} is
 #'   required only when \code{alpha} is provided.
-#'   \code{sd_digits} takes one number for all items, or one per item.
+#'   \code{sd_digits} takes one number for all items, or one per item, and
+#'   \code{cor_mat_digits} one number, or a matrix with one per correlation.
 #' @return One-row tibble. A warning is given when the correlations cannot all
 #'   occur in one sample, which happens when a value is wrong, but also when
 #'   each correlation was computed from the cases available for that pair.
@@ -60,6 +61,7 @@ recalc_alpha_from_cor_sd <- function(
   if (length(sd) != nrow(cor_mat)) {
     stop("`sd` must have one value per row of `cor_mat`.", call. = FALSE)
   }
+  cor_mat_digits <- .cor_mat_digits(cor_mat_digits, cor_mat)
   .check_cor_mat(cor_mat, cor_mat_digits, rounding, impossible = "warning")
   p <- length(sd)
   if (p < 2L) {
@@ -69,13 +71,11 @@ recalc_alpha_from_cor_sd <- function(
   s_names <- paste0("s", seq_len(p))
   idx <- which(upper.tri(cor_mat), arr.ind = TRUE)
   r_int <- vapply(
-    cor_mat[idx],
-    interval_from_digits,
-    numeric(2),
-    cor_mat_digits,
-    lo = -1,
-    hi = 1,
-    rounding = rounding
+    .intervals(
+      cor_mat[idx], cor_mat_digits[idx], lo = -1, hi = 1, rounding = rounding
+    ),
+    identity,
+    numeric(2)
   )
 
   # Alpha rises with every correlation, so its extremes have all correlations
@@ -114,6 +114,25 @@ recalc_alpha_from_cor_sd <- function(
   )
 }
 
+# Internal: one number of decimals per correlation, as a matrix. The diagonal is
+# not used.
+.cor_mat_digits <- function(digits, R) {
+  if (length(digits) == 1L) {
+    return(matrix(digits, nrow(R), ncol(R), dimnames = dimnames(R)))
+  }
+  if (!is.matrix(digits) || !identical(dim(digits), dim(R)) ||
+        !identical(digits[upper.tri(digits)], t(digits)[upper.tri(digits)]) ||
+        anyNA(digits[upper.tri(digits)])) {
+    stop(
+      "`cor_mat_digits` must be one number, or a symmetric matrix of the size ",
+      "of `cor_mat`.",
+      call. = FALSE
+    )
+  }
+  dimnames(digits) <- dimnames(R)
+  digits
+}
+
 # Internal: stop if a correlation matrix is not symmetric or has a diagonal
 # other than 1, and stop or warn if its correlations cannot all occur in one
 # sample (it has a negative eigenvalue), whatever they were rounded from.
@@ -136,9 +155,9 @@ recalc_alpha_from_cor_sd <- function(
   }
   # Rounding moves no entry by more than `move`, and so no eigenvalue by more
   # than `move` times the number of other variables.
-  move <- max(vapply(R[upper.tri(R)], function(r) {
-    max(abs(interval_from_digits(r, digits, rounding = rounding) - r))
-  }, numeric(1)))
+  above <- upper.tri(R)
+  ranges <- .intervals(R[above], digits[above], rounding = rounding)
+  move <- max(abs(unlist(ranges) - rep(R[above], each = 2)))
   lowest <- min(eigen(unname(R), symmetric = TRUE, only.values = TRUE)$values)
   if (lowest + move * (nrow(R) - 1) < -1e-9) {
     text <- paste(
