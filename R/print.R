@@ -38,6 +38,7 @@
     reversed = sum(
       consistent %in% FALSE & significance %in% "reversed"
     ),
+    not_judged = sum(verdict %in% .not_judged),
     readings = readings,
     readings_fit = readings_fit
   )
@@ -81,11 +82,19 @@
     paste0(n[["readings_fit"]], " of ", n[["readings"]],
            " possible readings of a label fit")
   }
+  not_judged <- if (n[["not_judged"]] > 0) {
+    paste0("; ", n[["not_judged"]], " not judged (see `matched_by`)")
+  } else {
+    ""
+  }
+  errors <- paste0(not_judged, errors)
   if (n[["checked"]] == 0) {
     if (!is.null(readings)) {
       return(paste0(readings, errors))
     }
-    return(paste0("no reported value to check", errors))
+    return(paste0(
+      if (n[["not_judged"]] > 0) "no verdict" else "no reported value to check", errors
+    ))
   }
   out <- paste0(
     n[["consistent"]], " of ", n[["checked"]], " reported value",
@@ -97,7 +106,7 @@
       .recalc_inconsistent_notes(n)
     )
   }
-  unchecked <- n[["rows"]] - n[["checked"]]
+  unchecked <- n[["rows"]] - n[["checked"]] - n[["not_judged"]]
   if (unchecked > 0) {
     out <- paste0(
       out, "; ", unchecked, " row", if (unchecked == 1) "" else "s",
@@ -150,7 +159,7 @@
 #'   many of the consistent ones are `niche`, `other_software` or
 #'   `opposite_sign`, and how many of the inconsistent ones are `fits_if_se`:
 #'   consistent if the SDs were SEs, `fits_if_one_tailed`, or
-#'   `reversed`: on the other side of p = .05), the readings compared by a `diagnose_*()` function, which
+#'   `reversed`: on the other side of p = .05), those `not_judged`, the readings compared by a `diagnose_*()` function, which
 #'   are not counted as checks (`readings`), the inconsistent rows (`inconsistent_rows`), the rows that
 #'   are consistent with a qualification (`qualified_rows`) and, for [recalc_batch()]
 #'   results, the rows that failed (`failed_rows`) and the comparison within each

@@ -3,13 +3,9 @@
 Development notes moved out of the README. The CRAN-readiness and API
 plan for 0.6.6 to 0.7.2 is complete; see NEWS.md for what changed.
 
-- Expand to include the dependent (paired) t-test. The `within` repo has some
-  code for this, but the basis should be the code in this repo. Add the choice
-  of also using the reported t value, or p value, or pre-post correlation, or a
-  reasonable estimate of it (e.g. .5 to .7, or perhaps .25 to .9) to reproduce
-  the p and d. Produce estimates of both d_z and d_av.
-- Use the independent t-test code to expand to one-way and two-way ANOVA,
-  following Nick Brown's original goal.
+- Add effect sizes to `recalc_paired_t()`: d_z, d_av and d_rm, with their CIs.
+- Expand `recalc_oneway_anova()` to two-way designs, following Nick Brown's original
+  goal. With unequal group sizes the result depends on the type of sums of squares.
 - **Integrate granularity and bounds tests more generally.** GRIM / GRIMMER-style
   granularity checks (does a reported mean / SD have a denominator that a stated
   N can produce?) and physical-bounds checks (is the reported mean within the

@@ -53,8 +53,11 @@ reported. If the reported SDs were SEs, it would be consistent.}
 two-sided. If the \emph{t}-test were one-tailed, it would be consistent. Tried
 by the \emph{t}-test checks before the SDs are read as SEs.}
 \item{inconsistent}{No choice considered reproduces it.}
+\item{not judged}{A ratio that does not fit its CI as a Wald interval, but could
+fit another kind; see \code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}.}
 }
-\code{consistent} is \code{TRUE} for the first three and \code{FALSE} for the others.
+\code{consistent} is \code{TRUE} for the first three, \code{NA} for "not judged" and \code{FALSE} for the
+others.
 "Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
 says what would follow if they had been, and a value that is wrong for
 another reason can fit too. The same holds for "fits if one-tailed". \code{matched_by} names the choices that reproduce the value, with

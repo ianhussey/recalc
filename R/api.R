@@ -180,7 +180,7 @@ multiverse <- function(x) {
   if (grepl("_digits$", nm)) return("digits")
   if (nm %in% c("p", "p_model", "p_a", "p_b")) return("prob")
   if (nm %in% c("r2", "r2_full", "r2_reduced", "sr2", "delta_r2",
-                "delta_r2_blocks", "partial_eta2", "prop1", "prop2")) {
+                "delta_r2_blocks", "partial_eta2", "eta2", "prop1", "prop2")) {
     return("prob")
   }
   if (nm %in% c("r", "r_y", "r_y1", "r_y2", "r_12", "cor_mat")) return("cor")
@@ -270,7 +270,7 @@ multiverse <- function(x) {
 .is_number_arg <- function(nm, args) {
   !grepl("_formulas$", nm) && (
     paste0(nm, "_digits") %in% names(args) || .input_rule(nm) != "any" ||
-      nm %in% c("m1", "m2", "d", "m", "overall_m", "odds_ratio")
+      nm %in% c("m1", "m2", "d", "m", "overall_m", "odds_ratio", "r_range")
   )
 }
 

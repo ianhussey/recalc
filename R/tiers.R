@@ -69,6 +69,13 @@
     .choice("t-test p", "p_methods", "welch_t", "standard",
             "Welch's t (unequal variances)", .software_names[1:6]),
 
+    # one-way ANOVA
+    .choice("one-way ANOVA", "p_methods", "classic_f", "standard",
+            "Fisher's ANOVA (equal variances)", .software_names[1:7]),
+    .choice("one-way ANOVA", "p_methods", "welch_f", "standard",
+            "Welch's ANOVA (unequal variances)",
+            c("SPSS", "SAS", "R", "jamovi", "JASP", "Prism")),
+
     # d: denominator
     .choice(d, "d_formulas", "pooled_df", "standard", "pooled SD",
             c(point_click, "Stata", "R", "web calculator")),
@@ -245,8 +252,11 @@
 #'     two-sided. If the *t*-test were one-tailed, it would be consistent. Tried
 #'     by the *t*-test checks before the SDs are read as SEs.}
 #'   \item{inconsistent}{No choice considered reproduces it.}
+#'   \item{not judged}{A ratio that does not fit its CI as a Wald interval, but could
+#'     fit another kind; see [recalc_estimate_ci_p()].}
 #' }
-#' `consistent` is `TRUE` for the first three and `FALSE` for the others.
+#' `consistent` is `TRUE` for the first three, `NA` for "not judged" and `FALSE` for the
+#' others.
 #' "Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
 #' says what would follow if they had been, and a value that is wrong for
 #' another reason can fit too. The same holds for "fits if one-tailed". `matched_by` names the choices that reproduce the value, with

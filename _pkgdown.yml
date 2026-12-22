@@ -53,6 +53,11 @@ reference:
       - recalc_independent_t_d
       - plot_multiverse_p
       - plot_multiverse_d
+  - title: Other t-tests, ANOVA and confidence intervals
+    contents:
+      - recalc_paired_t
+      - recalc_oneway_anova
+      - recalc_estimate_ci_p
   - title: Contingency tables
     contents:
       - recalc_chisq

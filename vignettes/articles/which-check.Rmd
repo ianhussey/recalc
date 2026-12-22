@@ -15,6 +15,9 @@ N are treated as exact.
 | The paper reports | Check | Minimum inputs |
 |---|---|---|
 | Two group means, SDs and Ns, with a *p* and/or Cohen's *d* | `recalc_independent_t()` (or `_p()`, `_d()`) | `m1`, `m2`, `sd1`, `sd2`, `n1`, `n2`, plus `p` or `d` |
+| Means, SDs and Ns of three or more groups, with a one-way ANOVA | `recalc_oneway_anova()` | `m`, `sd`, `n`, plus `f`, `p` or `eta2` |
+| Mean and SD at two times (or of the change) and N, with a paired *t*-test | `recalc_paired_t()` | `m1`, `m2`, `sd1`, `sd2` (or `m_diff`, `sd_diff`), `n`, plus `t` or `p` |
+| A mean difference, coefficient or ratio with its CI and *p* | `recalc_estimate_ci_p()` | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | `recalc_chisq()` | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | `recalc_oddsratio()` | `counts` (or proportions) and `odds_ratio` |
 | A *t* statistic and df with a *p* | `recalc_p_from_t_df()` | `t`, `df`, `p` |
