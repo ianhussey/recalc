@@ -54,6 +54,7 @@ Other regression:
 \code{\link{recalc_p_from_f}()},
 \code{\link{recalc_p_from_r2}()},
 \code{\link{recalc_p_from_t_df}()},
+\code{\link{recalc_p_from_t_tukey}()},
 \code{\link{recalc_r12_from_betas_corrs}()},
 \code{\link{recalc_r2_floor_from_correlations}()},
 \code{\link{recalc_r2_from_blocks}()},

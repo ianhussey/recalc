@@ -71,6 +71,7 @@ reference:
     contents:
       - recalc_t_from_b_se
       - recalc_p_from_t_df
+      - recalc_p_from_t_tukey
       - recalc_ci_from_b_se
       - recalc_se_from_ci
       - recalc_beta_from_b

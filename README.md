@@ -154,7 +154,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | `audit_regression()`, `summarise_audit()` | run every applicable regression check and summarise it |
 | `recalc_r2_from_f()`, `recalc_f_from_r2()`, `recalc_adj_r2()`, `recalc_delta_f()` | convert between R², *F*, adjusted R², and ΔF |
 | `recalc_r2_from_betas_corrs()`, `recalc_r2_from_blocks()`, `recalc_r2_floor_from_correlations()` | recompute / bound R² from betas, correlations, or hierarchical blocks |
-| `recalc_beta_from_b()`, `recalc_t_from_b_se()`, `recalc_ci_from_b_se()`, `recalc_se_from_ci()`, `recalc_p_from_t_df()` | coefficient-level conversions |
+| `recalc_beta_from_b()`, `recalc_t_from_b_se()`, `recalc_ci_from_b_se()`, `recalc_se_from_ci()`, `recalc_p_from_t_df()`, `recalc_p_from_t_tukey()` | coefficient-level conversions |
 | `recalc_semipartial_r2_from_t()`, `recalc_p_from_f()`, `recalc_p_from_r2()` | effect-size and model-level recalculations |
 | `diagnose_beta_label()`, `diagnose_r2_label()`, `diagnose_p_tails()` | flag mislabeled coefficients / R² / tail conventions |
 | **Cross-equation regression** | |

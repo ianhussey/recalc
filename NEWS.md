@@ -1,3 +1,8 @@
+# recalc (development version)
+
+* New `recalc_p_from_t_tukey()` recalculates a p-value adjusted by Tukey's method
+  from the t or z of a pairwise comparison and the number of means.
+
 # recalc 0.12.0
 
 The rules behind the verdicts are now written down, in the article
