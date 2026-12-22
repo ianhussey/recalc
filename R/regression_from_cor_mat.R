@@ -81,7 +81,8 @@ triangle_to_cor_matrix <- function(triangle) {
 #' @param cor_mat_digits,n_digits,sd_digits,betas_digits,b_digits Integer.
 #'   Number of decimal places each value was reported to. Required for every
 #'   value supplied (no defaults), except `n_digits`, which defaults to `Inf`
-#'   (counts are exact).
+#'   (counts are exact). `sd_digits`, `betas_digits` and `b_digits` take one
+#'   number for all values, or one per value.
 #' @param conf_level Numeric. Confidence level of the CIs. Default 0.95.
 #' @param rounding How the reported values were rounded; see
 #'   [recalc_rounding].
@@ -168,6 +169,7 @@ recalc_regression_from_cor_mat <- function(
   if (anyNA(R0)) {
     stop("cor_mat has missing values for the variables in formula", call. = FALSE)
   }
+  .check_cor_mat(R0, cor_mat_digits, rounding)
   idx <- which(upper.tri(R0), arr.ind = TRUE)
   n_corr <- nrow(idx)
   corr_names <- sprintf("r_%d_%d", idx[, 1], idx[, 2])
@@ -200,12 +202,13 @@ recalc_regression_from_cor_mat <- function(
     if (length(missing_sd) > 0L) {
       stop("sd is missing variables: ", paste(missing_sd, collapse = ", "))
     }
+    sd_vector_digits <- .digits_by_name(sd_vector_digits, sd_vector, "sd_digits")
     sd_ordered <- sd_vector[vars]
     sd_intervals <- setNames(
       lapply(seq_along(sd_ordered), function(i) {
         interval_from_digits(
           sd_ordered[i],
-          sd_vector_digits,
+          sd_vector_digits[[vars[i]]],
           lo = 0,
           rounding = rounding
         )
@@ -227,6 +230,9 @@ recalc_regression_from_cor_mat <- function(
     vec[xs]
   }
   if (!is.null(reported_betas)) {
+    reported_betas_digits <- .digits_by_name(
+      reported_betas_digits, reported_betas, "betas_digits"
+    )
     reported_betas <- validate_reported(reported_betas, "betas")
   }
   if (!is.null(reported_b)) {
@@ -236,6 +242,9 @@ recalc_regression_from_cor_mat <- function(
         "SDs are supplied)"
       )
     }
+    reported_b_digits <- .digits_by_name(
+      reported_b_digits, reported_b, "b_digits"
+    )
     reported_b <- validate_reported(reported_b, "b")
   }
 
@@ -322,14 +331,14 @@ recalc_regression_from_cor_mat <- function(
         reported_value <- reported_betas[[i]]
         reported_int <- reported_interval(
           reported_value,
-          reported_betas_digits,
+          reported_betas_digits[[xs[i]]],
           rounding = rounding
         )
       } else if (qname == "b" && !is.null(reported_b)) {
         reported_value <- reported_b[[i]]
         reported_int <- reported_interval(
           reported_value,
-          reported_b_digits,
+          reported_b_digits[[xs[i]]],
           rounding = rounding
         )
       }
@@ -359,4 +368,13 @@ recalc_regression_from_cor_mat <- function(
     setdiff(names(out), c("check", "predictor"))
   )]
   .new_recalc_tbl(tibble::as_tibble(out))
+}
+
+# Internal: the decimals of each value of a named vector, by name. `digits` is
+# one number, or one per value in the order of `values`.
+.digits_by_name <- function(digits, values, name) {
+  if (!is.null(names(digits)) && all(names(values) %in% names(digits))) {
+    return(digits[names(values)])
+  }
+  stats::setNames(.digits_each(digits, length(values), name), names(values))
 }

@@ -253,6 +253,8 @@ test_that("two SDs that round to 0 leave d and t unbounded", {
   expect_true(all(res$consistent))
   expect_equal(res$recalculated_upper[res$check == "t-test: d"], Inf)
   # wrong direction, or smaller than the largest SDs allow
-  expect_false(check(d = -60, d_digits = 0)$consistent[2])
+  expect_false(
+    check(d = -60, d_digits = 0, direction = "m1_minus_m2")$consistent[2]
+  )
   expect_false(check(d = 1, d_digits = 0)$consistent[2])
 })

@@ -27,10 +27,14 @@ recalc_betas_from_corrs_k2(
 was reported to. Required for every value supplied (no defaults).}
 
 \item{rounding}{How the reported values were rounded; see
-\code{\link{recalc_rounding}}.}
+\code{\link{recalc_rounding}}.
+\code{betas_digits} takes one number for both, or one per beta.}
 }
 \value{
-Two-row tibble: one row per beta.
+Three-row tibble: one row per beta, and one that compares r_12 with
+the values it can have given r_y1 and r_y2 (three correlations from one
+sample limit each other). Correlations that use different cases (pairwise
+deletion) can break that limit without any error in the paper.
 }
 \description{
 Closed-form solution for a k = 2 OLS regression:
@@ -46,28 +50,28 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            r_12_digits = 2, betas_digits = 2)
 }
 \seealso{
-Other regression: 
-\code{\link{audit_regression}()},
-\code{\link{recalc_adj_r2}()},
-\code{\link{recalc_beta_from_b}()},
-\code{\link{recalc_ci_from_b_se}()},
-\code{\link{recalc_delta_f}()},
-\code{\link{recalc_f_from_betas_corrs}()},
-\code{\link{recalc_f_from_r2}()},
-\code{\link{recalc_p_from_f}()},
-\code{\link{recalc_p_from_r2}()},
-\code{\link{recalc_p_from_t_df}()},
-\code{\link{recalc_r12_from_betas_corrs}()},
-\code{\link{recalc_r2_floor_from_correlations}()},
-\code{\link{recalc_r2_from_betas_corrs}()},
-\code{\link{recalc_r2_from_blocks}()},
-\code{\link{recalc_r2_from_f}()},
-\code{\link{recalc_regression_from_cor_mat}()},
-\code{\link{recalc_se_from_ci}()},
-\code{\link{recalc_semipartial_r2_from_t}()},
-\code{\link{recalc_t_bound_from_beta}()},
-\code{\link{recalc_t_from_b_se}()},
-\code{\link{summarise_audit}()},
-\code{\link{triangle_to_cor_matrix}()}
+Other regression:
+\code{\link[=audit_regression]{audit_regression()}},
+\code{\link[=recalc_adj_r2]{recalc_adj_r2()}},
+\code{\link[=recalc_beta_from_b]{recalc_beta_from_b()}},
+\code{\link[=recalc_ci_from_b_se]{recalc_ci_from_b_se()}},
+\code{\link[=recalc_delta_f]{recalc_delta_f()}},
+\code{\link[=recalc_f_from_betas_corrs]{recalc_f_from_betas_corrs()}},
+\code{\link[=recalc_f_from_r2]{recalc_f_from_r2()}},
+\code{\link[=recalc_p_from_f]{recalc_p_from_f()}},
+\code{\link[=recalc_p_from_r2]{recalc_p_from_r2()}},
+\code{\link[=recalc_p_from_t_df]{recalc_p_from_t_df()}},
+\code{\link[=recalc_r12_from_betas_corrs]{recalc_r12_from_betas_corrs()}},
+\code{\link[=recalc_r2_floor_from_correlations]{recalc_r2_floor_from_correlations()}},
+\code{\link[=recalc_r2_from_betas_corrs]{recalc_r2_from_betas_corrs()}},
+\code{\link[=recalc_r2_from_blocks]{recalc_r2_from_blocks()}},
+\code{\link[=recalc_r2_from_f]{recalc_r2_from_f()}},
+\code{\link[=recalc_regression_from_cor_mat]{recalc_regression_from_cor_mat()}},
+\code{\link[=recalc_se_from_ci]{recalc_se_from_ci()}},
+\code{\link[=recalc_semipartial_r2_from_t]{recalc_semipartial_r2_from_t()}},
+\code{\link[=recalc_t_bound_from_beta]{recalc_t_bound_from_beta()}},
+\code{\link[=recalc_t_from_b_se]{recalc_t_from_b_se()}},
+\code{\link[=summarise_audit]{summarise_audit()}},
+\code{\link[=triangle_to_cor_matrix]{triangle_to_cor_matrix()}}
 }
 \concept{regression}

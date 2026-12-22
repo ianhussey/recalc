@@ -13,7 +13,8 @@
 #'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble: one row per derivation of r_12. The second row uses
 #'   the first derivation's interval as its reference to show whether both
-#'   derivations agree.
+#'   derivations agree. A row is also inconsistent if its r_12 cannot lie
+#'   between -1 and 1.
 #' @examples
 #' recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
 #'                             r_y1 = -0.53, r_y2 = 0.61,
@@ -69,7 +70,8 @@ recalc_r12_from_betas_corrs <- function(
     function(beta1, beta2, r_y1, r_y2) (r_y2 - beta2) / beta1,
     "beta1"
   )
-  dplyr::bind_rows(
+  # a derivation that gives no value between -1 and 1 is inconsistent on its own
+  out <- list(
     recalc_result(
       "C1: r_12 = (r_Y1 - beta_1)/beta_2",
       NULL,
@@ -83,6 +85,12 @@ recalc_r12_from_betas_corrs <- function(
       recomp2
     )
   )
+  out <- Map(function(row, implied) {
+    possible <- .at_least(implied[["upper"]], -1) &&
+      .at_least(1, implied[["lower"]])
+    if (possible %in% FALSE) .set_consistent(row, FALSE) else row
+  }, out, list(recomp1, recomp2))
+  dplyr::bind_rows(out)
 }
 
 #' Recalculate k = 2 standardized betas from the three correlations
@@ -100,7 +108,11 @@ recalc_r12_from_betas_corrs <- function(
 #'   was reported to. Required for every value supplied (no defaults).
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
-#' @return Two-row tibble: one row per beta.
+#'   \code{betas_digits} takes one number for both, or one per beta.
+#' @return Three-row tibble: one row per beta, and one that compares r_12 with
+#'   the values it can have given r_y1 and r_y2 (three correlations from one
+#'   sample limit each other). Correlations that use different cases (pairwise
+#'   deletion) can break that limit without any error in the paper.
 #' @examples
 #' recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
 #'                            betas = c(-0.39, 0.47),
@@ -135,8 +147,8 @@ recalc_betas_from_corrs_k2 <- function(
     )
   )
   inputs <- list(
-    r_y1 = interval_from_digits(r_y1, r_y1_digits, rounding = rounding),
-    r_y2 = interval_from_digits(r_y2, r_y2_digits, rounding = rounding),
+    r_y1 = interval_from_digits(r_y1, r_y1_digits, lo = -1, hi = 1, rounding = rounding),
+    r_y2 = interval_from_digits(r_y2, r_y2_digits, lo = -1, hi = 1, rounding = rounding),
     r_12 = interval_from_digits(r_12, r_12_digits, lo = -1, hi = 1, rounding = rounding)
   )
   rec1 <- .propagate(
@@ -149,13 +161,23 @@ recalc_betas_from_corrs_k2 <- function(
     inputs = inputs,
     na.rm = TRUE
   )
+  # r_12 lies within r_Y1 r_Y2 -/+ sqrt((1 - r_Y1^2)(1 - r_Y2^2))
+  possible <- function(side) {
+    fn <- function(r_y1, r_y2) {
+      r_y1 * r_y2 + side * sqrt(pmax(0, (1 - r_y1^2) * (1 - r_y2^2)))
+    }
+    .search_box(
+      .propagate(fn, inputs[c("r_y1", "r_y2")]), c(side, side), fn,
+      inputs[c("r_y1", "r_y2")]
+    )
+  }
   dplyr::bind_rows(
     recalc_result(
       "C2: beta_1 = (r_Y1 - r_12 r_Y2)/(1 - r_12^2)",
       if (is.null(betas)) NULL else betas[1],
       reported_interval(
         if (is.null(betas)) NULL else betas[1],
-        betas_digits,
+        .digits_each(betas_digits, 2L, "betas_digits")[1],
         rounding = rounding
       ),
       rec1
@@ -165,10 +187,16 @@ recalc_betas_from_corrs_k2 <- function(
       if (is.null(betas)) NULL else betas[2],
       reported_interval(
         if (is.null(betas)) NULL else betas[2],
-        betas_digits,
+        .digits_each(betas_digits, 2L, "betas_digits")[2],
         rounding = rounding
       ),
       rec2
+    ),
+    recalc_result(
+      "C2: r_12 possible given r_Y1 and r_Y2",
+      r_12,
+      reported_interval(r_12, r_12_digits, rounding = rounding),
+      c(lower = possible(-1)[["lower"]], upper = possible(1)[["upper"]])
     )
   )
 }
@@ -211,9 +239,7 @@ recalc_r2_floor_from_correlations <- function(
   )
   k <- length(r_y)
   inputs <- setNames(
-    lapply(r_y, function(x) {
-      .with_zero(interval_from_digits(x, r_y_digits, rounding = rounding))
-    }),
+    lapply(.intervals(r_y, r_y_digits, rounding = rounding), .with_zero),
     paste0("r", seq_len(k))
   )
   fn <- function(...) max(unlist(list(...))^2)
@@ -375,11 +401,11 @@ recalc_f_from_betas_corrs <- function(
   )
   inputs <- c(
     setNames(
-      lapply(betas, interval_from_digits, betas_digits, rounding = rounding),
+      .intervals(betas, betas_digits, rounding = rounding),
       paste0("b", seq_len(k_pred))
     ),
     setNames(
-      lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
+      .intervals(r_y, r_y_digits, rounding = rounding),
       paste0("r", seq_len(k_pred))
     )
   )

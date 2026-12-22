@@ -86,7 +86,9 @@ where their inputs are available.}
 \item{n_digits, k_digits}{Integer. Decimal places of N and k. Default
 \code{Inf}: counts are exact.}
 
-\item{r2_digits, adj_r2_digits, f_digits, p_model_digits, sd_y_digits, b_digits, se_digits, t_digits, p_digits, beta_digits, ci_digits, r_y_digits, sd_x_digits, sr2_digits, r_12_digits, delta_r2_blocks_digits}{Integer. Number of decimal places each value was reported to. Required
+\item{r2_digits, adj_r2_digits, f_digits, p_model_digits, sd_y_digits, b_digits, se_digits, t_digits, p_digits, beta_digits, ci_digits, r_y_digits, sd_x_digits, sr2_digits, r_12_digits, delta_r2_blocks_digits}{Integer. Number of decimal places each value was reported to. For
+quantities with one value per predictor, give one number for all or one per
+predictor, e.g. \code{b_digits = c(1, 3)} for 1.2 and 0.034. Required
 for every value supplied (no defaults); \code{p_digits} and
 \code{p_model_digits} are not needed when the p is reported as an
 inequality.}
@@ -124,28 +126,28 @@ audit_regression(
 )
 }
 \seealso{
-Other regression: 
-\code{\link{recalc_adj_r2}()},
-\code{\link{recalc_beta_from_b}()},
-\code{\link{recalc_betas_from_corrs_k2}()},
-\code{\link{recalc_ci_from_b_se}()},
-\code{\link{recalc_delta_f}()},
-\code{\link{recalc_f_from_betas_corrs}()},
-\code{\link{recalc_f_from_r2}()},
-\code{\link{recalc_p_from_f}()},
-\code{\link{recalc_p_from_r2}()},
-\code{\link{recalc_p_from_t_df}()},
-\code{\link{recalc_r12_from_betas_corrs}()},
-\code{\link{recalc_r2_floor_from_correlations}()},
-\code{\link{recalc_r2_from_betas_corrs}()},
-\code{\link{recalc_r2_from_blocks}()},
-\code{\link{recalc_r2_from_f}()},
-\code{\link{recalc_regression_from_cor_mat}()},
-\code{\link{recalc_se_from_ci}()},
-\code{\link{recalc_semipartial_r2_from_t}()},
-\code{\link{recalc_t_bound_from_beta}()},
-\code{\link{recalc_t_from_b_se}()},
-\code{\link{summarise_audit}()},
-\code{\link{triangle_to_cor_matrix}()}
+Other regression:
+\code{\link[=recalc_adj_r2]{recalc_adj_r2()}},
+\code{\link[=recalc_beta_from_b]{recalc_beta_from_b()}},
+\code{\link[=recalc_betas_from_corrs_k2]{recalc_betas_from_corrs_k2()}},
+\code{\link[=recalc_ci_from_b_se]{recalc_ci_from_b_se()}},
+\code{\link[=recalc_delta_f]{recalc_delta_f()}},
+\code{\link[=recalc_f_from_betas_corrs]{recalc_f_from_betas_corrs()}},
+\code{\link[=recalc_f_from_r2]{recalc_f_from_r2()}},
+\code{\link[=recalc_p_from_f]{recalc_p_from_f()}},
+\code{\link[=recalc_p_from_r2]{recalc_p_from_r2()}},
+\code{\link[=recalc_p_from_t_df]{recalc_p_from_t_df()}},
+\code{\link[=recalc_r12_from_betas_corrs]{recalc_r12_from_betas_corrs()}},
+\code{\link[=recalc_r2_floor_from_correlations]{recalc_r2_floor_from_correlations()}},
+\code{\link[=recalc_r2_from_betas_corrs]{recalc_r2_from_betas_corrs()}},
+\code{\link[=recalc_r2_from_blocks]{recalc_r2_from_blocks()}},
+\code{\link[=recalc_r2_from_f]{recalc_r2_from_f()}},
+\code{\link[=recalc_regression_from_cor_mat]{recalc_regression_from_cor_mat()}},
+\code{\link[=recalc_se_from_ci]{recalc_se_from_ci()}},
+\code{\link[=recalc_semipartial_r2_from_t]{recalc_semipartial_r2_from_t()}},
+\code{\link[=recalc_t_bound_from_beta]{recalc_t_bound_from_beta()}},
+\code{\link[=recalc_t_from_b_se]{recalc_t_from_b_se()}},
+\code{\link[=summarise_audit]{summarise_audit()}},
+\code{\link[=triangle_to_cor_matrix]{triangle_to_cor_matrix()}}
 }
 \concept{regression}

@@ -31,6 +31,11 @@
 #'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
+#'   `m_digits` and `sd_digits` take one number for all subgroups, or one per
+#'   subgroup.
+#' @param overall_m_digits,overall_sd_digits Integer. Number of decimal places
+#'   `overall_m` and `overall_sd` were reported to, if it differs from the
+#'   subgroups. By default `m_digits` and `sd_digits` are used.
 #' @return Tibble with one row per checked quantity.
 #' @examples
 #' recalc_total_from_subgroups(
@@ -53,6 +58,8 @@ recalc_total_from_subgroups <- function(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
+  overall_m_digits = NULL,
+  overall_sd_digits = NULL,
   rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("n", "m", "sd"))
@@ -68,19 +75,20 @@ recalc_total_from_subgroups <- function(
 
   k <- length(subgroup_ns)
   .same_length(n = subgroup_ns, m = subgroup_means, sd = subgroup_sds)
+  overall_m_digits <- .overall_digits(
+    overall_m_digits, mean_digits, overall_mean, "m_digits"
+  )
+  overall_sd_digits <- .overall_digits(
+    overall_sd_digits, sd_digits, overall_sd, "sd_digits"
+  )
   .need_at_least(k, 2, "subgroups")
 
   n_names <- paste0("n", seq_len(k))
   m_names <- paste0("m", seq_len(k))
   inputs_nm <- c(
-    setNames(lapply(subgroup_ns, interval_from_digits, n_digits), n_names),
+    setNames(.intervals(subgroup_ns, n_digits), n_names),
     setNames(
-      lapply(
-        subgroup_means,
-        interval_from_digits,
-        mean_digits,
-        rounding = rounding
-      ),
+      .intervals(subgroup_means, mean_digits, rounding = rounding),
       m_names
     )
   )
@@ -110,7 +118,7 @@ recalc_total_from_subgroups <- function(
     recalc_result(
       "E1: M = (sum n_g M_g) / N",
       overall_mean,
-      reported_interval(overall_mean, mean_digits, rounding = rounding),
+      reported_interval(overall_mean, overall_m_digits, rounding = rounding),
       recomp_M
     )
   )
@@ -141,7 +149,7 @@ recalc_total_from_subgroups <- function(
       recalc_result(
         "E1: SD = sqrt((sum (n_g-1) s_g^2 + sum n_g (M_g - M)^2) / (N - 1))",
         overall_sd,
-        reported_interval(overall_sd, sd_digits, rounding = rounding),
+        reported_interval(overall_sd, overall_sd_digits, rounding = rounding),
         recomp_SD
       )
     )
@@ -210,6 +218,11 @@ recalc_total_from_subgroups <- function(
 #'   nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 #'   the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
 #'   number of rounding corners per n.
+#'   `m_digits` and `sd_digits` take one number for all subgroups, or one per
+#'   subgroup.
+#' @param overall_m_digits,overall_sd_digits Integer. Number of decimal places
+#'   `overall_m` and `overall_sd` were reported to, if it differs from the
+#'   subgroups. By default `m_digits` and `sd_digits` are used.
 #' @return Tibble with one row per derived quantity. The `consistent` column
 #'   reports the feasibility verdicts described in Details; `reported`
 #'   columns remain `NA` (there is no reported missing-group value).
@@ -243,6 +256,8 @@ recalc_missing_subgroup <- function(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
+  overall_m_digits = NULL,
+  overall_sd_digits = NULL,
   rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = c("n", "m", "sd"))
@@ -268,6 +283,12 @@ recalc_missing_subgroup <- function(
 
   k <- length(reported_ns)
   .same_length(n = reported_ns, m = reported_means, sd = reported_sds)
+  overall_m_digits <- .overall_digits(
+    overall_m_digits, mean_digits, overall_mean, "m_digits"
+  )
+  overall_sd_digits <- .overall_digits(
+    overall_sd_digits, sd_digits, overall_sd, "sd_digits"
+  )
   .need_at_least(k, 1, "reported subgroups")
 
   n_names <- paste0("n", seq_len(k))
@@ -275,16 +296,11 @@ recalc_missing_subgroup <- function(
   inputs_nm <- c(
     list(
       N = interval_from_digits(overall_n, n_digits, rounding = rounding),
-      M = interval_from_digits(overall_mean, mean_digits, rounding = rounding)
+      M = interval_from_digits(overall_mean, overall_m_digits, rounding = rounding)
     ),
-    setNames(lapply(reported_ns, interval_from_digits, n_digits), n_names),
+    setNames(.intervals(reported_ns, n_digits), n_names),
     setNames(
-      lapply(
-        reported_means,
-        interval_from_digits,
-        mean_digits,
-        rounding = rounding
-      ),
+      .intervals(reported_means, mean_digits, rounding = rounding),
       m_names
     )
   )
@@ -358,7 +374,9 @@ recalc_missing_subgroup <- function(
     inputs_all <- c(
       inputs_nm,
       list(
-        SD = interval_from_digits(overall_sd, sd_digits, lo = 0, rounding = rounding),
+        SD = interval_from_digits(
+          overall_sd, overall_sd_digits, lo = 0, rounding = rounding
+        ),
         s_pos = c(0, 1)
       )
     )
@@ -590,15 +608,9 @@ recalc_sd_concentration <- function(
   n_names <- paste0("n", seq_len(k))
   s_names <- paste0("s", seq_len(k))
   inputs <- c(
-    setNames(lapply(subgroup_ns, interval_from_digits, n_digits), n_names),
+    setNames(.intervals(subgroup_ns, n_digits), n_names),
     setNames(
-      lapply(
-        subgroup_sds,
-        interval_from_digits,
-        sd_digits,
-        lo = 0,
-        rounding = rounding
-      ),
+      .intervals(subgroup_sds, sd_digits, lo = 0, rounding = rounding),
       s_names
     )
   )
@@ -645,7 +657,23 @@ recalc_sd_concentration <- function(
 # intervals. `n` intervals of `values` become one input between 0 and 1, which
 # keeps the number of corners from doubling with every subgroup.
 .move_together <- function(values, digits, lo = -Inf, rounding) {
-  ends <- vapply(values, interval_from_digits, numeric(2), digits, lo = lo,
-                 rounding = rounding)
+  ends <- vapply(.intervals(values, digits, lo = lo, rounding = rounding),
+                 identity, numeric(2))
   function(position) ends[1, ] + position * (ends[2, ] - ends[1, ])
+}
+
+# Internal: the decimals of an overall mean or SD. The subgroups' number is used
+# unless they have several.
+.overall_digits <- function(own, subgroups, value, name) {
+  if (!is.null(own)) {
+    return(own)
+  }
+  if (!is.null(value) && !is.na(value) && length(unique(subgroups)) > 1L) {
+    stop(
+      "The subgroups have several numbers of decimals, so `overall_", name,
+      "` is needed too.",
+      call. = FALSE
+    )
+  }
+  if (is.null(subgroups)) NULL else subgroups[1L]
 }

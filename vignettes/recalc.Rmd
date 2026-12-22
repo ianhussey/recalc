@@ -77,6 +77,31 @@ plot_multiverse_p(res)
 plot_multiverse_d(res)
 ```
 
+### Sign, mixed decimals, and *t*
+
+Papers often print *d* or *t* without its sign. If a value does not fit mean 1
+minus mean 2, the check also tries the other order. A value that then fits is
+consistent, and `matched_by` begins with "opposite sign". Set `direction` if the
+paper says which mean was subtracted.
+
+`m_digits` and `sd_digits` take one number for each group when the groups have
+different decimals. When *t* is reported, add it: it is often the most precise
+number in the paper. With at least two of *p*, *t* and *d*, the last row asks
+whether one set of means and SDs can give all of them:
+
+```{r together}
+recalc_independent_t(
+  m1 = 8.7, m2 = 10.25,
+  sd1 = 2.8, sd2 = 3.1,
+  n1 = 48,   n2 = 50,
+  m_digits  = c(1, 2),
+  sd_digits = 1,
+  t = 2.59, t_digits = 2, df = 96, df_digits = 0,
+  p = 0.011, p_digits = 3,
+  d = 0.52, d_digits = 2
+)
+```
+
 ### If the SDs were SEs
 
 A common source of irreproducible *t*-tests is a table that labels standard
@@ -85,7 +110,8 @@ reads the reported SDs as SEs, converts them with `SD = SE * sqrt(n)`, and tries
 again. A value that then fits has the `verdict` "inconsistent, fits if SE": it is
 inconsistent with the SDs as reported, and would be consistent if they were SEs.
 That is not evidence that they are SEs, because a value that is wrong for
-another reason can fit too.
+another reason can fit too. In the same way, a two-sided *p* that would fit a
+one-tailed test has the verdict "inconsistent, fits if one-tailed".
 
 ```{r se-sd}
 res_se <- recalc_independent_t(

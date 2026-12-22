@@ -27,6 +27,10 @@
 # consistent if the SDs were SEs.
 .fits_if_se <- "inconsistent, fits if SE"
 
+# The same for a two-sided p that would be consistent if the test were
+# one-tailed.
+.fits_if_one_tailed <- "inconsistent, fits if one-tailed"
+
 .choice <- function(quantity, argument, choice, tier, description,
                     yes = character(), no = character(),
                     other_name = character()) {
@@ -234,12 +238,15 @@
 #'     reproduces the value is one that this software is known not to offer.}
 #'   \item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
 #'     reported. If the reported SDs were SEs, it would be consistent.}
+#'   \item{inconsistent, fits if one-tailed}{Nothing reproduces a *p* as
+#'     two-sided. If the *t*-test were one-tailed, it would be consistent. Tried
+#'     by the *t*-test checks before the SDs are read as SEs.}
 #'   \item{inconsistent}{No choice considered reproduces it.}
 #' }
-#' `consistent` is `TRUE` for the first three and `FALSE` for the last two.
+#' `consistent` is `TRUE` for the first three and `FALSE` for the others.
 #' "Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
 #' says what would follow if they had been, and a value that is wrong for
-#' another reason can fit too. `matched_by` names the choices that reproduce the value, with
+#' another reason can fit too. The same holds for "fits if one-tailed". `matched_by` names the choices that reproduce the value, with
 #' the software known to make them.
 #'
 #' @section Software:

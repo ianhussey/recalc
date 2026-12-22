@@ -82,20 +82,15 @@ diagnose_beta_label <- function(
   # Interpretation B: column is b mislabeled as beta - convert and apply B4
   inputs_B <- c(
     setNames(
-      lapply(
-        coef,
-        interval_from_digits,
-        coef_digits,
-        rounding = rounding
-      ),
+      .intervals(coef, coef_digits, rounding = rounding),
       paste0("b", seq_len(k))
     ),
     setNames(
-      lapply(sd_x, interval_from_digits, sd_x_digits, lo = 0, rounding = rounding),
+      .intervals(sd_x, sd_x_digits, lo = 0, rounding = rounding),
       paste0("sx", seq_len(k))
     ),
     setNames(
-      lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
+      .intervals(r_y, r_y_digits, rounding = rounding),
       paste0("r", seq_len(k))
     ),
     list(sy = interval_from_digits(sd_y, sd_y_digits, lo = 0, rounding = rounding))
@@ -177,11 +172,11 @@ diagnose_r2_label <- function(
   # B4-implied R^2 interval (independent of which label is correct)
   inputs_br <- c(
     setNames(
-      lapply(betas, interval_from_digits, betas_digits, rounding = rounding),
+      .intervals(betas, betas_digits, rounding = rounding),
       paste0("b", seq_len(k_pred))
     ),
     setNames(
-      lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
+      .intervals(r_y, r_y_digits, rounding = rounding),
       paste0("r", seq_len(k_pred))
     )
   )

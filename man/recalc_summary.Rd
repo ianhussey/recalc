@@ -21,11 +21,12 @@
 \value{
 \code{summary()} returns a list of class \code{summary_recalc_tbl} with the
 counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \code{errors}, how
-many of the consistent ones are \code{niche} or \code{other_software}, and how many
-of the inconsistent ones are \code{fits_if_se}: consistent if the SDs were SEs, or
+many of the consistent ones are \code{niche}, \code{other_software} or
+\code{opposite_sign}, and how many of the inconsistent ones are \code{fits_if_se}:
+consistent if the SDs were SEs, \code{fits_if_one_tailed}, or
 \code{reversed}: on the other side of p = .05), the readings compared by a \verb{diagnose_*()} function, which
 are not counted as checks (\code{readings}), the inconsistent rows (\code{inconsistent_rows}), the rows that
-are consistent with a qualification (\code{qualified_rows}) and, for \code{\link{recalc_batch}()}
+are consistent with a qualification (\code{qualified_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
 results, the rows that failed (\code{failed_rows}). \code{print()} returns its input
 invisibly.
 }
@@ -37,7 +38,7 @@ inconsistent rows, with the reported value next to the range that could
 be recalculated and whether it would be consistent if the reported SDs were
 SEs (which does not show that they are), and the
 rows that are consistent only with a niche choice or with other software than
-you stated (see \code{\link{recalc_choices}()}).
+you stated (see \code{\link[=recalc_choices]{recalc_choices()}}).
 }
 \details{
 The result stays an ordinary tibble: dplyr verbs, \code{$} and \code{[} work as
@@ -53,13 +54,13 @@ res
 summary(res)
 }
 \seealso{
-Other helpers: 
-\code{\link{interval_from_digits}()},
-\code{\link{multiverse}()},
-\code{\link{propagate_intervals}()},
-\code{\link{recalc_batch}()},
-\code{\link{recalc_choices}()},
+Other helpers:
+\code{\link[=interval_from_digits]{interval_from_digits()}},
+\code{\link[=multiverse]{multiverse()}},
+\code{\link[=propagate_intervals]{propagate_intervals()}},
+\code{\link[=recalc_batch]{recalc_batch()}},
+\code{\link[=recalc_choices]{recalc_choices()}},
 \code{\link{recalc_rounding}},
-\code{\link{reported_interval}()}
+\code{\link[=reported_interval]{reported_interval()}}
 }
 \concept{helpers}

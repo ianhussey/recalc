@@ -20,7 +20,10 @@
 #'   decimal places each value was reported to. No defaults: the caller must
 #'   specify the precision of every value they supply. \code{alpha_digits} is
 #'   required only when \code{alpha} is provided.
-#' @return One-row tibble.
+#'   \code{sd_digits} takes one number for all items, or one per item.
+#' @return One-row tibble. A warning is given when the correlations cannot all
+#'   occur in one sample, which happens when a value is wrong, but also when
+#'   each correlation was computed from the cases available for that pair.
 #' @examples
 #' R <- matrix(c(1.00, 0.50, 0.40,
 #'               0.50, 1.00, 0.60,
@@ -56,6 +59,7 @@ recalc_alpha_from_cor_sd <- function(
   if (length(sd) != nrow(cor_mat)) {
     stop("`sd` must have one value per row of `cor_mat`.", call. = FALSE)
   }
+  .check_cor_mat(cor_mat, cor_mat_digits, rounding, impossible = "warning")
   p <- length(sd)
   if (p < 2L) {
     stop("alpha requires at least 2 items")
@@ -77,13 +81,7 @@ recalc_alpha_from_cor_sd <- function(
   # at the same end of their intervals: one input, `r_pos`, moves them together.
   inputs <- c(
     setNames(
-      lapply(
-        sd,
-        interval_from_digits,
-        sd_digits,
-        lo = 0,
-        rounding = rounding
-      ),
+      .intervals(sd, sd_digits, lo = 0, rounding = rounding),
       s_names
     ),
     list(r_pos = c(0, 1))
@@ -113,4 +111,43 @@ recalc_alpha_from_cor_sd <- function(
     reported_interval(alpha, alpha_digits, rounding = rounding),
     recomp
   )
+}
+
+# Internal: stop if a correlation matrix is not symmetric or has a diagonal
+# other than 1, and stop or warn if its correlations cannot all occur in one
+# sample (it has a negative eigenvalue), whatever they were rounded from.
+.check_cor_mat <- function(R, digits, rounding,
+                           impossible = c("error", "warning")) {
+  impossible <- match.arg(impossible)
+  if (anyNA(R)) {
+    return(invisible(NULL))
+  }
+  if (any(abs(R - t(R)) > 1e-8)) {
+    stop(
+      "`cor_mat` is not symmetric: some correlations differ above and below ",
+      "the diagonal. For a table that shows only one half, see ",
+      "triangle_to_cor_matrix().",
+      call. = FALSE
+    )
+  }
+  if (any(abs(diag(R) - 1) > 1e-8)) {
+    stop("The diagonal of `cor_mat` must be 1.", call. = FALSE)
+  }
+  # Rounding moves no entry by more than `move`, and so no eigenvalue by more
+  # than `move` times the number of other variables.
+  move <- max(vapply(R[upper.tri(R)], function(r) {
+    max(abs(interval_from_digits(r, digits, rounding = rounding) - r))
+  }, numeric(1)))
+  lowest <- min(eigen(unname(R), symmetric = TRUE, only.values = TRUE)$values)
+  if (lowest + move * (nrow(R) - 1) < -1e-9) {
+    text <- paste(
+      "The correlations in `cor_mat` cannot all occur in one sample, however",
+      "they were rounded. Check the values entered. In a paper this can be an",
+      "error, or come from correlations that use different cases (pairwise",
+      "deletion)."
+    )
+    if (impossible == "error") stop(text, call. = FALSE)
+    warning(text, call. = FALSE)
+  }
+  invisible(NULL)
 }

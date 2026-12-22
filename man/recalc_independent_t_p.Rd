@@ -18,10 +18,14 @@ recalc_independent_t_p(
   p_op = "eq",
   p_methods = NULL,
   alternative = "two.sided",
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   mu = 0,
   include_se_sd_confusion = NULL,
   software = NULL,
+  t = NULL,
+  t_digits = NULL,
+  df = NULL,
+  df_digits = NULL,
   rounding = "up_or_down"
 )
 }
@@ -33,7 +37,8 @@ recalc_independent_t_p(
 \item{n1, n2}{Numeric. Group sample sizes.}
 
 \item{m_digits, sd_digits}{Integer. Number of decimal places to which the
-means / SDs were reported. Required.}
+means / SDs were reported. One number for both groups, or one per group,
+e.g. \code{sd_digits = c(1, 2)}. Required.}
 
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
@@ -53,8 +58,14 @@ p: a recalculated .0503 is not consistent with "p < .05".}
 "less", "greater")}. Default \code{"two.sided"}. Passing a vector
 iterates the multiverse over all of them.}
 
-\item{direction}{Character. One of \code{"m1_minus_m2"} (default),
-\code{"m2_minus_m1"}, \code{"both"}.}
+\item{direction}{Character. \code{NULL} (default) computes M1 - M2. Papers
+often report the size of d or t without its sign, or subtract the other way
+round, so if a reported d, its CI or t is inconsistent, M2 - M1 is tried too.
+A value that then fits is consistent, and \code{matched_by} begins with
+\code{"opposite sign (M2 - M1)"}. \code{"m1_minus_m2"} and
+\code{"m2_minus_m1"} allow only that direction, so use them when the paper
+states which it is. \code{"both"} puts both in the multiverse. One-sided
+p-values always refer to the direction given, M1 - M2 for \code{NULL}.}
 
 \item{mu}{Numeric. The null value for the mean difference, i.e. the
 hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
@@ -84,18 +95,30 @@ this program is known not to produce, but others do, is marked
 \code{"other software only"}. Several can be given. \code{NULL} (default)
 means not stated. See \code{\link{recalc_choices}}.}
 
+\item{t}{Numeric. Reported t statistic (optional).}
+
+\item{t_digits, df_digits}{Integer. Number of decimal places \code{t} and
+\code{df} were reported to. Required if they are supplied. If p or d does
+not fit the means and SDs but is what the reported t gives as rounded, it is
+consistent, and \code{matched_by} says so.}
+
+\item{df}{Numeric. Reported degrees of freedom of the t-test (optional). A
+whole number may be Welch's df, rounded or cut off.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
 }
 \value{
-A tibble with one row (\code{"t-test: p"}) and the standard
+A tibble with the row \code{"t-test: p"}, after rows
+\code{"t-test: t"} and \code{"t-test: df"} if those are reported, and the standard
 columns \code{check}, \code{reported}, \code{reported_lower},
 \code{reported_upper}, \code{recalculated_lower},
 \code{recalculated_upper}, \code{consistent}, \code{verdict} and
 \code{matched_by}. \code{consistent} is the gap-aware union decision
 described below. \code{verdict} qualifies it: \code{"consistent"},
 \code{"niche choice only"}, \code{"other software only"},
-\code{"inconsistent, fits if SE"} or \code{"inconsistent"}, with the choices that
+\code{"inconsistent, fits if SE"}, \code{"inconsistent, fits if one-tailed"}
+or \code{"inconsistent"}, with the choices that
 reproduce the value in \code{matched_by} (see
 \code{\link{recalc_choices}}).
 
@@ -130,6 +153,9 @@ and \code{rounding}. See \code{\link{recalc_rounding}}.
 \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 are allowed and iterate the multiverse.
 \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
+\item \strong{One-tailed test}: tried when a two-sided p is inconsistent.
+The p stays inconsistent; its verdict is
+\code{"inconsistent, fits if one-tailed"}.
 \item \strong{SDs read as SEs}: tried when the
 reported value is inconsistent; with
 \code{include_se_sd_confusion = TRUE}, the multiverse also includes
@@ -151,10 +177,10 @@ res <- recalc_independent_t_p(
 res
 }
 \seealso{
-Other t-tests: 
-\code{\link{plot_multiverse_d}()},
-\code{\link{plot_multiverse_p}()},
-\code{\link{recalc_independent_t}()},
-\code{\link{recalc_independent_t_d}()}
+Other t-tests:
+\code{\link[=plot_multiverse_d]{plot_multiverse_d()}},
+\code{\link[=plot_multiverse_p]{plot_multiverse_p()}},
+\code{\link[=recalc_independent_t]{recalc_independent_t()}},
+\code{\link[=recalc_independent_t_d]{recalc_independent_t_d()}}
 }
 \concept{t-tests}

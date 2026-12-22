@@ -24,12 +24,15 @@ recalc_alpha_from_cor_sd(
 \item{cor_mat_digits, sd_digits, alpha_digits}{Integer. Number of
 decimal places each value was reported to. No defaults: the caller must
 specify the precision of every value they supply. \code{alpha_digits} is
-required only when \code{alpha} is provided.}
+required only when \code{alpha} is provided.
+\code{sd_digits} takes one number for all items, or one per item.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
 }
 \value{
-One-row tibble.
+One-row tibble. A warning is given when the correlations cannot all
+occur in one sample, which happens when a value is wrong, but also when
+each correlation was computed from the cases available for that pair.
 }
 \description{
 Identity: \eqn{\alpha = \frac{p}{p-1}\left(1 - \sum_j s_j^2 / V\right)} where

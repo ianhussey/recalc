@@ -22,9 +22,10 @@ recalc_independent_t_d(
   ci_methods = NULL,
   se_formulas = NULL,
   conf_level = 0.95,
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   include_se_sd_confusion = NULL,
   software = NULL,
+  d_ci_digits = NULL,
   rounding = "up_or_down"
 )
 }
@@ -57,6 +58,9 @@ for back-compat (\code{TRUE} -> all but \code{"none"}, \code{FALSE} ->
 them. Only used by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
+
+\item{d_ci_digits}{Integer. Number of decimal places the CI of d uses, if it
+differs from \code{d_digits}.}
 }
 \value{
 A tibble with the standard columns (see
@@ -160,8 +164,8 @@ for a corrected d.
 }
 The last four \code{d_formulas} are combined with the
 noncentral-t CIs and the two Hedges-Olkin SEs only.
-\item \strong{Direction}: \code{"m1_minus_m2"} (default),
-\code{"m2_minus_m1"}, or both.
+\item \strong{Direction}: M1 - M2, and M2 - M1 if the reported values do
+not fit that (\code{direction}).
 \item \strong{SDs read as SEs}: as for the p-value version.
 }
 
@@ -180,10 +184,10 @@ res <- recalc_independent_t_d(
 res
 }
 \seealso{
-Other t-tests: 
-\code{\link{plot_multiverse_d}()},
-\code{\link{plot_multiverse_p}()},
-\code{\link{recalc_independent_t}()},
-\code{\link{recalc_independent_t_p}()}
+Other t-tests:
+\code{\link[=plot_multiverse_d]{plot_multiverse_d()}},
+\code{\link[=plot_multiverse_p]{plot_multiverse_p()}},
+\code{\link[=recalc_independent_t]{recalc_independent_t()}},
+\code{\link[=recalc_independent_t_p]{recalc_independent_t_p()}}
 }
 \concept{t-tests}

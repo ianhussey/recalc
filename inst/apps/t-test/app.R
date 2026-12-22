@@ -69,7 +69,7 @@ ui <- fluidPage(
         "p_digits",
         "Digits used for p (p_digits)",
         value = 3,
-        min = 0,
+        min = 1,
         step = 1
       ),
       selectInput(
@@ -125,8 +125,13 @@ ui <- fluidPage(
       selectInput(
         "direction",
         "Direction of effect",
-        choices = c("m1_minus_m2", "m2_minus_m1", "both"),
-        selected = "m1_minus_m2"
+        choices = c(
+          "M1 - M2, or the opposite sign if that fits (default)" = "NULL",
+          "Only M1 - M2" = "m1_minus_m2",
+          "Only M2 - M1" = "m2_minus_m1",
+          "Both, shown in the multiverse" = "both"
+        ),
+        selected = "NULL"
       ),
 
       hr(),
@@ -156,7 +161,7 @@ ui <- fluidPage(
         "hedges_correction",
         "Apply Hedges' correction",
         choices = c(
-          "Both methods" = "NULL",
+          "With and without" = "NULL",
           "Apply" = "TRUE",
           "Do not apply" = "FALSE"
         ),
@@ -273,7 +278,7 @@ server <- function(input, output, session) {
         d = input$d,
         d_ci_lower = input$d_ci_lower,
         d_ci_upper = input$d_ci_upper,
-        direction = input$direction,
+        direction = if (identical(input$direction, "NULL")) NULL else input$direction,
 
         rounding = input$rounding,
         d_digits = input$d_digits,

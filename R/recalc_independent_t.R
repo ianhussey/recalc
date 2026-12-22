@@ -16,6 +16,9 @@
 #'         \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 #'         are allowed and iterate the multiverse.
 #'   \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
+#'   \item \strong{One-tailed test}: tried when a two-sided p is inconsistent.
+#'         The p stays inconsistent; its verdict is
+#'         \code{"inconsistent, fits if one-tailed"}.
 #'   \item \strong{SDs read as SEs}: tried when the
 #'         reported value is inconsistent; with
 #'         \code{include_se_sd_confusion = TRUE}, the multiverse also includes
@@ -32,7 +35,8 @@
 #' @param sd1,sd2 Numeric. Group SDs.
 #' @param n1,n2 Numeric. Group sample sizes.
 #' @param m_digits,sd_digits Integer. Number of decimal places to which the
-#'   means / SDs were reported. Required.
+#'   means / SDs were reported. One number for both groups, or one per group,
+#'   e.g. \code{sd_digits = c(1, 2)}. Required.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
 #' @param p Numeric. Reported p-value to compare against (optional).
@@ -48,8 +52,14 @@
 #' @param alternative Character vector. Subset of \code{c("two.sided",
 #'   "less", "greater")}. Default \code{"two.sided"}. Passing a vector
 #'   iterates the multiverse over all of them.
-#' @param direction Character. One of \code{"m1_minus_m2"} (default),
-#'   \code{"m2_minus_m1"}, \code{"both"}.
+#' @param direction Character. \code{NULL} (default) computes M1 - M2. Papers
+#'   often report the size of d or t without its sign, or subtract the other way
+#'   round, so if a reported d, its CI or t is inconsistent, M2 - M1 is tried too.
+#'   A value that then fits is consistent, and \code{matched_by} begins with
+#'   \code{"opposite sign (M2 - M1)"}. \code{"m1_minus_m2"} and
+#'   \code{"m2_minus_m1"} allow only that direction, so use them when the paper
+#'   states which it is. \code{"both"} puts both in the multiverse. One-sided
+#'   p-values always refer to the direction given, M1 - M2 for \code{NULL}.
 #' @param mu Numeric. The null value for the mean difference, i.e. the
 #'   hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
 #'   difference). It is always stated for M1 - M2, whatever \code{direction}
@@ -75,15 +85,24 @@
 #'   this program is known not to produce, but others do, is marked
 #'   \code{"other software only"}. Several can be given. \code{NULL} (default)
 #'   means not stated. See \code{\link{recalc_choices}}.
+#' @param t Numeric. Reported t statistic (optional).
+#' @param df Numeric. Reported degrees of freedom of the t-test (optional). A
+#'   whole number may be Welch's df, rounded or cut off.
+#' @param t_digits,df_digits Integer. Number of decimal places \code{t} and
+#'   \code{df} were reported to. Required if they are supplied. If p or d does
+#'   not fit the means and SDs but is what the reported t gives as rounded, it is
+#'   consistent, and \code{matched_by} says so.
 #'
-#' @return A tibble with one row (\code{"t-test: p"}) and the standard
+#' @return A tibble with the row \code{"t-test: p"}, after rows
+#'   \code{"t-test: t"} and \code{"t-test: df"} if those are reported, and the standard
 #'   columns \code{check}, \code{reported}, \code{reported_lower},
 #'   \code{reported_upper}, \code{recalculated_lower},
 #'   \code{recalculated_upper}, \code{consistent}, \code{verdict} and
 #'   \code{matched_by}. \code{consistent} is the gap-aware union decision
 #'   described below. \code{verdict} qualifies it: \code{"consistent"},
 #'   \code{"niche choice only"}, \code{"other software only"},
-#'   \code{"inconsistent, fits if SE"} or \code{"inconsistent"}, with the choices that
+#'   \code{"inconsistent, fits if SE"}, \code{"inconsistent, fits if one-tailed"}
+#'   or \code{"inconsistent"}, with the choices that
 #'   reproduce the value in \code{matched_by} (see
 #'   \code{\link{recalc_choices}}).
 #'
@@ -128,15 +147,21 @@ recalc_independent_t_p <- function(
   p_op = "eq",
   p_methods = NULL,
   alternative = "two.sided",
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   mu = 0,
   include_se_sd_confusion = NULL,
   software = NULL,
+  t = NULL,
+  t_digits = NULL,
+  df = NULL,
+  df_digits = NULL,
   rounding = "up_or_down"
 ) {
-  .validate_inputs()
-  direction <- match.arg(direction)
-  args <- mget(names(formals()))
+  .validate_inputs(vector_ok = c("m", "sd"))
+  any_sign <- is.null(direction)
+  direction <- .match_direction(direction)
+  args <- original <- mget(names(formals()))
+  .need_digits(list(t, df), list(t_digits = t_digits, df_digits = df_digits))
   p_op <- match.arg(p_op, .p_op_choices)
   p_operator <- .op_to_p_operator(p_op)
   software <- .match_software(software)
@@ -244,10 +269,169 @@ recalc_independent_t_p <- function(
               rounding),
     judged
   )
-  .attach_multiverse(
-    .with_significance(.try_sds_as_ses(row, recalc_independent_t_p, args)),
-    detail
+  if (is.null(t) && is.null(df)) {
+    return(.attach_multiverse(.p_readings(row, args), detail))
+  }
+  stat_rows <- .t_stat_rows(
+    p_results, box, n1, n2, mu, t, t_digits, df, df_digits, any_sign, rounding,
+    software
   )
+  args[c("p", "p_op", "alternative")] <- list(NULL, "eq", "two.sided")
+  if (!isTRUE(args$include_se_sd_confusion)) {
+    # an SE does not change Student's df, so the df row takes no such reading
+    is_t <- stat_rows$check == "t-test: t"
+    stat_rows[is_t, ] <- .try_sds_as_ses(
+      stat_rows[is_t, ],
+      function(...) {
+        again <- recalc_independent_t_p(...)
+        again[again$check == "t-test: t", ]
+      },
+      c(args[setdiff(names(args), c("df", "df_digits", "direction"))],
+        list(direction = if (!any_sign) direction))
+    )
+  }
+  row <- .p_readings(row, original)
+  if (row$consistent %in% FALSE && p_op == "eq" &&
+        !any(stat_rows$consistent %in% FALSE) && !is.null(t)) {
+    # p may have been looked up from the t in the paper, which is rounded
+    df_at <- c(
+      if ("student_t" %in% p_methods) n1 + n2 - 2,
+      if ("welch_t" %in% p_methods) {
+        c(.welch_t(m1, m2, sd1, sd2, n1, n2)$df, if (!is.null(df)) df)
+      }
+    )
+    row <- .from_reported_t(row, unlist(lapply(alternative, function(a) {
+      if (a == "two.sided") {
+        2 * stats::pt(-abs(t), df_at)
+      } else {
+        sign <- if (direction == "both") c(1, -1) else 1
+        lapply(sign, function(s) {
+          stats::pt(s * t, df_at, lower.tail = a == "less")
+        })
+      }
+    })))
+  }
+  .attach_multiverse(dplyr::bind_rows(stat_rows, row), detail)
+}
+
+# What else would make an inconsistent p consistent: a one-tailed test, or SDs
+# that are SEs. Neither clears the value.
+.p_readings <- function(row, args) {
+  args[c("t", "t_digits", "df", "df_digits")] <- list(NULL)
+  if (row$verdict %in% "inconsistent" && identical(args$alternative, "two.sided")) {
+    one <- args
+    one$alternative <- c("less", "greater")
+    one$include_se_sd_confusion <- FALSE
+    one$software <- NULL
+    again <- suppressWarnings(do.call(recalc_independent_t_p, one))
+    if (again$consistent %in% TRUE) {
+      row$verdict <- .fits_if_one_tailed
+      row$matched_by <- "if the test were one-tailed"
+      return(.with_significance(row))
+    }
+  }
+  .with_significance(.try_sds_as_ses(row, recalc_independent_t_p, args))
+}
+
+# A p or d that does not fit the means and SDs, but is what the reported t gives
+# (`values`), was computed from that t as rounded.
+.from_reported_t <- function(row, values) {
+  values <- values[is.finite(values)]
+  if (any(.at_least(values, row$reported_lower) &
+            .at_least(row$reported_upper, values))) {
+    row$consistent <- TRUE
+    row$verdict <- "consistent"
+    row$matched_by <- "computed from the reported t, as rounded"
+  }
+  row
+}
+
+# The rows for a reported t and its df.
+.t_stat_rows <- function(p_results, box, n1, n2, mu, t, t_digits, df, df_digits,
+                         any_sign, rounding, software) {
+  cols <- c("p_method", "direction", "sd_interpretation")
+  # the point added where p peaks has no df, and its t of 0 is between corners
+  results <- p_results[!is.na(p_results$df_used), , drop = FALSE]
+  rows <- list()
+  if (!is.null(t)) {
+    shifted <- box
+    shifted$diff <- box$diff - mu
+    row_for <- function(sign) {
+      results$t_used <- sign * results$t_used
+      now <- .open_zero_sd(
+        .method_intervals(results, "t_used", cols, t_digits, rounding),
+        if (sign == 1) shifted else replace(shifted, "diff", list(-rev(shifted$diff))),
+        "v"
+      )
+      union <- .union_summary(now, t, "equals", t_digits)$inbounds_union
+      range <- .correct_range(now, "v")
+      .with_verdict(
+        .standard_row("t-test: t", t,
+                      reported_interval(t, t_digits, rounding = rounding),
+                      range[1], range[2], union),
+        .judge(now$method, cols, "t-test p",
+               .methods_reached(now, t, "equals", t_digits, "v"), union,
+               software)
+      )
+    }
+    row <- row_for(1)
+    if (any_sign && row$consistent %in% FALSE) {
+      row <- .either_sign(row, row_for(-1))
+    }
+    rows <- c(rows, list(row))
+  }
+  if (!is.null(df)) {
+    target <- reported_interval(df, df_digits, rounding = rounding)
+    # whole df from Welch's test may have been cut off rather than rounded
+    if (df_digits == 0) target[2] <- max(target[2], df + 1)
+    now <- .method_intervals(results, "df_used", "p_method", df_digits, rounding)
+    welch <- which(now$method == "welch_t")
+    if (length(welch) == 1L) {
+      found <- .search_box(
+        c(lower = now$v_min[welch], upper = now$v_max[welch]), target,
+        function(m1, m2, sd1, sd2) .welch_t(m1, m2, sd1, sd2, n1, n2)$df,
+        box$inputs
+      )
+      now$v_min[welch] <- found[["lower"]]
+      now$v_max[welch] <- found[["upper"]]
+    }
+    reached <- .at_least(now$v_max, target[1]) & .at_least(target[2], now$v_min)
+    rows <- c(rows, list(.with_verdict(
+      .standard_row("t-test: df", df, target, min(now$v_min), max(now$v_max),
+                    any(reached)),
+      .judge(now$method, "p_method", "t-test p", reached, any(reached), software)
+    )))
+  }
+  dplyr::bind_rows(rows)
+}
+
+# `direction`: M1 - M2 unless the user says otherwise. NULL also allows the
+# opposite sign of a d or t that does not fit.
+.match_direction <- function(direction) {
+  if (is.null(direction)) {
+    return("m1_minus_m2")
+  }
+  match.arg(direction, c("m1_minus_m2", "m2_minus_m1", "both"))
+}
+
+# Rows checked as M1 - M2 (`rows`) and as M2 - M1 (`other`): the second is used
+# if it leaves fewer values inconsistent, or gives more of them a reading. The
+# sign of a difference depends on the order of the groups, so a value that fits
+# with the other sign is consistent, and `matched_by` says that it was needed.
+.opposite_sign <- "opposite sign (M2 - M1)"
+.either_sign <- function(rows, other) {
+  score <- function(x) {
+    sum(x$consistent %in% FALSE) - 0.1 * sum(x$verdict %in% .fits_if_se) / nrow(x)
+  }
+  if (score(other) >= score(rows)) {
+    return(rows)
+  }
+  fits <- other$consistent %in% TRUE | other$verdict %in% .fits_if_se
+  other$matched_by[fits] <- ifelse(
+    is.na(other$matched_by[fits]), .opposite_sign,
+    paste0(.opposite_sign, ", ", other$matched_by[fits])
+  )
+  other
 }
 
 # With `include_se_sd_confusion = NULL`, read the SDs as SEs only when a value
@@ -343,8 +527,8 @@ recalc_independent_t_p <- function(
 #'         }
 #'         The last four \code{d_formulas} are combined with the
 #'         noncentral-t CIs and the two Hedges-Olkin SEs only.
-#'   \item \strong{Direction}: \code{"m1_minus_m2"} (default),
-#'         \code{"m2_minus_m1"}, or both.
+#'   \item \strong{Direction}: M1 - M2, and M2 - M1 if the reported values do
+#'         not fit that (\code{direction}).
 #'   \item \strong{SDs read as SEs}: as for the p-value version.
 #' }
 #'
@@ -360,6 +544,8 @@ recalc_independent_t_p <- function(
 #' @param d_ci_lower,d_ci_upper Numeric. Reported CI bounds for d (optional).
 #' @param d_digits Integer. Number of decimal places d / its CI use.
 #'   Required if \code{d} is non-NULL.
+#' @param d_ci_digits Integer. Number of decimal places the CI of d uses, if it
+#'   differs from \code{d_digits}.
 #' @param d_formulas Character vector. Subset of \code{c("pooled_df",
 #'   "pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2",
 #'   "from_t")}. NULL (default) uses all of them.
@@ -433,15 +619,28 @@ recalc_independent_t_d <- function(
   ci_methods = NULL,
   se_formulas = NULL,
   conf_level = 0.95,
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   include_se_sd_confusion = NULL,
   software = NULL,
+  d_ci_digits = NULL,
   rounding = "up_or_down"
 ) {
-  .validate_inputs()
+  .validate_inputs(vector_ok = c("m", "sd"))
   .validate_conf_level(conf_level)
+  if (is.null(direction)) {
+    args <- mget(names(formals()))
+    args$direction <- "m1_minus_m2"
+    rows <- do.call(recalc_independent_t_d, args)
+    if (any(rows$consistent %in% FALSE)) {
+      args$direction <- "m2_minus_m1"
+      rows <- .either_sign(
+        rows, suppressWarnings(do.call(recalc_independent_t_d, args))
+      )
+    }
+    return(rows)
+  }
   alpha <- 1 - conf_level
-  direction <- match.arg(direction)
+  direction <- .match_direction(direction)
   args <- mget(names(formals()))
   software <- .match_software(software)
 
@@ -451,7 +650,8 @@ recalc_independent_t_d <- function(
   rounding <- .rw_mode(rounding)
 
   if (is.null(d_digits) &&
-      (!is.null(d) || !is.null(d_ci_lower) || !is.null(d_ci_upper))) {
+      (!is.null(d) || is.null(d_ci_digits) &&
+         (!is.null(d_ci_lower) || !is.null(d_ci_upper)))) {
     stop("You supplied 'd' or its CI but not 'd_digits'.")
   }
   if (!is.null(d_digits)) {
@@ -460,6 +660,12 @@ recalc_independent_t_d <- function(
   } else {
     # No reported d: still need a precision for rounded-bound output.
     d_digits <- 2L
+  }
+  if (is.null(d_ci_digits)) {
+    d_ci_digits <- d_digits
+  } else {
+    .validate_digits(d_ci_digits, "d_ci_digits", min_val = 0L)
+    d_ci_digits <- as.integer(d_ci_digits)
   }
 
   d_formulas <- .validate_methods(
@@ -549,7 +755,7 @@ recalc_independent_t_d <- function(
     d_results,
     d_ci_lower_num,
     d_ci_upper_num,
-    d_digits = d_digits,
+    d_digits = d_ci_digits,
     rounding = rounding,
     box = box,
     n1 = n1,
@@ -585,7 +791,7 @@ recalc_independent_t_d <- function(
   )
   rows <- .t_d_rows(
     detail$reproduced, detail$method_intervals, detail$ci_method_intervals, d,
-    d_ci_lower, d_ci_upper, d_digits, rounding, judged
+    d_ci_lower, d_ci_upper, d_digits, d_ci_digits, rounding, judged
   )
   .attach_multiverse(
     .try_sds_as_ses(rows, recalc_independent_t_d, args),
@@ -606,7 +812,17 @@ recalc_independent_t_d <- function(
 #'
 #'
 #' @return A tibble with the rows of \code{\link{recalc_independent_t_p}} and
-#'   \code{\link{recalc_independent_t_d}} and the standard columns. The full
+#'   \code{\link{recalc_independent_t_d}} and the standard columns.
+#'
+#'   If at least two of p, t and d are reported and each is consistent on its
+#'   own, a further row, \code{"t-test: p, t and d from one set of means and
+#'   SDs"}, says whether they are possible together. Each value alone may fit
+#'   through different unrounded means and SDs, although no single set gives all
+#'   of them. The row also allows for a d that the authors computed from the
+#'   rounded means and SDs or from the rounded t, and for a p looked up from the
+#'   rounded t. The CI of d and the df are not part of it.
+#'
+#'   The full
 #'   multiverse returned by \code{\link{multiverse}()} is a list with elements
 #'   \code{reproduced} (one row, combining the d and
 #'   p summaries, where \code{d_inbounds} / \code{p_inbounds} are the default
@@ -650,13 +866,17 @@ recalc_independent_t <- function(
   ci_methods = NULL,
   se_formulas = NULL,
   conf_level = 0.95,
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   include_se_sd_confusion = NULL,
   software = NULL,
+  d_ci_digits = NULL,
+  t = NULL,
+  t_digits = NULL,
+  df = NULL,
+  df_digits = NULL,
   rounding = "up_or_down"
 ) {
-  .validate_inputs()
-  direction <- match.arg(direction)
+  .validate_inputs(vector_ok = c("m", "sd"))
 
   res_p <- recalc_independent_t_p(
     m1 = m1,
@@ -676,6 +896,10 @@ recalc_independent_t <- function(
     direction = direction,
     include_se_sd_confusion = include_se_sd_confusion,
     software = software,
+    t = t,
+    t_digits = t_digits,
+    df = df,
+    df_digits = df_digits,
     rounding = rounding
   )
 
@@ -700,8 +924,24 @@ recalc_independent_t <- function(
     direction = direction,
     include_se_sd_confusion = include_se_sd_confusion,
     software = software,
+    d_ci_digits = d_ci_digits,
     rounding = rounding
   )
+  is_d <- which(res_d$check == "t-test: d")
+  if (!is.null(t) && !is.null(d) && res_d$consistent[is_d] %in% FALSE &&
+        res_p$consistent[res_p$check == "t-test: t"] %in% TRUE) {
+    # d is often computed from t; the usual formulas and corrections only
+    size <- c(
+      if (is.null(d_formulas) || "pooled_df" %in% d_formulas) sqrt(1 / n1 + 1 / n2),
+      if (is.null(d_formulas) || "from_t" %in% d_formulas) 2 / sqrt(n1 + n2 - 2)
+    )
+    J <- vapply(setdiff(.validate_hedges(hedges_correction), "exact_unequal"),
+                function(h) .hedges_J(n1 + n2 - 2, h), numeric(1))
+    sign <- if (is.null(direction) || direction == "both") c(1, -1) else 1
+    res_d[is_d, ] <- .from_reported_t(
+      res_d[is_d, ], t * as.vector(outer(outer(size, J), sign))
+    )
+  }
   mv_p <- multiverse(res_p)
   mv_d <- multiverse(res_d)
 
@@ -753,12 +993,271 @@ recalc_independent_t <- function(
   )
   rows <- dplyr::bind_rows(
     tibble::as_tibble(res_p),
-    tibble::as_tibble(res_d)
+    tibble::as_tibble(res_d),
+    .one_set_row(
+      res_p, res_d, m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits, mu,
+      p, p_digits, p_op, t, t_digits, d, d_digits, p_methods, alternative,
+      d_formulas, hedges_correction, direction, rounding
+    )
   )
   .attach_multiverse(rows, detail)
 }
 
 
+
+# === p, t and d from one set of values ========================================
+
+.one_set_check <- "t-test: p, t and d from one set of means and SDs"
+
+# Each reported value can be possible on its own, through different unrounded
+# means and SDs, while no single set gives all of them. This row asks for one
+# set, and is made only when at least two of p, t and d are reported and each
+# is consistent on its own.
+#
+# For given SDs, each of p, t and d allows a range of differences between the
+# means, so a pair of SDs works when those ranges and the rounding interval of
+# the difference overlap. The search is over the two SDs.
+.one_set_row <- function(
+  res_p, res_d, m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits, mu,
+  p, p_digits, p_op, t, t_digits, d, d_digits, p_methods, alternative,
+  d_formulas, hedges_correction, direction, rounding
+) {
+  known <- function(x) !is.null(x) && !is.na(x)
+  if (known(p) + known(t) + known(d) < 2L) {
+    return(NULL)
+  }
+  main <- c(res_p$consistent[res_p$check %in% c("t-test: p", "t-test: t")],
+            res_d$consistent[res_d$check == "t-test: d"])
+  if (any(main %in% FALSE)) {
+    return(NULL)
+  }
+  rounding <- .rw_mode(rounding)
+  box <- .msd_box(m1, m2, sd1, sd2, m_digits, sd_digits, rounding)
+  if (box$zero_sd) {
+    return(NULL)
+  }
+  p_int <- if (known(p)) {
+    pmin(pmax(reported_interval(p, p_digits, p_op, rounding), 0), 1)
+  }
+  t_int <- if (known(t)) reported_interval(t, t_digits, rounding = rounding)
+  d_int <- if (known(d)) reported_interval(d, d_digits, rounding = rounding)
+  signs <- if (is.null(direction) || direction == "both") {
+    c(1, -1)
+  } else if (direction == "m2_minus_m1") {
+    -1
+  } else {
+    1
+  }
+  tests <- expand.grid(
+    p_method = .validate_methods(p_methods, c("student_t", "welch_t"),
+                                 "p_methods"),
+    tail = if (known(p)) {
+      unlist(lapply(.validate_alternative(alternative), function(a) {
+        if (a == "two.sided") c("two+", "two-") else paste0(a, signs)
+      }))
+    } else {
+      "none"
+    },
+    t_sign = if (known(t)) signs else 1,
+    stringsAsFactors = FALSE
+  )
+  effects <- expand.grid(
+    d_formula = if (known(d)) {
+      .validate_methods(
+        d_formulas,
+        c("pooled_df", "pooled_n", "simple_avg", "n_divisor", "glass_sd1",
+          "glass_sd2", "from_t"),
+        "d_formulas"
+      )
+    } else {
+      "none"
+    },
+    hedges = if (known(d)) .validate_hedges(hedges_correction) else "none",
+    d_sign = if (known(d)) signs else 1,
+    stringsAsFactors = FALSE
+  )
+  effects <- effects[
+    effects$hedges != "exact_unequal" |
+      effects$d_formula %in% c("simple_avg", "glass_sd1", "glass_sd2"),
+  ]
+
+  # Differences in means allowed by p and t under one test, and by d under one
+  # effect size, as lower and upper limits at each pair of SDs.
+  by_test <- function(x, s1, s2) {
+    stat <- if (x$p_method == "student_t") {
+      .student_t(m1, m2, s1, s2, n1, n2)
+    } else {
+      .welch_t(m1, m2, s1, s2, n1, n2)
+    }
+    lo <- rep(-Inf, length(s1))
+    hi <- rep(Inf, length(s1))
+    if (x$tail != "none") {
+      q <- function(prob) suppressWarnings(
+        stats::qt(prob, stat$df, lower.tail = FALSE)
+      )
+      two <- startsWith(x$tail, "two")
+      size <- if (two) p_int / 2 else p_int
+      ends <- list(q(size[2]), q(size[1])) # size of t for the largest, smallest p
+      flip <- x$tail %in% c("two-", "greater-1", "less1")
+      lo <- if (flip) -ends[[2]] else ends[[1]]
+      hi <- if (flip) -ends[[1]] else ends[[2]]
+    }
+    if (known(t)) {
+      signed <- sort(x$t_sign * t_int)
+      lo <- pmax(lo, signed[1])
+      hi <- pmin(hi, signed[2])
+    }
+    list(lo = lo * stat$se + mu, hi = hi * stat$se + mu, se = stat$se)
+  }
+  df_pooled <- n1 + n2 - 2
+  fac <- sqrt(1 / n1 + 1 / n2)
+  j_of <- function(x, s1, s2) {
+    if (x$hedges != "exact_unequal") {
+      return(.hedges_J(df_pooled, x$hedges))
+    }
+    df <- switch(x$d_formula,
+      simple_avg = .welch_t(m1, m2, s1, s2, n1, n2)$df,
+      glass_sd1 = n1 - 1,
+      glass_sd2 = n2 - 1
+    )
+    vapply(df, .hedges_J, numeric(1), type = "exact")
+  }
+  # A d computed by hand from a t rounded to 2 decimals is off by this much.
+  slack <- 0.005 * max(fac, 2 / sqrt(df_pooled))
+  by_effect <- function(x, s1, s2) {
+    if (x$d_formula == "none") {
+      return(list(lo = -Inf, hi = Inf))
+    }
+    signed <- sort(x$d_sign * d_int) + c(-1, 1) * slack
+    unit <- .pooled_sd(s1, s2, n1, n2, x$d_formula) / j_of(x, s1, s2)
+    list(lo = signed[1] * unit, hi = signed[2] * unit)
+  }
+  # Is there a pair of SDs that leaves room for one of these tests with one of
+  # these effect sizes? `room` is what is left, as a share of the SE, once every
+  # range has been applied. All pairs share a first grid of SDs; only those that
+  # come close are searched further.
+  room <- function(a, b) {
+    out <- (pmin(a$hi, b$hi, box$diff[2]) - pmax(a$lo, b$lo, box$diff[1])) / a$se
+    out[is.na(out)] <- -Inf
+    out
+  }
+  ends <- lapply(box$inputs[c("sd1", "sd2")], pmax, 1e-12)
+  size <- 9L
+  grid_of <- function(at) {
+    list(
+      s1 = rep(seq(at[[1]][1], at[[1]][2], length.out = size), size),
+      s2 = rep(seq(at[[2]][1], at[[2]][2], length.out = size), each = size)
+    )
+  }
+  first <- grid_of(ends)
+  rows_of <- function(x) lapply(seq_len(nrow(x)), function(i) as.list(x[i, ]))
+  anything <- function(tests, effects) {
+    tests <- rows_of(tests)
+    effects <- rows_of(effects)
+    a <- lapply(tests, by_test, first$s1, first$s2)
+    b <- lapply(effects, by_effect, first$s1, first$s2)
+    near <- list()
+    for (i in seq_along(tests)) {
+      for (j in seq_along(effects)) {
+        found <- room(a[[i]], b[[j]])
+        best <- max(found)
+        if (best >= -1e-9) {
+          return(TRUE)
+        }
+        # a step on the grid shows how much more room there can be between points
+        found <- matrix(found, size)
+        step <- max(abs(diff(found))) + max(abs(diff(t(found))))
+        if (is.finite(best) && (!is.finite(step) || best + step >= 0)) {
+          near <- c(near, list(list(i = i, j = j, at = which.max(found))))
+        }
+      }
+    }
+    for (x in near) {
+      grid <- first
+      at <- ends
+      k <- x$at
+      for (step in 1:5) {
+        # look closer around the best pair
+        for (s in 1:2) {
+          half <- diff(at[[s]]) / 6
+          at[[s]] <- pmin(pmax(grid[[s]][k] + c(-1, 1) * half, ends[[s]][1]),
+                          ends[[s]][2])
+        }
+        grid <- grid_of(at)
+        found <- room(by_test(tests[[x$i]], grid$s1, grid$s2),
+                      by_effect(effects[[x$j]], grid$s1, grid$s2))
+        if (max(found) >= -1e-9) {
+          return(TRUE)
+        }
+        k <- which.max(found)
+      }
+    }
+    FALSE
+  }
+
+  # Authors may also have computed one value from the rounded ones they report:
+  # d from the means and SDs or from t, p from t, or p and t from the means and
+  # SDs. The others then still have to share a set.
+  within <- function(x, int) {
+    any(is.finite(x) & .at_least(x, int[1]) & .at_least(int[2], x))
+  }
+  p_from <- function(x, t_used, df) {
+    if (x$tail %in% c("two+", "two-")) {
+      return(2 * stats::pt(-abs(t_used), df))
+    }
+    direction <- if (endsWith(x$tail, "-1")) -1 else 1
+    stats::pt(direction * t_used, df, lower.tail = startsWith(x$tail, "less"))
+  }
+  d_from <- function(diff, t_used = NULL) {
+    vapply(rows_of(effects), function(x) {
+      J <- j_of(x, sd1, sd2)
+      x$d_sign * J * if (is.null(t_used)) {
+        diff / .pooled_sd(sd1, sd2, n1, n2, x$d_formula)
+      } else {
+        t_used * if (x$d_formula == "from_t") 2 / sqrt(df_pooled) else fac
+      }
+    }, numeric(1))
+  }
+  no_effect <- data.frame(d_formula = "none", hedges = "none", d_sign = 1)
+  sds <- sd1 > 0 && sd2 > 0
+
+  fits <- anything(tests, effects)
+  if (!fits) {
+    d_free <- !known(d) || sds && within(d_from(m1 - m2), d_int) ||
+      sds && known(t) && within(d_from(NULL, t), d_int)
+    if (known(d) && d_free) {
+      fits <- known(p) + known(t) < 2L || anything(tests, no_effect)
+    }
+  }
+  if (!fits && sds && known(p)) {
+    from_reported <- vapply(rows_of(tests), function(x) {
+      stat <- if (x$p_method == "student_t") {
+        .student_t(m1, m2, sd1, sd2, n1, n2)
+      } else {
+        .welch_t(m1, m2, sd1, sd2, n1, n2)
+      }
+      t_here <- (m1 - m2 - mu) / stat$se
+      within(p_from(x, t_here, stat$df), p_int) ||
+        known(t) && within(p_from(x, x$t_sign * t, stat$df), p_int)
+    }, logical(1))
+    if (any(from_reported)) {
+      without_p <- tests[from_reported, ]
+      without_p$tail <- "none"
+      fits <- known(t) + known(d) < 2L || d_free ||
+        anything(unique(without_p), effects)
+    }
+  }
+  if (!fits && sds && known(t) && known(p)) {
+    # both the test and its p from the reported means and SDs
+    fits <- any(vapply(rows_of(tests), function(x) {
+      a <- by_test(x, sd1, sd2)
+      .at_least(m1 - m2, a$lo) && .at_least(a$hi, m1 - m2)
+    }, logical(1)))
+  }
+  row <- .standard_row(.one_set_check, NA_real_, c(NA_real_, NA_real_),
+                       NA_real_, NA_real_, fits)
+  tibble::as_tibble(row)
+}
 
 # === Standard rows ============================================================
 
@@ -796,24 +1295,24 @@ recalc_independent_t <- function(
 
 #' @noRd
 .t_d_rows <- function(reproduced, d_intervals, ci_intervals, d, d_ci_lower,
-                      d_ci_upper, d_digits, rounding, judged) {
+                      d_ci_upper, d_digits, d_ci_digits, rounding, judged) {
   range <- list(
     d = .correct_range(d_intervals, "d"),
     lower = .correct_range(ci_intervals, "ci_lower"),
     upper = .correct_range(ci_intervals, "ci_upper")
   )
-  rep_int <- function(x) {
+  rep_int <- function(x, digits = d_ci_digits) {
     if (is.null(x)) {
       c(NA_real_, NA_real_)
     } else {
-      reported_interval(x, d_digits, rounding = rounding)
+      reported_interval(x, digits, rounding = rounding)
     }
   }
   rows <- list(
     .standard_row(
       "t-test: d",
       d,
-      rep_int(d),
+      rep_int(d, d_digits),
       range$d[1],
       range$d[2],
       reproduced$d_inbounds
@@ -1124,8 +1623,25 @@ plot_multiverse_p <- function(res) {
   if (is.null(sd_digits)) {
     stop("You must supply 'sd_digits' (decimal places of sd1/sd2).")
   }
-  .validate_digits(m_digits, "m_digits", min_val = 0L)
-  .validate_digits(sd_digits, "sd_digits", min_val = 0L)
+  for (i in seq_len(max(length(m_digits), 1L))) {
+    .validate_digits(m_digits[i], "m_digits", min_val = 0L)
+  }
+  for (i in seq_len(max(length(sd_digits), 1L))) {
+    .validate_digits(sd_digits[i], "sd_digits", min_val = 0L)
+  }
+  each_m <- .digits_each(m_digits, 2L, "m_digits")
+  each_sd <- .digits_each(sd_digits, 2L, "sd_digits")
+  if (length(m_digits) == 2L || length(sd_digits) == 2L) {
+    # one number per group: check each group on its own. Trailing zeros are then
+    # meant, so there is no warning about them.
+    for (i in 1:2) {
+      suppressWarnings(.validate_msd_inputs(
+        c(m1, m2)[i], c(m1, m2)[i], c(sd1, sd2)[i], c(sd1, sd2)[i], n1, n2,
+        each_m[i], each_sd[i]
+      ))
+    }
+    return(invisible(TRUE))
+  }
 
   obs_m_digits <- max(.get_digits(m1), .get_digits(m2))
   obs_sd_digits <- max(.get_digits(sd1), .get_digits(sd2))
@@ -1250,10 +1766,12 @@ plot_multiverse_p <- function(res) {
 #' Build the 3^4 corner grid over (m1, m2, sd1, sd2) implied by the rounding.
 #' @noRd
 .build_msd_grid <- function(m1, m2, sd1, sd2, m_digits, sd_digits, rounding) {
-  m1_int <- interval_from_digits(m1, m_digits, rounding = rounding)
-  m2_int <- interval_from_digits(m2, m_digits, rounding = rounding)
-  sd1_int <- interval_from_digits(sd1, sd_digits, lo = 0, rounding = rounding)
-  sd2_int <- interval_from_digits(sd2, sd_digits, lo = 0, rounding = rounding)
+  m_digits <- rep_len(m_digits, 2L)
+  sd_digits <- rep_len(sd_digits, 2L)
+  m1_int <- interval_from_digits(m1, m_digits[1], rounding = rounding)
+  m2_int <- interval_from_digits(m2, m_digits[2], rounding = rounding)
+  sd1_int <- interval_from_digits(sd1, sd_digits[1], lo = 0, rounding = rounding)
+  sd2_int <- interval_from_digits(sd2, sd_digits[2], lo = 0, rounding = rounding)
 
   m1_vals <- c(reported = m1, lower = m1_int[1], upper = m1_int[2])
   m2_vals <- c(reported = m2, lower = m2_int[1], upper = m2_int[2])
@@ -1285,11 +1803,13 @@ plot_multiverse_p <- function(res) {
 
 # The rounding intervals of the four inputs, and of the difference in means.
 .msd_box <- function(m1, m2, sd1, sd2, m_digits, sd_digits, rounding) {
+  m_digits <- rep_len(m_digits, 2L)
+  sd_digits <- rep_len(sd_digits, 2L)
   box <- list(
-    m1 = interval_from_digits(m1, m_digits, rounding = rounding),
-    m2 = interval_from_digits(m2, m_digits, rounding = rounding),
-    sd1 = interval_from_digits(sd1, sd_digits, lo = 0, rounding = rounding),
-    sd2 = interval_from_digits(sd2, sd_digits, lo = 0, rounding = rounding)
+    m1 = interval_from_digits(m1, m_digits[1], rounding = rounding),
+    m2 = interval_from_digits(m2, m_digits[2], rounding = rounding),
+    sd1 = interval_from_digits(sd1, sd_digits[1], lo = 0, rounding = rounding),
+    sd2 = interval_from_digits(sd2, sd_digits[2], lo = 0, rounding = rounding)
   )
   list(
     inputs = box,
@@ -1573,23 +2093,6 @@ plot_multiverse_p <- function(res) {
     stop("Unknown crit_method: ", crit_method)
   )
   c(lower = d - crit * se_d, upper = d + crit * se_d)
-}
-
-#' Noncentral-t CI on the standardised mean difference.
-#'
-#' Inverts the noncentral-t distribution at the observed t. Larger ncp
-#' shifts the distribution right, so:
-#'   - The UPPER ncp bound (delta_upper) satisfies
-#'     P(T_ncp(df) <= t_obs) = alpha/2  (lower.tail = TRUE).
-#'   - The LOWER ncp bound (delta_lower) satisfies
-#'     P(T_ncp(df) >= t_obs) = alpha/2  (lower.tail = FALSE).
-#' Then d_bound = delta_bound * sqrt(1/n1 + 1/n2), and Hedges' J is applied
-#' to both bounds.
-#' @noRd
-.ci_nct <- function(t_obs, df, n1, n2, alpha, J = 1, max_ncp = 1000) {
-  ncp <- .nct_ncp_bounds(t_obs, df, alpha, max_ncp)
-  fac_d <- sqrt(1 / n1 + 1 / n2)
-  c(lower = J * ncp[["lower"]] * fac_d, upper = J * ncp[["upper"]] * fac_d)
 }
 
 #' Noncentrality-parameter bounds for the noncentral-t CI.

@@ -124,6 +124,31 @@ interval_from_digits <- function(
   c(max(b[1], lo), min(b[2], hi))
 }
 
+# Internal: interval_from_digits() for each of several values, as a list.
+# `digits` is one number for all of them, or one per value.
+.intervals <- function(values, digits, lo = -Inf, hi = Inf,
+                       rounding = "up_or_down") {
+  digits <- .digits_each(digits, length(values))
+  lapply(seq_along(values), function(i) {
+    interval_from_digits(values[[i]], digits[i], lo, hi, rounding = rounding)
+  })
+}
+
+# Internal: one number of decimals per value.
+.digits_each <- function(digits, n, name = "digits") {
+  if (is.null(digits) || length(digits) == n) {
+    return(digits)
+  }
+  if (length(digits) != 1L) {
+    stop(
+      "`", name, "` must be one number, or one per value (", n, "), not ",
+      length(digits), " numbers.",
+      call. = FALSE
+    )
+  }
+  rep(digits, n)
+}
+
 # Internal: add 0 to a c(lower, upper) interval that has it in its interior.
 # For quantities that depend on |x| or x^2, 0 is a turning point, so the corners
 # alone would miss the extreme value there. propagate_intervals() accepts any

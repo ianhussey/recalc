@@ -30,7 +30,8 @@ was reported to. Required for every value supplied (no defaults).}
 \value{
 Two-row tibble: one row per derivation of r_12. The second row uses
 the first derivation's interval as its reference to show whether both
-derivations agree.
+derivations agree. A row is also inconsistent if its r_12 cannot lie
+between -1 and 1.
 }
 \description{
 For an internally consistent OLS fit the two derivations of r_12 must agree:
@@ -45,28 +46,28 @@ recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
                             r_y1_digits = 2, r_y2_digits = 2)
 }
 \seealso{
-Other regression: 
-\code{\link{audit_regression}()},
-\code{\link{recalc_adj_r2}()},
-\code{\link{recalc_beta_from_b}()},
-\code{\link{recalc_betas_from_corrs_k2}()},
-\code{\link{recalc_ci_from_b_se}()},
-\code{\link{recalc_delta_f}()},
-\code{\link{recalc_f_from_betas_corrs}()},
-\code{\link{recalc_f_from_r2}()},
-\code{\link{recalc_p_from_f}()},
-\code{\link{recalc_p_from_r2}()},
-\code{\link{recalc_p_from_t_df}()},
-\code{\link{recalc_r2_floor_from_correlations}()},
-\code{\link{recalc_r2_from_betas_corrs}()},
-\code{\link{recalc_r2_from_blocks}()},
-\code{\link{recalc_r2_from_f}()},
-\code{\link{recalc_regression_from_cor_mat}()},
-\code{\link{recalc_se_from_ci}()},
-\code{\link{recalc_semipartial_r2_from_t}()},
-\code{\link{recalc_t_bound_from_beta}()},
-\code{\link{recalc_t_from_b_se}()},
-\code{\link{summarise_audit}()},
-\code{\link{triangle_to_cor_matrix}()}
+Other regression:
+\code{\link[=audit_regression]{audit_regression()}},
+\code{\link[=recalc_adj_r2]{recalc_adj_r2()}},
+\code{\link[=recalc_beta_from_b]{recalc_beta_from_b()}},
+\code{\link[=recalc_betas_from_corrs_k2]{recalc_betas_from_corrs_k2()}},
+\code{\link[=recalc_ci_from_b_se]{recalc_ci_from_b_se()}},
+\code{\link[=recalc_delta_f]{recalc_delta_f()}},
+\code{\link[=recalc_f_from_betas_corrs]{recalc_f_from_betas_corrs()}},
+\code{\link[=recalc_f_from_r2]{recalc_f_from_r2()}},
+\code{\link[=recalc_p_from_f]{recalc_p_from_f()}},
+\code{\link[=recalc_p_from_r2]{recalc_p_from_r2()}},
+\code{\link[=recalc_p_from_t_df]{recalc_p_from_t_df()}},
+\code{\link[=recalc_r2_floor_from_correlations]{recalc_r2_floor_from_correlations()}},
+\code{\link[=recalc_r2_from_betas_corrs]{recalc_r2_from_betas_corrs()}},
+\code{\link[=recalc_r2_from_blocks]{recalc_r2_from_blocks()}},
+\code{\link[=recalc_r2_from_f]{recalc_r2_from_f()}},
+\code{\link[=recalc_regression_from_cor_mat]{recalc_regression_from_cor_mat()}},
+\code{\link[=recalc_se_from_ci]{recalc_se_from_ci()}},
+\code{\link[=recalc_semipartial_r2_from_t]{recalc_semipartial_r2_from_t()}},
+\code{\link[=recalc_t_bound_from_beta]{recalc_t_bound_from_beta()}},
+\code{\link[=recalc_t_from_b_se]{recalc_t_from_b_se()}},
+\code{\link[=summarise_audit]{summarise_audit()}},
+\code{\link[=triangle_to_cor_matrix]{triangle_to_cor_matrix()}}
 }
 \concept{regression}

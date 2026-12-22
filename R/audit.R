@@ -34,7 +34,9 @@
 #' @param n_digits,k_digits Integer. Decimal places of N and k. Default
 #'   \code{Inf}: counts are exact.
 #' @param r2_digits,adj_r2_digits,f_digits,p_model_digits,sd_y_digits,b_digits,se_digits,t_digits,p_digits,beta_digits,ci_digits,r_y_digits,sd_x_digits,sr2_digits,r_12_digits,delta_r2_blocks_digits
-#'   Integer. Number of decimal places each value was reported to. Required
+#'   Integer. Number of decimal places each value was reported to. For
+#'   quantities with one value per predictor, give one number for all or one per
+#'   predictor, e.g. \code{b_digits = c(1, 3)} for 1.2 and 0.034. Required
 #'   for every value supplied (no defaults); \code{p_digits} and
 #'   \code{p_model_digits} are not needed when the p is reported as an
 #'   inequality.
@@ -124,9 +126,10 @@ audit_regression <- function(
       b,
       se,
       t,
-      if (any(p_ops == "eq" & !is.na(p))) p,
+      # an inequality needs no digits
+      if (!is.null(p)) ifelse(p_ops == "eq", p, NA),
       beta,
-      if (is.null(ci_lower) && is.null(ci_upper)) NULL else TRUE,
+      if (is.null(ci_lower)) ci_upper else ci_lower,
       r_y,
       sd_x,
       sr2,
@@ -154,6 +157,11 @@ audit_regression <- function(
   )
   has <- function(x) !is.null(x) && length(x) >= 1L && !any(is.na(x))
   vget <- function(v, i) if (length(v) >= i) v[i] else NULL
+  # the decimals of predictor i: one number for all, or one per predictor
+  dig <- function(v, i) {
+    v <- if (length(v) == 1L) v else vget(v, i)
+    if (is.null(v) || is.na(v)) NULL else v
+  }
   results <- list()
   add <- function(x, predictor = "model") {
     x$predictor <- predictor
@@ -202,9 +210,9 @@ audit_regression <- function(
           bi,
           sei,
           t = ti,
-          b_digits = b_digits,
-          se_digits = se_digits,
-          t_digits = t_digits,
+          b_digits = dig(b_digits, i),
+          se_digits = dig(se_digits, i),
+          t_digits = dig(t_digits, i),
           rounding = rounding
         ),
         pname
@@ -217,9 +225,9 @@ audit_regression <- function(
           df,
           p = pi_,
           p_op = if (is.null(pi_)) "eq" else p_ops[i],
-          t_digits = t_digits,
+          t_digits = dig(t_digits, i),
           df_digits = Inf,
-          p_digits = p_digits,
+          p_digits = dig(p_digits, i),
           rounding = rounding
         ),
         pname
@@ -234,10 +242,10 @@ audit_regression <- function(
           df,
           conf_level = conf_level,
           ci = ci_arg,
-          b_digits = b_digits,
-          se_digits = se_digits,
+          b_digits = dig(b_digits, i),
+          se_digits = dig(se_digits, i),
           df_digits = Inf,
-          ci_digits = ci_digits,
+          ci_digits = dig(ci_digits, i),
           rounding = rounding
         ),
         pname
@@ -250,10 +258,10 @@ audit_regression <- function(
           sxi,
           sd_y,
           beta = betai,
-          b_digits = b_digits,
-          sd_x_digits = sd_x_digits,
+          b_digits = dig(b_digits, i),
+          sd_x_digits = dig(sd_x_digits, i),
           sd_y_digits = sd_y_digits,
-          beta_digits = beta_digits,
+          beta_digits = dig(beta_digits, i),
           rounding = rounding
         ),
         pname
@@ -267,11 +275,11 @@ audit_regression <- function(
           n,
           k,
           t = ti,
-          beta_digits = beta_digits,
+          beta_digits = dig(beta_digits, i),
           r2_digits = r2_digits,
           n_digits = n_digits,
           k_digits = k_digits,
-          t_digits = t_digits,
+          t_digits = dig(t_digits, i),
           rounding = rounding
         ),
         pname
@@ -284,10 +292,10 @@ audit_regression <- function(
           r2,
           df,
           sr2 = sri,
-          t_digits = t_digits,
+          t_digits = dig(t_digits, i),
           r2_digits = r2_digits,
           df_digits = Inf,
-          sr2_digits = sr2_digits,
+          sr2_digits = dig(sr2_digits, i),
           rounding = rounding
         ),
         pname
@@ -377,10 +385,10 @@ audit_regression <- function(
       beta[2],
       r_y[1],
       r_y[2],
-      beta1_digits = beta_digits,
-      beta2_digits = beta_digits,
-      r_y1_digits = r_y_digits,
-      r_y2_digits = r_y_digits,
+      beta1_digits = dig(beta_digits, 1),
+      beta2_digits = dig(beta_digits, 2),
+      r_y1_digits = dig(r_y_digits, 1),
+      r_y2_digits = dig(r_y_digits, 2),
       rounding = rounding
     ))
   }
@@ -390,8 +398,8 @@ audit_regression <- function(
       r_y[2],
       r_12,
       betas = beta,
-      r_y1_digits = r_y_digits,
-      r_y2_digits = r_y_digits,
+      r_y1_digits = dig(r_y_digits, 1),
+      r_y2_digits = dig(r_y_digits, 2),
       r_12_digits = r_12_digits,
       betas_digits = beta_digits,
       rounding = rounding
@@ -490,9 +498,9 @@ audit_regression <- function(
             df,
             p = pi_,
             p_op = p_ops[i],
-            t_digits = t_digits,
+            t_digits = dig(t_digits, i),
             df_digits = Inf,
-            p_digits = p_digits,
+            p_digits = dig(p_digits, i),
             rounding = rounding
           ),
           pname
