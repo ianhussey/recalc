@@ -1,6 +1,6 @@
 # recalc 0.8.10
 
-Fixes five errors that gave wrong verdicts. Some results change as a result.
+Fixes errors that gave wrong verdicts. Some results change as a result.
 
 ## Fixes
 
@@ -23,6 +23,13 @@ Fixes five errors that gave wrong verdicts. Some results change as a result.
   `recalc_r2_floor_from_correlations()`; betas that could be 0 in
   `recalc_regression_from_cor_mat()`. `recalc_r12_from_betas_corrs()` returns
   an unbounded range when it would divide by a beta that could be 0.
+* Before a reported value is called inconsistent, the inside of the rounding
+  box is searched for inputs that reproduce it, not only its corners. This can
+  only clear a flag, and only when it finds such inputs.
+* `recalc_alpha_from_cor_sd()` finds the highest alpha when it lies between the
+  ends of the SD intervals. It is also much faster with many items.
+* When both SDs of a t-test round to 0, d, its CI and t have no upper limit,
+  and correct values are no longer flagged.
 * `mu` is the null value of M1 - M2 in both directions. With
   `direction = "m2_minus_m1"` its sign was not reversed.
 

@@ -213,3 +213,45 @@ test_that("mu is the null value of m1 - m2 in both directions", {
   expect_equal(p_for("m1_minus_m2", "greater"), stats::pt(-t, 58), tolerance = 1e-6)
   expect_equal(p_for("m2_minus_m1", "less"), stats::pt(-t, 58), tolerance = 1e-6)
 })
+
+test_that("alpha can peak between the ends of the SD intervals", {
+  # true SDs .0716, .108, .0957, all reported as 0.1
+  s <- c(.0716, .108, .0957)
+  R <- matrix(c(1, .5, .6, .5, 1, .55, .6, .55, 1), 3)
+  true <- 1.5 * (1 - sum(s^2) / sum(R * (s %o% s)))
+  check <- function(alpha) {
+    recalc_alpha_from_cor_sd(R, sd = round(s, 1), alpha = alpha,
+                             cor_mat_digits = 2, sd_digits = 1,
+                             alpha_digits = 3)
+  }
+  expect_true(check(round(true, 3))$consistent)
+  # the highest alpha has equal SDs and the highest correlations
+  r_max <- mean(c(.505, .605, .555))
+  expect_equal(check(NULL)$recalculated_upper, 3 * r_max / (1 + 2 * r_max),
+               tolerance = 1e-3)
+  expect_false(check(.90)$consistent)
+})
+
+test_that("a turning point inside the box is found before flagging", {
+  # largest value .25 at a = .5; the corners give 0 and .09
+  recomp <- .propagate(function(a) a * (1 - a), list(a = c(0, .9)))
+  expect_equal(recomp[["upper"]], .09)
+  expect_true(recalc_result("x", .24, c(.235, .245), recomp)$consistent)
+  expect_false(recalc_result("x", .27, c(.265, .275), recomp)$consistent)
+  # propagate_intervals() itself returns the plain corner range
+  expect_null(attributes(propagate_intervals(sum, list(a = c(0, 1))))$box)
+})
+
+test_that("two SDs that round to 0 leave d and t unbounded", {
+  check <- function(...) {
+    recalc_independent_t(3.4, 3.1, 0, 0, 20, 30, m_digits = 1, sd_digits = 1,
+                         ...) |> suppressWarnings()
+  }
+  res <- check(d = 60, d_ci_lower = 48, d_ci_upper = 72, p = 0, p_digits = 3,
+               d_digits = 0)
+  expect_true(all(res$consistent))
+  expect_equal(res$recalculated_upper[res$check == "t-test: d"], Inf)
+  # wrong direction, or smaller than the largest SDs allow
+  expect_false(check(d = -60, d_digits = 0)$consistent[2])
+  expect_false(check(d = 1, d_digits = 0)$consistent[2])
+})

@@ -59,7 +59,7 @@ recalc_r12_from_betas_corrs <- function(
     if (inputs[[divisor]][1] <= 0 && inputs[[divisor]][2] >= 0) {
       return(c(lower = -Inf, upper = Inf))
     }
-    propagate_intervals(fn, inputs)
+    .propagate(fn, inputs)
   }
   recomp1 <- implied_r12(
     function(beta1, beta2, r_y1, r_y2) (r_y1 - beta1) / beta2,
@@ -139,12 +139,12 @@ recalc_betas_from_corrs_k2 <- function(
     r_y2 = interval_from_digits(r_y2, r_y2_digits, rounding = rounding),
     r_12 = interval_from_digits(r_12, r_12_digits, lo = -1, hi = 1, rounding = rounding)
   )
-  rec1 <- propagate_intervals(
+  rec1 <- .propagate(
     fn = function(r_y1, r_y2, r_12) (r_y1 - r_12 * r_y2) / (1 - r_12^2),
     inputs = inputs,
     na.rm = TRUE
   )
-  rec2 <- propagate_intervals(
+  rec2 <- .propagate(
     fn = function(r_y1, r_y2, r_12) (r_y2 - r_12 * r_y1) / (1 - r_12^2),
     inputs = inputs,
     na.rm = TRUE
@@ -217,7 +217,7 @@ recalc_r2_floor_from_correlations <- function(
     paste0("r", seq_len(k))
   )
   fn <- function(...) max(unlist(list(...))^2)
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs)
   r2_int <- reported_interval(r2, r2_digits, rounding = rounding)
   out <- recalc_result("C4: R^2 >= max_i r_Yi^2", r2, r2_int, recomp)
   if (!is.null(r2)) {
@@ -279,7 +279,7 @@ recalc_delta_f <- function(
       delta_f_digits = delta_f_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(r2_full, r2_reduced, delta_k, n, k_full) {
       ((r2_full - r2_reduced) / delta_k) / ((1 - r2_full) / (n - k_full - 1))
     },
@@ -365,7 +365,7 @@ recalc_f_from_betas_corrs <- function(
   )
   .same_length(betas = betas, r_y = r_y)
   k_pred <- length(betas)
-  rep_int <- propagate_intervals(
+  rep_int <- .propagate(
     fn = function(f, n, k) (f * k) / (f * k + (n - k - 1)),
     inputs = list(
       f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
@@ -389,7 +389,7 @@ recalc_f_from_betas_corrs <- function(
     rs <- unlist(args[paste0("r", seq_len(k_pred))])
     sum(bs * rs)
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs)
   recalc_result(
     "C6: sum beta_i r_Yi = Fk/(Fk + N-k-1)",
     NA_real_,

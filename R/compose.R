@@ -38,7 +38,7 @@ recalc_se_from_ci <- function(
   )
   .validate_conf_level(conf_level)
   alpha <- 1 - conf_level
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(lo, hi, df) (hi - lo) / (2 * stats::qt(1 - alpha / 2, df)),
     inputs = list(
       lo = interval_from_digits(ci[1], ci_digits, rounding = rounding),
@@ -100,7 +100,7 @@ recalc_p_from_r2 <- function(
       p_digits = p_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(r2, n, k) {
       f <- (r2 / k) / ((1 - r2) / (n - k - 1))
       stats::pf(f, df1 = k, df2 = n - k - 1, lower.tail = FALSE)

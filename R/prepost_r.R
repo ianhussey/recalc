@@ -92,7 +92,7 @@ recalc_prepost_r <- function(
   fn <- function(sd_pre, sd_post, sd_change) {
     (sd_pre^2 + sd_post^2 - sd_change^2) / (2 * sd_pre * sd_post)
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs)
   recalc_result(
     "implied pre-post r = (sd_pre^2 + sd_post^2 - sd_change^2) / (2 sd_pre sd_post)",
     r,
@@ -163,7 +163,7 @@ recalc_change_sd_from_r <- function(
   fn <- function(sd_pre, sd_post, r) {
     sqrt(max(sd_pre^2 + sd_post^2 - 2 * r * sd_pre * sd_post, 0))
   }
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs)
   recalc_result(
     "change SD = sqrt(sd_pre^2 + sd_post^2 - 2 r sd_pre sd_post)",
     sd_change,
@@ -272,7 +272,7 @@ recalc_prepost_r_from_f <- function(
     B <- ((n1 - 1) * (2 * sd1b * sd1p) + (n2 - 1) * (2 * sd2b * sd2p)) / Nden
     (A - s_pooled^2) / B
   }
-  recomp <- propagate_intervals(fn, inputs, na.rm = TRUE)
+  recomp <- .propagate(fn, inputs, na.rm = TRUE)
   recalc_result(
     "implied common pre-post r from 2x2 (group x time) RM-ANOVA interaction F",
     r,
@@ -323,7 +323,7 @@ recalc_partial_eta2_from_f <- function(
     f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding)
   )
   fn <- function(f) (f * df_effect) / (f * df_effect + df_error)
-  recomp <- propagate_intervals(fn, inputs)
+  recomp <- .propagate(fn, inputs)
   recalc_result(
     "partial eta^2 = (F df_effect) / (F df_effect + df_error)",
     partial_eta2,

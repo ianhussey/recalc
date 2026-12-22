@@ -24,6 +24,11 @@ Where it is not, add the turning point to that input's vector, e.g.
 \code{c(lower, upper, 0)} for a function of \code{abs(x)} when 0 is inside the
 interval: \code{fn} is evaluated at every value given.
 }
+\details{
+The checks in this package go one step further. When the corners alone say
+that a reported value is inconsistent, they search the inside of the box
+for inputs that reproduce it before returning that verdict.
+}
 \examples{
 # Range of a / b when a = 1.2 and b = 0.4 were each reported to 1 decimal
 propagate_intervals(

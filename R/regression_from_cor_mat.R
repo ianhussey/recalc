@@ -334,7 +334,16 @@ recalc_regression_from_cor_mat <- function(
         check = qname,
         reported_value = reported_value,
         reported_int = reported_int,
-        recalculated_int = c(lower = lower[col], upper = upper[col])
+        recalculated_int = structure(
+          c(lower = lower[col], upper = upper[col]),
+          box = list(
+            fn = local({
+              j <- col
+              function(...) corner_fn(...)[j]
+            }),
+            inputs = all_inputs
+          )
+        )
       )
       rows[[r]]$predictor <- xs[i]
       r <- r + 1L

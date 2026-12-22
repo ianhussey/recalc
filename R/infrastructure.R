@@ -5,6 +5,10 @@
 #' Where it is not, add the turning point to that input's vector, e.g.
 #' `c(lower, upper, 0)` for a function of `abs(x)` when 0 is inside the
 #' interval: `fn` is evaluated at every value given.
+#'
+#' The checks in this package go one step further. When the corners alone say
+#' that a reported value is inconsistent, they search the inside of the box
+#' for inputs that reproduce it before returning that verdict.
 #' @param fn Function of the named inputs, returning a single number.
 #' @param inputs Named list of `c(lower, upper)` intervals, each optionally
 #'   with further values to try.
@@ -19,6 +23,14 @@
 #' )
 #' @export
 propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
+  out <- .propagate(fn, inputs, na.rm)
+  attr(out, "box") <- NULL
+  out
+}
+
+# Internal: propagate_intervals(), with `fn` and `inputs` attached so that
+# recalc_result() can search the box before it calls a value inconsistent.
+.propagate <- function(fn, inputs, na.rm = FALSE) {
   vals <- vapply(.corner_values(fn, inputs), as.numeric, numeric(1))
   # With na.rm = TRUE, corners where fn returns NA (e.g. where the quantity is
   # undefined) are left out; if every corner is NA, both bounds are NA.
@@ -28,7 +40,77 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
       return(c(lower = NA_real_, upper = NA_real_))
     }
   }
-  c(lower = min(vals), upper = max(vals))
+  structure(
+    c(lower = min(vals), upper = max(vals)),
+    box = list(fn = fn, inputs = inputs)
+  )
+}
+
+# Internal: look inside the rounding box for a value that reaches `target`.
+#
+# Corners give the exact range of `fn` only if it is monotone in each input. If
+# it has a turning point inside the box, the corners understate the range and an
+# honest value could be flagged. This is called when the corners miss `target`
+# (a c(lower, upper) interval): it maximises or minimises `fn` over the box,
+# in the direction of `target`, and returns `interval` widened to the most
+# extreme value found. Every value it adds is reproduced by inputs that round
+# to the reported ones, so it can clear a false flag but not a true one.
+.search_box <- function(interval, target, fn, inputs) {
+  if (anyNA(interval) || anyNA(target)) {
+    return(interval)
+  }
+  side <- if (interval[["upper"]] < target[1]) {
+    "upper"
+  } else if (interval[["lower"]] > target[2]) {
+    "lower"
+  } else {
+    return(interval)
+  }
+  lo <- vapply(inputs, min, numeric(1))
+  hi <- vapply(inputs, max, numeric(1))
+  free <- which(hi > lo & is.finite(lo) & is.finite(hi))
+  if (length(free) == 0L) {
+    return(interval)
+  }
+  sign <- if (side == "upper") -1 else 1
+  goal <- if (side == "upper") target[1] else target[2]
+  gap <- abs(goal - interval[[side]])
+  best <- interval[[side]]
+  # Position in the box as fractions of each interval; the objective is the
+  # remaining distance to the target, as a share of the gap left by the corners.
+  objective <- function(u) {
+    x <- lo
+    x[free] <- lo[free] + u * (hi[free] - lo[free])
+    value <- tryCatch(
+      suppressWarnings(as.numeric(do.call(fn, as.list(x)))),
+      error = function(e) NA_real_
+    )
+    if (length(value) != 1L || !is.finite(value)) {
+      return(1e6)
+    }
+    if (sign * value < sign * best) best <<- value
+    sign * (value - goal) / gap
+  }
+  reached <- function() sign * best <= sign * goal
+  k <- length(free)
+  starts <- c(
+    list(rep(0.5, k)),
+    # one input at a time towards each of its ends
+    lapply(seq_len(k), function(j) replace(rep(0.5, k), j, 0.95)),
+    lapply(seq_len(k), function(j) replace(rep(0.5, k), j, 0.05)),
+    list(rep(0.95, k), rep(0.05, k))
+  )
+  # the most promising starts first, so that most searches stop early
+  starts <- starts[order(vapply(starts, objective, numeric(1)))]
+  for (start in starts[seq_len(min(4L, length(starts)))]) {
+    if (reached()) break
+    tryCatch(
+      stats::optim(start, objective, method = "L-BFGS-B", lower = 0, upper = 1),
+      error = function(e) NULL
+    )
+  }
+  interval[[side]] <- best
+  interval
 }
 
 # Internal: fn evaluated at every corner of the box spanned by `inputs` (a
@@ -176,7 +258,7 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 
   covered_width <- sum((merged_hi - merged_lo) + ulp)
   hull_width <- (max(hi) - min(lo)) + ulp
-  covered_fraction <- if (hull_width > 0) {
+  covered_fraction <- if (is.finite(hull_width) && hull_width > 0) {
     covered_width / hull_width
   } else {
     NA_real_
@@ -253,10 +335,12 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 #' A method with no finite value for a bound (e.g. an infinite upper limit from
 #' a table with an empty cell) cannot reproduce a reported finite one. If no
 #' method has a finite value for a bound, that bound cannot be judged (NA).
+#'
+#' `widen` may extend the per-method ranges beyond what `results` shows.
 #' @return A list with `summary` (one row) and `method_intervals`.
 #' @noRd
 .ci_consistency <- function(results, cols, ci_lower, ci_upper, digits,
-                            rounding) {
+                            rounding, widen = identity) {
   bound <- function(value_col, prefix) {
     out <- .method_intervals(results, value_col, cols, digits, rounding)
     if (is.null(out)) {
@@ -287,6 +371,7 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
     merge(lower, upper, by = "method", all = TRUE)
   }
   if (!is.null(intervals)) {
+    intervals <- widen(intervals)
     intervals$ci_lower_inbounds <- ok(ci_lower, intervals, "lower")
     intervals$ci_upper_inbounds <- ok(ci_upper, intervals, "upper")
     intervals$ci_inbounds <-
@@ -320,6 +405,16 @@ recalc_result <- function(
   reported_int,
   recalculated_int
 ) {
+  box <- attr(recalculated_int, "box")
+  if (!is.null(box)) {
+    attr(recalculated_int, "box") <- NULL
+    recalculated_int <- .search_box(
+      recalculated_int,
+      reported_int,
+      box$fn,
+      box$inputs
+    )
+  }
   if (anyNA(reported_int)) {
     consistent <- NA
   } else {
