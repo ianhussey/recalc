@@ -96,14 +96,22 @@ misconduct by itself. Common innocent causes are:
 
 - **A typo or transcription error** in the reported value or in one of the
   inputs (a swapped digit, a value from the wrong row).
-- **A different analysis from the one described**, such as covariates, a
-  different sample after exclusions, or a paired test reported as
-  independent.
+- **A typo in what you entered.** Compare your inputs with the paper first.
+- **A different analysis from the one described**, such as covariates, weights, a
+  smaller sample after exclusions or missing data, multiple imputation, a paired
+  test reported as independent, or a contrast that uses the error term of a
+  larger ANOVA.
+- **A *p* that is not the test's own**: corrected for multiple tests
+  (Bonferroni, Holm), or from a permutation test or bootstrap.
 - **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks say
   whether a value would then fit), unstandardised *b* in a beta column
   (`diagnose_beta_label()`), adjusted R² reported as R²
   (`diagnose_r2_label()`), one-tailed *p* (`diagnose_p_tails()`).
 - **Truncation instead of rounding**: try `rounding = "trunc"`.
+
+One wrong value can make several checks inconsistent. If *b* is mistyped, the
+checks of *t*, *p*, the CI and beta that use it can all fail, so do not count them
+as separate errors.
 
 The useful next step is usually to ask which single change would make the
 row consistent, and whether the paper gives any reason to think it happened.

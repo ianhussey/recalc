@@ -33,7 +33,11 @@ was reported to. Required for every value supplied (no defaults).
 \code{\link{recalc_rounding}}.}
 }
 \value{
-Two-row tibble.
+Two-row tibble, one row per bound. If the t distribution does not
+reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE})
+gives both bounds, the rows show that range and their \code{verdict} is
+\code{"niche choice only"}. For a CI that is known to use z, give
+\code{df = Inf}.
 }
 \description{
 Identity: \eqn{\text{CI}_{1-\alpha} = b_i \pm t_{1-\alpha/2, \text{df}} \cdot \text{SE}_i}.

@@ -645,6 +645,12 @@ summarise_audit <- function(audit, quiet = FALSE) {
       )
     )
   }
+  if (n_fail > 1) {
+    L <- c(L, paste(
+      "Checks that share a value fail together, so one wrong number can cause",
+      "several failures. Do not count them as separate errors."
+    ))
+  }
   L <- c(L, "")
 
   if (nrow(fails) > 0) {

@@ -165,6 +165,9 @@ recalc_regression_from_cor_mat <- function(
   }
 
   R0 <- cor_mat[vars, vars, drop = FALSE]
+  if (anyNA(R0)) {
+    stop("cor_mat has missing values for the variables in formula", call. = FALSE)
+  }
   idx <- which(upper.tri(R0), arr.ind = TRUE)
   n_corr <- nrow(idx)
   corr_names <- sprintf("r_%d_%d", idx[, 1], idx[, 2])

@@ -106,19 +106,27 @@ recalc_p_from_t_df <- function(
     factor <- if (two_sided) 2 else 1
     factor * stats::pt(abs(t), df = df, lower.tail = FALSE)
   }
-  recomp <- .propagate(
-    fn,
-    inputs = list(
-      t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
-      df = interval_from_digits(df, df_digits, rounding = rounding)
-    )
+  inputs <- list(
+    t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
+    df = interval_from_digits(df, df_digits, rounding = rounding)
   )
-  .with_significance(recalc_result(
-    "A2: p = 2(1 - F_t(|t|, df))",
-    p,
-    reported_interval(p, p_digits, op = p_op, rounding = rounding),
-    recomp
-  ))
+  result <- function(fn) {
+    .with_significance(recalc_result(
+      "A2: p = 2(1 - F_t(|t|, df))",
+      p,
+      reported_interval(p, p_digits, op = p_op, rounding = rounding),
+      .propagate(fn, inputs)
+    ))
+  }
+  out <- result(fn)
+  if (!two_sided && out$consistent %in% FALSE) {
+    # an effect against the predicted direction has a one-tailed p above .5
+    against <- result(function(t, df) stats::pt(abs(t), df = df))
+    if (against$consistent %in% TRUE) {
+      return(against)
+    }
+  }
+  out
 }
 
 #' Recalculate a Wald CI from b, SE, and df
@@ -137,7 +145,11 @@ recalc_p_from_t_df <- function(
 #'   \code{df_digits} defaults to \code{Inf}: counts are exact.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
-#' @return Two-row tibble.
+#' @return Two-row tibble, one row per bound. If the t distribution does not
+#'   reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE})
+#'   gives both bounds, the rows show that range and their \code{verdict} is
+#'   \code{"niche choice only"}. For a CI that is known to use z, give
+#'   \code{df = Inf}.
 #' @examples
 #' recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30,
 #'                     ci = c(-6.49, -4.20),
@@ -178,8 +190,26 @@ recalc_ci_from_b_se <- function(
     se = interval_from_digits(se, se_digits, lo = 0, rounding = rounding),
     df = interval_from_digits(df, df_digits, rounding = rounding)
   )
-  rec_lo <- .propagate(fn_lower, inputs)
-  rec_hi <- .propagate(fn_upper, inputs)
+  rows <- .ci_rows(ci, ci_digits, rounding, .propagate(fn_lower, inputs),
+                   .propagate(fn_upper, inputs))
+  if (any(rows$consistent %in% FALSE) && any(is.finite(inputs$df))) {
+    # b +/- 1.96 SE, a common shortcut and what large-sample methods use
+    normal <- .ci_rows(
+      ci, ci_digits, rounding,
+      .propagate(function(b, se) fn_lower(b, se, Inf), inputs[c("b", "se")]),
+      .propagate(function(b, se) fn_upper(b, se, Inf), inputs[c("b", "se")])
+    )
+    if (all(normal$consistent %in% TRUE)) {
+      normal$verdict <- "niche choice only"
+      normal$matched_by <- "normal distribution (z) instead of t"
+      return(normal)
+    }
+  }
+  rows
+}
+
+# Internal: the rows for the lower and upper bound of a coefficient's CI.
+.ci_rows <- function(ci, ci_digits, rounding, rec_lo, rec_hi) {
   dplyr::bind_rows(
     recalc_result(
       "A3: CI lower = b - t_crit SE",
@@ -332,7 +362,7 @@ recalc_t_bound_from_beta <- function(
     recomp
   )
   if (!is.null(t)) {
-    out <- .set_consistent(out, t_int[1] <= recomp[["upper"]])
+    out <- .set_consistent(out, unname(.at_least(recomp[["upper"]], t_int[1])))
   }
   out
 }

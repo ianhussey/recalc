@@ -84,7 +84,15 @@ recalc_batch <- function(data, check, ..., stop_on_error = FALSE) {
     args <- constants
     for (col in arg_cols) {
       value <- data[[col]][[i]]
+      if (is.factor(value)) value <- as.character(value)
       if (length(value) == 1L && is.atomic(value) && is.na(value)) next
+      if (is.character(value) && .is_number_arg(col, formals(check))) {
+        # numbers read as text; anything else is left for the check to refuse
+        text <- trimws(gsub("\u2212", "-", value))
+        if (all(text %in% c("", "NA"))) next
+        number <- suppressWarnings(as.numeric(text))
+        if (!anyNA(number)) value <- number
+      }
       args[[col]] <- value
     }
     res <- tryCatch(

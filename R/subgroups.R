@@ -115,6 +115,7 @@ recalc_total_from_subgroups <- function(
     )
   )
 
+  subgroup_sds <- .sd_of_one(subgroup_sds, subgroup_ns, n_digits)
   if (!is.null(subgroup_sds)) {
     # The overall SD rises with every subgroup SD, so they move together. (It
     # does not rise or fall with every mean.)
@@ -323,18 +324,33 @@ recalc_missing_subgroup <- function(
   )
 
   # n_miss feasibility: must reach >= 1 at some rounding
-  out$consistent[1] <- isTRUE(recomp_n[["upper"]] >= 1)
+  # (a missing input gives a missing verdict, here and below)
+  no_n <- anyNA(c(reported_ns, overall_n))
+  no_m <- no_n || anyNA(c(reported_means, overall_mean))
+  out$consistent[1] <- if (no_n) NA else .at_least(recomp_n[["upper"]], 1)
   # M_miss feasibility: intersects [scale_min, scale_max] (if scale supplied)
   if (has_scale) {
-    out$consistent[2] <- isTRUE(
-      recomp_m[["upper"]] >= scale_min &&
-        recomp_m[["lower"]] <= scale_max
-    )
+    out$consistent[2] <- if (no_m) {
+      NA
+    } else {
+      isTRUE(
+        .at_least(recomp_m[["upper"]], scale_min) &&
+          .at_least(scale_max, recomp_m[["lower"]])
+      )
+    }
   } else {
     out$consistent[2] <- NA
   }
 
-  if (!is.null(reported_sds) && !is.null(overall_sd)) {
+  reported_sds <- .sd_of_one(reported_sds, reported_ns, n_digits)
+  if (!is.null(reported_sds) && !is.null(overall_sd) &&
+        (no_m || anyNA(c(reported_sds, overall_sd)))) {
+    nothing <- c(lower = NA_real_, upper = NA_real_)
+    out <- dplyr::bind_rows(out, recalc_result(
+      "E2: SD_miss = sqrt(((N-1) SD^2 - within_g - between_g) / (n_miss - 1))",
+      NULL, c(NA_real_, NA_real_), nothing
+    ))
+  } else if (!is.null(reported_sds) && !is.null(overall_sd)) {
     # Every reported SD lowers what is left for the missing group, so they move
     # together.
     sds_at <- .move_together(reported_sds, sd_digits, lo = 0,
@@ -478,7 +494,7 @@ recalc_missing_subgroup <- function(
           }, numeric(1)))
         }, numeric(1)))
       }
-      out$consistent[3] <- if (is.na(bd_max)) NA else sd_lo <= bd_max
+      out$consistent[3] <- if (is.na(bd_max)) NA else .at_least(bd_max, sd_lo)
     } else {
       out$consistent[3] <- TRUE
     }
@@ -612,6 +628,16 @@ recalc_sd_concentration <- function(
     c(NA_real_, NA_real_),
     recomp
   )
+}
+
+# Internal: a subgroup of one person has no SD, and adds nothing to the
+# within-group sum of squares, so a missing SD there is not a missing input.
+.sd_of_one <- function(sds, ns, n_digits) {
+  if (is.null(sds) || !is.infinite(n_digits)) {
+    return(sds)
+  }
+  sds[is.na(sds) & ns %in% 1] <- 0
+  sds
 }
 
 # Internal: inputs that push a result in the same direction can be moved

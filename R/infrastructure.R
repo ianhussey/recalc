@@ -397,6 +397,15 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
   )
 }
 
+# Internal: is x >= y, allowing for floating-point error? Interval ends and
+# recalculated values are computed decimals, so two that are equal on paper can
+# differ in the last bits. The margin is far below any reported precision.
+.at_least <- function(x, y) {
+  size <- pmax(abs(x), abs(y))
+  size[!is.finite(size)] <- 0
+  x >= y - pmax(1e-9 * size, 1e-12)
+}
+
 #' Standard return shape: tibble with reported and recalculated intervals
 #' @noRd
 recalc_result <- function(
@@ -418,8 +427,8 @@ recalc_result <- function(
   if (anyNA(reported_int)) {
     consistent <- NA
   } else {
-    consistent <- (recalculated_int[["upper"]] >= reported_int[1]) &
-      (recalculated_int[["lower"]] <= reported_int[2])
+    consistent <- .at_least(recalculated_int[["upper"]], reported_int[1]) &
+      .at_least(reported_int[2], recalculated_int[["lower"]])
   }
   .new_recalc_tbl(tibble::tibble(
     check = check,

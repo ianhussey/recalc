@@ -870,6 +870,24 @@ recalc_independent_t <- function(
   ggplot2::geom_vline(xintercept = value, linetype = "dashed", colour = "red")
 }
 
+# The ranges to shade for p or d: one for each run of overlapping methods.
+.shaded_ranges <- function(res, what, values) {
+  intervals <- res[[paste0(what, "_method_intervals")]]
+  if (is.null(intervals)) intervals <- res$method_intervals
+  lower <- intervals[[paste0(what, "_min")]]
+  upper <- intervals[[paste0(what, "_max")]]
+  if (is.null(lower) || is.null(upper)) {
+    return(data.frame(lower = min(values, na.rm = TRUE),
+                      upper = max(values, na.rm = TRUE)))
+  }
+  sorted <- order(lower)
+  lower <- lower[sorted]
+  upper <- cummax(upper[sorted])
+  starts <- c(TRUE, lower[-1] > upper[-length(upper)])
+  run <- cumsum(starts)
+  data.frame(lower = lower[starts], upper = as.numeric(tapply(upper, run, max)))
+}
+
 .check_plot_packages <- function() {
   needed <- c("ggplot2", "scales")
   missing <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
@@ -923,8 +941,7 @@ plot_multiverse_d <- function(res) {
 
   xmin_shade <- min(res_d$ci_lower_plot, na.rm = TRUE)
   xmax_shade <- max(res_d$ci_upper_plot, na.rm = TRUE)
-  xmin_shade2 <- min(res_d$d_plot, na.rm = TRUE)
-  xmax_shade2 <- max(res_d$d_plot, na.rm = TRUE)
+  shade <- .shaded_ranges(res, "d", res_d$d_plot)
 
   ggplot2::ggplot(
     res_d,
@@ -945,8 +962,8 @@ plot_multiverse_d <- function(res) {
     ) +
     ggplot2::annotate(
       "rect",
-      xmin = xmin_shade2,
-      xmax = xmax_shade2,
+      xmin = shade$lower,
+      xmax = shade$upper,
       ymin = -Inf,
       ymax = Inf,
       alpha = 0.4
@@ -956,7 +973,7 @@ plot_multiverse_d <- function(res) {
     ggplot2::geom_point() +
     ggplot2::theme_linedraw() +
     ggplot2::scale_x_continuous(
-      name = "Recalculated standardised mean difference and its 95% CIs",
+      name = "Recalculated standardised mean difference and its CIs",
       breaks = scales::breaks_pretty(n = 8),
       expand = ggplot2::expansion(mult = c(0.1, 0.1))
     ) +
@@ -964,7 +981,7 @@ plot_multiverse_d <- function(res) {
       labels = NULL,
       name = "Set of analytic choices"
     ) +
-    ggplot2::ggtitle("Multiverse of d / Hedges' g and 95% CIs")
+    ggplot2::ggtitle("Multiverse of d / Hedges' g and CIs")
 }
 
 #' Plot multiverse of p-values
@@ -999,8 +1016,9 @@ plot_multiverse_p <- function(res) {
     dplyr::mutate(rowname = as.numeric(.data$rowname)) |>
     dplyr::rename(p_plot = "p_unrounded")
 
-  xmin_shade <- min(res_p$p_plot, na.rm = TRUE)
-  xmax_shade <- max(res_p$p_plot, na.rm = TRUE)
+  # Shade what each method can produce, not the gaps between methods: a reported
+  # p that falls in a gap is inconsistent.
+  shade <- .shaded_ranges(res, "p", res_p$p_plot)
 
   ggplot2::ggplot(
     res_p,
@@ -1008,8 +1026,8 @@ plot_multiverse_p <- function(res) {
   ) +
     ggplot2::annotate(
       "rect",
-      xmin = xmin_shade,
-      xmax = xmax_shade,
+      xmin = shade$lower,
+      xmax = shade$upper,
       ymin = -Inf,
       ymax = Inf,
       alpha = 0.4
@@ -1037,7 +1055,8 @@ plot_multiverse_p <- function(res) {
   if (is.null(x) || length(x) == 0 || is.na(x)) {
     return(0L)
   }
-  sx <- sub("^-", "", as.character(x[1L]))
+  sx <- sub("^-", "", format(x[1L], digits = 15, scientific = FALSE,
+                                 decimal.mark = "."))
   if (!grepl("\\.", sx)) {
     return(0L)
   }

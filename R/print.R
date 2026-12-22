@@ -193,8 +193,8 @@ print.summary_recalc_tbl <- function(x, ...) {
       is.na(bad$recalculated_lower) & is.na(bad$recalculated_upper),
       "not reproducible by any single combination",
       paste0(
-        "recalculated [", .fmt(bad$recalculated_lower), ", ",
-        .fmt(bad$recalculated_upper), "]"
+        "recalculated [", .fmt_bound(bad$recalculated_lower, bad$reported), ", ",
+        .fmt_bound(bad$recalculated_upper, bad$reported), "]"
       )
     )
     if_se <- ifelse(
@@ -210,6 +210,13 @@ print.summary_recalc_tbl <- function(x, ...) {
     cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, reversed,
                if_se, "\n"),
         sep = "")
+  }
+  if (nrow(bad) > 0) {
+    cat(
+      "\nBefore reading these as errors in the paper, check the values you",
+      "entered, and\nwhether the paper used a smaller n, covariates, weights,",
+      "corrected p-values or\nanother analysis that recalc does not try.\n"
+    )
   }
   qualified <- x$qualified_rows
   if (!is.null(qualified) && nrow(qualified) > 0) {
@@ -246,13 +253,29 @@ print.summary_recalc_tbl <- function(x, ...) {
   ifelse(
     is.na(rows$reported),
     paste0("[", .fmt(rows$reported_lower), ", ", .fmt(rows$reported_upper), "]"),
-    .fmt(rows$reported)
+    .fmt_bound(rows$reported, rows$reported)
   )
 }
 
 #' @noRd
 .fmt <- function(x) {
   ifelse(is.na(x), "NA", trimws(formatC(signif(x, 4), format = "fg", digits = 4)))
+}
+
+# Internal: a recalculated bound with at least two decimals more than the
+# reported value, so that a value outside its range never prints as inside it.
+.fmt_bound <- function(x, reported) {
+  decimals <- vapply(reported, .get_digits, integer(1))
+  whole <- floor(log10(pmax(abs(x), 1))) + 1
+  digits <- ifelse(is.finite(x) & abs(x) >= 1,
+                   pmin(pmax(4, whole + decimals + 2), 15), 4)
+  out <- .fmt(x)
+  more <- which(digits > 4)
+  out[more] <- vapply(more, function(i) {
+    format(signif(x[i], digits[i]), digits = 15, scientific = FALSE,
+           decimal.mark = ".")
+  }, character(1))
+  out
 }
 
 #' @importFrom pillar tbl_sum

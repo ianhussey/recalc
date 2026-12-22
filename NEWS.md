@@ -39,6 +39,33 @@
   larger in between. Correct results could be flagged.
 * `recalc_independent_t_d()` no longer fails when `ci_methods` leaves some d
   formulas without a CI, as `ci_methods = "nct_unequal"` did.
+* Fisher's exact test on tables larger than 2 x 2. When R could not compute the
+  exact p, the method was left out without a message and a correct p was called
+  inconsistent. It is now estimated by simulation. Values that a program's own
+  simulation can give are also accepted, as a niche choice: about a third of
+  correct ones were flagged in one example.
+* `recalc_missing_subgroup()` returned `consistent = FALSE` when a mean or SD was
+  missing. A missing input now gives a missing verdict. The SD of a subgroup of
+  one person can be `NA`, there and in `recalc_total_from_subgroups()`.
+* Values given as exact (`digits = Inf`) could be called inconsistent because of
+  floating-point error in the last digits.
+* `recalc_p_from_t_df(alternative = "one.sided")` flagged a correct p above .5,
+  from an effect against the predicted direction.
+* `recalc_mediation_p()` flagged about 2% of correct results, those in which one
+  path was very strong and reported as p < .001.
+* `recalc_ci_from_b_se()` tries b +/- z x SE when the t distribution does not
+  reproduce the CI, as a niche choice. The usual b +/- 1.96 x SE was called
+  inconsistent.
+* The unpooled z-test for two proportions tries the groups as rows and as
+  columns, because entering a table the other way round changes its p.
+* Numbers read as text or as factors work in `recalc_batch()`, and other text gives
+  an error. A p such as "< .05" used to be dropped with a warning. A missing
+  `digits` value for a reported number is an error in every check.
+* `summary()` prints enough digits to show that an inconsistent value lies
+  outside its range, and names explanations to rule out first.
+* `plot_multiverse_p()` and `plot_multiverse_d()` no longer shade the gaps between
+  methods, and no longer say "95%" for other confidence levels.
+* Results no longer depend on `options(OutDec = ",")`.
 
 # recalc 0.9.0
 

@@ -152,7 +152,10 @@ multiverse <- function(x) {
 .need_digits <- function(values, digits) {
   missing <- character(0)
   for (i in seq_along(digits)) {
-    if (!is.null(values[[i]]) && is.null(digits[[i]])) {
+    if (
+      !is.null(values[[i]]) && !all(is.na(values[[i]])) &&
+        (is.null(digits[[i]]) || anyNA(digits[[i]]))
+    ) {
       missing <- c(missing, names(digits)[i])
     }
   }
@@ -204,6 +207,13 @@ multiverse <- function(x) {
   for (nm in setdiff(names(formals(fn)), c("...", "rounding"))) {
     if (eval(call("missing", as.name(nm)), env)) next
     x <- get(nm, envir = env)
+    if ((is.character(x) || is.factor(x)) && .is_number_arg(nm, formals(fn))) {
+      stop(
+        "`", nm, "` must be a number, not text (\"", as.character(x)[1], "\"). ",
+        "Give an inequality such as \"< .05\" as `p = 0.05, p_op = \"lt\"`.",
+        call. = FALSE
+      )
+    }
     if (is.null(x) || !(is.numeric(x) || is.logical(x) && all(is.na(x)))) next
     if (!is.numeric(x)) next
     rule <- .input_rule(nm)
@@ -245,6 +255,15 @@ multiverse <- function(x) {
     }
   }
   invisible(NULL)
+}
+
+# Is this argument a number? Those that come with a `_digits` argument, or that
+# have a range rule of their own, are.
+.is_number_arg <- function(nm, args) {
+  !grepl("_formulas$", nm) && (
+    paste0(nm, "_digits") %in% names(args) || .input_rule(nm) != "any" ||
+      nm %in% c("m1", "m2", "d", "m", "overall_m", "odds_ratio")
+  )
 }
 
 # Vectors that describe the same items (subgroups, predictors) must match in
