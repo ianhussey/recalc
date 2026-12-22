@@ -20,9 +20,13 @@ quantity and the standard columns `check` (what was recalculated),
 `reported`, `reported_lower` and `reported_upper` (the interval the
 reported value could have been rounded from), `recalculated_lower` and
 `recalculated_upper`, and `consistent` (`TRUE` when the two intervals
-overlap, `NA` when nothing was reported to compare). Some checks add
-columns after these (e.g. `predictor`, `method`). Printing a result
-shows how many reported values were consistent;
+overlap, `NA` when nothing was reported to compare). Two more columns
+qualify it: `verdict` says whether a common analytic choice reproduces
+the value, or only a niche one, or one that the stated `software` does
+not make, and `matched_by` names the choice (see
+[`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)).
+Some checks add columns after these (e.g. `predictor`, `label`).
+Printing a result shows how many reported values were consistent;
 [`summary()`](https://rdrr.io/r/base/summary.html) lists the
 inconsistent ones (see
 [recalc_summary](https://ianhussey.github.io/recalc/reference/recalc_summary.md)).

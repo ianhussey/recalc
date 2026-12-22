@@ -21,7 +21,7 @@ inputs are available."><meta property="og:image" content="https://ianhussey.gith
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -255,7 +255,7 @@ this wrapper - call <code><a href="recalc_delta_f.html">recalc_delta_f()</a></co
 <span class="r-in"><span>  sd_y_digits <span class="op">=</span> <span class="fl">1</span>, sd_x_digits <span class="op">=</span> <span class="fl">1</span>,</span></span>
 <span class="r-in"><span>  predictor_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AI_reliance"</span>, <span class="st">"override_freq"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 13 × 8</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 13 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   reported value</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    check               reported reported_lower reported_upper recalculated_lower</span>
@@ -273,8 +273,8 @@ this wrapper - call <code><a href="recalc_delta_f.html">recalc_delta_f()</a></co
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">11</span> E1 (Interp B): col…     0.41          0.405          0.415          2.48<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">12</span> E2 (Interp A): rep…     0.41          0.405          0.415          4.83<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">13</span> E2 (Interp B): rep…    <span style="color: #BB0000;">NA</span>             0.406          0.416          4.83<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   predictor &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, predictor &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

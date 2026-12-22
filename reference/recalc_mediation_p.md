@@ -23,6 +23,7 @@ recalc_mediation_p(
   df_t = NULL,
   method = NULL,
   label = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 ```
@@ -59,8 +60,9 @@ recalc_mediation_p(
 
 - df_t:
 
-  Numeric vector or `NULL`. If `NULL`, only the z-based row is returned.
-  Otherwise the z row plus one t-based row per element of `df_t`.
+  Numeric vector or `NULL`. If `NULL`, only the normal distribution is
+  used. Otherwise also a t distribution with each of these degrees of
+  freedom.
 
 - method:
 
@@ -72,6 +74,17 @@ recalc_mediation_p(
 
   Optional string included as a `label` column.
 
+- software:
+
+  Character. The program the paper says it used, one of `"SPSS"`,
+  `"SAS"`, `"Stata"`, `"R"`, `"jamovi"`, `"JASP"`, `"Prism"`, `"NCSS"`,
+  `"MedCalc"`, `"Python"`, `"MATLAB"`, `"OpenEpi"` or
+  `"web calculator"`. It changes only the `verdict`: a value that this
+  program is known not to produce, but others do, is marked
+  `"other software only"`. Several can be given. `NULL` (default) means
+  not stated. See
+  [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
+
 - rounding:
 
   See
@@ -80,7 +93,12 @@ recalc_mediation_p(
 
 ## Value
 
-Tibble, one row per method \\\times\\ reference distribution.
+A one-row tibble. `verdict` says which kind of choice reproduces the
+reported p (see
+[`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)).
+The range for each method and reference distribution is in the
+`p_results` element returned by
+[`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md).
 
 ## Details
 
@@ -95,8 +113,8 @@ inference.
 Bounds on the recalculated p-value are obtained by corner enumeration of
 the joint rounding intervals of \\a\\, \\p_a\\, \\b\\, \\p_b\\ (via
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md)).
-For each requested reference distribution a separate row is returned;
-the z-based row is always included.
+The reported p is checked once, against every requested method and
+reference distribution; the normal distribution is always included.
 
 ## See also
 
@@ -114,19 +132,11 @@ recalc_mediation_p(a = 0.268, p_a = 0.038,
                    a_digits = 3, p_a_digits = 3,
                    b_digits = 3, p_b_digits = 3, p_digits = 3,
                    label = "HAM-D")
-#> # A tibble: 9 × 11
-#> # recalc:   0 of 9 reported values consistent, 9 inconsistent
-#>   check                reported reported_lower reported_upper recalculated_lower
-#>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
-#> 1 M2: Sobel p (sobel)     0.046         0.0455         0.0465             0.0933
-#> 2 M2: Sobel p (sobel)     0.046         0.0455         0.0465             0.0863
-#> 3 M2: Sobel p (sobel)     0.046         0.0455         0.0465             0.0885
-#> 4 M2: Sobel p (aroian)    0.046         0.0455         0.0465             0.106 
-#> 5 M2: Sobel p (aroian)    0.046         0.0455         0.0465             0.0970
-#> 6 M2: Sobel p (aroian)    0.046         0.0455         0.0465             0.0999
-#> 7 M2: Sobel p (goodma…    0.046         0.0455         0.0465             0.0800
-#> 8 M2: Sobel p (goodma…    0.046         0.0455         0.0465             0.0756
-#> 9 M2: Sobel p (goodma…    0.046         0.0455         0.0465             0.0770
-#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>, method <chr>,
-#> #   reference <chr>, df_t <dbl>, label <chr>
+#> # A tibble: 1 × 10
+#> # recalc:   0 of 1 reported value consistent, 1 inconsistent
+#>   check       reported reported_lower reported_upper recalculated_lower
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>
+#> 1 M2: Sobel p    0.046         0.0455         0.0465             0.0756
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, label <chr>
 ```

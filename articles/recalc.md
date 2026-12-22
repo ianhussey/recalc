@@ -35,16 +35,18 @@ res <- recalc_independent_t(
 )
 
 res
-#> # A tibble: 5 × 7
-#> # recalc:   2 of 5 reported values consistent, 3 inconsistent
+#> # A tibble: 5 × 9
+#> # recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2
+#> #   inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p              0.0024        0.00235        0.00245            0.00463
-#> 2 t-test: d              0.55          0.545          0.555              0.495  
-#> 3 t-test: d CI lower     0.2           0.195          0.205              0.0876 
-#> 4 t-test: d CI upper     0.9           0.895          0.905              0.891  
+#> 2 t-test: d              0.55          0.545          0.555              0.472  
+#> 3 t-test: d CI lower     0.2           0.195          0.205              0.0658 
+#> 4 t-test: d CI upper     0.9           0.895          0.905              0.844  
 #> 5 t-test: d CI (both …  NA             0.2            0.9               NA      
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```
 
 Every check in the package returns a tibble like this one, with one row
@@ -89,7 +91,9 @@ A common source of irreproducible *t*-tests is a table that labels
 standard errors as standard deviations. Setting
 `include_se_sd_confusion = TRUE` adds a branch to the multiverse in
 which the reported SDs are reinterpreted as SEs and converted with
-`SD = SE * sqrt(n)`.
+`SD = SE * sqrt(n)`. A value that only this branch reproduces is still
+inconsistent, but its `verdict` is “error only”, which names the likely
+cause.
 
 ``` r
 
@@ -99,21 +103,15 @@ res_se <- recalc_independent_t(
   n1 = 50,   n2 = 48,
   m_digits  = 1,
   sd_digits = 1,
-  p = 0.0024, p_digits = 4,
+  p = 0.7034, p_digits = 4,
   include_se_sd_confusion = TRUE
 )
 
-res_se
-#> # A tibble: 4 × 7
-#> # recalc:   0 of 1 reported value consistent, 1 inconsistent; 3 rows with no
-#> #   reported value
-#>   check              reported reported_lower reported_upper recalculated_lower
-#>   <chr>                 <dbl>          <dbl>          <dbl>              <dbl>
-#> 1 t-test: p            0.0024        0.00235        0.00245            0.00463
-#> 2 t-test: d           NA            NA             NA                  0.0706 
-#> 3 t-test: d CI lower  NA            NA             NA                 -0.331  
-#> 4 t-test: d CI upper  NA            NA             NA                  0.464  
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+summary(res_se)
+#> recalc: 0 of 1 reported value consistent, 1 inconsistent (1 explained by a known misreporting); 3 rows with no reported value
+#> 
+#> Inconsistent:
+#>   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; error only: Welch's t (unequal variances), SEs reported as SDs; Student's t (equal variances), SEs reported as SDs
 ```
 
 ## Contingency tables
@@ -132,12 +130,13 @@ counts <- matrix(c(30, 20,
                  nrow = 2, byrow = TRUE)
 
 recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.002         0.0015         0.0025            0.00157
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```
 
 ## Other checks

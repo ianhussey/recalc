@@ -86,10 +86,11 @@ recalc_prepost_r_from_f(
   m_pre2 = 24.81, sd_pre2 = 3.774, m_post2 = 15.95, sd_post2 = 5.714,
   n2 = 26,
   f_digits = 3, m_digits = 2, sd_digits = 3)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied common pre-…       NA             NA             NA              0.884
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

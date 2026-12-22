@@ -15,7 +15,7 @@ $$r = (SD_{pre}^2 + SD_{post}^2 - SD_{change}^2) / (2\, SD_{pre} SD_{post}).$$">
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,21 +152,23 @@ ranges.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Gauhar (2016) TSC-40, change SD 13.01 with the TABLE component SDs:</span></span></span>
 <span class="r-in"><span><span class="fu">recalc_prepost_r</span><span class="op">(</span>sd_pre <span class="op">=</span> <span class="fl">6.77</span>, sd_post <span class="op">=</span> <span class="fl">7.45</span>, sd_change <span class="op">=</span> <span class="fl">13.01</span>,</span></span>
 <span class="r-in"><span>                 sd_pre_digits <span class="op">=</span> <span class="fl">2</span>, sd_post_digits <span class="op">=</span> <span class="fl">2</span>, sd_change_digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   no reported value to check</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> implied pre-post r …       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             -<span style="color: #BB0000;">0.677</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="co"># ... and with the (incompatible) TEXT component SDs:</span></span></span>
 <span class="r-in"><span><span class="fu">recalc_prepost_r</span><span class="op">(</span>sd_pre <span class="op">=</span> <span class="fl">14.58</span>, sd_post <span class="op">=</span> <span class="fl">7.79</span>, sd_change <span class="op">=</span> <span class="fl">13.01</span>,</span></span>
 <span class="r-in"><span>                 sd_pre_digits <span class="op">=</span> <span class="fl">2</span>, sd_post_digits <span class="op">=</span> <span class="fl">2</span>, sd_change_digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   no reported value to check</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> implied pre-post r …       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>              0.457</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -6,7 +6,10 @@ When printed, its header says how many reported values were consistent
 with the recalculation.
 [`summary()`](https://rdrr.io/r/base/summary.html) lists only the
 inconsistent rows, with the reported value next to the range that could
-be recalculated.
+be recalculated and any known misreporting that would explain it, and
+the rows that are consistent only with a niche choice or with other
+software than you stated (see
+[`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)).
 
 ## Usage
 
@@ -38,8 +41,10 @@ print(x, ...)
 
 [`summary()`](https://rdrr.io/r/base/summary.html) returns a list of
 class `summary_recalc_tbl` with the counts (`rows`, `checked`,
-`consistent`, `inconsistent`, `errors`), the inconsistent rows
-(`inconsistent_rows`) and, for
+`consistent`, `inconsistent`, `errors`, how many of the consistent ones
+are `niche` or `other_software`, and how many of the inconsistent ones
+are `error_only`), the inconsistent rows (`inconsistent_rows`), the rows
+that are consistent with a qualification (`qualified_rows`) and, for
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
 results, the rows that failed (`failed_rows`).
 [`print()`](https://rdrr.io/r/base/print.html) returns its input
@@ -57,6 +62,7 @@ Other helpers:
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md),
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
+[`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
 
@@ -69,22 +75,25 @@ res <- recalc_independent_t(
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2
 )
 res
-#> # A tibble: 5 × 7
-#> # recalc:   1 of 4 reported values consistent, 3 inconsistent; 1 row with no
-#> #   reported value
+#> # A tibble: 5 × 9
+#> # recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2
+#> #   inconsistent; 1 row with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p               NA            NA             NA                0.00871
-#> 2 t-test: d                0.53          0.525          0.535            0.527  
-#> 3 t-test: d CI lower       0.2           0.195          0.205            0.119  
-#> 4 t-test: d CI upper       0.9           0.895          0.905            0.923  
+#> 2 t-test: d                0.53          0.525          0.535            0.502  
+#> 3 t-test: d CI lower       0.2           0.195          0.205            0.0943 
+#> 4 t-test: d CI upper       0.9           0.895          0.905            0.878  
 #> 5 t-test: d CI (both …    NA             0.2            0.9             NA      
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 summary(res)
-#> recalc: 1 of 4 reported values consistent, 3 inconsistent; 1 row with no reported value
+#> recalc: 2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported value
 #> 
 #> Inconsistent:
-#>   t-test: d CI lower: reported 0.2, recalculated [0.1192, 0.1446]
-#>   t-test: d CI upper: reported 0.9, recalculated [0.9234, 0.9492]
+#>   t-test: d CI lower: reported 0.2, recalculated [0.09427, 0.1684]
 #>   t-test: d CI (both bounds from one combination): reported [0.2, 0.9], not reproducible by any single combination
+#> 
+#> Consistent, with a qualification:
+#>   t-test: d CI upper: reported 0.9, niche choice only: Glass's delta, SD of group 1, noncentral t CI with unequal variances [R]; Glass's delta, SD of group 1, Hedges' correction (exact), noncentral t CI [Stata, R]; Glass's delta, SD of group 1, Hedges' correction (approximate), noncentral t CI [R]; and 4 more
 ```

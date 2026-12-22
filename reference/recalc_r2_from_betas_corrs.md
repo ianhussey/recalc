@@ -79,10 +79,11 @@ recalc_r2_from_betas_corrs(betas = c(-0.39, 0.47),
                            r_y = c(-0.53, 0.61), r2 = 0.41,
                            betas_digits = 2, r_y_digits = 2,
                            r2_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B4: R^2 = sum_i bet…     0.41          0.405          0.415              0.483
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

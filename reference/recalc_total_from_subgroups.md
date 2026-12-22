@@ -89,12 +89,13 @@ recalc_total_from_subgroups(
   overall_n = 32, overall_m = 4.70, overall_sd = 2.42,
   n_digits = Inf, m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 7
+#> # A tibble: 3 × 9
 #> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E1: N = sum n_g         32             32             32                 32   
 #> 2 E1: M = (sum n_g M_…     4.7            4.70           4.70               4.70
 #> 3 E1: SD = sqrt((sum …     2.42           2.42           2.42               2.37
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

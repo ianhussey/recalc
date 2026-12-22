@@ -1,5 +1,54 @@
 # Changelog
 
+## recalc 0.9.0
+
+Results now say what kind of analytic choice was needed to reproduce a
+reported value.
+
+### Verdicts by tier and by software
+
+- Every result has a `verdict`: “consistent”, “niche choice only”,
+  “other software only”, “error only” or “inconsistent”. `matched_by`
+  names the choices that reproduce the value, and the software known to
+  make them. `consistent` is `FALSE` for “inconsistent” and for “error
+  only”, which is an inconsistent value that a known misreporting would
+  explain. Every tier is always run. Printing and
+  [`summary()`](https://rdrr.io/r/base/summary.html) count and list the
+  qualified values.
+- `include_se_sd_confusion = TRUE` can no longer make a value
+  consistent. It marks the values that SEs labelled as SDs would explain
+  as “error only”, and the recalculated range in the results leaves that
+  reading out.
+- New `software` argument in the t-test, contingency-table and mediation
+  checks, for the program a paper says it used.
+- [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)
+  lists the choices, their tiers, and what is known about 13 programs.
+
+### Choices added
+
+- Cohen’s d: SD with N as the divisor, Glass’s delta with either SD, and
+  2t / sqrt(df). d CI: the noncentral-t interval with unequal variances,
+  and the standard error of a corrected d as the effsize package
+  computes it.
+- The noncentral-t CI for a d that does not use the pooled SD is built
+  from that d, as jamovi and JASP do. It was built from Student’s t.
+- Odds ratio CI: the Baptista-Pike interval, which GraphPad Prism
+  recommends.
+
+### Changes to rows
+
+- With a reported odds ratio, a reported p was judged twice, and one of
+  the two rows usually called a correct p inconsistent. The “odds ratio:
+  Wald p” row is gone; the Wald test is now one of the methods behind
+  “chi-squared: p”.
+- [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
+  and
+  [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
+  return one row for the reported p instead of one per method and
+  distribution, most of which called a correct p inconsistent. The rows
+  per method are in
+  [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md).
+
 ## recalc 0.8.10
 
 Fixes errors that gave wrong verdicts. Some results change as a result.

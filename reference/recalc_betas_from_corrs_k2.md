@@ -82,11 +82,12 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            betas = c(-0.39, 0.47),
                            r_y1_digits = 2, r_y2_digits = 2,
                            r_12_digits = 2, betas_digits = 2)
-#> # A tibble: 2 × 7
+#> # A tibble: 2 × 9
 #> # recalc:   1 of 2 reported values consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C2: beta_1 = (r_Y1 …    -0.39         -0.395         -0.385             -0.331
 #> 2 C2: beta_2 = (r_Y2 …     0.47          0.465          0.475              0.456
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

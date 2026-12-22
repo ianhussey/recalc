@@ -11,6 +11,9 @@
 - [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
   [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
   : Print and summarise recalc results
+- [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)
+  : The analytic choices recalc considers, their tiers, and who makes
+  them
 - [`run_app()`](https://ianhussey.github.io/recalc/reference/run_app.md)
   [`list_apps()`](https://ianhussey.github.io/recalc/reference/run_app.md)
   : Run a recalc Shiny app

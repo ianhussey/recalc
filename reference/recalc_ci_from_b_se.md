@@ -87,11 +87,12 @@ Other regression:
 recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30,
                     ci = c(-6.49, -4.20),
                     b_digits = 2, se_digits = 2, ci_digits = 2)
-#> # A tibble: 2 × 7
+#> # A tibble: 2 × 9
 #> # recalc:   2 of 2 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A3: CI lower = b - …    -6.49          -6.50          -6.48              -6.50
 #> 2 A3: CI upper = b + …    -4.2           -4.20          -4.20              -4.21
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

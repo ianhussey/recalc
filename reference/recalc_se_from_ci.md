@@ -80,10 +80,11 @@ Other regression:
 
 ``` r
 recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 D: SE = (CI_U - CI_…       NA             NA             NA              0.558
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

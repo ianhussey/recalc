@@ -25,6 +25,7 @@ recalc_mediation(
   df_t = NULL,
   method = NULL,
   label = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 ```
@@ -66,8 +67,7 @@ recalc_mediation(
 
 - df_t:
 
-  Numeric vector or `NULL`. Reference distributions for the Sobel rows;
-  see
+  Numeric vector or `NULL`. Reference distributions for the Sobel p; see
   [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md).
 
 - method:
@@ -80,6 +80,17 @@ recalc_mediation(
 
   Optional string included as a `label` column.
 
+- software:
+
+  Character. The program the paper says it used, one of `"SPSS"`,
+  `"SAS"`, `"Stata"`, `"R"`, `"jamovi"`, `"JASP"`, `"Prism"`, `"NCSS"`,
+  `"MedCalc"`, `"Python"`, `"MATLAB"`, `"OpenEpi"` or
+  `"web calculator"`. It changes only the `verdict`: a value that this
+  program is known not to produce, but others do, is marked
+  `"other software only"`. Several can be given. `NULL` (default) means
+  not stated. See
+  [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
+
 - rounding:
 
   See
@@ -88,14 +99,15 @@ recalc_mediation(
 
 ## Value
 
-Tibble: one M1 row plus one M2 row per method \\\times\\ reference
-distribution.
+A tibble with one M1 row and one M2 row. The multiverse of the second is
+attached; see
+[`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md).
 
 ## Details
 
 Convenience wrapper that binds the row from
 [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md)
-(the \\ab = a \cdot b\\ identity check) with the rows from
+(the \\ab = a \cdot b\\ identity check) with the row from
 [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
 (the Sobel p-value check across reference distributions and variants).
 See those functions for the underlying identities and caveats.
@@ -118,20 +130,12 @@ recalc_mediation(a = 0.268, p_a = 0.038,
                  b_digits = 3, p_b_digits = 3,
                  ab_digits = 3, p_digits = 3,
                  label = "HAM-D")
-#> # A tibble: 10 × 11
-#> # recalc:   1 of 10 reported values consistent, 9 inconsistent
-#>    check               reported reported_lower reported_upper recalculated_lower
-#>    <chr>                  <dbl>          <dbl>          <dbl>              <dbl>
-#>  1 M1: ab = a * b        -0.075        -0.0755        -0.0745            -0.0750
-#>  2 M2: Sobel p (sobel)    0.046         0.0455         0.0465             0.0933
-#>  3 M2: Sobel p (sobel)    0.046         0.0455         0.0465             0.0863
-#>  4 M2: Sobel p (sobel)    0.046         0.0455         0.0465             0.0885
-#>  5 M2: Sobel p (aroia…    0.046         0.0455         0.0465             0.106 
-#>  6 M2: Sobel p (aroia…    0.046         0.0455         0.0465             0.0970
-#>  7 M2: Sobel p (aroia…    0.046         0.0455         0.0465             0.0999
-#>  8 M2: Sobel p (goodm…    0.046         0.0455         0.0465             0.0800
-#>  9 M2: Sobel p (goodm…    0.046         0.0455         0.0465             0.0756
-#> 10 M2: Sobel p (goodm…    0.046         0.0455         0.0465             0.0770
-#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>, method <chr>,
-#> #   reference <chr>, df_t <dbl>, label <chr>
+#> # A tibble: 2 × 10
+#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
+#>   check          reported reported_lower reported_upper recalculated_lower
+#>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
+#> 1 M1: ab = a * b   -0.075        -0.0755        -0.0745            -0.0750
+#> 2 M2: Sobel p       0.046         0.0455         0.0465             0.0756
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, label <chr>
 ```

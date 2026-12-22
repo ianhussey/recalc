@@ -93,10 +93,11 @@ recalc_delta_f(r2_full = 0.41, r2_reduced = 0.18, delta_k = 1,
                n = 1923, k_full = 2, delta_f = 750.1,
                r2_full_digits = 2, r2_reduced_digits = 2,
                delta_f_digits = 1)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C5: Delta F = ((R^2…     750.           750.           750.               710.
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

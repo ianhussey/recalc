@@ -23,7 +23,7 @@ the reported value falls inside the resulting interval."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,8 +93,11 @@ quantity and the standard columns <code>check</code> (what was recalculated),
 <code>reported</code>, <code>reported_lower</code> and <code>reported_upper</code> (the interval the
 reported value could have been rounded from), <code>recalculated_lower</code> and
 <code>recalculated_upper</code>, and <code>consistent</code> (<code>TRUE</code> when the two intervals
-overlap, <code>NA</code> when nothing was reported to compare). Some checks add
-columns after these (e.g. <code>predictor</code>, <code>method</code>). Printing a result shows
+overlap, <code>NA</code> when nothing was reported to compare). Two more columns
+qualify it: <code>verdict</code> says whether a common analytic choice reproduces the
+value, or only a niche one, or one that the stated <code>software</code> does not
+make, and <code>matched_by</code> names the choice (see <code><a href="recalc_choices.html">recalc_choices()</a></code>). Some checks add
+columns after these (e.g. <code>predictor</code>, <code>label</code>). Printing a result shows
 how many reported values were consistent; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists the
 inconsistent ones (see <a href="recalc_summary.html">recalc_summary</a>). Each check takes one reported
 result; <code><a href="recalc_batch.html">recalc_batch()</a></code> runs a check on every row of a data frame. The multiverse checks

@@ -133,26 +133,27 @@ fit <- recalc_regression_from_cor_mat(
 )
 
 fit
-#> # A tibble: 16 × 8
+#> # A tibble: 16 × 10
 #> # recalc:   no reported value to check
-#>    check             predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>    <chr>             <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#>  1 Std.Beta          stress            NA             NA             NA          1.16e-  1          1.56e-  1 NA        
-#>  2 Std.Beta          affect            NA             NA             NA          2.18e-  1          2.55e-  1 NA        
-#>  3 Std.Beta          flexibility       NA             NA             NA          5.48e-  2          9.62e-  2 NA        
-#>  4 Std.Beta          support           NA             NA             NA          2.59e-  1          2.82e-  1 NA        
-#>  5 Std.Beta CI lower stress            NA             NA             NA          9.31e-  2          1.34e-  1 NA        
-#>  6 Std.Beta CI lower affect            NA             NA             NA          1.96e-  1          2.32e-  1 NA        
-#>  7 Std.Beta CI lower flexibility       NA             NA             NA          3.17e-  2          7.32e-  2 NA        
-#>  8 Std.Beta CI lower support           NA             NA             NA          2.39e-  1          2.62e-  1 NA        
-#>  9 Std.Beta CI upper stress            NA             NA             NA          1.38e-  1          1.79e-  1 NA        
-#> 10 Std.Beta CI upper affect            NA             NA             NA          2.41e-  1          2.78e-  1 NA        
-#> 11 Std.Beta CI upper flexibility       NA             NA             NA          7.79e-  2          1.19e-  1 NA        
-#> 12 Std.Beta CI upper support           NA             NA             NA          2.79e-  1          3.02e-  1 NA        
-#> 13 p                 stress            NA             NA             NA          2.85e- 41          1.62e- 23 NA        
-#> 14 p                 affect            NA             NA             NA          1.01e-104          3.01e- 77 NA        
-#> 15 p                 flexibility       NA             NA             NA          3.02e- 16          3.23e-  6 NA        
-#> 16 p                 support           NA             NA             NA          4.74e-164          1.77e-138 NA
+#>    check       predictor reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict
+#>    <chr>       <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>  
+#>  1 Std.Beta    stress          NA             NA             NA          1.16e-  1          1.56e-  1 NA         NA     
+#>  2 Std.Beta    affect          NA             NA             NA          2.18e-  1          2.55e-  1 NA         NA     
+#>  3 Std.Beta    flexibil…       NA             NA             NA          5.48e-  2          9.62e-  2 NA         NA     
+#>  4 Std.Beta    support         NA             NA             NA          2.59e-  1          2.82e-  1 NA         NA     
+#>  5 Std.Beta C… stress          NA             NA             NA          9.31e-  2          1.34e-  1 NA         NA     
+#>  6 Std.Beta C… affect          NA             NA             NA          1.96e-  1          2.32e-  1 NA         NA     
+#>  7 Std.Beta C… flexibil…       NA             NA             NA          3.17e-  2          7.32e-  2 NA         NA     
+#>  8 Std.Beta C… support         NA             NA             NA          2.39e-  1          2.62e-  1 NA         NA     
+#>  9 Std.Beta C… stress          NA             NA             NA          1.38e-  1          1.79e-  1 NA         NA     
+#> 10 Std.Beta C… affect          NA             NA             NA          2.41e-  1          2.78e-  1 NA         NA     
+#> 11 Std.Beta C… flexibil…       NA             NA             NA          7.79e-  2          1.19e-  1 NA         NA     
+#> 12 Std.Beta C… support         NA             NA             NA          2.79e-  1          3.02e-  1 NA         NA     
+#> 13 p           stress          NA             NA             NA          2.85e- 41          1.62e- 23 NA         NA     
+#> 14 p           affect          NA             NA             NA          1.01e-104          3.01e- 77 NA         NA     
+#> 15 p           flexibil…       NA             NA             NA          3.02e- 16          3.23e-  6 NA         NA     
+#> 16 p           support         NA             NA             NA          4.74e-164          1.77e-138 NA         NA     
+#> # ℹ 1 more variable: matched_by <chr>
 ```
 
 The output is in the standard
@@ -206,14 +207,15 @@ fit_checked <- recalc_regression_from_cor_mat(
 
 fit_checked |>
   filter(check == "Std.Beta")
-#> # A tibble: 4 × 8
+#> # A tibble: 4 × 10
 #> # recalc:   4 of 4 reported values consistent
-#>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 Std.Beta stress          0.14          0.135          0.145             0.116              0.156  TRUE      
-#> 2 Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE      
-#> 3 Std.Beta flexibility     0.08          0.075          0.085             0.0548             0.0962 TRUE      
-#> 4 Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE
+#>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict  
+#>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>    
+#> 1 Std.Beta stress          0.14          0.135          0.145             0.116              0.156  TRUE       consiste…
+#> 2 Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE       consiste…
+#> 3 Std.Beta flexibility     0.08          0.075          0.085             0.0548             0.0962 TRUE       consiste…
+#> 4 Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE       consiste…
+#> # ℹ 1 more variable: matched_by <chr>
 ```
 
 All four `consistent` flags are `TRUE` — the published regression table
@@ -234,14 +236,15 @@ recalc_regression_from_cor_mat(
   betas_digits   = 2
 ) |>
   filter(check == "Std.Beta")
-#> # A tibble: 4 × 8
+#> # A tibble: 4 × 10
 #> # recalc:   3 of 4 reported values consistent, 1 inconsistent
-#>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 Std.Beta stress          0.99          0.985          0.995             0.116              0.156  FALSE     
-#> 2 Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE      
-#> 3 Std.Beta flexibility     0.08          0.075          0.085             0.0548             0.0962 TRUE      
-#> 4 Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE
+#>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict  
+#>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>    
+#> 1 Std.Beta stress          0.99          0.985          0.995             0.116              0.156  FALSE      inconsis…
+#> 2 Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE       consiste…
+#> 3 Std.Beta flexibility     0.08          0.075          0.085             0.0548             0.0962 TRUE       consiste…
+#> 4 Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE       consiste…
+#> # ℹ 1 more variable: matched_by <chr>
 ```
 
 The `stress` row now reads `consistent = FALSE`: the reported

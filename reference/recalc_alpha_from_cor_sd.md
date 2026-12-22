@@ -68,10 +68,11 @@ recalc_alpha_from_cor_sd(cor_mat = R, sd = c(1.20, 1.10, 0.90),
                          alpha = 0.78,
                          cor_mat_digits = 2, sd_digits = 2,
                          alpha_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 D1: alpha = (p/(p-1…     0.78          0.775          0.785              0.736
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

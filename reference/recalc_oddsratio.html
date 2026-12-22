@@ -15,7 +15,7 @@ association p-value is checked alongside."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,6 +98,7 @@ association p-value is checked alongside.</p>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  or_cc <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  or_cc_apply <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"on_zero"</span>, <span class="st">"always"</span>, <span class="st">"never"</span><span class="op">)</span>,</span>
+<span>  software <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
 <span>  quiet <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -155,7 +156,8 @@ is not consistent with "p &lt; .05".</p></dd>
 <dt id="arg-p-methods">p_methods<a class="anchor" aria-label="anchor" href="#arg-p-methods"></a></dt>
 <dd><p>Character vector. Subset of <code>c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-"fisher_midp_sas", "wald_z")</code>. NULL (default) uses all applicable methods.</p></dd>
+"fisher_midp_sas", "wald_z", "wald_logor")</code>. NULL (default) uses all
+applicable methods.</p></dd>
 
 
 <dt id="arg-fisher-simulate">fisher_simulate<a class="anchor" aria-label="anchor" href="#arg-fisher-simulate"></a></dt>
@@ -200,8 +202,9 @@ uses both.</p></dd>
 
 <dt id="arg-or-ci-methods">or_ci_methods<a class="anchor" aria-label="anchor" href="#arg-or-ci-methods"></a></dt>
 <dd><p>Character vector. Subset of <code>c("wald_logor",
-"cornfield_exact", "midp_exact", "profile_likelihood")</code>. NULL (default)
-uses all four. <code>profile_likelihood</code> is the default CI from
+"cornfield_exact", "midp_exact", "profile_likelihood",
+"baptista_pike")</code>. NULL (default) uses all five. <code>baptista_pike</code>
+inverts Fisher's two-sided test, and is the CI GraphPad Prism recommends. <code>profile_likelihood</code> is the default CI from
 <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> on a logistic <code>glm</code> and from SAS
 <code>PROC LOGISTIC CLODDS=PL</code>.</p></dd>
 
@@ -229,6 +232,17 @@ the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.</p></dd>
 
 
+<dt id="arg-software">software<a class="anchor" aria-label="anchor" href="#arg-software"></a></dt>
+<dd><p>Character. The program the paper says it used, one of
+<code>"SPSS"</code>, <code>"SAS"</code>, <code>"Stata"</code>, <code>"R"</code>,
+<code>"jamovi"</code>, <code>"JASP"</code>, <code>"Prism"</code>, <code>"NCSS"</code>,
+<code>"MedCalc"</code>, <code>"Python"</code>, <code>"MATLAB"</code>, <code>"OpenEpi"</code> or
+<code>"web calculator"</code>. It changes only the <code>verdict</code>: a value that
+this program is known not to produce, but others do, is marked
+<code>"other software only"</code>. Several can be given. <code>NULL</code> (default)
+means not stated. See <code><a href="recalc_choices.html">recalc_choices</a></code>.</p></dd>
+
+
 <dt id="arg-rounding">rounding<a class="anchor" aria-label="anchor" href="#arg-rounding"></a></dt>
 <dd><p>How the reported values were rounded; see
 <code><a href="recalc_rounding.html">recalc_rounding</a></code>.
@@ -245,7 +259,7 @@ Default <code>FALSE</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The same tibble as <code><a href="recalc_chisq.html">recalc_chisq</a></code>, with the
 odds-ratio rows (<code>"odds ratio: OR"</code>, <code>"odds ratio: CI lower"</code>,
-<code>"odds ratio: CI upper"</code>, <code>"odds ratio: Wald p"</code>) first, plus
+<code>"odds ratio: CI upper"</code>) first, plus
 <code>"odds ratio: CI (both bounds from one combination)"</code> when both CI
 bounds are reported. The
 attached <code><a href="multiverse.html">multiverse()</a></code> list also has <code>or_results</code> and
@@ -263,16 +277,16 @@ attached <code><a href="multiverse.html">multiverse()</a></code> list also has <
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">20</span>,</span></span>
 <span class="r-in"><span>                   <span class="fl">15</span>, <span class="fl">35</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">recalc_oddsratio</span><span class="op">(</span>counts <span class="op">=</span> <span class="va">counts</span>, odds_ratio <span class="op">=</span> <span class="fl">3.5</span>, or_digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 7</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent; 4 rows with no reported value</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent; 3 rows with no reported value</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> odds ratio: OR            3.5           3.45           3.55            0.286  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> odds ratio: CI lower     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.115  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> odds ratio: CI upper     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.644  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> odds ratio: Wald p       <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.003<span style="text-decoration: underline;">03</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> chi-squared: p           <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.001<span style="text-decoration: underline;">57</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> chi-squared: p           <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               0.001<span style="text-decoration: underline;">57</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

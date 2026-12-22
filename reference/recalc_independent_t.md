@@ -35,6 +35,7 @@ recalc_independent_t(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
+  software = NULL,
   rounding = "up_or_down"
 )
 ```
@@ -113,8 +114,8 @@ recalc_independent_t(
 - d_formulas:
 
   Character vector. Subset of
-  `c("pooled_df", "pooled_n", "simple_avg")`. NULL (default) uses all
-  three.
+  `c("pooled_df", "pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2", "from_t")`.
+  NULL (default) uses all of them.
 
 - hedges_correction:
 
@@ -124,14 +125,15 @@ recalc_independent_t(
 
 - ci_methods:
 
-  Character vector. Subset of `c("wald_t", "wald_z", "welch_t", "nct")`.
-  NULL (default) uses all four.
+  Character vector. Subset of
+  `c("wald_t", "wald_z", "welch_t", "nct", "nct_unequal")`. NULL
+  (default) uses all of them.
 
 - se_formulas:
 
   Character vector. Subset of
-  `c("hedges_olkin", "cumming", "uncorrected")`. NULL (default) uses all
-  three. Only used by the Wald CI methods.
+  `c("hedges_olkin", "cumming", "uncorrected", "hedges_olkin_j")`. NULL
+  (default) uses all of them. Only used by the Wald CI methods.
 
 - conf_level:
 
@@ -144,7 +146,23 @@ recalc_independent_t(
 
 - include_se_sd_confusion:
 
-  Logical. Default FALSE.
+  Logical. Default FALSE. If TRUE, a value reproduced only by reading
+  the SDs as SEs has the verdict `"error only"` rather than
+  `"inconsistent"`. `consistent` is `FALSE` either way, and the
+  recalculated range leaves this reading out. In
+  [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
+  it is included throughout.
+
+- software:
+
+  Character. The program the paper says it used, one of `"SPSS"`,
+  `"SAS"`, `"Stata"`, `"R"`, `"jamovi"`, `"JASP"`, `"Prism"`, `"NCSS"`,
+  `"MedCalc"`, `"Python"`, `"MATLAB"`, `"OpenEpi"` or
+  `"web calculator"`. It changes only the `verdict`: a value that this
+  program is known not to produce, but others do, is marked
+  `"other software only"`. Several can be given. `NULL` (default) means
+  not stated. See
+  [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
 
 - rounding:
 
@@ -185,14 +203,15 @@ res <- recalc_independent_t(
   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
 )
 res
-#> # A tibble: 5 × 7
+#> # A tibble: 5 × 9
 #> # recalc:   5 of 5 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p               0.012         0.0115         0.0125            0.00463
-#> 2 t-test: d               0.54          0.535          0.545             0.495  
-#> 3 t-test: d CI lower      0.13          0.125          0.135             0.0876 
-#> 4 t-test: d CI upper      0.94          0.935          0.945             0.891  
+#> 2 t-test: d               0.54          0.535          0.545             0.472  
+#> 3 t-test: d CI lower      0.13          0.125          0.135             0.0658 
+#> 4 t-test: d CI upper      0.94          0.935          0.945             0.844  
 #> 5 t-test: d CI (both …   NA             0.13           0.94             NA      
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

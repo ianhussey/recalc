@@ -146,7 +146,7 @@ recalc_regression_from_cor_mat(
   cor_mat = R, n = 9496,
   cor_mat_digits = 2
 )
-#> # A tibble: 16 × 8
+#> # A tibble: 16 × 10
 #> # recalc:   no reported value to check
 #>    check     predictor reported reported_lower reported_upper recalculated_lower
 #>    <chr>     <chr>        <dbl>          <dbl>          <dbl>              <dbl>
@@ -166,5 +166,6 @@ recalc_regression_from_cor_mat(
 #> 14 p         affect          NA             NA             NA          1.01e-104
 #> 15 p         flexibil…       NA             NA             NA          3.02e- 16
 #> 16 p         support         NA             NA             NA          4.74e-164
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

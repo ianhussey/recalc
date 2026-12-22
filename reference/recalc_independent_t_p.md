@@ -49,6 +49,7 @@ recalc_independent_t_p(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
+  software = NULL,
   rounding = "up_or_down"
 )
 ```
@@ -118,7 +119,23 @@ recalc_independent_t_p(
 
 - include_se_sd_confusion:
 
-  Logical. Default FALSE.
+  Logical. Default FALSE. If TRUE, a value reproduced only by reading
+  the SDs as SEs has the verdict `"error only"` rather than
+  `"inconsistent"`. `consistent` is `FALSE` either way, and the
+  recalculated range leaves this reading out. In
+  [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
+  it is included throughout.
+
+- software:
+
+  Character. The program the paper says it used, one of `"SPSS"`,
+  `"SAS"`, `"Stata"`, `"R"`, `"jamovi"`, `"JASP"`, `"Prism"`, `"NCSS"`,
+  `"MedCalc"`, `"Python"`, `"MATLAB"`, `"OpenEpi"` or
+  `"web calculator"`. It changes only the `verdict`: a value that this
+  program is known not to produce, but others do, is marked
+  `"other software only"`. Several can be given. `NULL` (default) means
+  not stated. See
+  [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
 
 - rounding:
 
@@ -129,9 +146,14 @@ recalc_independent_t_p(
 
 A tibble with one row (`"t-test: p"`) and the standard columns `check`,
 `reported`, `reported_lower`, `reported_upper`, `recalculated_lower`,
-`recalculated_upper` and `consistent`. `consistent` is the gap-aware
-union decision described below. The full multiverse is attached and
-returned by
+`recalculated_upper`, `consistent`, `verdict` and `matched_by`.
+`consistent` is the gap-aware union decision described below. `verdict`
+qualifies it: `"consistent"`, `"niche choice only"`,
+`"other software only"`, `"error only"` or `"inconsistent"`, with the
+choices that reproduce the value in `matched_by` (see
+[`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)).
+
+The full multiverse is attached and returned by
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md):
 a list with elements `reproduced`, `p_results`, and `method_intervals`.
 In `reproduced`, `p_inbounds` is the **default, gap-aware union
@@ -163,10 +185,11 @@ res <- recalc_independent_t_p(
   p = 0.012, p_digits = 3
 )
 res
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p    0.012         0.0115         0.0125            0.00463
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

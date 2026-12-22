@@ -13,7 +13,7 @@ check's arguments, and stacks the results into one tibble."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,6 +119,7 @@ not kept; rerun that row's check and use <code><a href="multiverse.html">multive
 <code><a href="interval_from_digits.html">interval_from_digits()</a></code>,
 <code><a href="multiverse.html">multiverse()</a></code>,
 <code><a href="propagate_intervals.html">propagate_intervals()</a></code>,
+<code><a href="recalc_choices.html">recalc_choices()</a></code>,
 <code><a href="recalc_rounding.html">recalc_rounding</a></code>,
 <code><a href="recalc_summary.html">recalc_summary</a></code>,
 <code><a href="reported_interval.html">reported_interval()</a></code></p></div>
@@ -138,14 +139,15 @@ not kept; rerun that row's check and use <code><a href="multiverse.html">multive
 <span class="r-in"><span>  m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p_digits <span class="op">=</span> <span class="fl">3</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 3 × 12</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   3 of 3 reported values consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   study     row check  reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Study 1     1 t-tes…    0.012         0.011<span style="text-decoration: underline;">5</span>         0.012<span style="text-decoration: underline;">5</span>            0.004<span style="text-decoration: underline;">63</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> Study 2     2 t-tes…    0.34          0.340          0.340             0.185  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> Study 3     3 t-tes…    0.04          0.039<span style="text-decoration: underline;">5</span>         0.040<span style="text-decoration: underline;">5</span>            0.011<span style="text-decoration: underline;">7</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 3 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;, error &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, error &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> recalc: 3 of 3 reported values consistent</span>
 </code></pre></div>

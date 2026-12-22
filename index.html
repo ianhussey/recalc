@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,7 +134,7 @@
 <span><span class="fu"><a href="reference/multiverse.html">multiverse</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>         <span class="co"># every combination of choices behind it</span></span>
 <span><span class="fu"><a href="reference/plot_multiverse_p.html">plot_multiverse_p</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>  <span class="co"># every recalculated p against the reported one</span></span>
 <span><span class="fu"><a href="reference/plot_multiverse_d.html">plot_multiverse_d</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p>Setting <code>include_se_sd_confusion = TRUE</code> adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible <em>t</em>-tests.</p>
+<p>Setting <code>include_se_sd_confusion = TRUE</code> adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible <em>t</em>-tests. A value that only this reproduces is still inconsistent, with the verdict “error only”.</p>
 </div>
 <div class="section level3">
 <h3 id="many-results-at-once">Many results at once<a class="anchor" aria-label="anchor" href="#many-results-at-once"></a>
@@ -322,6 +322,10 @@
 <tr>
 <td><code><a href="reference/recalc_batch.html">recalc_batch()</a></code></td>
 <td>run any check on every row of a data frame</td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_choices.html">recalc_choices()</a></code></td>
+<td>the analytic choices each check considers, how common each is, and which software makes it</td>
 </tr>
 <tr>
 <td><code><a href="reference/multiverse.html">multiverse()</a></code></td>

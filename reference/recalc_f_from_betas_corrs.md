@@ -83,10 +83,11 @@ Other regression:
 recalc_f_from_betas_corrs(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
                           f = 665.4, n = 1923, k = 2,
                           betas_digits = 2, r_y_digits = 2, f_digits = 1)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C6: sum beta_i r_Yi…       NA          0.409          0.409              0.483
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

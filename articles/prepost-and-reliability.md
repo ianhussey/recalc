@@ -24,11 +24,11 @@ implausible for a repeated measure:
 recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2,
                  sd_change_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   no reported value to check
-#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 implied pre-post r = (sd_pre^…       NA             NA             NA             -0.677             -0.670 NA
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 implied pr…       NA             NA             NA             -0.677             -0.670 NA         NA      NA
 ```
 
 The inverse,
@@ -40,11 +40,11 @@ plausible range of r when none is reported:
 
 recalc_change_sd_from_r(sd_pre = 14.58, sd_post = 7.79, r = 0.46,
                         sd_pre_digits = 2, sd_post_digits = 2, r_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   no reported value to check
-#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 change SD = sqrt(sd_pre^2 + s…       NA             NA             NA               12.9               13.0 NA
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 change SD …       NA             NA             NA               12.9               13.0 NA         NA      NA
 ```
 
 ## The correlation implied by a group × time F
@@ -65,11 +65,11 @@ recalc_prepost_r_from_f(
   m_pre2 = 24.81, sd_pre2 = 3.774, m_post2 = 15.95, sd_post2 = 5.714, n2 = 26,
   f_digits = 3, m_digits = 2, sd_digits = 3
 )
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   no reported value to check
-#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 implied common pre-post r fro…       NA             NA             NA              0.884              0.886 NA
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 implied co…       NA             NA             NA              0.884              0.886 NA         NA      NA
 ```
 
 [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md)
@@ -91,9 +91,9 @@ R <- matrix(c(1.00, 0.50, 0.40,
               0.40, 0.60, 1.00), 3, 3)
 recalc_alpha_from_cor_sd(cor_mat = R, sd = c(1.20, 1.10, 0.90), alpha = 0.78,
                          cor_mat_digits = 2, sd_digits = 2, alpha_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
-#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 D1: alpha = (p/(p-1))(1 - sum…     0.78          0.775          0.785              0.736              0.745 FALSE
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 D1: alpha …     0.78          0.775          0.785              0.736              0.745 FALSE      incons… NA
 ```

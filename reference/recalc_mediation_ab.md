@@ -60,10 +60,11 @@ Other mediation:
 ``` r
 recalc_mediation_ab(a = 0.268, b = -0.279, ab = -0.075,
                     a_digits = 3, b_digits = 3, ab_digits = 3)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 M1: ab = a * b   -0.075        -0.0755        -0.0745            -0.0750
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

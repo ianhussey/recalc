@@ -37,6 +37,7 @@ recalc_oddsratio(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
+  software = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -90,7 +91,7 @@ recalc_oddsratio(
 - p_methods:
 
   Character vector. Subset of
-  `c("pearson", "yates", "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp", "fisher_midp_sas", "wald_z")`.
+  `c("pearson", "yates", "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp", "fisher_midp_sas", "wald_z", "wald_logor")`.
   NULL (default) uses all applicable methods.
 
 - fisher_simulate:
@@ -136,9 +137,11 @@ recalc_oddsratio(
 - or_ci_methods:
 
   Character vector. Subset of
-  `c("wald_logor", "cornfield_exact", "midp_exact", "profile_likelihood")`.
-  NULL (default) uses all four. `profile_likelihood` is the default CI
-  from [`confint()`](https://rdrr.io/r/stats/confint.html) on a logistic
+  `c("wald_logor", "cornfield_exact", "midp_exact", "profile_likelihood", "baptista_pike")`.
+  NULL (default) uses all five. `baptista_pike` inverts Fisher's
+  two-sided test, and is the CI GraphPad Prism recommends.
+  `profile_likelihood` is the default CI from
+  [`confint()`](https://rdrr.io/r/stats/confint.html) on a logistic
   `glm` and from SAS `PROC LOGISTIC CLODDS=PL`.
 
 - or_orientation:
@@ -163,6 +166,17 @@ recalc_oddsratio(
   estimate / CI / p; the conditional-MLE and exact (Cornfield / mid-p)
   CIs are computed on the raw integer table.
 
+- software:
+
+  Character. The program the paper says it used, one of `"SPSS"`,
+  `"SAS"`, `"Stata"`, `"R"`, `"jamovi"`, `"JASP"`, `"Prism"`, `"NCSS"`,
+  `"MedCalc"`, `"Python"`, `"MATLAB"`, `"OpenEpi"` or
+  `"web calculator"`. It changes only the `verdict`: a value that this
+  program is known not to produce, but others do, is marked
+  `"other software only"`. Several can be given. `NULL` (default) means
+  not stated. See
+  [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
+
 - rounding:
 
   How the reported values were rounded; see
@@ -180,7 +194,7 @@ recalc_oddsratio(
 The same tibble as
 [`recalc_chisq`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
 with the odds-ratio rows (`"odds ratio: OR"`, `"odds ratio: CI lower"`,
-`"odds ratio: CI upper"`, `"odds ratio: Wald p"`) first, plus
+`"odds ratio: CI upper"`) first, plus
 `"odds ratio: CI (both bounds from one combination)"` when both CI
 bounds are reported. The attached
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
@@ -198,14 +212,14 @@ Other contingency tables:
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
-#> # A tibble: 5 × 7
-#> # recalc:   1 of 1 reported value consistent; 4 rows with no reported value
+#> # A tibble: 4 × 9
+#> # recalc:   1 of 1 reported value consistent; 3 rows with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 odds ratio: OR            3.5           3.45           3.55            0.286  
 #> 2 odds ratio: CI lower     NA            NA             NA               0.115  
 #> 3 odds ratio: CI upper     NA            NA             NA               0.644  
-#> 4 odds ratio: Wald p       NA            NA             NA               0.00303
-#> 5 chi-squared: p           NA            NA             NA               0.00157
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> 4 chi-squared: p           NA            NA             NA               0.00157
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

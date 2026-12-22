@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -187,7 +187,7 @@ numbers are consistent with each other.</p>
 <span>  <span class="co">#   "hedges_olkin"  — sqrt((n1+n2)/(n1*n2) + d^2/(2*(n1+n2)))</span></span>
 <span>  <span class="co">#   "cumming"       — sqrt((n1+n2)/(n1*n2) + d^2/(2*(n1+n2-2)))</span></span>
 <span>  <span class="co">#   "uncorrected"   — sqrt((n1+n2)/(n1*n2))   (drops the d^2 bias term)</span></span>
-<span>  se_formulas       <span class="op">=</span> <span class="cn">NULL</span>,         <span class="co"># NULL = all three</span></span>
+<span>  se_formulas       <span class="op">=</span> <span class="cn">NULL</span>,         <span class="co"># NULL = all of them</span></span>
 <span>  conf_level        <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span></span>
 <span>  <span class="co"># ---- direction and the SE / SD confusion branch ----------------------</span></span>
@@ -199,21 +199,23 @@ numbers are consistent with each other.</p>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 7</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 5 reported values consistent, 3 inconsistent</span></span></span>
-<span><span class="co">#&gt;   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p                          0.01       -<span style="color: #BB0000;">Inf</span>              0.01             0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d                          0.53          0.525          0.535            0.527              0.541   TRUE      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d CI lower                 0.2           0.195          0.205            0.119              0.145   FALSE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d CI upper                 0.9           0.895          0.905            0.923              0.949   FALSE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d CI (both bounds fro…    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2 inconsistent</span></span></span>
+<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p       0.01       -<span style="color: #BB0000;">Inf</span>              0.01             0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE       consis… Welch's t…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d       0.53          0.525          0.535            0.502              0.572   TRUE       consis… pooled SD…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span>             0.168   FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>The reported <em>p</em> and <em>d</em> are consistent with the
-summary statistics, but neither bound of the reported CI is: no
-combination of <em>d</em> formula, Hedges correction, CI method and SE
-formula produces a lower bound of .20 or an upper bound of .90 from
-these M, SD and N. The last row asks the stricter question of whether
-one combination produces both bounds at once.</p>
+summary statistics, but the reported CI is not: no combination of
+<em>d</em> formula, Hedges correction, CI method and SE formula produces
+a lower bound of .20 from these M, SD and N. The upper bound of .90 can
+be reached, but only by a choice that common statistics packages do not
+make, so its <code>verdict</code> is “niche choice only” and
+<code>matched_by</code> names the choice. The last row asks the stricter
+question of whether one combination produces both bounds at once.</p>
 <p>The full multiverse is attached to the result.
 <code>multiverse(res)$reproduced</code> is a one-row summary with the
 unrounded and rounded bounds, and
@@ -221,279 +223,516 @@ unrounded and rounded bounds, and
 each combination of analytic choices:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/multiverse.html">multiverse</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">$</span><span class="va">ci_method_intervals</span></span>
-<span><span class="co">#&gt;                                                   method ci_lower_min ci_lower_max ci_lower_min_rounded</span></span>
-<span><span class="co">#&gt; 1               pooled_df|approx|m1_minus_m2|sd|nct|none    0.1260668    0.1343035                 0.13</span></span>
-<span><span class="co">#&gt; 2         pooled_df|approx|m1_minus_m2|sd|wald_t|cumming    0.1191877    0.1274365                 0.12</span></span>
-<span><span class="co">#&gt; 3    pooled_df|approx|m1_minus_m2|sd|wald_t|hedges_olkin    0.1193304    0.1275837                 0.12</span></span>
-<span><span class="co">#&gt; 4     pooled_df|approx|m1_minus_m2|sd|wald_t|uncorrected    0.1262398    0.1347150                 0.13</span></span>
-<span><span class="co">#&gt; 5         pooled_df|approx|m1_minus_m2|sd|wald_z|cumming    0.1243325    0.1325841                 0.12</span></span>
-<span><span class="co">#&gt; 6    pooled_df|approx|m1_minus_m2|sd|wald_z|hedges_olkin    0.1244734    0.1327295                 0.12</span></span>
-<span><span class="co">#&gt; 7     pooled_df|approx|m1_minus_m2|sd|wald_z|uncorrected    0.1312957    0.1397709                 0.13</span></span>
-<span><span class="co">#&gt; 8        pooled_df|approx|m1_minus_m2|sd|welch_t|cumming    0.1191646    0.1274131                 0.12</span></span>
-<span><span class="co">#&gt; 9   pooled_df|approx|m1_minus_m2|sd|welch_t|hedges_olkin    0.1193073    0.1275604                 0.12</span></span>
-<span><span class="co">#&gt; 10   pooled_df|approx|m1_minus_m2|sd|welch_t|uncorrected    0.1262171    0.1346920                 0.13</span></span>
-<span><span class="co">#&gt; 11               pooled_df|exact|m1_minus_m2|sd|nct|none    0.1260664    0.1343030                 0.13</span></span>
-<span><span class="co">#&gt; 12         pooled_df|exact|m1_minus_m2|sd|wald_t|cumming    0.1191859    0.1274347                 0.12</span></span>
-<span><span class="co">#&gt; 13    pooled_df|exact|m1_minus_m2|sd|wald_t|hedges_olkin    0.1193286    0.1275819                 0.12</span></span>
-<span><span class="co">#&gt; 14     pooled_df|exact|m1_minus_m2|sd|wald_t|uncorrected    0.1262379    0.1347131                 0.13</span></span>
-<span><span class="co">#&gt; 15         pooled_df|exact|m1_minus_m2|sd|wald_z|cumming    0.1243307    0.1325823                 0.12</span></span>
-<span><span class="co">#&gt; 16    pooled_df|exact|m1_minus_m2|sd|wald_z|hedges_olkin    0.1244716    0.1327277                 0.12</span></span>
-<span><span class="co">#&gt; 17     pooled_df|exact|m1_minus_m2|sd|wald_z|uncorrected    0.1312939    0.1397691                 0.13</span></span>
-<span><span class="co">#&gt; 18        pooled_df|exact|m1_minus_m2|sd|welch_t|cumming    0.1191628    0.1274113                 0.12</span></span>
-<span><span class="co">#&gt; 19   pooled_df|exact|m1_minus_m2|sd|welch_t|hedges_olkin    0.1193055    0.1275586                 0.12</span></span>
-<span><span class="co">#&gt; 20    pooled_df|exact|m1_minus_m2|sd|welch_t|uncorrected    0.1262153    0.1346902                 0.13</span></span>
-<span><span class="co">#&gt; 21                pooled_df|none|m1_minus_m2|sd|nct|none    0.1270621    0.1353638                 0.13</span></span>
-<span><span class="co">#&gt; 22          pooled_df|none|m1_minus_m2|sd|wald_t|cumming    0.1232402    0.1315523                 0.12</span></span>
-<span><span class="co">#&gt; 23     pooled_df|none|m1_minus_m2|sd|wald_t|hedges_olkin    0.1233851    0.1317019                 0.12</span></span>
-<span><span class="co">#&gt; 24      pooled_df|none|m1_minus_m2|sd|wald_t|uncorrected    0.1304031    0.1389452                 0.13</span></span>
-<span><span class="co">#&gt; 25          pooled_df|none|m1_minus_m2|sd|wald_z|cumming    0.1283864    0.1367014                 0.13</span></span>
-<span><span class="co">#&gt; 26     pooled_df|none|m1_minus_m2|sd|wald_z|hedges_olkin    0.1285295    0.1368491                 0.13</span></span>
-<span><span class="co">#&gt; 27      pooled_df|none|m1_minus_m2|sd|wald_z|uncorrected    0.1354590    0.1440011                 0.14</span></span>
-<span><span class="co">#&gt; 28         pooled_df|none|m1_minus_m2|sd|welch_t|cumming    0.1232171    0.1315290                 0.12</span></span>
-<span><span class="co">#&gt; 29    pooled_df|none|m1_minus_m2|sd|welch_t|hedges_olkin    0.1233620    0.1316785                 0.12</span></span>
-<span><span class="co">#&gt; 30     pooled_df|none|m1_minus_m2|sd|welch_t|uncorrected    0.1303804    0.1389223                 0.13</span></span>
-<span><span class="co">#&gt; 31               pooled_n|approx|m1_minus_m2|sd|nct|none    0.1260668    0.1343035                 0.13</span></span>
-<span><span class="co">#&gt; 32         pooled_n|approx|m1_minus_m2|sd|wald_t|cumming    0.1191994    0.1274484                 0.12</span></span>
-<span><span class="co">#&gt; 33    pooled_n|approx|m1_minus_m2|sd|wald_t|hedges_olkin    0.1193421    0.1275957                 0.12</span></span>
-<span><span class="co">#&gt; 34     pooled_n|approx|m1_minus_m2|sd|wald_t|uncorrected    0.1262518    0.1347273                 0.13</span></span>
-<span><span class="co">#&gt; 35         pooled_n|approx|m1_minus_m2|sd|wald_z|cumming    0.1243442    0.1325961                 0.12</span></span>
-<span><span class="co">#&gt; 36    pooled_n|approx|m1_minus_m2|sd|wald_z|hedges_olkin    0.1244851    0.1327415                 0.12</span></span>
-<span><span class="co">#&gt; 37     pooled_n|approx|m1_minus_m2|sd|wald_z|uncorrected    0.1313077    0.1397832                 0.13</span></span>
-<span><span class="co">#&gt; 38        pooled_n|approx|m1_minus_m2|sd|welch_t|cumming    0.1191763    0.1274250                 0.12</span></span>
-<span><span class="co">#&gt; 39   pooled_n|approx|m1_minus_m2|sd|welch_t|hedges_olkin    0.1193190    0.1275723                 0.12</span></span>
-<span><span class="co">#&gt; 40    pooled_n|approx|m1_minus_m2|sd|welch_t|uncorrected    0.1262291    0.1347043                 0.13</span></span>
-<span><span class="co">#&gt; 41                pooled_n|exact|m1_minus_m2|sd|nct|none    0.1260664    0.1343030                 0.13</span></span>
-<span><span class="co">#&gt; 42          pooled_n|exact|m1_minus_m2|sd|wald_t|cumming    0.1191976    0.1274466                 0.12</span></span>
-<span><span class="co">#&gt; 43     pooled_n|exact|m1_minus_m2|sd|wald_t|hedges_olkin    0.1193403    0.1275939                 0.12</span></span>
-<span><span class="co">#&gt; 44      pooled_n|exact|m1_minus_m2|sd|wald_t|uncorrected    0.1262500    0.1347254                 0.13</span></span>
-<span><span class="co">#&gt; 45          pooled_n|exact|m1_minus_m2|sd|wald_z|cumming    0.1243425    0.1325943                 0.12</span></span>
-<span><span class="co">#&gt; 46     pooled_n|exact|m1_minus_m2|sd|wald_z|hedges_olkin    0.1244834    0.1327397                 0.12</span></span>
-<span><span class="co">#&gt; 47      pooled_n|exact|m1_minus_m2|sd|wald_z|uncorrected    0.1313059    0.1397813                 0.13</span></span>
-<span><span class="co">#&gt; 48         pooled_n|exact|m1_minus_m2|sd|welch_t|cumming    0.1191746    0.1274233                 0.12</span></span>
-<span><span class="co">#&gt; 49    pooled_n|exact|m1_minus_m2|sd|welch_t|hedges_olkin    0.1193173    0.1275705                 0.12</span></span>
-<span><span class="co">#&gt; 50     pooled_n|exact|m1_minus_m2|sd|welch_t|uncorrected    0.1262273    0.1347025                 0.13</span></span>
-<span><span class="co">#&gt; 51                 pooled_n|none|m1_minus_m2|sd|nct|none    0.1270621    0.1353638                 0.13</span></span>
-<span><span class="co">#&gt; 52           pooled_n|none|m1_minus_m2|sd|wald_t|cumming    0.1232520    0.1315644                 0.12</span></span>
-<span><span class="co">#&gt; 53      pooled_n|none|m1_minus_m2|sd|wald_t|hedges_olkin    0.1233969    0.1317139                 0.12</span></span>
-<span><span class="co">#&gt; 54       pooled_n|none|m1_minus_m2|sd|wald_t|uncorrected    0.1304152    0.1389576                 0.13</span></span>
-<span><span class="co">#&gt; 55           pooled_n|none|m1_minus_m2|sd|wald_z|cumming    0.1283982    0.1367135                 0.13</span></span>
-<span><span class="co">#&gt; 56      pooled_n|none|m1_minus_m2|sd|wald_z|hedges_olkin    0.1285413    0.1368611                 0.13</span></span>
-<span><span class="co">#&gt; 57       pooled_n|none|m1_minus_m2|sd|wald_z|uncorrected    0.1354711    0.1440135                 0.14</span></span>
-<span><span class="co">#&gt; 58          pooled_n|none|m1_minus_m2|sd|welch_t|cumming    0.1232289    0.1315410                 0.12</span></span>
-<span><span class="co">#&gt; 59     pooled_n|none|m1_minus_m2|sd|welch_t|hedges_olkin    0.1233738    0.1316906                 0.12</span></span>
-<span><span class="co">#&gt; 60      pooled_n|none|m1_minus_m2|sd|welch_t|uncorrected    0.1303925    0.1389346                 0.13</span></span>
-<span><span class="co">#&gt; 61             simple_avg|approx|m1_minus_m2|sd|nct|none    0.1260668    0.1343035                 0.13</span></span>
-<span><span class="co">#&gt; 62       simple_avg|approx|m1_minus_m2|sd|wald_t|cumming    0.1197628    0.1280226                 0.12</span></span>
-<span><span class="co">#&gt; 63  simple_avg|approx|m1_minus_m2|sd|wald_t|hedges_olkin    0.1199058    0.1281701                 0.12</span></span>
-<span><span class="co">#&gt; 64   simple_avg|approx|m1_minus_m2|sd|wald_t|uncorrected    0.1268306    0.1353173                 0.13</span></span>
-<span><span class="co">#&gt; 65       simple_avg|approx|m1_minus_m2|sd|wald_z|cumming    0.1249078    0.1331704                 0.12</span></span>
-<span><span class="co">#&gt; 66  simple_avg|approx|m1_minus_m2|sd|wald_z|hedges_olkin    0.1250491    0.1333161                 0.13</span></span>
-<span><span class="co">#&gt; 67   simple_avg|approx|m1_minus_m2|sd|wald_z|uncorrected    0.1318865    0.1403732                 0.13</span></span>
-<span><span class="co">#&gt; 68      simple_avg|approx|m1_minus_m2|sd|welch_t|cumming    0.1197397    0.1279992                 0.12</span></span>
-<span><span class="co">#&gt; 69 simple_avg|approx|m1_minus_m2|sd|welch_t|hedges_olkin    0.1198828    0.1281468                 0.12</span></span>
-<span><span class="co">#&gt; 70  simple_avg|approx|m1_minus_m2|sd|welch_t|uncorrected    0.1268079    0.1352944                 0.13</span></span>
-<span><span class="co">#&gt; 71              simple_avg|exact|m1_minus_m2|sd|nct|none    0.1260664    0.1343030                 0.13</span></span>
-<span><span class="co">#&gt; 72        simple_avg|exact|m1_minus_m2|sd|wald_t|cumming    0.1197611    0.1280208                 0.12</span></span>
-<span><span class="co">#&gt; 73   simple_avg|exact|m1_minus_m2|sd|wald_t|hedges_olkin    0.1199041    0.1281683                 0.12</span></span>
-<span><span class="co">#&gt; 74    simple_avg|exact|m1_minus_m2|sd|wald_t|uncorrected    0.1268287    0.1353155                 0.13</span></span>
-<span><span class="co">#&gt; 75        simple_avg|exact|m1_minus_m2|sd|wald_z|cumming    0.1249061    0.1331686                 0.12</span></span>
-<span><span class="co">#&gt; 76   simple_avg|exact|m1_minus_m2|sd|wald_z|hedges_olkin    0.1250473    0.1333143                 0.13</span></span>
-<span><span class="co">#&gt; 77    simple_avg|exact|m1_minus_m2|sd|wald_z|uncorrected    0.1318847    0.1403714                 0.13</span></span>
-<span><span class="co">#&gt; 78       simple_avg|exact|m1_minus_m2|sd|welch_t|cumming    0.1197380    0.1279974                 0.12</span></span>
-<span><span class="co">#&gt; 79  simple_avg|exact|m1_minus_m2|sd|welch_t|hedges_olkin    0.1198810    0.1281450                 0.12</span></span>
-<span><span class="co">#&gt; 80   simple_avg|exact|m1_minus_m2|sd|welch_t|uncorrected    0.1268061    0.1352925                 0.13</span></span>
-<span><span class="co">#&gt; 81               simple_avg|none|m1_minus_m2|sd|nct|none    0.1270621    0.1353638                 0.13</span></span>
-<span><span class="co">#&gt; 82         simple_avg|none|m1_minus_m2|sd|wald_t|cumming    0.1238197    0.1321429                 0.12</span></span>
-<span><span class="co">#&gt; 83    simple_avg|none|m1_minus_m2|sd|wald_t|hedges_olkin    0.1239650    0.1322928                 0.12</span></span>
-<span><span class="co">#&gt; 84     simple_avg|none|m1_minus_m2|sd|wald_t|uncorrected    0.1309985    0.1395523                 0.13</span></span>
-<span><span class="co">#&gt; 85         simple_avg|none|m1_minus_m2|sd|wald_z|cumming    0.1289661    0.1372922                 0.13</span></span>
-<span><span class="co">#&gt; 86    simple_avg|none|m1_minus_m2|sd|wald_z|hedges_olkin    0.1291096    0.1374402                 0.13</span></span>
-<span><span class="co">#&gt; 87     simple_avg|none|m1_minus_m2|sd|wald_z|uncorrected    0.1360544    0.1446082                 0.14</span></span>
-<span><span class="co">#&gt; 88        simple_avg|none|m1_minus_m2|sd|welch_t|cumming    0.1237966    0.1321196                 0.12</span></span>
-<span><span class="co">#&gt; 89   simple_avg|none|m1_minus_m2|sd|welch_t|hedges_olkin    0.1239419    0.1322694                 0.12</span></span>
-<span><span class="co">#&gt; 90    simple_avg|none|m1_minus_m2|sd|welch_t|uncorrected    0.1309758    0.1395293                 0.13</span></span>
-<span><span class="co">#&gt;    ci_lower_max_rounded ci_upper_min ci_upper_max ci_upper_min_rounded ci_upper_max_rounded ci_lower_inbounds</span></span>
-<span><span class="co">#&gt; 1                  0.13    0.9259812    0.9346522                 0.93                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 2                  0.13    0.9355137    0.9442154                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 3                  0.13    0.9353710    0.9440681                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 4                  0.13    0.9284616    0.9369368                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 5                  0.13    0.9303689    0.9390677                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 6                  0.13    0.9302280    0.9389223                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 7                  0.14    0.9234057    0.9318809                 0.92                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 8                  0.13    0.9355368    0.9442387                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 9                  0.13    0.9353941    0.9440915                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 10                 0.13    0.9284843    0.9369598                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 11                 0.13    0.9259781    0.9346490                 0.93                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 12                 0.13    0.9355118    0.9442135                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 13                 0.13    0.9353691    0.9440662                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 14                 0.13    0.9284598    0.9369350                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 15                 0.13    0.9303670    0.9390658                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 16                 0.13    0.9302261    0.9389204                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 17                 0.14    0.9234039    0.9318791                 0.92                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 18                 0.13    0.9355349    0.9442368                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 19                 0.13    0.9353922    0.9440896                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 20                 0.13    0.9284825    0.9369579                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 21                 0.14    0.9332916    0.9420310                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 22                 0.13    0.9397878    0.9485599                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 23                 0.13    0.9396429    0.9484104                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 24                 0.14    0.9326249    0.9411671                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 25                 0.14    0.9346416    0.9434108                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 26                 0.14    0.9344985    0.9432631                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 27                 0.14    0.9275690    0.9361111                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 28                 0.13    0.9398109    0.9485833                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 29                 0.13    0.9396659    0.9484337                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 30                 0.14    0.9326476    0.9411900                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 31                 0.13    0.9259812    0.9346522                 0.93                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 32                 0.13    0.9355260    0.9442280                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 33                 0.13    0.9353833    0.9440807                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 34                 0.13    0.9284737    0.9369491                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 35                 0.13    0.9303812    0.9390803                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 36                 0.13    0.9302403    0.9389349                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 37                 0.14    0.9234177    0.9318932                 0.92                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 38                 0.13    0.9355491    0.9442513                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 39                 0.13    0.9354064    0.9441041                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 40                 0.13    0.9284963    0.9369721                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 41                 0.13    0.9259781    0.9346490                 0.93                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 42                 0.13    0.9355242    0.9442261                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 43                 0.13    0.9353815    0.9440788                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 44                 0.13    0.9284718    0.9369473                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 45                 0.13    0.9303794    0.9390784                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 46                 0.13    0.9302385    0.9389330                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 47                 0.14    0.9234159    0.9318914                 0.92                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 48                 0.13    0.9355473    0.9442494                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 49                 0.13    0.9354046    0.9441022                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 50                 0.13    0.9284945    0.9369702                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 51                 0.14    0.9332916    0.9420310                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 52                 0.13    0.9398002    0.9485726                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 53                 0.13    0.9396553    0.9484231                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 54                 0.14    0.9326370    0.9411794                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 55                 0.14    0.9346540    0.9434235                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 56                 0.14    0.9345109    0.9432758                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 57                 0.14    0.9275811    0.9361235                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 58                 0.13    0.9398233    0.9485960                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 59                 0.13    0.9396784    0.9484464                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 60                 0.14    0.9326597    0.9412024                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 61                 0.13    0.9259812    0.9346522                 0.93                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 62                 0.13    0.9361202    0.9448339                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 63                 0.13    0.9359772    0.9446863                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 64                 0.14    0.9290524    0.9375392                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 65                 0.13    0.9309752    0.9396860                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 66                 0.13    0.9308339    0.9395403                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 67                 0.14    0.9239965    0.9324832                 0.92                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 68                 0.13    0.9361433    0.9448573                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 69                 0.13    0.9360002    0.9447097                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 70                 0.14    0.9290751    0.9375621                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 71                 0.13    0.9259781    0.9346490                 0.93                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 72                 0.13    0.9361183    0.9448320                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 73                 0.13    0.9359753    0.9446845                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 74                 0.14    0.9290506    0.9375373                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 75                 0.13    0.9309733    0.9396842                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 76                 0.13    0.9308321    0.9395384                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 77                 0.14    0.9239947    0.9324814                 0.92                 0.93             FALSE</span></span>
-<span><span class="co">#&gt; 78                 0.13    0.9361414    0.9448554                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 79                 0.13    0.9359984    0.9447078                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 80                 0.14    0.9290733    0.9375603                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 81                 0.14    0.9332916    0.9420310                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 82                 0.13    0.9403992    0.9491835                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 83                 0.13    0.9402539    0.9490336                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 84                 0.14    0.9332204    0.9417741                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 85                 0.14    0.9352528    0.9440341                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 86                 0.14    0.9351094    0.9438862                 0.94                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 87                 0.14    0.9281645    0.9367182                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt; 88                 0.13    0.9404223    0.9492068                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 89                 0.13    0.9402770    0.9490570                 0.94                 0.95             FALSE</span></span>
-<span><span class="co">#&gt; 90                 0.14    0.9332431    0.9417971                 0.93                 0.94             FALSE</span></span>
-<span><span class="co">#&gt;    ci_upper_inbounds ci_inbounds</span></span>
-<span><span class="co">#&gt; 1              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 2              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 3              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 4              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 5              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 6              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 7              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 8              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 9              FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 10             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 11             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 12             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 13             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 14             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 15             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 16             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 17             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 18             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 19             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 20             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 21             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 22             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 23             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 24             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 25             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 26             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 27             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 28             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 29             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 30             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 31             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 32             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 33             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 34             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 35             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 36             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 37             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 38             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 39             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 40             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 41             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 42             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 43             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 44             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 45             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 46             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 47             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 48             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 49             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 50             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 51             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 52             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 53             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 54             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 55             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 56             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 57             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 58             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 59             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 60             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 61             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 62             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 63             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 64             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 65             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 66             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 67             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 68             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 69             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 70             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 71             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 72             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 73             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 74             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 75             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 76             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 77             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 78             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 79             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 80             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 81             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 82             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 83             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 84             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 85             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 86             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 87             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 88             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 89             FALSE       FALSE</span></span>
-<span><span class="co">#&gt; 90             FALSE       FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt;                                                      method ci_lower_min ci_lower_max ci_lower_min_rounded</span></span>
+<span><span class="co">#&gt; 1                     from_t|approx|m1_minus_m2|sd|nct|none   0.13127266    0.1395847                 0.13</span></span>
+<span><span class="co">#&gt; 2          from_t|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.12454455    0.1328795                 0.12</span></span>
+<span><span class="co">#&gt; 3        from_t|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12774163    0.1360783                 0.13</span></span>
+<span><span class="co">#&gt; 4          from_t|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.12968933    0.1380271                 0.13</span></span>
+<span><span class="co">#&gt; 5        from_t|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.13284611    0.1411856                 0.13</span></span>
+<span><span class="co">#&gt; 6                      from_t|exact|m1_minus_m2|sd|nct|none   0.13127220    0.1395842                 0.13</span></span>
+<span><span class="co">#&gt; 7           from_t|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.12454277    0.1328777                 0.12</span></span>
+<span><span class="co">#&gt; 8         from_t|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12774124    0.1360779                 0.13</span></span>
+<span><span class="co">#&gt; 9           from_t|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.12968754    0.1380253                 0.13</span></span>
+<span><span class="co">#&gt; 10        from_t|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.13284570    0.1411852                 0.13</span></span>
+<span><span class="co">#&gt; 11                      from_t|none|m1_minus_m2|sd|nct|none   0.13230902    0.1406867                 0.13</span></span>
+<span><span class="co">#&gt; 12           from_t|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.12863936    0.1370383                 0.13</span></span>
+<span><span class="co">#&gt; 13           from_t|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.13378553    0.1421874                 0.13</span></span>
+<span><span class="co">#&gt; 14         glass_sd1|approx|m1_minus_m2|sd|nct_unequal|none   0.11248848    0.1200308                 0.11</span></span>
+<span><span class="co">#&gt; 15                 glass_sd1|approx|m1_minus_m2|sd|nct|none   0.10108306    0.1088432                 0.10</span></span>
+<span><span class="co">#&gt; 16      glass_sd1|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.09427166    0.1020532                 0.09</span></span>
+<span><span class="co">#&gt; 17    glass_sd1|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.09746253    0.1052457                 0.10</span></span>
+<span><span class="co">#&gt; 18      glass_sd1|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.09940645    0.1071905                 0.10</span></span>
+<span><span class="co">#&gt; 19    glass_sd1|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.10255710    0.1103427                 0.10</span></span>
+<span><span class="co">#&gt; 20          glass_sd1|exact|m1_minus_m2|sd|nct_unequal|none   0.11248697    0.1200292                 0.11</span></span>
+<span><span class="co">#&gt; 21                  glass_sd1|exact|m1_minus_m2|sd|nct|none   0.10108271    0.1088428                 0.10</span></span>
+<span><span class="co">#&gt; 22       glass_sd1|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.09426997    0.1020515                 0.09</span></span>
+<span><span class="co">#&gt; 23     glass_sd1|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.09746224    0.1052453                 0.10</span></span>
+<span><span class="co">#&gt; 24       glass_sd1|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.09940476    0.1071888                 0.10</span></span>
+<span><span class="co">#&gt; 25     glass_sd1|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.10255679    0.1103424                 0.10</span></span>
+<span><span class="co">#&gt; 26           glass_sd1|none|m1_minus_m2|sd|nct_unequal|none   0.11424611    0.1219063                 0.11</span></span>
+<span><span class="co">#&gt; 27                   glass_sd1|none|m1_minus_m2|sd|nct|none   0.10188108    0.1097025                 0.10</span></span>
+<span><span class="co">#&gt; 28        glass_sd1|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.09813356    0.1059750                 0.10</span></span>
+<span><span class="co">#&gt; 29        glass_sd1|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.10326959    0.1111136                 0.10</span></span>
+<span><span class="co">#&gt; 30         glass_sd2|approx|m1_minus_m2|sd|nct_unequal|none   0.12453883    0.1329650                 0.12</span></span>
+<span><span class="co">#&gt; 31                 glass_sd2|approx|m1_minus_m2|sd|nct|none   0.15666318    0.1654861                 0.16</span></span>
+<span><span class="co">#&gt; 32      glass_sd2|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.15000497    0.1588521                 0.15</span></span>
+<span><span class="co">#&gt; 33    glass_sd2|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.15320755    0.1620566                 0.15</span></span>
+<span><span class="co">#&gt; 34      glass_sd2|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.15515860    0.1640089                 0.16</span></span>
+<span><span class="co">#&gt; 35    glass_sd2|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.15832081    0.1671731                 0.16</span></span>
+<span><span class="co">#&gt; 36          glass_sd2|exact|m1_minus_m2|sd|nct_unequal|none   0.12453702    0.1329630                 0.12</span></span>
+<span><span class="co">#&gt; 37                  glass_sd2|exact|m1_minus_m2|sd|nct|none   0.15666264    0.1654855                 0.16</span></span>
+<span><span class="co">#&gt; 38       glass_sd2|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.15000309    0.1588502                 0.15</span></span>
+<span><span class="co">#&gt; 39     glass_sd2|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.15320707    0.1620561                 0.15</span></span>
+<span><span class="co">#&gt; 40       glass_sd2|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.15515673    0.1640070                 0.16</span></span>
+<span><span class="co">#&gt; 41     glass_sd2|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.15832032    0.1671725                 0.16</span></span>
+<span><span class="co">#&gt; 42           glass_sd2|none|m1_minus_m2|sd|nct_unequal|none   0.12656936    0.1351329                 0.13</span></span>
+<span><span class="co">#&gt; 43                   glass_sd2|none|m1_minus_m2|sd|nct|none   0.15790000    0.1667925                 0.16</span></span>
+<span><span class="co">#&gt; 44        glass_sd2|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.15429538    0.1632104                 0.15</span></span>
+<span><span class="co">#&gt; 45        glass_sd2|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.15945055    0.1683688                 0.16</span></span>
+<span><span class="co">#&gt; 46                 n_divisor|approx|m1_minus_m2|sd|nct|none   0.13138042    0.1396941                 0.13</span></span>
+<span><span class="co">#&gt; 47      n_divisor|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.12465261    0.1329892                 0.12</span></span>
+<span><span class="co">#&gt; 48    n_divisor|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12784971    0.1361881                 0.13</span></span>
+<span><span class="co">#&gt; 49      n_divisor|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.12979742    0.1381369                 0.13</span></span>
+<span><span class="co">#&gt; 50    n_divisor|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.13295422    0.1412954                 0.13</span></span>
+<span><span class="co">#&gt; 51                  n_divisor|exact|m1_minus_m2|sd|nct|none   0.13137996    0.1396936                 0.13</span></span>
+<span><span class="co">#&gt; 52       n_divisor|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.12465082    0.1329874                 0.12</span></span>
+<span><span class="co">#&gt; 53     n_divisor|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12784932    0.1361877                 0.13</span></span>
+<span><span class="co">#&gt; 54       n_divisor|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.12979564    0.1381351                 0.13</span></span>
+<span><span class="co">#&gt; 55     n_divisor|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.13295381    0.1412950                 0.13</span></span>
+<span><span class="co">#&gt; 56                   n_divisor|none|m1_minus_m2|sd|nct|none   0.13241763    0.1407970                 0.13</span></span>
+<span><span class="co">#&gt; 57        n_divisor|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.12874824    0.1371489                 0.13</span></span>
+<span><span class="co">#&gt; 58        n_divisor|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.13389445    0.1422980                 0.13</span></span>
+<span><span class="co">#&gt; 59                 pooled_df|approx|m1_minus_m2|sd|nct|none   0.12607283    0.1343035                 0.13</span></span>
+<span><span class="co">#&gt; 60           pooled_df|approx|m1_minus_m2|sd|wald_t|cumming   0.11918769    0.1274365                 0.12</span></span>
+<span><span class="co">#&gt; 61      pooled_df|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.11933039    0.1275837                 0.12</span></span>
+<span><span class="co">#&gt; 62    pooled_df|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12252637    0.1307814                 0.12</span></span>
+<span><span class="co">#&gt; 63       pooled_df|approx|m1_minus_m2|sd|wald_t|uncorrected   0.12623976    0.1347150                 0.13</span></span>
+<span><span class="co">#&gt; 64           pooled_df|approx|m1_minus_m2|sd|wald_z|cumming   0.12433250    0.1325841                 0.12</span></span>
+<span><span class="co">#&gt; 65      pooled_df|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.12447341    0.1327295                 0.12</span></span>
+<span><span class="co">#&gt; 66    pooled_df|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.12762910    0.1358869                 0.13</span></span>
+<span><span class="co">#&gt; 67       pooled_df|approx|m1_minus_m2|sd|wald_z|uncorrected   0.13129568    0.1397709                 0.13</span></span>
+<span><span class="co">#&gt; 68          pooled_df|approx|m1_minus_m2|sd|welch_t|cumming   0.11916460    0.1274131                 0.12</span></span>
+<span><span class="co">#&gt; 69     pooled_df|approx|m1_minus_m2|sd|welch_t|hedges_olkin   0.11930731    0.1275604                 0.12</span></span>
+<span><span class="co">#&gt; 70   pooled_df|approx|m1_minus_m2|sd|welch_t|hedges_olkin_j   0.12250347    0.1307583                 0.12</span></span>
+<span><span class="co">#&gt; 71      pooled_df|approx|m1_minus_m2|sd|welch_t|uncorrected   0.12621707    0.1346920                 0.13</span></span>
+<span><span class="co">#&gt; 72                  pooled_df|exact|m1_minus_m2|sd|nct|none   0.12607239    0.1343030                 0.13</span></span>
+<span><span class="co">#&gt; 73            pooled_df|exact|m1_minus_m2|sd|wald_t|cumming   0.11918592    0.1274347                 0.12</span></span>
+<span><span class="co">#&gt; 74       pooled_df|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.11932862    0.1275819                 0.12</span></span>
+<span><span class="co">#&gt; 75     pooled_df|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12252600    0.1307810                 0.12</span></span>
+<span><span class="co">#&gt; 76        pooled_df|exact|m1_minus_m2|sd|wald_t|uncorrected   0.12623794    0.1347131                 0.13</span></span>
+<span><span class="co">#&gt; 77            pooled_df|exact|m1_minus_m2|sd|wald_z|cumming   0.12433073    0.1325823                 0.12</span></span>
+<span><span class="co">#&gt; 78       pooled_df|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.12447164    0.1327277                 0.12</span></span>
+<span><span class="co">#&gt; 79     pooled_df|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.12762871    0.1358865                 0.13</span></span>
+<span><span class="co">#&gt; 80        pooled_df|exact|m1_minus_m2|sd|wald_z|uncorrected   0.13129386    0.1397691                 0.13</span></span>
+<span><span class="co">#&gt; 81           pooled_df|exact|m1_minus_m2|sd|welch_t|cumming   0.11916283    0.1274113                 0.12</span></span>
+<span><span class="co">#&gt; 82      pooled_df|exact|m1_minus_m2|sd|welch_t|hedges_olkin   0.11930554    0.1275586                 0.12</span></span>
+<span><span class="co">#&gt; 83    pooled_df|exact|m1_minus_m2|sd|welch_t|hedges_olkin_j   0.12250310    0.1307579                 0.12</span></span>
+<span><span class="co">#&gt; 84       pooled_df|exact|m1_minus_m2|sd|welch_t|uncorrected   0.12621525    0.1346902                 0.13</span></span>
+<span><span class="co">#&gt; 85                   pooled_df|none|m1_minus_m2|sd|nct|none   0.12706814    0.1353637                 0.13</span></span>
+<span><span class="co">#&gt; 86             pooled_df|none|m1_minus_m2|sd|wald_t|cumming   0.12324018    0.1315523                 0.12</span></span>
+<span><span class="co">#&gt; 87        pooled_df|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.12338510    0.1317019                 0.12</span></span>
+<span><span class="co">#&gt; 88         pooled_df|none|m1_minus_m2|sd|wald_t|uncorrected   0.13040305    0.1389452                 0.13</span></span>
+<span><span class="co">#&gt; 89             pooled_df|none|m1_minus_m2|sd|wald_z|cumming   0.12838639    0.1367014                 0.13</span></span>
+<span><span class="co">#&gt; 90        pooled_df|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.12852949    0.1368491                 0.13</span></span>
+<span><span class="co">#&gt; 91         pooled_df|none|m1_minus_m2|sd|wald_z|uncorrected   0.13545897    0.1440011                 0.14</span></span>
+<span><span class="co">#&gt; 92            pooled_df|none|m1_minus_m2|sd|welch_t|cumming   0.12321708    0.1315290                 0.12</span></span>
+<span><span class="co">#&gt; 93       pooled_df|none|m1_minus_m2|sd|welch_t|hedges_olkin   0.12336201    0.1316785                 0.12</span></span>
+<span><span class="co">#&gt; 94        pooled_df|none|m1_minus_m2|sd|welch_t|uncorrected   0.13038036    0.1389223                 0.13</span></span>
+<span><span class="co">#&gt; 95                  pooled_n|approx|m1_minus_m2|sd|nct|none   0.12608452    0.1343154                 0.13</span></span>
+<span><span class="co">#&gt; 96            pooled_n|approx|m1_minus_m2|sd|wald_t|cumming   0.11919941    0.1274484                 0.12</span></span>
+<span><span class="co">#&gt; 97       pooled_n|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.11934212    0.1275957                 0.12</span></span>
+<span><span class="co">#&gt; 98     pooled_n|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12253810    0.1307934                 0.12</span></span>
+<span><span class="co">#&gt; 99        pooled_n|approx|m1_minus_m2|sd|wald_t|uncorrected   0.12625180    0.1347273                 0.13</span></span>
+<span><span class="co">#&gt; 100           pooled_n|approx|m1_minus_m2|sd|wald_z|cumming   0.12434423    0.1325961                 0.12</span></span>
+<span><span class="co">#&gt; 101      pooled_n|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.12448513    0.1327415                 0.12</span></span>
+<span><span class="co">#&gt; 102    pooled_n|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.12764083    0.1358989                 0.13</span></span>
+<span><span class="co">#&gt; 103       pooled_n|approx|m1_minus_m2|sd|wald_z|uncorrected   0.13130772    0.1397832                 0.13</span></span>
+<span><span class="co">#&gt; 104          pooled_n|approx|m1_minus_m2|sd|welch_t|cumming   0.11917632    0.1274250                 0.12</span></span>
+<span><span class="co">#&gt; 105     pooled_n|approx|m1_minus_m2|sd|welch_t|hedges_olkin   0.11931903    0.1275723                 0.12</span></span>
+<span><span class="co">#&gt; 106   pooled_n|approx|m1_minus_m2|sd|welch_t|hedges_olkin_j   0.12251520    0.1307702                 0.12</span></span>
+<span><span class="co">#&gt; 107      pooled_n|approx|m1_minus_m2|sd|welch_t|uncorrected   0.12622910    0.1347043                 0.13</span></span>
+<span><span class="co">#&gt; 108                  pooled_n|exact|m1_minus_m2|sd|nct|none   0.12608409    0.1343149                 0.13</span></span>
+<span><span class="co">#&gt; 109            pooled_n|exact|m1_minus_m2|sd|wald_t|cumming   0.11919764    0.1274466                 0.12</span></span>
+<span><span class="co">#&gt; 110       pooled_n|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.11934035    0.1275939                 0.12</span></span>
+<span><span class="co">#&gt; 111     pooled_n|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12253773    0.1307930                 0.12</span></span>
+<span><span class="co">#&gt; 112        pooled_n|exact|m1_minus_m2|sd|wald_t|uncorrected   0.12624998    0.1347254                 0.13</span></span>
+<span><span class="co">#&gt; 113            pooled_n|exact|m1_minus_m2|sd|wald_z|cumming   0.12434246    0.1325943                 0.12</span></span>
+<span><span class="co">#&gt; 114       pooled_n|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.12448337    0.1327397                 0.12</span></span>
+<span><span class="co">#&gt; 115     pooled_n|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.12764044    0.1358985                 0.13</span></span>
+<span><span class="co">#&gt; 116        pooled_n|exact|m1_minus_m2|sd|wald_z|uncorrected   0.13130590    0.1397813                 0.13</span></span>
+<span><span class="co">#&gt; 117           pooled_n|exact|m1_minus_m2|sd|welch_t|cumming   0.11917455    0.1274233                 0.12</span></span>
+<span><span class="co">#&gt; 118      pooled_n|exact|m1_minus_m2|sd|welch_t|hedges_olkin   0.11931727    0.1275705                 0.12</span></span>
+<span><span class="co">#&gt; 119    pooled_n|exact|m1_minus_m2|sd|welch_t|hedges_olkin_j   0.12251482    0.1307698                 0.12</span></span>
+<span><span class="co">#&gt; 120       pooled_n|exact|m1_minus_m2|sd|welch_t|uncorrected   0.12622729    0.1347025                 0.13</span></span>
+<span><span class="co">#&gt; 121                   pooled_n|none|m1_minus_m2|sd|nct|none   0.12707992    0.1353758                 0.13</span></span>
+<span><span class="co">#&gt; 122             pooled_n|none|m1_minus_m2|sd|wald_t|cumming   0.12325199    0.1315644                 0.12</span></span>
+<span><span class="co">#&gt; 123        pooled_n|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.12339692    0.1317139                 0.12</span></span>
+<span><span class="co">#&gt; 124         pooled_n|none|m1_minus_m2|sd|wald_t|uncorrected   0.13041519    0.1389576                 0.13</span></span>
+<span><span class="co">#&gt; 125             pooled_n|none|m1_minus_m2|sd|wald_z|cumming   0.12839820    0.1367135                 0.13</span></span>
+<span><span class="co">#&gt; 126        pooled_n|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.12854130    0.1368611                 0.13</span></span>
+<span><span class="co">#&gt; 127         pooled_n|none|m1_minus_m2|sd|wald_z|uncorrected   0.13547111    0.1440135                 0.14</span></span>
+<span><span class="co">#&gt; 128            pooled_n|none|m1_minus_m2|sd|welch_t|cumming   0.12322889    0.1315410                 0.12</span></span>
+<span><span class="co">#&gt; 129       pooled_n|none|m1_minus_m2|sd|welch_t|hedges_olkin   0.12337383    0.1316906                 0.12</span></span>
+<span><span class="co">#&gt; 130        pooled_n|none|m1_minus_m2|sd|welch_t|uncorrected   0.13039249    0.1389346                 0.13</span></span>
+<span><span class="co">#&gt; 131       simple_avg|approx|m1_minus_m2|sd|nct_unequal|none   0.12703004    0.1352710                 0.13</span></span>
+<span><span class="co">#&gt; 132               simple_avg|approx|m1_minus_m2|sd|nct|none   0.12664670    0.1348883                 0.13</span></span>
+<span><span class="co">#&gt; 133         simple_avg|approx|m1_minus_m2|sd|wald_t|cumming   0.11976283    0.1280226                 0.12</span></span>
+<span><span class="co">#&gt; 134    simple_avg|approx|m1_minus_m2|sd|wald_t|hedges_olkin   0.11990584    0.1281701                 0.12</span></span>
+<span><span class="co">#&gt; 135  simple_avg|approx|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12310194    0.1313680                 0.12</span></span>
+<span><span class="co">#&gt; 136     simple_avg|approx|m1_minus_m2|sd|wald_t|uncorrected   0.12683057    0.1353173                 0.13</span></span>
+<span><span class="co">#&gt; 137         simple_avg|approx|m1_minus_m2|sd|wald_z|cumming   0.12490784    0.1331704                 0.12</span></span>
+<span><span class="co">#&gt; 138    simple_avg|approx|m1_minus_m2|sd|wald_z|hedges_olkin   0.12504905    0.1333161                 0.13</span></span>
+<span><span class="co">#&gt; 139  simple_avg|approx|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.12820487    0.1364737                 0.13</span></span>
+<span><span class="co">#&gt; 140     simple_avg|approx|m1_minus_m2|sd|wald_z|uncorrected   0.13188649    0.1403732                 0.13</span></span>
+<span><span class="co">#&gt; 141        simple_avg|approx|m1_minus_m2|sd|welch_t|cumming   0.11973974    0.1279992                 0.12</span></span>
+<span><span class="co">#&gt; 142   simple_avg|approx|m1_minus_m2|sd|welch_t|hedges_olkin   0.11988276    0.1281468                 0.12</span></span>
+<span><span class="co">#&gt; 143 simple_avg|approx|m1_minus_m2|sd|welch_t|hedges_olkin_j   0.12307904    0.1313448                 0.12</span></span>
+<span><span class="co">#&gt; 144    simple_avg|approx|m1_minus_m2|sd|welch_t|uncorrected   0.12680788    0.1352944                 0.13</span></span>
+<span><span class="co">#&gt; 145        simple_avg|exact|m1_minus_m2|sd|nct_unequal|none   0.12702960    0.1352705                 0.13</span></span>
+<span><span class="co">#&gt; 146                simple_avg|exact|m1_minus_m2|sd|nct|none   0.12664626    0.1348878                 0.13</span></span>
+<span><span class="co">#&gt; 147          simple_avg|exact|m1_minus_m2|sd|wald_t|cumming   0.11976106    0.1280208                 0.12</span></span>
+<span><span class="co">#&gt; 148     simple_avg|exact|m1_minus_m2|sd|wald_t|hedges_olkin   0.11990407    0.1281683                 0.12</span></span>
+<span><span class="co">#&gt; 149   simple_avg|exact|m1_minus_m2|sd|wald_t|hedges_olkin_j   0.12310157    0.1313676                 0.12</span></span>
+<span><span class="co">#&gt; 150      simple_avg|exact|m1_minus_m2|sd|wald_t|uncorrected   0.12682875    0.1353155                 0.13</span></span>
+<span><span class="co">#&gt; 151          simple_avg|exact|m1_minus_m2|sd|wald_z|cumming   0.12490607    0.1331686                 0.12</span></span>
+<span><span class="co">#&gt; 152     simple_avg|exact|m1_minus_m2|sd|wald_z|hedges_olkin   0.12504728    0.1333143                 0.13</span></span>
+<span><span class="co">#&gt; 153   simple_avg|exact|m1_minus_m2|sd|wald_z|hedges_olkin_j   0.12820447    0.1364733                 0.13</span></span>
+<span><span class="co">#&gt; 154      simple_avg|exact|m1_minus_m2|sd|wald_z|uncorrected   0.13188467    0.1403714                 0.13</span></span>
+<span><span class="co">#&gt; 155         simple_avg|exact|m1_minus_m2|sd|welch_t|cumming   0.11973797    0.1279974                 0.12</span></span>
+<span><span class="co">#&gt; 156    simple_avg|exact|m1_minus_m2|sd|welch_t|hedges_olkin   0.11988099    0.1281450                 0.12</span></span>
+<span><span class="co">#&gt; 157  simple_avg|exact|m1_minus_m2|sd|welch_t|hedges_olkin_j   0.12307867    0.1313444                 0.12</span></span>
+<span><span class="co">#&gt; 158     simple_avg|exact|m1_minus_m2|sd|welch_t|uncorrected   0.12680606    0.1352925                 0.13</span></span>
+<span><span class="co">#&gt; 159         simple_avg|none|m1_minus_m2|sd|nct_unequal|none   0.12803740    0.1363438                 0.13</span></span>
+<span><span class="co">#&gt; 160                 simple_avg|none|m1_minus_m2|sd|nct|none   0.12764654    0.1359532                 0.13</span></span>
+<span><span class="co">#&gt; 161           simple_avg|none|m1_minus_m2|sd|wald_t|cumming   0.12381974    0.1321429                 0.12</span></span>
+<span><span class="co">#&gt; 162      simple_avg|none|m1_minus_m2|sd|wald_t|hedges_olkin   0.12396498    0.1322928                 0.12</span></span>
+<span><span class="co">#&gt; 163       simple_avg|none|m1_minus_m2|sd|wald_t|uncorrected   0.13099853    0.1395523                 0.13</span></span>
+<span><span class="co">#&gt; 164           simple_avg|none|m1_minus_m2|sd|wald_z|cumming   0.12896614    0.1372922                 0.13</span></span>
+<span><span class="co">#&gt; 165      simple_avg|none|m1_minus_m2|sd|wald_z|hedges_olkin   0.12910956    0.1374402                 0.13</span></span>
+<span><span class="co">#&gt; 166       simple_avg|none|m1_minus_m2|sd|wald_z|uncorrected   0.13605445    0.1446082                 0.14</span></span>
+<span><span class="co">#&gt; 167          simple_avg|none|m1_minus_m2|sd|welch_t|cumming   0.12379664    0.1321196                 0.12</span></span>
+<span><span class="co">#&gt; 168     simple_avg|none|m1_minus_m2|sd|welch_t|hedges_olkin   0.12394189    0.1322694                 0.12</span></span>
+<span><span class="co">#&gt; 169      simple_avg|none|m1_minus_m2|sd|welch_t|uncorrected   0.13097584    0.1395293                 0.13</span></span>
+<span><span class="co">#&gt;     ci_lower_max_rounded ci_upper_min ci_upper_max ci_upper_min_rounded ci_upper_max_rounded ci_lower_inbounds</span></span>
+<span><span class="co">#&gt; 1                   0.14    0.9314592    0.9402297                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 2                   0.13    0.9408647    0.9496524                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 3                   0.14    0.9376676    0.9464535                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 4                   0.14    0.9357199    0.9445047                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 5                   0.14    0.9325632    0.9413462                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 6                   0.14    0.9314560    0.9402265                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 7                   0.13    0.9408628    0.9496504                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 8                   0.14    0.9376644    0.9464502                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 9                   0.14    0.9357181    0.9445028                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 10                  0.14    0.9325599    0.9413429                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 11                  0.14    0.9388129    0.9476526                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 12                  0.14    0.9451810    0.9540398                 0.95                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 13                  0.14    0.9400349    0.9488907                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 14                  0.12    0.8778276    0.8872234                 0.88                 0.89             FALSE</span></span>
+<span><span class="co">#&gt; 15                  0.11    0.8996654    0.9078288                 0.90                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 16                  0.10    0.9090077    0.9171875                 0.91                 0.92             FALSE</span></span>
+<span><span class="co">#&gt; 17                  0.11    0.9058168    0.9139950                 0.91                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 18                  0.11    0.9038729    0.9120502                 0.90                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 19                  0.11    0.9007223    0.9088980                 0.90                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 20                  0.12    0.8778158    0.8872115                 0.88                 0.89             FALSE</span></span>
+<span><span class="co">#&gt; 21                  0.11    0.8996623    0.9078257                 0.90                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 22                  0.10    0.9090059    0.9171857                 0.91                 0.92             FALSE</span></span>
+<span><span class="co">#&gt; 23                  0.11    0.9058137    0.9139918                 0.91                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 24                  0.11    0.9038712    0.9120484                 0.90                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 25                  0.11    0.9007191    0.9088948                 0.90                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 26                  0.12    0.8915436    0.9010862                 0.89                 0.90             FALSE</span></span>
+<span><span class="co">#&gt; 27                  0.11    0.9067680    0.9149959                 0.91                 0.91             FALSE</span></span>
+<span><span class="co">#&gt; 28                  0.11    0.9130664    0.9213123                 0.91                 0.92             FALSE</span></span>
+<span><span class="co">#&gt; 29                  0.11    0.9079304    0.9161737                 0.91                 0.92             FALSE</span></span>
+<span><span class="co">#&gt; 30                  0.13    0.9777635    0.9886918                 0.98                 0.99             FALSE</span></span>
+<span><span class="co">#&gt; 31                  0.17    0.9582729    0.9676061                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 32                  0.16    0.9677305    0.9770816                 0.97                 0.98             FALSE</span></span>
+<span><span class="co">#&gt; 33                  0.16    0.9645279    0.9738771                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 34                  0.16    0.9625769    0.9719248                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 35                  0.17    0.9594147    0.9687606                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 36                  0.13    0.9777492    0.9886774                 0.98                 0.99             FALSE</span></span>
+<span><span class="co">#&gt; 37                  0.17    0.9582696    0.9676028                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 38                  0.16    0.9677285    0.9770796                 0.97                 0.98             FALSE</span></span>
+<span><span class="co">#&gt; 39                  0.16    0.9645246    0.9738737                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 40                  0.16    0.9625749    0.9719228                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 41                  0.17    0.9594113    0.9687573                 0.96                 0.97             FALSE</span></span>
+<span><span class="co">#&gt; 42                  0.14    0.9937053    1.0048118                 0.99                 1.00             FALSE</span></span>
+<span><span class="co">#&gt; 43                  0.17    0.9658382    0.9752451                 0.97                 0.98             FALSE</span></span>
+<span><span class="co">#&gt; 44                  0.16    0.9722643    0.9816912                 0.97                 0.98             FALSE</span></span>
+<span><span class="co">#&gt; 45                  0.17    0.9671092    0.9765328                 0.97                 0.98             FALSE</span></span>
+<span><span class="co">#&gt; 46                  0.14    0.9315729    0.9403452                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 47                  0.13    0.9409786    0.9497681                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 48                  0.14    0.9377815    0.9465692                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 49                  0.14    0.9358338    0.9446205                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 50                  0.14    0.9326770    0.9414619                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 51                  0.14    0.9315697    0.9403420                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 52                  0.13    0.9409767    0.9497662                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 53                  0.14    0.9377782    0.9465659                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 54                  0.14    0.9358319    0.9446185                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 55                  0.14    0.9326737    0.9414586                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 56                  0.14    0.9389274    0.9477690                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 57                  0.14    0.9452958    0.9541565                 0.95                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 58                  0.14    0.9401496    0.9490074                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 59                  0.13    0.9259763    0.9346564                 0.93                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 60                  0.13    0.9355137    0.9442154                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 61                  0.13    0.9353710    0.9440681                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 62                  0.13    0.9321750    0.9408704                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 63                  0.13    0.9284616    0.9369368                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 64                  0.13    0.9303689    0.9390677                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 65                  0.13    0.9302280    0.9389223                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 66                  0.14    0.9270723    0.9357649                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 67                  0.14    0.9234057    0.9318809                 0.92                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 68                  0.13    0.9355368    0.9442387                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 69                  0.13    0.9353941    0.9440915                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 70                  0.13    0.9321979    0.9408936                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 71                  0.13    0.9284843    0.9369598                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 72                  0.13    0.9259731    0.9346531                 0.93                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 73                  0.13    0.9355118    0.9442135                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 74                  0.13    0.9353691    0.9440662                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 75                  0.13    0.9321717    0.9408671                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 76                  0.13    0.9284598    0.9369350                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 77                  0.13    0.9303670    0.9390658                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 78                  0.13    0.9302261    0.9389204                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 79                  0.14    0.9270690    0.9357616                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 80                  0.14    0.9234039    0.9318791                 0.92                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 81                  0.13    0.9355349    0.9442368                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 82                  0.13    0.9353922    0.9440896                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 83                  0.13    0.9321946    0.9408903                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 84                  0.13    0.9284825    0.9369579                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 85                  0.14    0.9332866    0.9420352                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 86                  0.13    0.9397878    0.9485599                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 87                  0.13    0.9396429    0.9484104                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 88                  0.14    0.9326249    0.9411671                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 89                  0.14    0.9346416    0.9434108                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 90                  0.14    0.9344985    0.9432631                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 91                  0.14    0.9275690    0.9361111                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 92                  0.13    0.9398109    0.9485833                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 93                  0.13    0.9396659    0.9484337                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 94                  0.14    0.9326476    0.9411900                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 95                  0.13    0.9259886    0.9346689                 0.93                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 96                  0.13    0.9355260    0.9442280                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 97                  0.13    0.9353833    0.9440807                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 98                  0.13    0.9321873    0.9408830                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 99                  0.13    0.9284737    0.9369491                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 100                 0.13    0.9303812    0.9390803                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 101                 0.13    0.9302403    0.9389349                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 102                 0.14    0.9270846    0.9357775                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 103                 0.14    0.9234177    0.9318932                 0.92                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 104                 0.13    0.9355491    0.9442513                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 105                 0.13    0.9354064    0.9441041                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 106                 0.13    0.9322102    0.9409062                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 107                 0.13    0.9284963    0.9369721                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 108                 0.13    0.9259854    0.9346657                 0.93                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 109                 0.13    0.9355242    0.9442261                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 110                 0.13    0.9353815    0.9440788                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 111                 0.13    0.9321841    0.9408797                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 112                 0.13    0.9284718    0.9369473                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 113                 0.13    0.9303794    0.9390784                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 114                 0.13    0.9302385    0.9389330                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 115                 0.14    0.9270814    0.9357742                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 116                 0.14    0.9234159    0.9318914                 0.92                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 117                 0.13    0.9355473    0.9442494                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 118                 0.13    0.9354046    0.9441022                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 119                 0.13    0.9322070    0.9409029                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 120                 0.13    0.9284945    0.9369702                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 121                 0.14    0.9332990    0.9420479                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 122                 0.13    0.9398002    0.9485726                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 123                 0.13    0.9396553    0.9484231                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 124                 0.14    0.9326370    0.9411794                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 125                 0.14    0.9346540    0.9434235                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 126                 0.14    0.9345109    0.9432758                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 127                 0.14    0.9275811    0.9361235                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 128                 0.13    0.9398233    0.9485960                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 129                 0.13    0.9396784    0.9484464                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 130                 0.14    0.9326597    0.9412024                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 131                 0.14    0.9261498    0.9348413                 0.93                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 132                 0.13    0.9265813    0.9352734                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 133                 0.13    0.9361202    0.9448339                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 134                 0.13    0.9359772    0.9446863                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 135                 0.13    0.9327810    0.9414885                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 136                 0.14    0.9290524    0.9375392                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 137                 0.13    0.9309752    0.9396860                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 138                 0.13    0.9308339    0.9395403                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 139                 0.14    0.9276781    0.9363828                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 140                 0.14    0.9239965    0.9324832                 0.92                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 141                 0.13    0.9361433    0.9448573                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 142                 0.13    0.9360002    0.9447097                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 143                 0.13    0.9328040    0.9415117                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 144                 0.14    0.9290751    0.9375621                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 145                 0.14    0.9261466    0.9348380                 0.93                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 146                 0.13    0.9265781    0.9352702                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 147                 0.13    0.9361183    0.9448320                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 148                 0.13    0.9359753    0.9446845                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 149                 0.13    0.9327778    0.9414852                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 150                 0.14    0.9290506    0.9375373                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 151                 0.13    0.9309733    0.9396842                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 152                 0.13    0.9308321    0.9395384                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 153                 0.14    0.9276749    0.9363795                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 154                 0.14    0.9239947    0.9324814                 0.92                 0.93             FALSE</span></span>
+<span><span class="co">#&gt; 155                 0.13    0.9361414    0.9448554                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 156                 0.13    0.9359984    0.9447078                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 157                 0.13    0.9328007    0.9415084                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 158                 0.14    0.9290733    0.9375603                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 159                 0.14    0.9334943    0.9422550                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 160                 0.14    0.9338964    0.9426571                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 161                 0.13    0.9403992    0.9491835                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 162                 0.13    0.9402539    0.9490336                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 163                 0.14    0.9332204    0.9417741                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 164                 0.14    0.9352528    0.9440341                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 165                 0.14    0.9351094    0.9438862                 0.94                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 166                 0.14    0.9281645    0.9367182                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt; 167                 0.13    0.9404223    0.9492068                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 168                 0.13    0.9402770    0.9490570                 0.94                 0.95             FALSE</span></span>
+<span><span class="co">#&gt; 169                 0.14    0.9332431    0.9417971                 0.93                 0.94             FALSE</span></span>
+<span><span class="co">#&gt;     ci_upper_inbounds ci_inbounds</span></span>
+<span><span class="co">#&gt; 1               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 2               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 3               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 4               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 5               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 6               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 7               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 8               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 9               FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 10              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 11              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 12              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 13              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 14              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 15               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 16              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 17              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 18               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 19               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 20              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 21               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 22              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 23              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 24               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 25               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 26               TRUE       FALSE</span></span>
+<span><span class="co">#&gt; 27              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 28              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 29              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 30              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 31              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 32              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 33              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 34              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 35              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 36              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 37              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 38              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 39              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 40              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 41              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 42              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 43              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 44              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 45              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 46              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 47              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 48              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 49              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 50              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 51              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 52              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 53              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 54              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 55              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 56              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 57              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 58              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 59              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 60              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 61              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 62              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 63              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 64              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 65              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 66              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 67              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 68              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 69              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 70              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 71              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 72              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 73              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 74              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 75              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 76              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 77              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 78              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 79              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 80              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 81              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 82              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 83              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 84              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 85              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 86              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 87              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 88              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 89              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 90              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 91              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 92              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 93              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 94              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 95              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 96              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 97              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 98              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 99              FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 100             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 101             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 102             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 103             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 104             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 105             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 106             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 107             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 108             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 109             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 110             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 111             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 112             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 113             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 114             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 115             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 116             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 117             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 118             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 119             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 120             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 121             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 122             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 123             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 124             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 125             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 126             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 127             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 128             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 129             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 130             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 131             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 132             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 133             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 134             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 135             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 136             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 137             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 138             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 139             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 140             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 141             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 142             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 143             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 144             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 145             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 146             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 147             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 148             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 149             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 150             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 151             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 152             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 153             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 154             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 155             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 156             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 157             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 158             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 159             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 160             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 161             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 162             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 163             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 164             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 165             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 166             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 167             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 168             FALSE       FALSE</span></span>
+<span><span class="co">#&gt; 169             FALSE       FALSE</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="multiverse-of-p-values">Multiverse of <em>p</em>-values<a class="anchor" aria-label="anchor" href="#multiverse-of-p-values"></a>
@@ -528,11 +767,11 @@ list.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_p</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
-<span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE       consiste… Welch's t…</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="use-only-the-d-check">Use only the <em>d</em> check<a class="anchor" aria-label="anchor" href="#use-only-the-d-check"></a>
@@ -555,14 +794,14 @@ the SMD multiverse.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_d</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 7</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 4 reported values consistent, 3 inconsistent</span></span></span>
-<span><span class="co">#&gt;   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: d                          0.53          0.525          0.535              0.527              0.541 TRUE      </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d CI lower                 0.2           0.195          0.205              0.119              0.145 FALSE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d CI upper                 0.9           0.895          0.905              0.923              0.949 FALSE     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d CI (both bounds fro…    <span style="color: #BB0000;">NA</span>             0.2            0.9               <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>     FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent</span></span></span>
+<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: d       0.53          0.525          0.535             0.502               0.572 TRUE       consis… pooled SD…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d …     0.2           0.195          0.205             0.094<span style="text-decoration: underline;">3</span>              0.168 FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       niche … Glass's d…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9              <span style="color: #BB0000;">NA</span>                  <span style="color: #BB0000;">NA</span>     FALSE      incons… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="narrowing-the-multiverse">Narrowing the multiverse<a class="anchor" aria-label="anchor" href="#narrowing-the-multiverse"></a>
@@ -582,11 +821,11 @@ throughout:</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_narrow</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
-<span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">79</span> TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">79</span> TRUE       consiste… Welch's t…</span></span></code></pre></div>
 <p>Each constraint narrows the multiverse and makes any inconsistency
 easier to detect; conversely, when the report doesn’t disclose one of
 these choices, leaving the corresponding argument at its default (or
@@ -619,11 +858,12 @@ useful when the report’s sign convention is unclear.</li>
 <code>include_se_sd_confusion = TRUE</code> adds a branch where the
 reported “SDs” are reinterpreted as misreported SEs
 (<code>SD = SE × sqrt(n)</code>). This is a known reporting error in
-some literatures; enabling the branch lets you check whether the
-reported numbers become consistent under that interpretation.</li>
+some literatures; enabling the branch shows whether that interpretation
+would explain the reported numbers. They stay inconsistent, with the
+verdict “error only”.</li>
 </ul>
-<p>Both widen the multiverse and should only be enabled when you have
-specific reason to consider them.</p>
+<p><code>direction = "both"</code> makes more values consistent, so
+enable it only when you have a specific reason to.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

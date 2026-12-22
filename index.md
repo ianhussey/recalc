@@ -92,7 +92,8 @@ plot_multiverse_d(res)
 
 Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse
 in which the reported SDs are reinterpreted as SEs — a common source of
-irreproducible *t*-tests.
+irreproducible *t*-tests. A value that only this reproduces is still
+inconsistent, with the verdict “error only”.
 
 ### Many results at once
 
@@ -161,6 +162,7 @@ and a result tibble with a `consistent` column); see
 | **Helpers** |  |
 | [`triangle_to_cor_matrix()`](https://ianhussey.github.io/recalc/reference/triangle_to_cor_matrix.md) | expand a correlation triangle to a full symmetric matrix |
 | [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md) | run any check on every row of a data frame |
+| [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md) | the analytic choices each check considers, how common each is, and which software makes it |
 | [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md), [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md), [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md) | rounding-interval building blocks for your own checks |
 

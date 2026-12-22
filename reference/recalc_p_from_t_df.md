@@ -85,18 +85,20 @@ Other regression:
 ``` r
 recalc_p_from_t_df(t = -9.56, df = 30, t_digits = 2,
                    p = 0.001, p_op = "lt")
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A2: p = 2(1 - F_t(|…    0.001           -Inf          0.001           1.28e-10
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 recalc_p_from_t_df(t = 2.10, df = 48, t_digits = 2,
                    p = 0.041, p_digits = 3)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A2: p = 2(1 - F_t(|…    0.041         0.0405         0.0415             0.0406
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

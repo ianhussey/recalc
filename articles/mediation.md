@@ -34,18 +34,10 @@ res <- recalc_mediation(
   ab_digits = 3, p_digits = 3
 )
 summary(res)
-#> recalc: 1 of 10 reported values consistent, 9 inconsistent
+#> recalc: 1 of 2 reported values consistent, 1 inconsistent
 #> 
 #> Inconsistent:
-#>   M2: Sobel p (sobel): reported 0.046, recalculated [0.09327, 0.09707]
-#>   M2: Sobel p (sobel): reported 0.046, recalculated [0.08633, 0.09013]
-#>   M2: Sobel p (sobel): reported 0.046, recalculated [0.08849, 0.09229]
-#>   M2: Sobel p (aroian): reported 0.046, recalculated [0.1064, 0.1109]
-#>   M2: Sobel p (aroian): reported 0.046, recalculated [0.09699, 0.1015]
-#>   M2: Sobel p (aroian): reported 0.046, recalculated [0.0999, 0.1044]
-#>   M2: Sobel p (goodman): reported 0.046, recalculated [0.08004, 0.08309]
-#>   M2: Sobel p (goodman): reported 0.046, recalculated [0.07565, 0.07875]
-#>   M2: Sobel p (goodman): reported 0.046, recalculated [0.07703, 0.08012]
+#>   M2: Sobel p: reported 0.046, recalculated [0.07565, 0.1109]
 ```
 
 A mismatch like this is common when the paper’s *p* comes from a

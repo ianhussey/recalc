@@ -82,12 +82,13 @@ recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
                             r_y1 = -0.53, r_y2 = 0.61,
                             beta1_digits = 2, beta2_digits = 2,
                             r_y1_digits = 2, r_y2_digits = 2)
-#> # A tibble: 2 × 7
+#> # A tibble: 2 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent; 1 row with no
 #> #   reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C1: r_12 = (r_Y1 - …       NA         NA             NA                 -0.323
 #> 2 C1: r_12 = (r_Y2 - …       NA         -0.323         -0.274             -0.390
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

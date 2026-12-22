@@ -17,34 +17,93 @@ res <- recalc_independent_t(
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2
 )
 res
-#> # A tibble: 5 × 7
-#> # recalc:   1 of 4 reported values consistent, 3 inconsistent; 1 row with no reported value
-#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 t-test: p                         NA            NA             NA                0.00871            0.00994 NA        
-#> 2 t-test: d                          0.53          0.525          0.535            0.527              0.541   TRUE      
-#> 3 t-test: d CI lower                 0.2           0.195          0.205            0.119              0.145   FALSE     
-#> 4 t-test: d CI upper                 0.9           0.895          0.905            0.923              0.949   FALSE     
-#> 5 t-test: d CI (both bounds fro…    NA             0.2            0.9             NA                 NA       FALSE
+#> # A tibble: 5 × 9
+#> # recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported
+#> #   value
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 t-test: p      NA            NA             NA                0.00871            0.00994 NA         NA      NA        
+#> 2 t-test: d       0.53          0.525          0.535            0.502              0.572   TRUE       consis… pooled SD…
+#> 3 t-test: d …     0.2           0.195          0.205            0.0943             0.168   FALSE      incons… NA        
+#> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
+#> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA
 ```
 
 - `reported_lower` and `reported_upper` are the values the reported
   number could have been rounded from: a *d* of 0.53 reported to 2
   decimals came from somewhere in \[0.525, 0.535\].
+
 - `recalculated_lower` and `recalculated_upper` are the range of values
   the inputs can produce, across their own rounding and across the
   analytic choices the paper did not state (Student’s or Welch’s *t*,
   which *d* formula, which CI method, and so on).
+
 - `consistent` is `TRUE` when the two ranges overlap: some defensible
   combination of rounding and analysis reproduces the reported value. It
   is `NA` when nothing was reported to compare.
 
+- `verdict` and `matched_by` say how the reported value can be
+  reproduced; see the next section.
+
+## Which choices were needed: `verdict`
+
+The more analytic choices a check allows, the fewer correct results it
+flags, and the more wrong ones it lets through. recalc does not ask you
+to settle that beforehand. It always tries every choice, and reports
+which kind was needed:
+
+| `verdict` | `consistent` | meaning |
+|----|----|----|
+| consistent | `TRUE` | a choice that common statistics packages make reproduces the value |
+| niche choice only | `TRUE` | only a choice that few or none of them make does |
+| other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
+| error only | `FALSE` | no correct choice does, but assuming a known misreporting would, such as SEs labelled as SDs |
+| inconsistent | `FALSE` | nothing considered does |
+
+Here the reported *p* can be reproduced, but only by the N − 1
+chi-squared:
+
+``` r
+
+counts <- matrix(c(3, 9, 8, 4), nrow = 2, byrow = TRUE)
+summary(recalc_chisq(counts, p = 0.045, p_digits = 3))
+#> recalc: 1 of 1 reported value consistent (1 only with a niche choice)
+#> 
+#> Consistent, with a qualification:
+#>   chi-squared: p: reported 0.045, niche choice only: N - 1 (Mantel-Haenszel) chi-squared [SPSS, SAS, NCSS, MedCalc, OpenEpi, web calculator]
+```
+
+If the paper names its software, say so. The *p* of this table by
+doubling the one-sided Fisher test is something OpenEpi prints and
+jamovi does not:
+
+``` r
+
+counts <- matrix(c(12, 5, 6, 14), nrow = 2, byrow = TRUE)
+summary(recalc_chisq(counts, p = 0.032, p_digits = 3, software = "jamovi"))
+#> recalc: 1 of 1 reported value consistent (1 only with other software)
+#> 
+#> Consistent, with a qualification:
+#>   chi-squared: p: reported 0.032, other software only: Fisher's exact (doubled one-sided p) [R, OpenEpi, web calculator]
+summary(recalc_chisq(counts, p = 0.032, p_digits = 3, software = "OpenEpi"))
+#> recalc: 1 of 1 reported value consistent
+```
+
+[`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)
+lists every choice, its tier, and what is known about each program.
+Where a program is not known to make a choice or not to, the software is
+not held against the reported value.
+
+“Niche choice only” and “other software only” are questions to put to
+the authors, not findings of error: which test, formula or program was
+used? “Error only” is an inconsistency with a likely cause to suggest.
+
 ## What `consistent = FALSE` means, and does not mean
 
-`FALSE` means no combination of the inputs’ rounding and the analytic
-choices recalc considers reproduces the reported value. It is evidence
-of an error somewhere in the chain from data to text. It is not evidence
-of misconduct by itself. Common innocent causes are:
+`FALSE` means no combination of the inputs’ rounding and the correct
+analytic choices recalc considers reproduces the reported value. It is
+evidence of an error somewhere in the chain from data to text. It is not
+evidence of misconduct by itself. Common innocent causes are:
 
 - **A typo or transcription error** in the reported value or in one of
   the inputs (a swapped digit, a value from the wrong row).
@@ -74,31 +133,30 @@ into a pass.
 
 ## Flexibility trades sensitivity for fewer false alarms
 
-Each option that widens the multiverse (`direction = "both"`,
-`include_se_sd_confusion = TRUE`, several `alternative` values,
-`rounding = "up_or_down"`) makes a pass easier, and so makes a pass mean
-less. Here a reported *p* = .0024 cannot come from a two-sided test of
-these summary statistics, but allowing one-sided tests in either
-direction stretches the recalculated range from .002 to nearly 1, and
-the same *p* passes:
+Each option that widens the multiverse (`direction = "both"`, several
+`alternative` values, `rounding = "up_or_down"`) makes a pass easier,
+and so makes a pass mean less. Here a reported *p* = .0024 cannot come
+from a two-sided test of these summary statistics, but allowing
+one-sided tests in either direction stretches the recalculated range
+from .002 to nearly 1, and the same *p* passes:
 
 ``` r
 
 args <- list(m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
              m_digits = 1, sd_digits = 1, p = 0.0024, p_digits = 4)
 do.call(recalc_independent_t_p, args)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
-#>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE
+#>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
+#>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
+#> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE      inconsis… NA
 do.call(recalc_independent_t_p,
         c(args, alternative = list(c("two.sided", "less", "greater"))))
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
-#>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 t-test: p   0.0024        0.00235        0.00245            0.00231              0.998 TRUE
+#>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
+#>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
+#> 1 t-test: p   0.0024        0.00235        0.00245            0.00231              0.998 TRUE       consiste… Welch's t…
 ```
 
 Use the narrowest settings the paper supports. If it says it ran a
@@ -112,4 +170,4 @@ When you report a recalculation, give the inputs and their reported
 precision, the options you used and why, the recalculated range, and the
 version of recalc (`packageVersion("recalc")`).
 [`summary()`](https://rdrr.io/r/base/summary.html) gives a compact list
-of the inconsistent values to quote.
+of the inconsistent and qualified values to quote.

@@ -60,6 +60,7 @@ Other helpers:
 [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md),
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md),
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
+[`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
@@ -79,14 +80,15 @@ res <- recalc_batch(
   m_digits = 1, sd_digits = 1, p_digits = 3
 )
 res
-#> # A tibble: 3 × 10
+#> # A tibble: 3 × 12
 #> # recalc:   3 of 3 reported values consistent
 #>   study     row check  reported reported_lower reported_upper recalculated_lower
 #>   <chr>   <int> <chr>     <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 Study 1     1 t-tes…    0.012         0.0115         0.0125            0.00463
 #> 2 Study 2     2 t-tes…    0.34          0.340          0.340             0.185  
 #> 3 Study 3     3 t-tes…    0.04          0.0395         0.0405            0.0117 
-#> # ℹ 3 more variables: recalculated_upper <dbl>, consistent <lgl>, error <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, error <chr>
 summary(res)
 #> recalc: 3 of 3 reported values consistent
 ```

@@ -72,10 +72,11 @@ Other pre-post designs:
 ``` r
 recalc_change_sd_from_r(sd_pre = 14.58, sd_post = 7.79, r = 0.46,
                         sd_pre_digits = 2, sd_post_digits = 2, r_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 change SD = sqrt(sd…       NA             NA             NA               12.9
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

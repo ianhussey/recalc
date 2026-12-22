@@ -187,7 +187,7 @@ audit_regression(
   sd_y_digits = 1, sd_x_digits = 1,
   predictor_names = c("AI_reliance", "override_freq")
 )
-#> # A tibble: 13 × 8
+#> # A tibble: 13 × 10
 #> # recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no
 #> #   reported value
 #>    check               reported reported_lower reported_upper recalculated_lower
@@ -205,6 +205,6 @@ audit_regression(
 #> 11 E1 (Interp B): col…     0.41          0.405          0.415          2.48e-  1
 #> 12 E2 (Interp A): rep…     0.41          0.405          0.415          4.83e-  1
 #> 13 E2 (Interp B): rep…    NA             0.406          0.416          4.83e-  1
-#> # ℹ 3 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   predictor <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, predictor <chr>
 ```

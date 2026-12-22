@@ -73,10 +73,11 @@ Other regression:
 ``` r
 recalc_r2_from_blocks(delta_r2 = c(0.18, 0.23), r2 = 0.41,
                       delta_r2_digits = 2, r2_digits = 2)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B5: R^2 = sum_j Del…     0.41          0.405          0.415                0.4
-#> # ℹ 2 more variables: recalculated_upper <dbl>, consistent <lgl>
+#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>
 ```

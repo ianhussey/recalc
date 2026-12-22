@@ -20,11 +20,11 @@ any of them reproduces the reported one.
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
-#>   check          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 chi-squared: p    0.002         0.0015         0.0025            0.00157            0.00489 TRUE
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 chi-square…    0.002         0.0015         0.0025            0.00157            0.00489 TRUE       consis… likelihoo…
 ```
 
 The method-by-method range is in the multiverse:
@@ -54,11 +54,11 @@ percentages:
 
 recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
              prop_digits = 2, p = 0.003, p_digits = 3)
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   1 of 1 reported value consistent
-#>   check          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 chi-squared: p    0.003         0.0025         0.0035            0.00157            0.00489 TRUE
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 chi-square…    0.003         0.0025         0.0035            0.00157            0.00489 TRUE       consis… Pearson c…
 ```
 
 ## Odds ratios and their CIs
@@ -73,16 +73,15 @@ profile likelihood) and both orientations of the table:
 
 recalc_oddsratio(counts = counts, odds_ratio = 3.5,
                  or_ci_lower = 1.5, or_ci_upper = 8.1, or_digits = 1)
-#> # A tibble: 6 × 7
-#> # recalc:   4 of 4 reported values consistent; 2 rows with no reported value
-#>   check                          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>                             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 odds ratio: OR                      3.5           3.45           3.55            0.286              3.5     TRUE      
-#> 2 odds ratio: CI lower                1.5           1.45           1.55            0.115              1.55    TRUE      
-#> 3 odds ratio: CI upper                8.1           8.05           8.15            0.644              8.73    TRUE      
-#> 4 odds ratio: CI (both bounds f…     NA             1.5            8.1            NA                 NA       TRUE      
-#> 5 odds ratio: Wald p                 NA            NA             NA               0.00303            0.00303 NA        
-#> 6 chi-squared: p                     NA            NA             NA               0.00157            0.00489 NA
+#> # A tibble: 5 × 9
+#> # recalc:   4 of 4 reported values consistent (2 only with a niche choice); 1 row with no reported value
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 odds ratio…      3.5           3.45           3.55            0.286              3.5     TRUE       consis… cross-pro…
+#> 2 odds ratio…      1.5           1.45           1.55            0.115              1.55    TRUE       consis… Wald (Woo…
+#> 3 odds ratio…      8.1           8.05           8.15            0.644              8.73    TRUE       niche … mid-p exa…
+#> 4 odds ratio…     NA             1.5            8.1            NA                 NA       TRUE       niche … mid-p exa…
+#> 5 chi-square…     NA            NA             NA               0.00157            0.00489 NA         NA      NA
 ```
 
 If the paper says which way round the ratio is, set
@@ -100,9 +99,9 @@ big <- matrix(c(12, 5, 9, 7, 11, 4), nrow = 2)
 recalc_chisq(counts = big, p = 0.57, p_digits = 2,
              fisher_simulate = TRUE, fisher_B = 5000, fisher_seed = 1)
 #> Dropping 2x2-only method(s) for a larger table: yates, fisher_central, fisher_midp, fisher_midp_sas, wald_z
-#> # A tibble: 1 × 7
+#> # A tibble: 1 × 9
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
-#>   check          reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
-#>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>     
-#> 1 chi-squared: p     0.57          0.565          0.575              0.549              0.600 FALSE
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 chi-square…     0.57          0.565          0.575              0.549              0.600 FALSE      incons… NA
 ```
