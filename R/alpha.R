@@ -42,8 +42,9 @@ recalc_alpha_from_cor_sd <- function(
   cor_mat_digits = NULL,
   sd_digits = NULL,
   alpha_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_alpha_from_cor_sd"))
   .validate_inputs(vector_ok = c("cor_mat", "sd"))
   require_digits(
     cor_mat_digits = cor_mat_digits,

@@ -17,7 +17,7 @@ recalc_regression_from_cor_mat(
   betas_digits = NULL,
   b_digits = NULL,
   conf_level = 0.95,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

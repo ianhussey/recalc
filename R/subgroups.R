@@ -60,8 +60,9 @@ recalc_total_from_subgroups <- function(
   sd_digits = NULL,
   overall_m_digits = NULL,
   overall_sd_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_total_from_subgroups"))
   .validate_inputs(vector_ok = c("n", "m", "sd"))
   subgroup_ns <- n
   subgroup_means <- m
@@ -258,8 +259,9 @@ recalc_missing_subgroup <- function(
   sd_digits = NULL,
   overall_m_digits = NULL,
   overall_sd_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_missing_subgroup"))
   .validate_inputs(vector_ok = c("n", "m", "sd"))
   reported_ns <- n
   reported_means <- m
@@ -355,6 +357,11 @@ recalc_missing_subgroup <- function(
       )
     }
   } else {
+    out$consistent[2] <- NA
+  }
+  if (!no_m && recomp_n[["upper"]] < 1) {
+    # nobody is missing, so there is no mean to imply (dividing by an n of 0)
+    out$recalculated_lower[2] <- out$recalculated_upper[2] <- NA_real_
     out$consistent[2] <- NA
   }
 

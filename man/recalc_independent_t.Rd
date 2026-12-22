@@ -36,7 +36,7 @@ recalc_independent_t(
   t_digits = NULL,
   df = NULL,
   df_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -48,7 +48,8 @@ recalc_independent_t(
 
 \item{m_digits, sd_digits}{Integer. Number of decimal places to which the
 means / SDs were reported. One number for both groups, or one per group,
-e.g. \code{sd_digits = c(1, 2)}. Required.}
+e.g. \code{sd_digits = c(1, 2)}. A negative number means rounding before
+the decimal point: \code{-1} for 1530 rounded to tens. Required.}
 
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
@@ -133,7 +134,8 @@ this program is known not to produce, but others do, is marked
 means not stated. See \code{\link{recalc_choices}}.}
 
 \item{d_ci_digits}{Integer. Number of decimal places the CI of d uses, if it
-differs from \code{d_digits}.}
+differs from \code{d_digits}. One number for both limits, or one for each,
+e.g. \code{c(2, 3)} for a CI from 0.46 to 0.941.}
 
 \item{t}{Numeric. Reported t statistic (optional).}
 

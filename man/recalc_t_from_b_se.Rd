@@ -11,7 +11,7 @@ recalc_t_from_b_se(
   b_digits = NULL,
   se_digits = NULL,
   t_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

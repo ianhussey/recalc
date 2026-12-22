@@ -2,6 +2,10 @@
 
 `recalc` is an R package that recalculates statistical results from reported summary and test statistics, to check whether they agree. A wrong `inconsistent` verdict can lead to an unfounded accusation, so avoiding false positives comes before speed, detection rate and convenience.
 
+## The rules behind the verdicts
+
+[`vignettes/articles/decision-rules.Rmd`](vignettes/articles/decision-rules.Rmd) says how recalc decides: which choices are first tier, what it means when the user sets an argument, and what never clears a value. Read it before you change a check, and change it in the same pull request if a rule changes.
+
 ## Before a bug review, or a change to any calculation
 
 Read the [error checklist for forensic packages](https://github.com/ianhussey/port/blob/main/dev/forensic-error-checklist.md) ([plain text](https://raw.githubusercontent.com/ianhussey/port/main/dev/forensic-error-checklist.md)) and go through its sections one by one. It is shared by several packages and kept in the port repository, so do not copy it here. If you cannot open it, say so.

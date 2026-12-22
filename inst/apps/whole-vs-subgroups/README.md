@@ -4,6 +4,14 @@ A Shiny front-end to the `{recalc}` package's E1 / E2 checks on the
 relationship between a paper's whole-sample statistics and its subgroup
 breakdown. Two tabs:
 
+## Decimals and rounding
+
+The decimals of the means and SDs can be left empty. The app then uses the most
+decimals among the values typed, and shows what it used under the table. A number
+box drops a final zero, so enter the decimals yourself if, say, every SD is
+printed like 2.40. By default a value that ordinary rounding does not reproduce is
+also checked as truncated, and marked if it fits only then.
+
 ## Tab 1 — Whole vs subgroups
 
 Compares the reported overall **N**, **mean**, and **SD** against the values

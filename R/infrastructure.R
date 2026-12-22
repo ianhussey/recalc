@@ -341,8 +341,12 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
 #' @noRd
 .ci_consistency <- function(results, cols, ci_lower, ci_upper, digits,
                             rounding, widen = identity) {
+  digits <- rep_len(digits, 2L) # one number for both limits, or one for each
   bound <- function(value_col, prefix) {
-    out <- .method_intervals(results, value_col, cols, digits, rounding)
+    out <- .method_intervals(
+      results, value_col, cols, digits[if (prefix == "ci_lower_") 1 else 2],
+      rounding
+    )
     if (is.null(out)) {
       return(NULL)
     }
@@ -357,7 +361,7 @@ propagate_intervals <- function(fn, inputs, na.rm = FALSE) {
     if (is.na(value) || is.null(lo)) {
       return(rep(NA, nrow(intervals)))
     }
-    tol <- 10^(-digits) * 1e-6
+    tol <- 10^(-digits[if (side == "lower") 1 else 2]) * 1e-6
     !is.na(lo) & value >= lo - tol & value <= hi + tol
   }
   range_of <- function(intervals, side, fun) {

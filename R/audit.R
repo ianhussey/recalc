@@ -40,6 +40,9 @@
 #'   for every value supplied (no defaults); \code{p_digits} and
 #'   \code{p_model_digits} are not needed when the p is reported as an
 #'   inequality.
+#' @param ci_upper_digits Integer. Decimal places of the upper confidence limits,
+#'   if they differ from the lower ones (\code{ci_digits}). One number for all
+#'   predictors, or one per predictor.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
 #' @return Tibble of every applicable check, with an extra \code{predictor}
@@ -102,8 +105,10 @@ audit_regression <- function(
   sr2_digits = NULL,
   r_12_digits = NULL,
   delta_r2_blocks_digits = NULL,
-  rounding = "up_or_down"
+  ci_upper_digits = NULL,
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("audit_regression"))
   .validate_inputs(
     vector_ok = c("b", "se", "t", "p", "beta", "ci_lower", "ci_upper", "r_y", "sd_x", "sr2", "r_12", "delta_r2_blocks")
   )
@@ -245,7 +250,10 @@ audit_regression <- function(
           b_digits = dig(b_digits, i),
           se_digits = dig(se_digits, i),
           df_digits = Inf,
-          ci_digits = dig(ci_digits, i),
+          ci_digits = c(
+            dig(ci_digits, i),
+            if (!is.null(ci_upper_digits)) dig(ci_upper_digits, i)
+          ),
           rounding = rounding
         ),
         pname

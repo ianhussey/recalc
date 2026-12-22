@@ -141,12 +141,13 @@ ui <- fluidPage(
         "rounding",
         "Rounding mode for reported values",
         choices = c(
-          "Half up or half down (default)" = "up_or_down",
+          "Rounded, or truncated if only that fits (default)" = "NULL",
+          "Half up or half down" = "up_or_down",
           "Round half up" = "up",
           "Round half to even" = "even",
           "Truncated" = "trunc"
         ),
-        selected = "up_or_down"
+        selected = "NULL"
       ),
 
       numericInput(
@@ -280,7 +281,7 @@ server <- function(input, output, session) {
         d_ci_upper = input$d_ci_upper,
         direction = if (identical(input$direction, "NULL")) NULL else input$direction,
 
-        rounding = input$rounding,
+        rounding = if (!identical(input$rounding, "NULL")) input$rounding,
         d_digits = input$d_digits,
         hedges_correction = get_hedges_correction(),
         ci_methods = get_ci_methods(),

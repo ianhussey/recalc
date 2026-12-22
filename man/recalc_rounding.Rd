@@ -8,11 +8,19 @@ Every check that propagates input rounding takes a \code{rounding} argument.
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from \code{\link[roundwork:unround]{roundwork::unround()}}, and
 recalculated bounds are rounded back to reporting precision with
-\code{\link[roundwork:reround]{roundwork::reround()}}. The accepted values are roundwork's names:
+\code{\link[roundwork:reround]{roundwork::reround()}}.
 }
 \details{
+With the default, \code{NULL}, a value is checked with \code{"up_or_down"}. If it is
+inconsistent, it is checked again as if every number had been truncated. A
+value that fits only then has the verdict "niche choice only", because
+truncation is a form of rounding, but not one that reporting guidelines
+recommend. Setting \code{rounding} uses that form of rounding alone, and a fit is
+then plain "consistent".
+
+The accepted values are roundwork's names:
 \itemize{
-\item \code{"up_or_down"} (default): rounded to the nearest value, with ties going
+\item \code{"up_or_down"}: rounded to the nearest value, with ties going
 up or down. Covers round half up, half down and half to even, which all
 give the closed interval from \code{value - ULP/2} to \code{value + ULP/2}.
 \item \code{"up"}: round half up. The interval includes \code{value - ULP/2} but not

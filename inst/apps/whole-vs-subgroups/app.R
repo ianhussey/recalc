@@ -24,22 +24,16 @@ suppressPackageStartupMessages({
 # UI helpers
 # ---------------------------------------------------------------------------
 
-subgroup_inputs <- function(
-  prefix,
-  k,
-  compare_sds,
-  default_n = 16,
-  default_m = 4.7,
-  default_sd = 2.4
-) {
-  lapply(seq_len(k), function(i) {
+# `values` is a data frame with columns n, mean and sd, one row per subgroup.
+subgroup_inputs <- function(prefix, values) {
+  lapply(seq_len(nrow(values)), function(i) {
     tagList(
       h5(paste("Subgroup", i)),
-      numericInput(paste0(prefix, "_n_", i), "N", value = default_n, step = 1),
+      numericInput(paste0(prefix, "_n_", i), "N", value = values$n[i], step = 1),
       numericInput(
         paste0(prefix, "_mean_", i),
         "Mean",
-        value = default_m,
+        value = values$mean[i],
         step = 0.01
       ),
       conditionalPanel(
@@ -47,7 +41,7 @@ subgroup_inputs <- function(
         numericInput(
           paste0(prefix, "_sd_", i),
           "SD",
-          value = default_sd,
+          value = values$sd[i],
           step = 0.01
         )
       )
@@ -82,6 +76,20 @@ collect_subgroups <- function(prefix, k, input, compare_sds) {
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# Decimals of the values as typed. A number box drops a final zero (2.40 becomes
+# 2.4), so the largest number of decimals among the values is used.
+count_decimals <- function(x) {
+  x <- x[is.finite(x)]
+  if (length(x) == 0L) {
+    return(0)
+  }
+  text <- vapply(x, format, "", digits = 15, scientific = FALSE)
+  max(nchar(sub("^[^.]*\\.?", "", text)))
+}
+
+# A digits box that may be left empty
+is_filled <- function(x) !is.null(x) && !is.na(x)
+
 # Translate the recalc result tibble into a user-friendly data frame for
 # display and download:
 #   - rename `check` to a plain-English description per tab
@@ -90,7 +98,7 @@ collect_subgroups <- function(prefix, k, input, compare_sds) {
 #   - drop `reported` on tab 2 (E2 has no reported missing-group value)
 #   - stringify recalculated_lower / recalculated_upper so NaN renders as
 #     "impossible" rather than as an empty DT cell, with numeric values
-#     formatted to `display_digits`
+#     formatted to one decimal more than `display_digits`
 prettify_result <- function(res, tab, display_digits) {
   labels_t1 <- c(
     "E1: N = sum n_g" = "Whole sample N reproduces from subsets",
@@ -108,19 +116,23 @@ prettify_result <- function(res, tab, display_digits) {
     ifelse(
       is.nan(x),
       "impossible",
-      ifelse(is.na(x), "", formatC(x, digits = display_digits, format = "f"))
+      ifelse(is.na(x), "", formatC(x, digits = display_digits + 1, format = "f"))
     )
   }
 
-  fmt_consistent <- function(x) {
-    ifelse(is.na(x), "not checked", ifelse(x, "TRUE", "FALSE"))
+  fmt_consistent <- function(x, matched_by) {
+    out <- ifelse(is.na(x), "not checked", ifelse(x, "TRUE", "FALSE"))
+    ifelse(
+      x %in% TRUE & grepl("^truncated", matched_by),
+      "TRUE, if truncated instead of rounded", out
+    )
   }
 
   out <- data.frame(
     Check = unname(labels[res$check]),
     `Recalculated lower` = fmt(res$recalculated_lower),
     `Recalculated upper` = fmt(res$recalculated_upper),
-    Consistent = fmt_consistent(res$consistent),
+    Consistent = fmt_consistent(res$consistent, res$matched_by),
     check.names = FALSE,
     stringsAsFactors = FALSE
   )
@@ -188,28 +200,44 @@ ui <- fluidPage(
           ),
           numericInput(
             "t1_mean_digits",
-            "Digits for Mean",
-            value = 2,
-            min = 0,
+            "Decimals of the Means",
+            value = NA,
+            step = 1
+          ),
+          numericInput(
+            "t1_overall_mean_digits",
+            "Decimals of the overall Mean, if different",
+            value = NA,
             step = 1
           ),
           numericInput(
             "t1_sd_digits",
-            "Digits for SD",
-            value = 2,
-            min = 0,
+            "Decimals of the SDs",
+            value = NA,
             step = 1
           ),
+          numericInput(
+            "t1_overall_sd_digits",
+            "Decimals of the overall SD, if different",
+            value = NA,
+            step = 1
+          ),
+          p(tags$small(
+            "Leave the decimals empty to use the most decimals that you typed ",
+            "below. Number boxes drop a final zero, so enter 2 here if 2.40 ",
+            "was reported."
+          )),
           selectInput(
             "t1_rounding",
             "Rounding mode for reported values",
             choices = c(
-              "Half up or half down (default)" = "up_or_down",
+              "Rounded, or truncated if only that fits (default)" = "default",
+              "Half up or half down" = "up_or_down",
               "Round half up" = "up",
               "Round half to even" = "even",
               "Truncated" = "trunc"
             ),
-            selected = "up_or_down"
+            selected = "default"
           ),
 
           hr(),
@@ -255,6 +283,7 @@ ui <- fluidPage(
             " if the reported and recalculated intervals overlap."
           ),
           DTOutput("t1_table"),
+          p(tags$small(textOutput("t1_digits_note"))),
           p(tags$small(
             "See the ",
             tags$em("Guidance"),
@@ -297,28 +326,44 @@ ui <- fluidPage(
           ),
           numericInput(
             "t2_mean_digits",
-            "Digits for Mean",
-            value = 2,
-            min = 0,
+            "Decimals of the Means",
+            value = NA,
+            step = 1
+          ),
+          numericInput(
+            "t2_overall_mean_digits",
+            "Decimals of the overall Mean, if different",
+            value = NA,
             step = 1
           ),
           numericInput(
             "t2_sd_digits",
-            "Digits for SD",
-            value = 2,
-            min = 0,
+            "Decimals of the SDs",
+            value = NA,
             step = 1
           ),
+          numericInput(
+            "t2_overall_sd_digits",
+            "Decimals of the overall SD, if different",
+            value = NA,
+            step = 1
+          ),
+          p(tags$small(
+            "Leave the decimals empty to use the most decimals that you typed ",
+            "below. Number boxes drop a final zero, so enter 2 here if 2.40 ",
+            "was reported."
+          )),
           selectInput(
             "t2_rounding",
             "Rounding mode for reported values",
             choices = c(
-              "Half up or half down (default)" = "up_or_down",
+              "Rounded, or truncated if only that fits (default)" = "default",
+              "Half up or half down" = "up_or_down",
               "Round half up" = "up",
               "Round half to even" = "even",
               "Truncated" = "trunc"
             ),
-            selected = "up_or_down"
+            selected = "default"
           ),
 
           hr(),
@@ -375,6 +420,7 @@ ui <- fluidPage(
             "overlap check, since there is no reported missing-group value)."
           ),
           DTOutput("t2_table"),
+          p(tags$small(textOutput("t2_digits_note"))),
           p(tags$small(
             "See the ",
             tags$em("Guidance"),
@@ -447,7 +493,9 @@ ui <- fluidPage(
         p(
           tags$b("Rounding mode."),
           " By default the app assumes reported values were rounded under ",
-          "either round-half-up or bankers (round-half-to-even). For a ",
+          "either round-half-up or bankers (round-half-to-even), and tries ",
+          "truncation for a value that is otherwise inconsistent. A value ",
+          "that fits only then is marked as such. For a ",
           "paper that specifies a different convention, use the ",
           tags$em("Rounding mode"),
           " dropdown on the relevant tab. The ",
@@ -568,66 +616,157 @@ server <- function(input, output, session) {
   }
 
   # --- Subgroup-input UIs ---------------------------------------------------
-  output$t1_subgroup_ui <- renderUI({
-    do.call(tagList, subgroup_inputs("t1", input$t1_k, input$t1_compare_sds))
-  })
-  output$t2_subgroup_ui <- renderUI({
-    do.call(
-      tagList,
-      subgroup_inputs(
-        "t2",
-        input$t2_k,
-        input$t2_compare_sds,
-        default_n = 16,
-        default_m = 4.5,
-        default_sd = 2.4
+  # The boxes are drawn again when the number of subgroups changes. They then
+  # keep what was typed, or take the values of a file that was just uploaded.
+  uploaded <- new.env() # values waiting for boxes to be drawn, by tab
+  redraw <- reactiveValues(t1 = 0, t2 = 0)
+  draw_subgroups <- function(tab, default) {
+    renderUI({
+      redraw[[tab]]
+      k <- input[[paste0(tab, "_k")]]
+      req(k, k >= 1)
+      k <- floor(k)
+      values <- uploaded[[tab]]
+      if (!is.null(values) && nrow(values) == k) {
+        uploaded[[tab]] <- NULL
+      } else {
+        values <- default[rep(1, k), ]
+        for (i in seq_len(k)) {
+          for (what in names(default)) {
+            typed <- isolate(input[[paste(tab, what, i, sep = "_")]])
+            if (!is.null(typed)) values[i, what] <- typed
+          }
+        }
+      }
+      do.call(tagList, subgroup_inputs(tab, values))
+    })
+  }
+  output$t1_subgroup_ui <- draw_subgroups(
+    "t1", data.frame(n = 16, mean = 4.7, sd = 2.4)
+  )
+  output$t2_subgroup_ui <- draw_subgroups(
+    "t2", data.frame(n = 16, mean = 4.5, sd = 2.4)
+  )
+
+  # --- Inputs shared by both checks ----------------------------------------
+  # Decimals of the subgroup and overall mean or SD
+  digits_for <- function(tab, what, values) {
+    own <- input[[paste0(tab, "_", what, "_digits")]]
+    overall <- input[[paste0(tab, "_overall_", what, "_digits")]]
+    all <- c(values, input[[paste0(tab, "_overall_", what)]])
+    # with its own number of decimals, the overall value says nothing about
+    # those of the subgroups
+    own <- if (is_filled(own)) {
+      own
+    } else {
+      count_decimals(if (is_filled(overall)) values else all)
+    }
+    list(subgroups = own, overall = if (is_filled(overall)) overall else own)
+  }
+
+  # The arguments of either check, or a message about what is still needed
+  arguments_for <- function(tab) {
+    get <- function(what) input[[paste0(tab, "_", what)]]
+    req(get("k"))
+    k <- get("k")
+    sds <- isTRUE(get("compare_sds"))
+    validate(need(
+      k == round(k) && k >= (if (tab == "t1") 2 else 1),
+      "The number of subgroups must be a whole number (at least 2 in the first tab)."
+    ))
+    # the boxes are not drawn yet
+    req(!is.null(input[[paste0(tab, "_n_", k)]]))
+    sg <- collect_subgroups(tab, k, input, sds)
+    ns <- c(sg$ns, get("overall_n"))
+    exact <- isTRUE(get("n_exact"))
+    validate(
+      need(!anyNA(ns), "Enter the N of every subgroup and of the whole sample."),
+      need(
+        !exact || all(ns == round(ns), na.rm = TRUE),
+        "N is a number of people, so it must be a whole number."
+      ),
+      need(
+        exact || is_filled(get("n_digits")),
+        "Enter the digits for N, or tick that N values are exact."
+      ),
+      need(
+        !anyNA(c(sg$means, get("overall_mean"))),
+        "Enter the mean of every subgroup and of the whole sample."
       )
     )
-  })
-
-  # --- Tab 1: recalc_total_from_subgroups() --------------------------------
-  t1_result <- reactive({
-    req(
-      input$t1_k,
-      input$t1_overall_n,
-      input$t1_overall_mean,
-      input$t1_n_digits,
-      input$t1_mean_digits
-    )
-    sg <- collect_subgroups("t1", input$t1_k, input, input$t1_compare_sds)
-    if (any(is.na(sg$ns)) || any(is.na(sg$means))) {
-      return(NULL)
+    if (sds) {
+      validate(need(
+        !anyNA(sg$sds[!(exact & sg$ns == 1)]) && is_filled(get("overall_sd")),
+        paste(
+          "Enter the SD of every subgroup and of the whole sample, or untick",
+          "\"Include SDs?\". Only a subgroup of one person can be left without."
+        )
+      ))
     }
-    if (input$t1_compare_sds && (is.null(sg$sds) || any(is.na(sg$sds)))) {
-      return(NULL)
-    }
-
-    args <- list(
+    m_digits <- digits_for(tab, "mean", sg$means)
+    sd_digits <- if (sds) digits_for(tab, "sd", sg$sds)
+    list(
       n = sg$ns,
       m = sg$means,
-      sd = if (input$t1_compare_sds) sg$sds else NULL,
-      overall_n = input$t1_overall_n,
-      overall_m = input$t1_overall_mean,
-      overall_sd = if (input$t1_compare_sds) input$t1_overall_sd else NULL,
-      n_digits = n_digits_for("t1"),
-      m_digits = input$t1_mean_digits,
-      sd_digits = if (input$t1_compare_sds) input$t1_sd_digits else NULL,
-      rounding = input$t1_rounding
+      sd = sg$sds,
+      overall_n = get("overall_n"),
+      overall_m = get("overall_mean"),
+      overall_sd = if (sds) get("overall_sd"),
+      n_digits = n_digits_for(tab),
+      m_digits = m_digits$subgroups,
+      sd_digits = sd_digits$subgroups,
+      overall_m_digits = m_digits$overall,
+      overall_sd_digits = sd_digits$overall,
+      rounding = if (!identical(get("rounding"), "default")) get("rounding")
     )
-    do.call(recalc::recalc_total_from_subgroups, args)
-  })
+  }
 
-  t1_display_digits <- reactive({
-    max(
-      if (isTRUE(input$t1_n_exact)) 0 else input$t1_n_digits,
-      input$t1_mean_digits,
-      if (input$t1_compare_sds) input$t1_sd_digits else 0
+  # An error in recalc is shown in place of the table
+  run_check <- function(check, args) {
+    tryCatch(
+      suppressWarnings(do.call(check, args)),
+      error = function(e) validate(need(FALSE, conditionMessage(e)))
     )
-  })
+  }
+
+  digits_shown <- function(args) {
+    max(
+      0, args$m_digits, args$sd_digits, args$overall_m_digits,
+      args$overall_sd_digits, if (is.finite(args$n_digits)) args$n_digits
+    )
+  }
+
+  describe_digits <- function(args) {
+    part <- function(what, subgroups, overall) {
+      if (is.null(subgroups)) {
+        return(NULL)
+      }
+      paste0(
+        what, " to ", subgroups, if (subgroups == 1) " decimal" else " decimals",
+        if (overall != subgroups) paste0(" (overall: ", overall, ")")
+      )
+    }
+    paste0(
+      "Read as reported with ",
+      paste(c(
+        part("means", args$m_digits, args$overall_m_digits),
+        part("SDs", args$sd_digits, args$overall_sd_digits)
+      ), collapse = " and "),
+      "."
+    )
+  }
+
+  # --- Tab 1: recalc_total_from_subgroups() --------------------------------
+  t1_args <- reactive(arguments_for("t1"))
+  t1_result <- reactive(
+    run_check(recalc::recalc_total_from_subgroups, t1_args())
+  )
+  output$t1_digits_note <- renderText(describe_digits(t1_args()))
+
   t1_pretty <- reactive({
     res <- t1_result()
     req(res)
-    prettify_result(res, "t1", t1_display_digits())
+    prettify_result(res, "t1", digits_shown(t1_args()))
   })
   output$t1_table <- renderDT({
     datatable(t1_pretty(), options = list(dom = "t"), rownames = FALSE)
@@ -709,59 +848,34 @@ server <- function(input, output, session) {
   })
 
   # --- Tab 2: recalc_missing_subgroup() ------------------------------------
+  t2_args <- reactive(arguments_for("t2"))
   t2_result <- reactive({
-    req(
-      input$t2_k,
-      input$t2_overall_n,
-      input$t2_overall_mean,
-      input$t2_n_digits,
-      input$t2_mean_digits
-    )
-    sg <- collect_subgroups("t2", input$t2_k, input, input$t2_compare_sds)
-    if (any(is.na(sg$ns)) || any(is.na(sg$means))) {
-      return(NULL)
-    }
-    if (input$t2_compare_sds && (is.null(sg$sds) || any(is.na(sg$sds)))) {
-      return(NULL)
-    }
-
-    has_scale <- isTRUE(is.finite(input$t2_scale_min)) &&
-      isTRUE(is.finite(input$t2_scale_max))
-
-    args <- list(
-      n = sg$ns,
-      m = sg$means,
-      sd = if (input$t2_compare_sds) sg$sds else NULL,
-      overall_n = input$t2_overall_n,
-      overall_m = input$t2_overall_mean,
-      overall_sd = if (input$t2_compare_sds) input$t2_overall_sd else NULL,
-      scale_min = if (has_scale) input$t2_scale_min else NULL,
-      scale_max = if (has_scale) input$t2_scale_max else NULL,
-      n_digits = n_digits_for("t2"),
-      m_digits = input$t2_mean_digits,
-      sd_digits = if (input$t2_compare_sds) input$t2_sd_digits else NULL,
-      rounding = input$t2_rounding
-    )
-    tryCatch(
-      suppressWarnings(do.call(recalc::recalc_missing_subgroup, args)),
-      error = function(e) {
-        showNotification(conditionMessage(e), type = "error")
-        NULL
+    ends <- c(is_filled(input$t2_scale_min), is_filled(input$t2_scale_max))
+    validate(need(
+      ends[1] == ends[2],
+      "Enter both the scale minimum and maximum, or neither."
+    ))
+    run_check(recalc::recalc_missing_subgroup, c(
+      t2_args(),
+      if (all(ends)) {
+        list(scale_min = input$t2_scale_min, scale_max = input$t2_scale_max)
+      }
+    ))
+  })
+  output$t2_digits_note <- renderText({
+    args <- t2_args()
+    paste(
+      describe_digits(args),
+      if (sum(args$n) >= args$overall_n && is.infinite(args$n_digits)) {
+        "The subgroups already hold the whole sample, so nobody is missing."
       }
     )
   })
 
-  t2_display_digits <- reactive({
-    max(
-      if (isTRUE(input$t2_n_exact)) 0 else input$t2_n_digits,
-      input$t2_mean_digits,
-      if (input$t2_compare_sds) input$t2_sd_digits else 0
-    )
-  })
   t2_pretty <- reactive({
     res <- t2_result()
     req(res)
-    prettify_result(res, "t2", t2_display_digits())
+    prettify_result(res, "t2", digits_shown(t2_args()))
   })
   output$t2_table <- renderDT({
     datatable(t2_pretty(), options = list(dom = "t"), rownames = FALSE)
@@ -830,25 +944,25 @@ server <- function(input, output, session) {
   # the scale-bound entries. Character type so "up_or_down"/"up"/etc. survive
   # alongside the numeric digit values when openxlsx writes the column.
   build_settings_df <- function(tab) {
-    stats_common <- c("Digits N", "Digits Mean", "Digits SD", "Rounding")
-    vals_common <- if (tab == "t1") {
-      c(
-        if (isTRUE(input$t1_n_exact)) "exact" else input$t1_n_digits,
-        input$t1_mean_digits,
-        input$t1_sd_digits,
-        input$t1_rounding
-      )
-    } else {
-      c(
-        if (isTRUE(input$t2_n_exact)) "exact" else input$t2_n_digits,
-        input$t2_mean_digits,
-        input$t2_sd_digits,
-        input$t2_rounding
-      )
+    get <- function(what) input[[paste0(tab, "_", what)]]
+    # an empty decimals box is saved as "auto"
+    decimals <- function(what) {
+      value <- get(what)
+      if (is_filled(value)) value else "auto"
     }
     df <- data.frame(
-      Statistic = stats_common,
-      Value = as.character(vals_common),
+      Statistic = c(
+        "Digits N", "Digits Mean", "Digits SD", "Digits Overall Mean",
+        "Digits Overall SD", "Rounding"
+      ),
+      Value = as.character(c(
+        if (isTRUE(get("n_exact"))) "exact" else get("n_digits"),
+        decimals("mean_digits"),
+        decimals("sd_digits"),
+        decimals("overall_mean_digits"),
+        decimals("overall_sd_digits"),
+        get("rounding")
+      )),
       stringsAsFactors = FALSE
     )
     if (tab == "t2") {
@@ -954,13 +1068,20 @@ server <- function(input, output, session) {
           )
         }
       }
-      m_d <- get_setting("Digits Mean")
-      if (!is.null(m_d)) {
-        updateNumericInput(session, paste0(tab, "_mean_digits"), value = m_d)
-      }
-      s_d <- get_setting("Digits SD")
-      if (!is.null(s_d)) {
-        updateNumericInput(session, paste0(tab, "_sd_digits"), value = s_d)
+      for (what in c("mean", "sd", "overall_mean", "overall_sd")) {
+        digits <- get_setting(c(
+          mean = "Digits Mean", sd = "Digits SD",
+          overall_mean = "Digits Overall Mean", overall_sd = "Digits Overall SD"
+        )[[what]], "character")
+        # files from before 0.12.0 have no digits for the overall values
+        digits <- if (is.null(digits) || digits %in% c("auto", NA)) {
+          NA
+        } else {
+          as.numeric(digits)
+        }
+        updateNumericInput(
+          session, paste0(tab, "_", what, "_digits"), value = digits
+        )
       }
       rnd <- get_setting("Rounding", "character")
       if (!is.null(rnd) && !is.na(rnd) && nzchar(rnd)) {
@@ -978,30 +1099,14 @@ server <- function(input, output, session) {
       }
     }
 
-    session$onFlushed(
-      function() {
-        for (i in seq_len(k)) {
-          updateNumericInput(
-            session,
-            paste0(tab, "_n_", i),
-            value = as.numeric(subgroups$N[i])
-          )
-          updateNumericInput(
-            session,
-            paste0(tab, "_mean_", i),
-            value = as.numeric(subgroups$Mean[i])
-          )
-          if (sd_present) {
-            updateNumericInput(
-              session,
-              paste0(tab, "_sd_", i),
-              value = as.numeric(subgroups$SD[i])
-            )
-          }
-        }
-      },
-      once = TRUE
+    # drawn at once, or as soon as the new number of subgroups arrives
+    column <- function(name) {
+      if (name %in% colnames(subgroups)) as.numeric(subgroups[[name]]) else NA
+    }
+    uploaded[[tab]] <- data.frame(
+      n = column("N"), mean = column("Mean"), sd = column("SD")
     )
+    redraw[[tab]] <- isolate(redraw[[tab]]) + 1
   }
   observeEvent(input$t1_upload, {
     req(input$t1_upload)

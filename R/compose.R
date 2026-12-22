@@ -10,6 +10,7 @@
 #' @param conf_level Numeric. Confidence level of the CI. Default 0.95.
 #' @param ci_digits,df_digits Integer. Number of decimal places each value
 #'   was reported to. Required for every value supplied (no defaults).
+#'   \code{ci_digits} takes one number for both limits, or one for each.
 #'   \code{df_digits} defaults to \code{Inf}: counts are exact.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
@@ -25,8 +26,9 @@ recalc_se_from_ci <- function(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_se_from_ci"))
   .validate_inputs(vector_ok = c("ci"))
   .need_digits(
     list(
@@ -37,6 +39,7 @@ recalc_se_from_ci <- function(
     )
   )
   .validate_conf_level(conf_level)
+  ci_digits <- .digits_each(ci_digits, 2L, "ci_digits")
   if (length(ci) != 2L) {
     stop("`ci` must have two values, c(lower, upper).", call. = FALSE)
   }
@@ -47,8 +50,8 @@ recalc_se_from_ci <- function(
   recomp <- .propagate(
     fn = function(lo, hi, df) (hi - lo) / (2 * stats::qt(1 - alpha / 2, df)),
     inputs = list(
-      lo = interval_from_digits(ci[1], ci_digits, rounding = rounding),
-      hi = interval_from_digits(ci[2], ci_digits, rounding = rounding),
+      lo = interval_from_digits(ci[1], ci_digits[1], rounding = rounding),
+      hi = interval_from_digits(ci[2], ci_digits[2], rounding = rounding),
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )
   )
@@ -93,8 +96,9 @@ recalc_p_from_r2 <- function(
   n_digits = Inf,
   k_digits = Inf,
   p_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_p_from_r2"))
   .validate_inputs()
   .need_digits(
     list(

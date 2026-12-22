@@ -36,7 +36,8 @@
 #' @param n1,n2 Numeric. Group sample sizes.
 #' @param m_digits,sd_digits Integer. Number of decimal places to which the
 #'   means / SDs were reported. One number for both groups, or one per group,
-#'   e.g. \code{sd_digits = c(1, 2)}. Required.
+#'   e.g. \code{sd_digits = c(1, 2)}. A negative number means rounding before
+#'   the decimal point: \code{-1} for 1530 rounded to tens. Required.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
 #' @param p Numeric. Reported p-value to compare against (optional).
@@ -155,8 +156,9 @@ recalc_independent_t_p <- function(
   t_digits = NULL,
   df = NULL,
   df_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_independent_t_p"))
   .validate_inputs(vector_ok = c("m", "sd"))
   any_sign <- is.null(direction)
   direction <- .match_direction(direction)
@@ -256,7 +258,8 @@ recalc_independent_t_p <- function(
     "t-test p",
     .methods_reached(method_intervals, p_num, p_operator, p_digits, "v"),
     applied$reproduced$p_inbounds,
-    software
+    software,
+    .set_by_user(args, "p_methods")
   )
 
   detail <- list(
@@ -268,13 +271,14 @@ recalc_independent_t_p <- function(
     .t_p_rows(detail$reproduced, detail$method_intervals, p, p_digits, p_op,
               rounding),
     judged
-  )
+  ) |>
+    .with_distance(method_intervals$v_min, method_intervals$v_max)
   if (is.null(t) && is.null(df)) {
     return(.attach_multiverse(.p_readings(row, args), detail))
   }
   stat_rows <- .t_stat_rows(
     p_results, box, n1, n2, mu, t, t_digits, df, df_digits, any_sign, rounding,
-    software
+    software, .set_by_user(args, "p_methods")
   )
   args[c("p", "p_op", "alternative")] <- list(NULL, "eq", "two.sided")
   if (!isTRUE(args$include_se_sd_confusion)) {
@@ -348,7 +352,7 @@ recalc_independent_t_p <- function(
 
 # The rows for a reported t and its df.
 .t_stat_rows <- function(p_results, box, n1, n2, mu, t, t_digits, df, df_digits,
-                         any_sign, rounding, software) {
+                         any_sign, rounding, software, set) {
   cols <- c("p_method", "direction", "sd_interpretation")
   # the point added where p peaks has no df, and its t of 0 is between corners
   results <- p_results[!is.na(p_results$df_used), , drop = FALSE]
@@ -371,8 +375,9 @@ recalc_independent_t_p <- function(
                       range[1], range[2], union),
         .judge(now$method, cols, "t-test p",
                .methods_reached(now, t, "equals", t_digits, "v"), union,
-               software)
-      )
+               software, set)
+      ) |>
+        .with_distance(now$v_min, now$v_max)
     }
     row <- row_for(1)
     if (any_sign && row$consistent %in% FALSE) {
@@ -399,8 +404,10 @@ recalc_independent_t_p <- function(
     rows <- c(rows, list(.with_verdict(
       .standard_row("t-test: df", df, target, min(now$v_min), max(now$v_max),
                     any(reached)),
-      .judge(now$method, "p_method", "t-test p", reached, any(reached), software)
-    )))
+      .judge(now$method, "p_method", "t-test p", reached, any(reached), software,
+             set)
+    ) |>
+      .with_distance(now$v_min, now$v_max)))
   }
   dplyr::bind_rows(rows)
 }
@@ -424,6 +431,9 @@ recalc_independent_t_p <- function(
     sum(x$consistent %in% FALSE) - 0.1 * sum(x$verdict %in% .fits_if_se) / nrow(x)
   }
   if (score(other) >= score(rows)) {
+    rows$last_digits_off <- pmin(
+      rows$last_digits_off, other$last_digits_off, na.rm = TRUE
+    )
     return(rows)
   }
   fits <- other$consistent %in% TRUE | other$verdict %in% .fits_if_se
@@ -545,7 +555,8 @@ recalc_independent_t_p <- function(
 #' @param d_digits Integer. Number of decimal places d / its CI use.
 #'   Required if \code{d} is non-NULL.
 #' @param d_ci_digits Integer. Number of decimal places the CI of d uses, if it
-#'   differs from \code{d_digits}.
+#'   differs from \code{d_digits}. One number for both limits, or one for each,
+#'   e.g. \code{c(2, 3)} for a CI from 0.46 to 0.941.
 #' @param d_formulas Character vector. Subset of \code{c("pooled_df",
 #'   "pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2",
 #'   "from_t")}. NULL (default) uses all of them.
@@ -623,9 +634,10 @@ recalc_independent_t_d <- function(
   include_se_sd_confusion = NULL,
   software = NULL,
   d_ci_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
-  .validate_inputs(vector_ok = c("m", "sd"))
+  if (is.null(rounding)) return(.or_truncated("recalc_independent_t_d"))
+  .validate_inputs(vector_ok = c("m", "sd", "d_ci_digits"))
   .validate_conf_level(conf_level)
   if (is.null(direction)) {
     args <- mget(names(formals()))
@@ -664,7 +676,8 @@ recalc_independent_t_d <- function(
   if (is.null(d_ci_digits)) {
     d_ci_digits <- d_digits
   } else {
-    .validate_digits(d_ci_digits, "d_ci_digits", min_val = 0L)
+    d_ci_digits <- .digits_each(d_ci_digits, 2L, "d_ci_digits")
+    for (one in d_ci_digits) .validate_digits(one, "d_ci_digits", min_val = 0L)
     d_ci_digits <- as.integer(d_ci_digits)
   }
 
@@ -763,13 +776,17 @@ recalc_independent_t_d <- function(
     alpha = alpha
   )
 
+  set <- .set_by_user(
+    args, c("d_formulas", "hedges_correction", "ci_methods", "se_formulas")
+  )
   judged <- list(d = .judge(
     method_intervals$method,
     .d_choices,
     "Cohen's d",
     .methods_reached(method_intervals, d_num, "equals", d_digits, "v"),
     applied$reproduced$d_inbounds,
-    software
+    software,
+    set
   ))
   for (what in c("ci_lower", "ci_upper", "ci")) {
     flag <- paste0(what, "_inbounds")
@@ -779,7 +796,8 @@ recalc_independent_t_d <- function(
       c("Cohen's d", "Cohen's d CI"),
       ci_out$method_intervals[[flag]],
       ci_out$summary[[flag]],
-      software
+      software,
+      set
     )
   }
 
@@ -874,9 +892,10 @@ recalc_independent_t <- function(
   t_digits = NULL,
   df = NULL,
   df_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
-  .validate_inputs(vector_ok = c("m", "sd"))
+  if (is.null(rounding)) return(.or_truncated("recalc_independent_t"))
+  .validate_inputs(vector_ok = c("m", "sd", "d_ci_digits"))
 
   res_p <- recalc_independent_t_p(
     m1 = m1,
@@ -1133,23 +1152,56 @@ recalc_independent_t <- function(
     list(lo = signed[1] * unit, hi = signed[2] * unit)
   }
   # Is there a pair of SDs that leaves room for one of these tests with one of
-  # these effect sizes? `room` is what is left, as a share of the SE, once every
-  # range has been applied. All pairs share a first grid of SDs; only those that
-  # come close are searched further.
-  room <- function(a, b) {
-    out <- (pmin(a$hi, b$hi, box$diff[2]) - pmax(a$lo, b$lo, box$diff[1])) / a$se
+  # these effect sizes?
+  #
+  # Write the SDs as sd1 = k sin(angle) sqrt(n1) and sd2 = k cos(angle) sqrt(n2).
+  # Degrees of freedom depend on the angle only, and SEs and pooled SDs are k
+  # times a function of it. So at one angle every limit on the difference in means
+  # is a straight line in k, and the values of k that satisfy all of them can be
+  # calculated instead of searched for. That leaves one dimension to search. A
+  # search over pairs of SDs misses solutions, because precise means and
+  # t-statistics leave only a thin line of SDs that work.
+  sd_ends <- lapply(box$inputs[c("sd1", "sd2")], pmax, 1e-12)
+  u1 <- sd_ends$sd1 / sqrt(n1)
+  u2 <- sd_ends$sd2 / sqrt(n2)
+  angle_ends <- c(atan2(u1[1], u2[2]), atan2(u1[2], u2[1]))
+  at_angles <- function(angle) {
+    list(angle = angle, s1 = sin(angle) * sqrt(n1), s2 = cos(angle) * sqrt(n2))
+  }
+  # What is left at each angle for test `a` and effect size `b`: 0 or more if
+  # they fit together, and otherwise a measure of how far they are from it.
+  room <- function(a, b, at) {
+    from <- pmax(u1[1] / sin(at$angle), u2[1] / cos(at$angle))
+    to <- pmin(u1[2] / sin(at$angle), u2[2] / cos(at$angle))
+    size <- pmax(from, to)
+    out <- rep(Inf, length(size))
+    # each limit is slope * k + start
+    lower <- list(list(a$lo - mu, mu), list(b$lo, 0), list(0, box$diff[1]))
+    upper <- list(list(a$hi - mu, mu), list(b$hi, 0), list(0, box$diff[2]))
+    for (l in lower) {
+      for (h in upper) {
+        slope <- l[[1]] - h[[1]]
+        start <- h[[2]] - l[[2]]
+        if (start == 0) {
+          # holds at every k or at none
+          out <- pmin(out, -slope / a$se, na.rm = TRUE)
+          next
+        }
+        limit <- rep_len(start / slope, length(size))
+        slope <- rep_len(slope, length(size))
+        up <- slope > 0 & !is.na(limit)
+        down <- slope < 0 & !is.na(limit)
+        to[up] <- pmin(to[up], limit[up])
+        from[down] <- pmax(from[down], limit[down])
+        out[slope %in% 0 & start < 0] <- -Inf
+      }
+    }
+    out <- pmin(out, (to - from) / size)
     out[is.na(out)] <- -Inf
     out
   }
-  ends <- lapply(box$inputs[c("sd1", "sd2")], pmax, 1e-12)
-  size <- 9L
-  grid_of <- function(at) {
-    list(
-      s1 = rep(seq(at[[1]][1], at[[1]][2], length.out = size), size),
-      s2 = rep(seq(at[[2]][1], at[[2]][2], length.out = size), each = size)
-    )
-  }
-  first <- grid_of(ends)
+  size <- 201L
+  first <- at_angles(seq(angle_ends[1], angle_ends[2], length.out = size))
   rows_of <- function(x) lapply(seq_len(nrow(x)), function(i) as.list(x[i, ]))
   anything <- function(tests, effects) {
     tests <- rows_of(tests)
@@ -1159,33 +1211,31 @@ recalc_independent_t <- function(
     near <- list()
     for (i in seq_along(tests)) {
       for (j in seq_along(effects)) {
-        found <- room(a[[i]], b[[j]])
-        best <- max(found)
-        if (best >= -1e-9) {
+        found <- room(a[[i]], b[[j]], first)
+        if (max(found) >= -1e-9) {
           return(TRUE)
         }
-        # a step on the grid shows how much more room there can be between points
-        found <- matrix(found, size)
-        step <- max(abs(diff(found))) + max(abs(diff(t(found))))
-        if (is.finite(best) && (!is.finite(step) || best + step >= 0)) {
-          near <- c(near, list(list(i = i, j = j, at = which.max(found))))
+        # look closer around each peak that could reach 0 between two angles
+        rise <- diff(found)
+        peaks <- which(c(TRUE, rise > 0) & c(rise <= 0, TRUE) &
+                         is.finite(found))
+        for (k in peaks) {
+          step <- max(abs(rise[intersect(c(k - 1L, k), seq_along(rise))]))
+          if (found[k] + 2 * step >= 0) {
+            near <- c(near, list(list(i = i, j = j, k = k)))
+          }
         }
       }
     }
     for (x in near) {
-      grid <- first
-      at <- ends
-      k <- x$at
-      for (step in 1:5) {
-        # look closer around the best pair
-        for (s in 1:2) {
-          half <- diff(at[[s]]) / 6
-          at[[s]] <- pmin(pmax(grid[[s]][k] + c(-1, 1) * half, ends[[s]][1]),
-                          ends[[s]][2])
-        }
-        grid <- grid_of(at)
-        found <- room(by_test(tests[[x$i]], grid$s1, grid$s2),
-                      by_effect(effects[[x$j]], grid$s1, grid$s2))
+      at <- first$angle
+      k <- x$k
+      for (step in 1:8) {
+        at <- seq(at[max(k - 1L, 1L)], at[min(k + 1L, length(at))],
+                  length.out = 21L)
+        now <- at_angles(at)
+        found <- room(by_test(tests[[x$i]], now$s1, now$s2),
+                      by_effect(effects[[x$j]], now$s1, now$s2), now)
         if (max(found) >= -1e-9) {
           return(TRUE)
         }
@@ -1296,12 +1346,13 @@ recalc_independent_t <- function(
 #' @noRd
 .t_d_rows <- function(reproduced, d_intervals, ci_intervals, d, d_ci_lower,
                       d_ci_upper, d_digits, d_ci_digits, rounding, judged) {
+  d_ci_digits <- rep_len(d_ci_digits, 2L)
   range <- list(
     d = .correct_range(d_intervals, "d"),
     lower = .correct_range(ci_intervals, "ci_lower"),
     upper = .correct_range(ci_intervals, "ci_upper")
   )
-  rep_int <- function(x, digits = d_ci_digits) {
+  rep_int <- function(x, digits) {
     if (is.null(x)) {
       c(NA_real_, NA_real_)
     } else {
@@ -1320,7 +1371,7 @@ recalc_independent_t <- function(
     .standard_row(
       "t-test: d CI lower",
       d_ci_lower,
-      rep_int(d_ci_lower),
+      rep_int(d_ci_lower, d_ci_digits[1]),
       range$lower[1],
       range$lower[2],
       reproduced$ci_lower_inbounds
@@ -1328,7 +1379,7 @@ recalc_independent_t <- function(
     .standard_row(
       "t-test: d CI upper",
       d_ci_upper,
-      rep_int(d_ci_upper),
+      rep_int(d_ci_upper, d_ci_digits[2]),
       range$upper[1],
       range$upper[2],
       reproduced$ci_upper_inbounds
@@ -1349,6 +1400,14 @@ recalc_independent_t <- function(
     rows <- c(rows, list(joint))
   }
   rows <- Map(.with_verdict, rows, unname(judged)[seq_along(rows)])
+  rows[[1]] <- .with_distance(rows[[1]], d_intervals$d_min, d_intervals$d_max)
+  for (i in 2:3) {
+    side <- c("ci_lower", "ci_upper")[i - 1L]
+    rows[[i]] <- .with_distance(
+      rows[[i]], ci_intervals[[paste0(side, "_min")]],
+      ci_intervals[[paste0(side, "_max")]]
+    )
+  }
   dplyr::bind_rows(rows)
 }
 
@@ -1573,7 +1632,7 @@ plot_multiverse_p <- function(res) {
     stop(
       "'",
       name,
-      "' must be a single non-negative finite number",
+      "' must be a single ", if (min_val >= 0) "non-negative ", "finite number",
       if (min_val > 0) paste0(" >= ", min_val),
       "."
     )
@@ -1624,10 +1683,10 @@ plot_multiverse_p <- function(res) {
     stop("You must supply 'sd_digits' (decimal places of sd1/sd2).")
   }
   for (i in seq_len(max(length(m_digits), 1L))) {
-    .validate_digits(m_digits[i], "m_digits", min_val = 0L)
+    .validate_digits(m_digits[i], "m_digits", min_val = -Inf)
   }
   for (i in seq_len(max(length(sd_digits), 1L))) {
-    .validate_digits(sd_digits[i], "sd_digits", min_val = 0L)
+    .validate_digits(sd_digits[i], "sd_digits", min_val = -Inf)
   }
   each_m <- .digits_each(m_digits, 2L, "m_digits")
   each_sd <- .digits_each(sd_digits, 2L, "sd_digits")
@@ -1643,8 +1702,13 @@ plot_multiverse_p <- function(res) {
     return(invisible(TRUE))
   }
 
-  obs_m_digits <- max(.get_digits(m1), .get_digits(m2))
-  obs_sd_digits <- max(.get_digits(sd1), .get_digits(sd2))
+  # a number without decimals may have been rounded to tens (digits below 0)
+  whole <- function(digits, ...) {
+    seen <- max(vapply(list(...), .get_digits, 1L))
+    if (seen == 0L && digits < 0) digits else seen
+  }
+  obs_m_digits <- whole(m_digits, m1, m2)
+  obs_sd_digits <- whole(sd_digits, sd1, sd2)
 
   if (m_digits < obs_m_digits) {
     stop(
@@ -1924,6 +1988,7 @@ plot_multiverse_p <- function(res) {
 .widen_welch_ci <- function(
   intervals, box, n1, n2, alpha, ci_lower, ci_upper, digits, rounding
 ) {
+  digits <- c(lower = digits[1], upper = digits[length(digits)])
   is_welch <- grepl("|welch_t|", intervals$method, fixed = TRUE)
   if (is.null(intervals) || !any(is_welch)) {
     return(intervals)
@@ -1931,7 +1996,7 @@ plot_multiverse_p <- function(res) {
   # nothing to search for if one method already reproduces what was reported
   holds <- function(value, side) {
     if (is.na(value)) return(rep(TRUE, nrow(intervals)))
-    target <- reported_interval(value, digits, rounding = rounding)
+    target <- reported_interval(value, digits[[side]], rounding = rounding)
     lo <- intervals[[paste0("ci_", side, "_min")]]
     hi <- intervals[[paste0("ci_", side, "_max")]]
     if (is.null(lo)) return(rep(FALSE, nrow(intervals)))
@@ -1945,7 +2010,7 @@ plot_multiverse_p <- function(res) {
     value <- if (side == "lower") ci_lower else ci_upper
     cols <- paste0("ci_", side, c("_min", "_max"))
     if (is.na(value) || !all(cols %in% names(intervals))) next
-    target <- reported_interval(value, digits, rounding = rounding)
+    target <- reported_interval(value, digits[[side]], rounding = rounding)
     for (i in which(is_welch)) {
       now <- c(lower = intervals[[cols[1]]][i], upper = intervals[[cols[2]]][i])
       # the turning point adds little, so a distant target is out of reach
@@ -1978,7 +2043,7 @@ plot_multiverse_p <- function(res) {
       intervals[[cols[2]]][i] <- found[["upper"]]
     }
     intervals <- .reround_bounds(
-      intervals, paste0("ci_", side), digits, rounding
+      intervals, paste0("ci_", side), digits[[side]], rounding
     )
   }
   intervals

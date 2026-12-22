@@ -23,8 +23,9 @@ recalc_t_from_b_se <- function(
   b_digits = NULL,
   se_digits = NULL,
   t_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_t_from_b_se"))
   .validate_inputs()
   .need_digits(
     list(
@@ -88,8 +89,9 @@ recalc_p_from_t_df <- function(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_p_from_t_df"))
   .validate_inputs()
   two_sided <- .match_tails(alternative)
   .need_digits(
@@ -142,6 +144,7 @@ recalc_p_from_t_df <- function(
 #' @param ci Optional length-2 numeric \code{c(lower, upper)}.
 #' @param b_digits,se_digits,df_digits,ci_digits Integer. Number of decimal places each value
 #'   was reported to. Required for every value supplied (no defaults).
+#'   \code{ci_digits} takes one number for both limits, or one for each.
 #'   \code{df_digits} defaults to \code{Inf}: counts are exact.
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
@@ -166,8 +169,9 @@ recalc_ci_from_b_se <- function(
   se_digits = NULL,
   df_digits = Inf,
   ci_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_ci_from_b_se"))
   .validate_inputs(vector_ok = c("ci"))
   .need_digits(
     list(
@@ -210,13 +214,14 @@ recalc_ci_from_b_se <- function(
 
 # Internal: the rows for the lower and upper bound of a coefficient's CI.
 .ci_rows <- function(ci, ci_digits, rounding, rec_lo, rec_hi) {
+  ci_digits <- .digits_each(ci_digits, 2L, "ci_digits")
   dplyr::bind_rows(
     recalc_result(
       "A3: CI lower = b - t_crit SE",
       if (is.null(ci)) NULL else ci[1],
       reported_interval(
         if (is.null(ci)) NULL else ci[1],
-        ci_digits,
+        ci_digits[1],
         rounding = rounding
       ),
       rec_lo
@@ -226,7 +231,7 @@ recalc_ci_from_b_se <- function(
       if (is.null(ci)) NULL else ci[2],
       reported_interval(
         if (is.null(ci)) NULL else ci[2],
-        ci_digits,
+        ci_digits[2],
         rounding = rounding
       ),
       rec_hi
@@ -262,8 +267,9 @@ recalc_beta_from_b <- function(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   beta_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_beta_from_b"))
   .validate_inputs()
   .need_digits(
     list(
@@ -328,8 +334,9 @@ recalc_t_bound_from_beta <- function(
   n_digits = Inf,
   k_digits = Inf,
   t_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_t_bound_from_beta"))
   .validate_inputs()
   .need_digits(
     list(
@@ -396,8 +403,9 @@ recalc_semipartial_r2_from_t <- function(
   r2_digits = NULL,
   df_digits = Inf,
   sr2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_semipartial_r2_from_t"))
   .validate_inputs()
   .need_digits(
     list(

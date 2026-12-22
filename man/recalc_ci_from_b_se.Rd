@@ -14,7 +14,7 @@ recalc_ci_from_b_se(
   se_digits = NULL,
   df_digits = Inf,
   ci_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -27,6 +27,7 @@ standard error, and the residual degrees of freedom.}
 
 \item{b_digits, se_digits, df_digits, ci_digits}{Integer. Number of decimal places each value
 was reported to. Required for every value supplied (no defaults).
+\code{ci_digits} takes one number for both limits, or one for each.
 \code{df_digits} defaults to \code{Inf}: counts are exact.}
 
 \item{rounding}{How the reported values were rounded; see

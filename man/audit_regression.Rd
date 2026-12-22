@@ -47,7 +47,8 @@ audit_regression(
   sr2_digits = NULL,
   r_12_digits = NULL,
   delta_r2_blocks_digits = NULL,
-  rounding = "up_or_down"
+  ci_upper_digits = NULL,
+  rounding = NULL
 )
 }
 \arguments{
@@ -92,6 +93,10 @@ predictor, e.g. \code{b_digits = c(1, 3)} for 1.2 and 0.034. Required
 for every value supplied (no defaults); \code{p_digits} and
 \code{p_model_digits} are not needed when the p is reported as an
 inequality.}
+
+\item{ci_upper_digits}{Integer. Decimal places of the upper confidence limits,
+if they differ from the lower ones (\code{ci_digits}). One number for all
+predictors, or one per predictor.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}

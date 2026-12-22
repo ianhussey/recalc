@@ -21,7 +21,7 @@ recalc_prepost_r_from_f(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

@@ -326,8 +326,10 @@ recalc_choices <- function(quantity = NULL) {
 # `consistent` is the decision already made, over every combination including
 # the SDs read as SEs; `.with_verdict()` turns it into FALSE for a value that
 # only that reading fits.
+# `set` names the arguments the user set. Their choices are first tier, whatever
+# the table says.
 .judge <- function(methods, cols, quantity, reached, consistent,
-                   software = NULL) {
+                   software = NULL, set = character()) {
   out <- list(verdict = NA_character_, matched_by = NA_character_)
   if (length(consistent) != 1L || is.na(consistent)) {
     return(out)
@@ -349,12 +351,26 @@ recalc_choices <- function(quantity = NULL) {
   tier <- rep(1L, n)
   status <- matrix("yes", n, length(.software_names),
                    dimnames = list(NULL, .software_names))
+  made_by <- status # as `status`, but including the choices the user set
   text <- rep("", n)
   for (col in intersect(cols, names(.choice_columns))) {
     argument <- .choice_columns[[col]]
     if (identical(quantity, "odds ratio CI")) argument <- "or_ci_methods"
     row <- match(paste(argument, parts[[col]]), key)
     known <- !is.na(row)
+    show <- known & !parts[[col]] %in% c("none", "z")
+    text[show] <- paste0(
+      text[show], ifelse(text[show] == "", "", ", "),
+      table$description[row[show]]
+    )
+    for (s in .software_names) {
+      now <- rep("yes", n)
+      now[known] <- table[[s]][row[known]]
+      made_by[, s] <- .status_and[
+        pmin(match(made_by[, s], .status_and), match(now, .status_and))
+      ]
+    }
+    if (argument %in% set) next
     tier[known] <- pmax(tier[known], match(table$tier[row[known]], .tier_names))
     for (s in .software_names) {
       now <- rep("yes", n)
@@ -363,11 +379,6 @@ recalc_choices <- function(quantity = NULL) {
         pmin(match(status[, s], .status_and), match(now, .status_and))
       ]
     }
-    show <- known & !parts[[col]] %in% c("none", "z")
-    text[show] <- paste0(
-      text[show], ifelse(text[show] == "", "", ", "),
-      table$description[row[show]]
-    )
   }
   best <- tier == min(tier)
   if (min(tier) < 3L && !is.null(software)) {
@@ -396,7 +407,7 @@ recalc_choices <- function(quantity = NULL) {
   pick <- which(best)
   pick <- pick[order(tier[pick], nchar(text[pick]))]
   label <- vapply(pick, function(i) {
-    programs <- .software_names[status[i, ] %in% c("yes", "other name")]
+    programs <- .software_names[made_by[i, ] %in% c("yes", "other name")]
     if (tier[i] == 3L || length(programs) == 0L) {
       text[i]
     } else {
@@ -412,6 +423,11 @@ recalc_choices <- function(quantity = NULL) {
     )
   }
   out
+}
+
+# Internal: the arguments in `args` that the user set, by name.
+.set_by_user <- function(args, names) {
+  names[!vapply(args[names], is.null, logical(1))]
 }
 
 # Internal: which methods' rounded intervals contain a reported value (or, for

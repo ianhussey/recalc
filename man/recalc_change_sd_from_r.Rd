@@ -13,7 +13,7 @@ recalc_change_sd_from_r(
   sd_post_digits = NULL,
   r_digits = NULL,
   sd_change_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

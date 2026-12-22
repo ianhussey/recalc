@@ -60,8 +60,9 @@ recalc_prepost_r <- function(
   sd_post_digits = NULL,
   sd_change_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_prepost_r"))
   .validate_inputs()
   rounding <- .rw_mode(rounding)
   require_digits(
@@ -153,8 +154,9 @@ recalc_change_sd_from_r <- function(
   sd_post_digits = NULL,
   r_digits = NULL,
   sd_change_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_change_sd_from_r"))
   .validate_inputs()
   rounding <- .rw_mode(rounding)
   require_digits(
@@ -246,8 +248,9 @@ recalc_prepost_r_from_f <- function(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_prepost_r_from_f"))
   .validate_inputs()
   old_names <- c(
     m1b = "m_pre1", sd1b = "sd_pre1", m1p = "m_post1", sd1p = "sd_post1",
@@ -332,8 +335,9 @@ recalc_partial_eta2_from_f <- function(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 ) {
+  if (is.null(rounding)) return(.or_truncated("recalc_partial_eta2_from_f"))
   .validate_inputs()
   rounding <- .rw_mode(rounding)
   require_digits(f_digits = f_digits)

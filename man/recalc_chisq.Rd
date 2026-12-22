@@ -34,7 +34,8 @@ recalc_chisq(
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
-  rounding = "up_or_down",
+  or_ci_digits = NULL,
+  rounding = NULL,
   quiet = FALSE
 )
 }
@@ -147,6 +148,11 @@ compared with the statistics of the \code{"pearson"}, \code{"yates"},
 
 \item{chi2_digits}{Integer. Number of decimal places \code{chi2} was
 reported to. Required if \code{chi2} is supplied.}
+
+\item{or_ci_digits}{Integer. Decimal places of the CI, if they differ from
+\code{or_digits}. One number for both limits, or one for each: software that
+prints three significant figures gives, e.g., 4.64 and 48.5, so
+\code{or_ci_digits = c(2, 1)}.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.

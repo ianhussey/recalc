@@ -13,7 +13,7 @@ recalc_semipartial_r2_from_t(
   r2_digits = NULL,
   df_digits = Inf,
   sr2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

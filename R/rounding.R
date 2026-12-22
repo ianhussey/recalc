@@ -8,9 +8,18 @@
 #' recalc does not implement rounding itself: the interval a reported value
 #' could have been rounded from comes from [roundwork::unround()], and
 #' recalculated bounds are rounded back to reporting precision with
-#' [roundwork::reround()]. The accepted values are roundwork's names:
+#' [roundwork::reround()].
 #'
-#' * `"up_or_down"` (default): rounded to the nearest value, with ties going
+#' With the default, `NULL`, a value is checked with `"up_or_down"`. If it is
+#' inconsistent, it is checked again as if every number had been truncated. A
+#' value that fits only then has the verdict "niche choice only", because
+#' truncation is a form of rounding, but not one that reporting guidelines
+#' recommend. Setting `rounding` uses that form of rounding alone, and a fit is
+#' then plain "consistent".
+#'
+#' The accepted values are roundwork's names:
+#'
+#' * `"up_or_down"`: rounded to the nearest value, with ties going
 #'   up or down. Covers round half up, half down and half to even, which all
 #'   give the closed interval from `value - ULP/2` to `value + ULP/2`.
 #' * `"up"`: round half up. The interval includes `value - ULP/2` but not
@@ -220,4 +229,65 @@ reported_interval <- function(
     out[ok] <- roundwork::reround(x[ok], digits = digits, rounding = mode)
   }
   out
+}
+
+# Truncation as a second-tier choice --------------------------------------------
+
+.truncated <- "truncated, not rounded"
+
+# Internal: run the calling check with ordinary rounding, and give each value
+# that is inconsistent a second look with every number in its check truncated.
+#
+# Checks have `rounding = NULL` by default and start with this. A user who sets
+# `rounding` gets that form of rounding only, as a first-tier choice. A value
+# that fits only when truncated is a niche choice, also when it needs another
+# niche choice as well.
+#' @noRd
+.or_truncated <- function(name, env = parent.frame()) {
+  args <- list()
+  for (nm in setdiff(names(formals(name, envir = asNamespace("recalc"))), "rounding")) {
+    if (!eval(call("missing", as.name(nm)), env)) {
+      args[nm] <- list(get(nm, envir = env))
+    }
+  }
+  run <- function(rounding) {
+    do.call(name, c(args, rounding = rounding), envir = asNamespace("recalc"))
+  }
+  rows <- run("up_or_down")
+  if (!any(rows$consistent %in% FALSE)) {
+    return(rows)
+  }
+  again <- tryCatch(
+    suppressMessages(suppressWarnings(run("trunc"))),
+    error = function(e) NULL
+  )
+  if (is.null(again)) rows else .take_truncated(rows, again)
+}
+
+# Internal: `rows` with each inconsistent value replaced by its row in
+# `truncated` where that is consistent.
+#' @noRd
+.take_truncated <- function(rows, truncated) {
+  key <- function(x) {
+    k <- paste(x$check, x[["predictor"]], x[["label"]])
+    paste(k, stats::ave(seq_along(k), k, FUN = seq_along))
+  }
+  at <- match(key(rows), key(truncated))
+  fits <- rows$consistent %in% FALSE & truncated$consistent[at] %in% TRUE
+  if (!any(fits)) {
+    return(rows)
+  }
+  detail <- attr(rows, "multiverse")
+  new <- truncated[at[fits], ]
+  new$verdict[new$verdict %in% "consistent"] <- "niche choice only"
+  new$matched_by <- ifelse(
+    is.na(new$matched_by), .truncated, paste0(.truncated, ", ", new$matched_by)
+  )
+  rows[fits, ] <- new[names(rows)]
+  # whether p, t and d fit together is asked only once each fits by itself
+  extra <- truncated[truncated$check %in% .one_set_check, ]
+  if (nrow(extra) > 0L && !any(rows$check %in% .one_set_check)) {
+    rows <- dplyr::bind_rows(rows, extra[names(rows)])
+  }
+  .attach_multiverse(rows, detail)
 }

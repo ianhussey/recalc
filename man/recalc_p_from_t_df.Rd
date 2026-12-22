@@ -13,7 +13,7 @@ recalc_p_from_t_df(
   t_digits = NULL,
   df_digits = Inf,
   p_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

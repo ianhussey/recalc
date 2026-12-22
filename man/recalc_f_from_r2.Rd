@@ -13,7 +13,7 @@ recalc_f_from_r2(
   n_digits = Inf,
   k_digits = Inf,
   f_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

@@ -231,8 +231,10 @@ multiverse <- function(x) {
     v <- if (is.matrix(x)) as.vector(x) else x
     v <- v[!is.na(v)]
     if (length(v) == 0L) next
+    # a mean of 1530 rounded to tens has -1 decimals; a p or r has none of these
+    tens <- rule == "digits" && .input_rule(base) %in% c("any", "nonneg")
     bad <- switch(rule,
-      digits = any(v < 0 | (is.finite(v) & v != round(v))),
+      digits = any(v < 0 & !tens | v == -Inf | (is.finite(v) & v != round(v))),
       prob = any(!is.finite(v) | v < 0 | v > 1),
       cor = any(!is.finite(v) | v < -1 | v > 1),
       positive = any(!is.finite(v) | v <= 0),
@@ -243,7 +245,12 @@ multiverse <- function(x) {
     )
     if (bad) {
       what <- switch(rule,
-        digits = "a whole number of 0 or more (or Inf for an exact value)",
+        digits = if (tens) {
+          paste("a whole number (Inf for an exact value, or -1 for one rounded",
+                "to tens)")
+        } else {
+          "a whole number of 0 or more (or Inf for an exact value)"
+        },
         prob = "between 0 and 1",
         cor = "between -1 and 1",
         positive = "greater than 0",
@@ -330,6 +337,44 @@ multiverse <- function(x) {
     x$verdict[plain] <- ifelse(
       x$consistent[plain], "consistent", "inconsistent"
     )
+    if (all(c("reported", "reported_lower", "recalculated_lower") %in% names(x))) {
+      x <- .with_distance(x)
+    }
+  }
+  x
+}
+
+# Internal: how far each inconsistent value is from the nearest value that would
+# fit, in steps of its last printed digit. `lower` and `upper` are the ranges of
+# the separate methods, for a value that lies in a gap between them.
+#
+# NA for a value that is not inconsistent, for an inequality, and where the
+# distance is not known.
+#' @noRd
+.with_distance <- function(x, lower = NULL, upper = NULL) {
+  bad <- x$consistent %in% FALSE & !is.na(x$reported)
+  # p < .05 is a threshold, not a number with a last digit
+  inequality <- x$reported > 0 &
+    (x$reported == x$reported_upper & x$reported_lower == 0 |
+       x$reported == x$reported_lower & x$reported_upper %in% c(1, Inf))
+  bad <- bad & !inequality %in% TRUE
+  if (is.null(x[["last_digits_off"]])) {
+    x$last_digits_off <- rep(NA_real_, nrow(x))
+  }
+  x$last_digits_off[!bad] <- NA_real_
+  for (i in which(bad)) {
+    if (is.null(lower) && !is.na(x$last_digits_off[i])) next
+    from <- if (is.null(lower)) x$recalculated_lower[i] else lower
+    to <- if (is.null(lower)) x$recalculated_upper[i] else upper
+    # half the usual width where a p or SD of 0 is cut off at 0
+    unit <- 10^round(log10(x$reported_upper[i] - x$reported_lower[i]))
+    gap <- pmax(from - x$reported_upper[i], x$reported_lower[i] - to)
+    gap <- gap[is.finite(gap)]
+    if (length(gap) == 0L || !is.finite(unit) || unit <= 0 || min(gap) < 0) {
+      x$last_digits_off[i] <- NA_real_
+    } else {
+      x$last_digits_off[i] <- max(1, ceiling(min(gap) / unit - 1e-6))
+    }
   }
   x
 }

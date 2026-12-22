@@ -14,7 +14,7 @@ recalc_p_from_f(
   df1_digits = Inf,
   df2_digits = Inf,
   p_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{

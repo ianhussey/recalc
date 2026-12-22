@@ -26,7 +26,7 @@ recalc_independent_t_p(
   t_digits = NULL,
   df = NULL,
   df_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 }
 \arguments{
@@ -38,7 +38,8 @@ recalc_independent_t_p(
 
 \item{m_digits, sd_digits}{Integer. Number of decimal places to which the
 means / SDs were reported. One number for both groups, or one per group,
-e.g. \code{sd_digits = c(1, 2)}. Required.}
+e.g. \code{sd_digits = c(1, 2)}. A negative number means rounding before
+the decimal point: \code{-1} for 1530 rounded to tens. Required.}
 
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
