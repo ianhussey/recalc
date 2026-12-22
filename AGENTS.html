@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -57,6 +58,10 @@
 
 <p><code>recalc</code> is an R package that recalculates statistical results from reported summary and test statistics, to check whether they agree. A wrong <code>inconsistent</code> verdict can lead to an unfounded accusation, so avoiding false positives comes before speed, detection rate and convenience.</p>
 <div class="section level2">
+<h2 id="the-rules-behind-the-verdicts">The rules behind the verdicts<a class="anchor" aria-label="anchor" href="#the-rules-behind-the-verdicts"></a></h2>
+<p><a href="vignettes/articles/decision-rules.Rmd"><code>vignettes/articles/decision-rules.Rmd</code></a> says how recalc decides: which choices are first tier, what it means when the user sets an argument, and what never clears a value. Read it before you change a check, and change it in the same pull request if a rule changes.</p>
+</div>
+<div class="section level2">
 <h2 id="before-a-bug-review-or-a-change-to-any-calculation">Before a bug review, or a change to any calculation<a class="anchor" aria-label="anchor" href="#before-a-bug-review-or-a-change-to-any-calculation"></a></h2>
 <p>Read the <a href="https://github.com/ianhussey/port/blob/main/dev/forensic-error-checklist.md" class="external-link">error checklist for forensic packages</a> (<a href="https://raw.githubusercontent.com/ianhussey/port/main/dev/forensic-error-checklist.md" class="external-link">plain text</a>) and go through its sections one by one. It is shared by several packages and kept in the port repository, so do not copy it here. If you cannot open it, say so.</p>
 <p>In a review, report for each section what you checked and what you found, including “nothing found”. Reproduce a suspected bug with a small example before reporting it.</p>
@@ -66,7 +71,8 @@
 </ol></div>
 </div>
 
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

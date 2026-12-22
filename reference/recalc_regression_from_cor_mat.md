@@ -23,7 +23,7 @@ recalc_regression_from_cor_mat(
   betas_digits = NULL,
   b_digits = NULL,
   conf_level = 0.95,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -70,6 +70,8 @@ recalc_regression_from_cor_mat(
   for every value supplied (no defaults), except `n_digits`, which
   defaults to `Inf` (counts are exact). `sd_digits`, `betas_digits` and
   `b_digits` take one number for all values, or one per value.
+  `cor_mat_digits` takes one number, or a matrix like `cor_mat` with one
+  per correlation.
 
 - conf_level:
 
@@ -147,7 +149,7 @@ recalc_regression_from_cor_mat(
   cor_mat = R, n = 9496,
   cor_mat_digits = 2
 )
-#> # A tibble: 16 × 10
+#> # A tibble: 16 × 11
 #> # recalc:   no reported value to check
 #>    check     predictor reported reported_lower reported_upper recalculated_lower
 #>    <chr>     <chr>        <dbl>          <dbl>          <dbl>              <dbl>
@@ -167,6 +169,6 @@ recalc_regression_from_cor_mat(
 #> 14 p         affect          NA             NA             NA          1.01e-104
 #> 15 p         flexibil…       NA             NA             NA          3.02e- 16
 #> 16 p         support         NA             NA             NA          4.74e-164
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

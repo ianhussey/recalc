@@ -133,7 +133,7 @@ fit <- recalc_regression_from_cor_mat(
 )
 
 fit
-#> # A tibble: 16 × 10
+#> # A tibble: 16 × 11
 #> # recalc:   no reported value to check
 #>    check       predictor reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict
 #>    <chr>       <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>  
@@ -153,7 +153,7 @@ fit
 #> 14 p           affect          NA             NA             NA          1.01e-104          3.01e- 77 NA         NA     
 #> 15 p           flexibil…       NA             NA             NA          3.02e- 16          3.23e-  6 NA         NA     
 #> 16 p           support         NA             NA             NA          4.74e-164          1.77e-138 NA         NA     
-#> # ℹ 1 more variable: matched_by <chr>
+#> # ℹ 2 more variables: matched_by <chr>, last_digits_off <dbl>
 ```
 
 The output is in the standard
@@ -207,7 +207,7 @@ fit_checked <- recalc_regression_from_cor_mat(
 
 fit_checked |>
   filter(check == "Std.Beta")
-#> # A tibble: 4 × 10
+#> # A tibble: 4 × 11
 #> # recalc:   4 of 4 reported values consistent
 #>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict  
 #>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>    
@@ -215,7 +215,7 @@ fit_checked |>
 #> 2 Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE       consiste…
 #> 3 Std.Beta flexibility     0.08          0.075          0.085             0.0548             0.0962 TRUE       consiste…
 #> 4 Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE       consiste…
-#> # ℹ 1 more variable: matched_by <chr>
+#> # ℹ 2 more variables: matched_by <chr>, last_digits_off <dbl>
 ```
 
 All four `consistent` flags are `TRUE` — the published regression table
@@ -236,7 +236,7 @@ recalc_regression_from_cor_mat(
   betas_digits   = 2
 ) |>
   filter(check == "Std.Beta")
-#> # A tibble: 4 × 10
+#> # A tibble: 4 × 11
 #> # recalc:   3 of 4 reported values consistent, 1 inconsistent
 #>   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict  
 #>   <chr>    <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>    
@@ -244,7 +244,7 @@ recalc_regression_from_cor_mat(
 #> 2 Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE       consiste…
 #> 3 Std.Beta flexibility     0.08          0.075          0.085             0.0548             0.0962 TRUE       consiste…
 #> 4 Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE       consiste…
-#> # ℹ 1 more variable: matched_by <chr>
+#> # ℹ 2 more variables: matched_by <chr>, last_digits_off <dbl>
 ```
 
 The `stress` row now reads `consistent = FALSE`: the reported

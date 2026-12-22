@@ -21,7 +21,7 @@ you stated (see recalc_choices())."><meta property="og:image" content="https://i
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@ you stated (see recalc_choices())."><meta property="og:image" content="https://i
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -143,7 +144,7 @@ usual.</p>
 <span class="r-in"><span>  d <span class="op">=</span> <span class="fl">0.53</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.20</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.90</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 11</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   inconsistent; 1 row with no reported value</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
@@ -153,13 +154,13 @@ usual.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> t-test: d CI lower       0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> t-test: d CI upper       0.9           0.895          0.905            0.878  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> t-test: d CI (both …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> recalc: 2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Inconsistent:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI lower: reported 0.2, recalculated [0.09427, 0.1684]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI lower: reported 0.2, recalculated [0.09427, 0.1684]; off by 3 in the last digit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI (both bounds from one combination): reported [0.2, 0.9], not reproducible by any single combination</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Before reading these as errors in the paper, check the values you entered, and</span>

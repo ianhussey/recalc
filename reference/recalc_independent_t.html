@@ -11,7 +11,7 @@ single result list."><meta property="og:image" content="https://ianhussey.github
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@ single result list."><meta property="og:image" content="https://ianhussey.github
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -98,7 +99,7 @@ single result list.</p>
 <span>  t_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  df_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span></span>
+<span>  rounding <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -121,7 +122,8 @@ single result list.</p>
 <dt id="arg-m-digits-sd-digits">m_digits, sd_digits<a class="anchor" aria-label="anchor" href="#arg-m-digits-sd-digits"></a></dt>
 <dd><p>Integer. Number of decimal places to which the
 means / SDs were reported. One number for both groups, or one per group,
-e.g. <code>sd_digits = c(1, 2)</code>. Required.</p></dd>
+e.g. <code>sd_digits = c(1, 2)</code>. A negative number means rounding before
+the decimal point: <code>-1</code> for 1530 rounded to tens. Required.</p></dd>
 
 
 <dt id="arg-p">p<a class="anchor" aria-label="anchor" href="#arg-p"></a></dt>
@@ -242,7 +244,8 @@ means not stated. See <code><a href="recalc_choices.html">recalc_choices</a></co
 
 <dt id="arg-d-ci-digits">d_ci_digits<a class="anchor" aria-label="anchor" href="#arg-d-ci-digits"></a></dt>
 <dd><p>Integer. Number of decimal places the CI of d uses, if it
-differs from <code>d_digits</code>.</p></dd>
+differs from <code>d_digits</code>. One number for both limits, or one for each,
+e.g. <code>c(2, 3)</code> for a CI from 0.46 to 0.941.</p></dd>
 
 
 <dt id="arg-t">t<a class="anchor" aria-label="anchor" href="#arg-t"></a></dt>
@@ -305,7 +308,7 @@ and <code>ci_method_intervals</code>.</p>
 <span class="r-in"><span>  d <span class="op">=</span> <span class="fl">0.54</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.13</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.94</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 10</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 6 × 11</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   6 of 6 reported values consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
@@ -315,8 +318,8 @@ and <code>ci_method_intervals</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> t-test: d CI upper      0.94          0.935          0.945             0.844  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> t-test: d CI (both …   <span style="color: #BB0000;">NA</span>             0.13           0.94             <span style="color: #BB0000;">NA</span>      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> t-test: p, t and d …   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                <span style="color: #BB0000;">NA</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

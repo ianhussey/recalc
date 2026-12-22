@@ -16,7 +16,7 @@ recalc_beta_from_b(
   sd_x_digits = NULL,
   sd_y_digits = NULL,
   beta_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -77,11 +77,11 @@ Other regression:
 recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87,
                    b_digits = 2, sd_x_digits = 2, sd_y_digits = 2,
                    beta_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 A4: beta = b * SD_X…    -0.87         -0.875         -0.865             -0.874
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

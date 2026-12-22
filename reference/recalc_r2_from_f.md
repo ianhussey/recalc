@@ -14,7 +14,7 @@ recalc_r2_from_f(
   n_digits = Inf,
   k_digits = Inf,
   r2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -74,11 +74,11 @@ Other regression:
 ``` r
 recalc_r2_from_f(f = 665.4, n = 1923, k = 2, r2 = 0.41,
                  f_digits = 1, r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B1: R^2 = Fk / (Fk …     0.41          0.405          0.415              0.409
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

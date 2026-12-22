@@ -41,7 +41,7 @@ recalc_independent_t(
   t_digits = NULL,
   df = NULL,
   df_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -63,7 +63,8 @@ recalc_independent_t(
 
   Integer. Number of decimal places to which the means / SDs were
   reported. One number for both groups, or one per group, e.g.
-  `sd_digits = c(1, 2)`. Required.
+  `sd_digits = c(1, 2)`. A negative number means rounding before the
+  decimal point: `-1` for 1530 rounded to tens. Required.
 
 - p:
 
@@ -185,7 +186,8 @@ recalc_independent_t(
 - d_ci_digits:
 
   Integer. Number of decimal places the CI of d uses, if it differs from
-  `d_digits`.
+  `d_digits`. One number for both limits, or one for each, e.g.
+  `c(2, 3)` for a CI from 0.46 to 0.941.
 
 - t:
 
@@ -253,7 +255,7 @@ res <- recalc_independent_t(
   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
 )
 res
-#> # A tibble: 6 × 10
+#> # A tibble: 6 × 11
 #> # recalc:   6 of 6 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
@@ -263,6 +265,6 @@ res
 #> 4 t-test: d CI upper      0.94          0.935          0.945             0.844  
 #> 5 t-test: d CI (both …   NA             0.13           0.94             NA      
 #> 6 t-test: p, t and d …   NA            NA             NA                NA      
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```

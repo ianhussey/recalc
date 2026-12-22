@@ -27,10 +27,13 @@ not make, and `matched_by` names the choice (see
 [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)).
 Rows that check a p also have `significance`: whether the recalculated p
 is on the "same" side of .05 as the reported one, "reversed", or
-"depends" on the choices made. Some checks add columns after these (e.g.
-`predictor`, `label`). Printing a result shows how many reported values
-were consistent; [`summary()`](https://rdrr.io/r/base/summary.html)
-lists the inconsistent ones (see
+"depends" on the choices made. For an inconsistent value,
+`last_digits_off` is the number of steps in its last printed digit to
+the nearest value that would fit. Some checks add columns after these
+(e.g. `predictor`, `label`). Printing a result shows how many reported
+values were consistent;
+[`summary()`](https://rdrr.io/r/base/summary.html) lists the
+inconsistent ones (see
 [recalc_summary](https://ianhussey.github.io/recalc/reference/recalc_summary.md)).
 Each check takes one reported result;
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
@@ -47,7 +50,8 @@ number of decimal places it was reported to. Digits have no defaults and
 are required for every value you supply, because guessing the precision
 would silently widen or narrow the intervals. Counts (`n`, `k`, degrees
 of freedom) are the exception: their digits default to `Inf`, meaning
-exact.
+exact. A number rounded before the decimal point has negative digits:
+1530 rounded to tens has `-1`.
 
 **Names.** Means, SDs and sample sizes are `m`, `sd` and `n`: `m1`/`m2`
 for two groups, vectors `m`/`sd`/`n` for k groups, and

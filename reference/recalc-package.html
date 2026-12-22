@@ -23,7 +23,7 @@ the reported value falls inside the resulting interval."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@ the reported value falls inside the resulting interval."><meta property="og:imag
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -99,8 +100,9 @@ value, or only a niche one, or one that the stated <code>software</code> does no
 make, and <code>matched_by</code> names the choice (see <code><a href="recalc_choices.html">recalc_choices()</a></code>). Rows that
 check a p also have <code>significance</code>: whether the recalculated p is on the
 "same" side of .05 as the reported one, "reversed", or "depends" on the
-choices made. Some checks add
-columns after these (e.g. <code>predictor</code>, <code>label</code>). Printing a result shows
+choices made. For an inconsistent value, <code>last_digits_off</code> is the number of
+steps in its last printed digit to the nearest value that would fit. Some
+checks add columns after these (e.g. <code>predictor</code>, <code>label</code>). Printing a result shows
 how many reported values were consistent; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists the
 inconsistent ones (see <a href="recalc_summary.html">recalc_summary</a>). Each check takes one reported
 result; <code><a href="recalc_batch.html">recalc_batch()</a></code> runs a check on every row of a data frame. The multiverse checks
@@ -110,7 +112,9 @@ their full multiverse, which <code><a href="multiverse.html">multiverse()</a></c
 of decimal places it was reported to. Digits have no defaults and are
 required for every value you supply, because guessing the precision would
 silently widen or narrow the intervals. Counts (<code>n</code>, <code>k</code>, degrees of
-freedom) are the exception: their digits default to <code>Inf</code>, meaning exact.</p>
+freedom) are the exception: their digits default to <code>Inf</code>, meaning exact.
+A number rounded before the decimal point has negative digits: 1530 rounded to
+tens has <code>-1</code>.</p>
 <p><strong>Names.</strong> Means, SDs and sample sizes are <code>m</code>, <code>sd</code> and <code>n</code>: <code>m1</code>/<code>m2</code>
 for two groups, vectors <code>m</code>/<code>sd</code>/<code>n</code> for k groups, and <code>m_pre1</code>/<code>m_post1</code>
 for pre-post designs. Reported values use the bare name of the quantity

@@ -20,7 +20,7 @@ recalc_p_from_f(
   df1_digits = Inf,
   df2_digits = Inf,
   p_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -85,11 +85,11 @@ Other regression:
 ``` r
 recalc_p_from_f(f = 665.4, df1 = 2, df2 = 1920, f_digits = 1,
                 p = 0.001, p_op = "lt")
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B2: p_model = 1 - F…    0.001           -Inf          0.001          2.79e-220
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```

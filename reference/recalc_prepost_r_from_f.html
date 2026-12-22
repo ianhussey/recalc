@@ -25,7 +25,7 @@ is then FALSE even if no r was reported."><meta property="og:image" content="htt
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,6 +41,7 @@ is then FALSE even if no r was reported."><meta property="og:image" content="htt
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -104,7 +105,7 @@ is then <code>FALSE</code> even if no <code>r</code> was reported.</p>
 <span>  m_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sd_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  r_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span></span>
+<span>  rounding <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -132,8 +133,9 @@ means and SDs, and its n.</p></dd>
 
 <dt id="arg-f-digits-m-digits-sd-digits">f_digits, m_digits, sd_digits<a class="anchor" aria-label="anchor" href="#arg-f-digits-m-digits-sd-digits"></a></dt>
 <dd><p>Integer. Decimal places F, the means, and
-the SDs were reported to. Required. <code>n1</code>, <code>n2</code> are treated as
-exact.</p></dd>
+the SDs were reported to. Required. <code>m_digits</code> and <code>sd_digits</code> take
+one number for all four values, or one for each, in the order pre 1, post 1,
+pre 2, post 2. <code>n1</code>, <code>n2</code> are treated as exact.</p></dd>
 
 
 <dt id="arg-rounding">rounding<a class="anchor" aria-label="anchor" href="#arg-rounding"></a></dt>
@@ -163,13 +165,13 @@ exact.</p></dd>
 <span class="r-in"><span>  m_pre2 <span class="op">=</span> <span class="fl">24.81</span>, sd_pre2 <span class="op">=</span> <span class="fl">3.774</span>, m_post2 <span class="op">=</span> <span class="fl">15.95</span>, sd_post2 <span class="op">=</span> <span class="fl">5.714</span>,</span></span>
 <span class="r-in"><span>  n2 <span class="op">=</span> <span class="fl">26</span>,</span></span>
 <span class="r-in"><span>  f_digits <span class="op">=</span> <span class="fl">3</span>, m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> implied common pre-…       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>              0.884</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

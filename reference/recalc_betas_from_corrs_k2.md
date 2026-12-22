@@ -17,7 +17,7 @@ recalc_betas_from_corrs_k2(
   r_y2_digits = NULL,
   r_12_digits = NULL,
   betas_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -86,13 +86,13 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            betas = c(-0.39, 0.47),
                            r_y1_digits = 2, r_y2_digits = 2,
                            r_12_digits = 2, betas_digits = 2)
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C2: beta_1 = (r_Y1 …    -0.39         -0.395         -0.385             -0.331
 #> 2 C2: beta_2 = (r_Y2 …     0.47          0.465          0.475              0.456
 #> 3 C2: r_12 possible g…    -0.45         -0.455         -0.445             -0.996
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

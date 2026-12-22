@@ -79,13 +79,14 @@ recalc_total_from_subgroups(
   overall_sd = 2.18,
   m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   3 of 3 reported values consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E1: N = su…    80             80             80                 80                 80    TRUE       consis… NA        
 #> 2 E1: M = (s…     4.96           4.96           4.96               4.95               4.96 TRUE       consis… NA        
-#> 3 E1: SD = s…     2.18           2.17           2.18               2.18               2.19 TRUE       consis… NA
+#> 3 E1: SD = s…     2.18           2.17           2.18               2.18               2.19 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 Sample sizes are counts, not rounded values, so `n_digits` defaults to
@@ -115,13 +116,14 @@ recalc_total_from_subgroups(
   overall_sd = 5.00,
   m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E1: N = su…    80             80             80                 80                 80    TRUE       consis… NA        
 #> 2 E1: M = (s…     4.96           4.96           4.96               4.95               4.96 TRUE       consis… NA        
-#> 3 E1: SD = s…     5              5.00           5.00               2.18               2.19 FALSE      incons… NA
+#> 3 E1: SD = s…     5              5.00           5.00               2.18               2.19 FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 The `SD` row’s `consistent` column is `FALSE`: the reported
@@ -160,13 +162,14 @@ recalc_missing_subgroup(
   overall_sd = 2.18,
   m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   2 of 2 reported values consistent; 1 row with no reported value
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E2: n_miss…       NA             NA             NA              40                 40    TRUE       NA      NA        
 #> 2 E2: M_miss…       NA             NA             NA               5.19               5.22 NA         NA      NA        
-#> 3 E2: SD_mis…       NA             NA             NA               2.29               2.33 TRUE       NA      NA
+#> 3 E2: SD_mis…       NA             NA             NA               2.29               2.33 TRUE       NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 The output says: an unreported second subgroup of exactly 40 people,
@@ -212,13 +215,14 @@ recalc_missing_subgroup(
   overall_sd = 0.10,
   m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   1 of 2 reported values consistent, 1 inconsistent; 1 row with no reported value
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E2: n_miss…       NA             NA             NA              40                 40    TRUE       NA      NA        
 #> 2 E2: M_miss…       NA             NA             NA               5.19               5.22 NA         NA      NA        
-#> 3 E2: SD_mis…       NA             NA             NA             NaN                NaN    FALSE      NA      NA
+#> 3 E2: SD_mis…       NA             NA             NA             NaN                NaN    FALSE      NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ### Supplying scale endpoints sharpens the check
@@ -257,13 +261,14 @@ recalc_missing_subgroup(
   scale_min = 3, scale_max = 5,
   m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E2: n_miss…       NA             NA             NA              50                 50    TRUE       NA      NA        
 #> 2 E2: M_miss…       NA             NA             NA               3.98               4.01 TRUE       NA      NA        
-#> 3 E2: SD_mis…       NA             NA             NA               2.06               2.08 FALSE      NA      NA
+#> 3 E2: SD_mis…       NA             NA             NA               2.06               2.08 FALSE      NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 The reported overall SD of 1.50 forces the unreported group to carry the
@@ -285,13 +290,14 @@ recalc_missing_subgroup(
   scale_min = 1, scale_max = 7,
   m_digits = 2, sd_digits = 2
 )
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   1 of 3 reported values consistent, 2 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E2: n_miss…       NA             NA             NA              50                 50    TRUE       NA      NA        
 #> 2 E2: M_miss…       NA             NA             NA               8.98               9.02 FALSE      NA      NA        
-#> 3 E2: SD_mis…       NA             NA             NA             NaN                NaN    FALSE      NA      NA
+#> 3 E2: SD_mis…       NA             NA             NA             NaN                NaN    FALSE      NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 The implied missing mean is around 9, outside $`[1, 7]`$. Both the M and
@@ -347,11 +353,12 @@ recalc_sd_concentration(
   sd = round(sds_real, 2),
   sd_digits = 2
 )
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   no reported value to check
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E3: Bartle…       NA             NA             NA             0.0780              0.102 NA         NA      NA
+#> 1 E3: Bartle…       NA             NA             NA             0.0780              0.102 NA         NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 Four subgroups with *identical* reported SDs are improbably uniform:
@@ -363,11 +370,12 @@ recalc_sd_concentration(
   sd = c(2.40, 2.40, 2.40, 2.40),
   sd_digits = 2
 )
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   no reported value to check
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E3: Bartle…       NA             NA             NA                  0          0.0000130 NA         NA      NA
+#> 1 E3: Bartle…       NA             NA             NA                  0          0.0000130 NA         NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 The recalculated lower-tail p-value bracket is essentially zero — the
@@ -383,11 +391,12 @@ recalc_sd_concentration(
   sd = c(1.00, 2.00, 3.00, 4.00),
   sd_digits = 2
 )
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   no reported value to check
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 E3: Bartle…       NA             NA             NA              1.000              1.000 NA         NA      NA
+#> 1 E3: Bartle…       NA             NA             NA              1.000              1.000 NA         NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ## Composing the three checks
@@ -411,14 +420,15 @@ rbind(
     sd_digits = 2
   )
 )
-#> # A tibble: 4 × 9
+#> # A tibble: 4 × 10
 #> # recalc:   3 of 3 reported values consistent; 1 row with no reported value
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E1: N = su…   160            160            160                160           160         TRUE       consis… NA        
 #> 2 E1: M = (s…     4.58           4.58           4.58               4.57          4.58      TRUE       consis… NA        
 #> 3 E1: SD = s…     2.38           2.38           2.38               2.37          2.38      TRUE       consis… NA        
-#> 4 E3: Bartle…    NA             NA             NA                  0             0.0000130 NA         NA      NA
+#> 4 E3: Bartle…    NA             NA             NA                  0             0.0000130 NA         NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 E1 passes — the aggregation identities are satisfied. E3 flags the row:

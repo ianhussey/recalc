@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -144,10 +145,11 @@ numbers are consistent with each other.</p>
 <span>  m_digits  <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  <span class="co"># rounding mode used by the report. One of:</span></span>
-<span>  <span class="co">#   "up_or_down" (default; half up or half down, same closed interval)</span></span>
+<span>  <span class="co">#   NULL (default; "up_or_down", then "trunc" for a value that does not fit)</span></span>
+<span>  <span class="co">#   "up_or_down" (half up or half down, same closed interval)</span></span>
 <span>  <span class="co">#   "up", "down", "even", "trunc", "anti_trunc", "ceiling", "floor",</span></span>
 <span>  <span class="co">#   "ceiling_or_floor" (see ?recalc_rounding)</span></span>
-<span>  rounding  <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
+<span>  rounding  <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span></span>
 <span>  <span class="co"># ---- reported p-value (optional) -------------------------------------</span></span>
 <span>  p          <span class="op">=</span> <span class="fl">0.01</span>,</span>
@@ -202,7 +204,7 @@ numbers are consistent with each other.</p>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 6 reported values consistent (1 only with a niche choice), 2 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
@@ -212,7 +214,7 @@ numbers are consistent with each other.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> t-test: p,…    <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>The reported <em>p</em> and <em>d</em> are consistent with the
 summary statistics, but the reported CI is not: no combination of
 <em>d</em> formula, Hedges correction, CI method and SE formula produces
@@ -775,18 +777,18 @@ list.</p>
 <span>  m1 <span class="op">=</span> <span class="fl">10.30</span>, m2 <span class="op">=</span> <span class="fl">8.71</span>, sd1 <span class="op">=</span> <span class="fl">3.12</span>, sd2 <span class="op">=</span> <span class="fl">2.80</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>  m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  p <span class="op">=</span> <span class="fl">0.01</span>, p_digits <span class="op">=</span> <span class="fl">2</span>, p_op <span class="op">=</span> <span class="st">"lt"</span>,</span>
-<span>  rounding     <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
+<span>  rounding     <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  p_methods    <span class="op">=</span> <span class="cn">NULL</span>,            <span class="co"># both Student's and Welch's</span></span>
 <span>  alternative  <span class="op">=</span> <span class="st">"two.sided"</span>      <span class="co"># what the paper says</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_p</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE       consiste… Welch's t…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="use-only-the-d-check">Use only the <em>d</em> check<a class="anchor" aria-label="anchor" href="#use-only-the-d-check"></a>
@@ -799,7 +801,7 @@ the SMD multiverse.</p>
 <span>  m1 <span class="op">=</span> <span class="fl">10.30</span>, m2 <span class="op">=</span> <span class="fl">8.71</span>, sd1 <span class="op">=</span> <span class="fl">3.12</span>, sd2 <span class="op">=</span> <span class="fl">2.80</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>  m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  d <span class="op">=</span> <span class="fl">0.53</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.20</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.90</span>, d_digits <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  rounding          <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
+<span>  rounding          <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  d_formulas        <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  hedges_correction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_methods        <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -809,14 +811,15 @@ the SMD multiverse.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_d</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: d       0.53          0.525          0.535             0.498               0.572 TRUE       consis… pooled SD…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d …     0.2           0.195          0.205             0.094<span style="text-decoration: underline;">3</span>              0.168 FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       niche … Glass's d…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9              <span style="color: #BB0000;">NA</span>                  <span style="color: #BB0000;">NA</span>     FALSE      incons… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9              <span style="color: #BB0000;">NA</span>                  <span style="color: #BB0000;">NA</span>     FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="narrowing-the-multiverse">Narrowing the multiverse<a class="anchor" aria-label="anchor" href="#narrowing-the-multiverse"></a>
@@ -836,12 +839,12 @@ throughout:</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res_narrow</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p     0.01           -<span style="color: #BB0000;">Inf</span>           0.01            0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">79</span> TRUE       consiste… Welch's t…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>Each constraint narrows the multiverse and makes any inconsistency
 easier to detect; conversely, when the report doesn’t disclose one of
 these choices, leaving the corresponding argument at its default (or
@@ -851,15 +854,17 @@ analyst could have made.</p>
 <div class="section level2">
 <h2 id="notes-on-rounding-modes">Notes on rounding modes<a class="anchor" aria-label="anchor" href="#notes-on-rounding-modes"></a>
 </h2>
-<p><code>rounding = "up_or_down"</code> (the default) covers the
-symmetric half-up / half-down / half-to-even interval
+<p><code>rounding = "up_or_down"</code> covers the symmetric half-up /
+half-down / half-to-even interval
 (<code>[value − ½ULP, value + ½ULP]</code>), which is what most journals
 use. If the report instead <strong>truncates</strong>
-(e.g. <code>M = 3.1</code> for an actual mean of 3.18), pass
-<code>rounding = "trunc"</code> explicitly — <code>"up_or_down"</code>
-does not cover truncated reports and will produce false-positive
-inconsistency flags on them. See the validation simulation for a
-quantitative breakdown.</p>
+(e.g. <code>M = 3.1</code> for an actual mean of 3.18), a check with
+<code>"up_or_down"</code> flags many correct results. The default,
+<code>rounding = NULL</code>, therefore tries truncation for a value
+that ordinary rounding does not reproduce, and gives it the verdict
+“niche choice only”. If you know that the report truncates, pass
+<code>rounding = "trunc"</code>: the numbers are then checked as
+truncated only, and a fit is plain “consistent”. See the <a href="decision-rules.html">decision rules</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="direction-of-effect-and-sds-read-as-ses">Direction of effect, and SDs read as SEs<a class="anchor" aria-label="anchor" href="#direction-of-effect-and-sds-read-as-ses"></a>

@@ -55,10 +55,11 @@ res <- recalc_independent_t(
   m_digits  = 2,
   sd_digits = 2,
   # rounding mode used by the report. One of:
-  #   "up_or_down" (default; half up or half down, same closed interval)
+  #   NULL (default; "up_or_down", then "trunc" for a value that does not fit)
+  #   "up_or_down" (half up or half down, same closed interval)
   #   "up", "down", "even", "trunc", "anti_trunc", "ceiling", "floor",
   #   "ceiling_or_floor" (see ?recalc_rounding)
-  rounding  = "up_or_down",
+  rounding  = NULL,
 
   # ---- reported p-value (optional) -------------------------------------
   p          = 0.01,
@@ -115,7 +116,7 @@ res <- recalc_independent_t(
 ``` r
 
 res
-#> # A tibble: 6 × 10
+#> # A tibble: 6 × 11
 #> # recalc:   4 of 6 reported values consistent (1 only with a niche choice), 2 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
@@ -125,7 +126,7 @@ res
 #> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
 #> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA        
 #> 6 t-test: p,…    NA            NA             NA               NA                 NA       TRUE       consis… NA        
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 The reported *p* and *d* are consistent with the summary statistics, but
@@ -696,18 +697,18 @@ res_p <- recalc_independent_t_p(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
   p = 0.01, p_digits = 2, p_op = "lt",
-  rounding     = "up_or_down",
+  rounding     = NULL,
   p_methods    = NULL,            # both Student's and Welch's
   alternative  = "two.sided"      # what the paper says
 )
 
 res_p
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
 #> 1 t-test: p     0.01           -Inf           0.01            0.00871            0.00994 TRUE       consiste… Welch's t…
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 ## Use only the *d* check
@@ -721,7 +722,7 @@ res_d <- recalc_independent_t_d(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2,
-  rounding          = "up_or_down",
+  rounding          = NULL,
   d_formulas        = NULL,
   hedges_correction = NULL,
   ci_methods        = NULL,
@@ -731,14 +732,15 @@ res_d <- recalc_independent_t_d(
 )
 
 res_d
-#> # A tibble: 4 × 9
+#> # A tibble: 4 × 10
 #> # recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 t-test: d       0.53          0.525          0.535             0.498               0.572 TRUE       consis… pooled SD…
 #> 2 t-test: d …     0.2           0.195          0.205             0.0943              0.168 FALSE      incons… NA        
 #> 3 t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       niche … Glass's d…
-#> 4 t-test: d …    NA             0.2            0.9              NA                  NA     FALSE      incons… NA
+#> 4 t-test: d …    NA             0.2            0.9              NA                  NA     FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ## Narrowing the multiverse
@@ -760,12 +762,12 @@ res_narrow <- recalc_independent_t_p(
 )
 
 res_narrow
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
 #> 1 t-test: p     0.01           -Inf           0.01            0.00871            0.00979 TRUE       consiste… Welch's t…
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 Each constraint narrows the multiverse and makes any inconsistency
@@ -776,13 +778,16 @@ could have made.
 
 ## Notes on rounding modes
 
-`rounding = "up_or_down"` (the default) covers the symmetric half-up /
-half-down / half-to-even interval (`[value − ½ULP, value + ½ULP]`),
-which is what most journals use. If the report instead **truncates**
-(e.g. `M = 3.1` for an actual mean of 3.18), pass `rounding = "trunc"`
-explicitly — `"up_or_down"` does not cover truncated reports and will
-produce false-positive inconsistency flags on them. See the validation
-simulation for a quantitative breakdown.
+`rounding = "up_or_down"` covers the symmetric half-up / half-down /
+half-to-even interval (`[value − ½ULP, value + ½ULP]`), which is what
+most journals use. If the report instead **truncates** (e.g. `M = 3.1`
+for an actual mean of 3.18), a check with `"up_or_down"` flags many
+correct results. The default, `rounding = NULL`, therefore tries
+truncation for a value that ordinary rounding does not reproduce, and
+gives it the verdict “niche choice only”. If you know that the report
+truncates, pass `rounding = "trunc"`: the numbers are then checked as
+truncated only, and a fit is plain “consistent”. See the [decision
+rules](https://ianhussey.github.io/recalc/articles/decision-rules.md).
 
 ## Direction of effect, and SDs read as SEs
 

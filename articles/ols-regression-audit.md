@@ -59,11 +59,12 @@ with A2 to recover $`p`$.
 
 recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
                    b_digits = 2, se_digits = 2, t_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 A1: t = b …    -9.56          -9.56          -9.56              -9.63              -9.44 TRUE       consis… NA
+#> 1 A1: t = b …    -9.56          -9.56          -9.56              -9.63              -9.44 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### A2. $`p`$ from $`t`$ and df
@@ -81,12 +82,12 @@ are reported).
 ``` r
 
 recalc_p_from_t_df(t = -9.56, df = 30, p = 0.001, p_op = "lt", t_digits = 2)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 A2: p = 2(…    0.001           -Inf          0.001           1.28e-10           1.31e-10 TRUE       consis… NA        
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 #### A3. CI from $`b`$, SE, and df
@@ -105,12 +106,13 @@ in section D), which then feeds into A1 and A2.
 
 recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30, ci = c(-6.49, -4.20),
                     b_digits = 2, se_digits = 2, ci_digits = 2)
-#> # A tibble: 2 × 9
+#> # A tibble: 2 × 10
 #> # recalc:   2 of 2 reported values consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 A3: CI low…    -6.49          -6.50          -6.48              -6.50              -6.47 TRUE       consis… NA        
-#> 2 A3: CI upp…    -4.2           -4.20          -4.20              -4.21              -4.18 TRUE       consis… NA
+#> 2 A3: CI upp…    -4.2           -4.20          -4.20              -4.21              -4.18 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### A4. Standardization identity
@@ -129,11 +131,12 @@ interval can be wide.
 recalc_beta_from_b(b = -5.34, sd_x = 0.98, sd_y = 6.03, beta = -0.87,
                    b_digits = 2, sd_x_digits = 2, sd_y_digits = 2,
                    beta_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 A4: beta =…    -0.87         -0.875         -0.865             -0.874             -0.862 TRUE       consis… NA
+#> 1 A4: beta =…    -0.87         -0.875         -0.865             -0.874             -0.862 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### A6. Bound on $`|t|`$ from $`\beta`$ and $`R^2`$
@@ -155,11 +158,12 @@ impossible.
 
 recalc_t_bound_from_beta(beta = 0.30, r2 = 0.20, n = 200, k = 3, t = 4.20,
                          beta_digits = 2, r2_digits = 2, t_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 A6 bound: …      4.2           4.20           4.20               4.60               4.79 TRUE       consis… NA
+#> 1 A6 bound: …      4.2           4.20           4.20               4.60               4.79 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### A8. Semipartial $`r^2`$ (= $`\Delta R^2`$) from $`t`$
@@ -176,11 +180,12 @@ $`\Delta R^2`$.
 
 recalc_semipartial_r2_from_t(t = 3.50, r2 = 0.40, df = 200, sr2 = 0.037,
                              t_digits = 2, r2_digits = 2, sr2_digits = 3)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 A8: sr_i^2…    0.037         0.0365         0.0375             0.0363             0.0372 TRUE       consis… NA
+#> 1 A8: sr_i^2…    0.037         0.0365         0.0375             0.0363             0.0372 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ### B. Model-level identities
@@ -202,18 +207,20 @@ gives $`p_\text{model}`$.
 
 recalc_f_from_r2(r2 = 0.41, n = 1923, k = 2, f = 665.4,
                  r2_digits = 2, f_digits = 1)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 B1: F = (R…     665.           665.           665.               653.               681. TRUE       consis… NA
+#> 1 B1: F = (R…     665.           665.           665.               653.               681. TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 recalc_r2_from_f(f = 665.4, n = 1923, k = 2, r2 = 0.41,
                  f_digits = 1, r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 B1: R^2 = …     0.41          0.405          0.415              0.409              0.409 TRUE       consis… NA
+#> 1 B1: R^2 = …     0.41          0.405          0.415              0.409              0.409 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### B2. Model $`p`$ from $`F`$
@@ -231,12 +238,12 @@ reflects rounding on $`R^2`$, $`N`$, and $`k`$.
 
 recalc_p_from_f(f = 665.4, df1 = 2, df2 = 1920, p = 0.001, p_op = "lt",
                 f_digits = 1)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 B2: p_mode…    0.001           -Inf          0.001          2.79e-220          2.96e-220 TRUE       consis… NA        
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 #### B3. Adjusted $`R^2`$
@@ -256,11 +263,12 @@ in section E.
 
 recalc_adj_r2(r2 = 0.41, n = 1923, k = 2, adj_r2 = 0.41,
               r2_digits = 2, adj_r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 B3: R^2_ad…     0.41          0.405          0.415              0.404              0.414 TRUE       consis… NA
+#> 1 B3: R^2_ad…     0.41          0.405          0.415              0.404              0.414 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### B4. $`R^2 = \sum \beta_i r_{Yi}`$
@@ -274,11 +282,12 @@ enumerating $`2^{2k}`$ corner combinations.
 recalc_r2_from_betas_corrs(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
                            r2 = 0.41, betas_digits = 2, r_y_digits = 2,
                            r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 B4: R^2 = …     0.41          0.405          0.415              0.483              0.503 FALSE      incons… NA
+#> 1 B4: R^2 = …     0.41          0.405          0.415              0.483              0.503 FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### B5. Hierarchical $`\Delta R^2`$ blocks
@@ -295,11 +304,12 @@ predictor added that step (when the step adds one predictor).
 
 recalc_r2_from_blocks(delta_r2 = c(0.18, 0.23), r2 = 0.41,
                       delta_r2_digits = 2, r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 B5: R^2 = …     0.41          0.405          0.415                0.4               0.42 TRUE       consis… NA
+#> 1 B5: R^2 = …     0.41          0.405          0.415                0.4               0.42 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ### C. Cross-equation / multi-predictor identities
@@ -320,12 +330,13 @@ recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
                             r_y1 = -0.53, r_y2 = 0.61,
                             beta1_digits = 2, beta2_digits = 2,
                             r_y1_digits = 2, r_y2_digits = 2)
-#> # A tibble: 2 × 9
+#> # A tibble: 2 × 10
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent; 1 row with no reported value
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 C1: r_12 =…       NA         NA             NA                 -0.323             -0.274 NA         NA      NA        
-#> 2 C1: r_12 =…       NA         -0.323         -0.274             -0.390             -0.329 FALSE      incons… NA
+#> 2 C1: r_12 =…       NA         -0.323         -0.274             -0.390             -0.329 FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### C2. Closed-form $`\beta`$ from correlations ($`k = 2`$)
@@ -349,13 +360,14 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            betas = c(-0.39, 0.47),
                            r_y1_digits = 2, r_y2_digits = 2,
                            r_12_digits = 2, betas_digits = 2)
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 C2: beta_1…    -0.39         -0.395         -0.385             -0.331             -0.309 FALSE      incons… NA        
 #> 2 C2: beta_2…     0.47          0.465          0.475              0.456              0.476 TRUE       consis… NA        
-#> 3 C2: r_12 p…    -0.45         -0.455         -0.445             -0.996              0.360 TRUE       consis… NA
+#> 3 C2: r_12 p…    -0.45         -0.455         -0.445             -0.996              0.360 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### C4. $`R^2`$ floor from zero-order correlations
@@ -373,11 +385,12 @@ fails.
 
 recalc_r2_floor_from_correlations(r_y = c(-0.53, 0.61), r2 = 0.41,
                                   r_y_digits = 2, r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 C4: R^2 >=…     0.41          0.405          0.415              0.366              0.378 TRUE       consis… NA
+#> 1 C4: R^2 >=…     0.41          0.405          0.415              0.366              0.378 TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### C5. Hierarchical $`\Delta F`$
@@ -395,11 +408,12 @@ recalc_delta_f(r2_full = 0.41, r2_reduced = 0.18, delta_k = 1,
                n = 1923, k_full = 2, delta_f = 750.1,
                r2_full_digits = 2, r2_reduced_digits = 2,
                delta_f_digits = 1)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 C5: Delta …     750.           750.           750.               710.               788. TRUE       consis… NA
+#> 1 C5: Delta …     750.           750.           750.               710.               788. TRUE       consis… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 #### C6. $`\sum \beta_i r_{Yi} = F k / (Fk + N - k - 1)`$
@@ -413,11 +427,12 @@ $`r_{Yi}`$s, this is the most economical check available.
 recalc_f_from_betas_corrs(betas = c(-0.39, 0.47), r_y = c(-0.53, 0.61),
                           f = 665.4, n = 1923, k = 2,
                           betas_digits = 2, r_y_digits = 2, f_digits = 1)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 C6: sum be…       NA          0.409          0.409              0.483              0.503 FALSE      incons… NA
+#> 1 C6: sum be…       NA          0.409          0.409              0.483              0.503 FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ## Composing checks: filling in unreported quantities
@@ -471,11 +486,12 @@ and then audit the rest. Common chains:
 ``` r
 
 recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   no reported value to check
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 D: SE = (C…       NA             NA             NA              0.558              0.563 NA         NA      NA
+#> 1 D: SE = (C…       NA             NA             NA              0.558              0.563 NA         NA      NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md)
@@ -485,12 +501,12 @@ recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
 
 recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2,
                  p = 0.001, p_op = "lt", r2_digits = 2)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 F: p from …    0.001           -Inf          0.001          2.95e-224          3.44e-217 TRUE       consis… NA        
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 ## Misreporting diagnostics
@@ -533,12 +549,13 @@ diagnose_beta_label(
   coef_digits = 2, r_y_digits = 2, r2_digits = 2,
   sd_x_digits = 1, sd_y_digits = 1
 )
-#> # A tibble: 2 × 9
+#> # A tibble: 2 × 10
 #> # recalc:   0 of 2 possible readings of a label fit
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E1 (Interp…     0.41          0.405          0.415              0.483              0.503 FALSE      incons… NA        
-#> 2 E1 (Interp…     0.41          0.405          0.415              0.248              0.315 FALSE      incons… NA
+#> 2 E1 (Interp…     0.41          0.405          0.415              0.248              0.315 FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ### $`R^2`$ mislabeled as $`R^2_\text{adj}`$ (or vice versa)
@@ -563,12 +580,13 @@ diagnose_r2_label(
   n = 1923, k = 2,
   r2_digits = 2, betas_digits = 2, r_y_digits = 2
 )
-#> # A tibble: 2 × 9
+#> # A tibble: 2 × 10
 #> # recalc:   0 of 2 possible readings of a label fit
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E2 (Interp…     0.41          0.405          0.415              0.483              0.503 FALSE      incons… NA        
-#> 2 E2 (Interp…    NA             0.406          0.416              0.483              0.503 FALSE      incons… NA
+#> 2 E2 (Interp…    NA             0.406          0.416              0.483              0.503 FALSE      incons… NA        
+#> # ℹ 1 more variable: last_digits_off <dbl>
 ```
 
 ### One-tailed $`p`$ reported as two-tailed (or vice versa)
@@ -584,13 +602,13 @@ error in directional-hypothesis reporting.
 ``` r
 
 diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
-#> # A tibble: 2 × 10
+#> # A tibble: 2 × 11
 #> # recalc:   1 of 2 possible readings of a label fit
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E3 (Interp…    0.033         0.0325         0.0335             0.0325             0.0333 TRUE       consis… NA        
 #> 2 E3 (Interp…    0.033         0.0325         0.0335             0.0651             0.0665 FALSE      incons… NA        
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 ## Wrappers: audit and report
@@ -663,7 +681,7 @@ baldeo <- audit_regression(
 )
 
 baldeo
-#> # A tibble: 13 × 11
+#> # A tibble: 13 × 12
 #> # recalc:   1 of 3 reported values consistent, 2 inconsistent; 6 rows with no reported value; 0 of 4 possible readings
 #> #   of a label fit
 #>    check      reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
@@ -681,7 +699,7 @@ baldeo
 #> 11 E1 (Inter…     0.41          0.405          0.415          2.48e-  1          3.15e-  1 FALSE      incons… NA        
 #> 12 E2 (Inter…     0.41          0.405          0.415          4.83e-  1          5.03e-  1 FALSE      incons… NA        
 #> 13 E2 (Inter…    NA             0.406          0.416          4.83e-  1          5.03e-  1 FALSE      incons… NA        
-#> # ℹ 2 more variables: predictor <chr>, significance <chr>
+#> # ℹ 3 more variables: last_digits_off <dbl>, predictor <chr>, significance <chr>
 ```
 
 The natural-language report:

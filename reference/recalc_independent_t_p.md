@@ -58,7 +58,7 @@ recalc_independent_t_p(
   t_digits = NULL,
   df = NULL,
   df_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -80,7 +80,8 @@ recalc_independent_t_p(
 
   Integer. Number of decimal places to which the means / SDs were
   reported. One number for both groups, or one per group, e.g.
-  `sd_digits = c(1, 2)`. Required.
+  `sd_digits = c(1, 2)`. A negative number means rounding before the
+  decimal point: `-1` for 1530 rounded to tens. Required.
 
 - p:
 
@@ -221,11 +222,11 @@ res <- recalc_independent_t_p(
   p = 0.012, p_digits = 3
 )
 res
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p    0.012         0.0115         0.0125            0.00463
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```

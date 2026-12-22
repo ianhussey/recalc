@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -121,7 +122,7 @@ compatible with those inputs, and compares them against the reported
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2</span></span></span>
 <span><span class="co"><span style="color: #949494;">#&gt; #   inconsistent (1 would be consistent if the test were one-tailed)</span></span></span>
 <span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower</span></span>
@@ -131,8 +132,8 @@ compatible with those inputs, and compares them against the reported
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d CI lower     0.2           0.195          0.205              0.065<span style="text-decoration: underline;">8</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d CI upper     0.9           0.895          0.905              0.844  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d CI (both …  <span style="color: #BB0000;">NA</span>             0.2            0.9               <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 6 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>Every check in the package returns a tibble like this one, with one
 row per checked quantity. <code>reported_lower</code> and
 <code>reported_upper</code> give the interval the reported value could
@@ -182,7 +183,7 @@ whether one set of means and SDs can give all of them:</p>
 <span>  p <span class="op">=</span> <span class="fl">0.011</span>, p_digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  d <span class="op">=</span> <span class="fl">0.52</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   5 of 5 reported values consistent (2 with the opposite sign); 2</span></span></span>
 <span><span class="co"><span style="color: #949494;">#&gt; #   rows with no reported value</span></span></span>
 <span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower</span></span>
@@ -194,8 +195,8 @@ whether one set of means and SDs can give all of them:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d CI lower     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                 0.064<span style="text-decoration: underline;">3</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> t-test: d CI upper     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                 0.842  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> t-test: p, t and d …   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 6 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="if-the-sds-were-ses">If the SDs were SEs<a class="anchor" aria-label="anchor" href="#if-the-sds-were-ses"></a>
@@ -224,7 +225,7 @@ is wrong for another reason can fit too. In the same way, a two-sided
 <span><span class="co">#&gt; recalc: 0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the SDs were SEs, 1 on the other side of p = .05); 3 rows with no reported value</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Inconsistent:</span></span>
-<span><span class="co">#&gt;   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; on the other side of p = .05; would be consistent with Welch's t (unequal variances), if the SDs were SEs; Student's t (equal variances), if the SDs were SEs</span></span>
+<span><span class="co">#&gt;   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; off by 6,881 in the last digit; on the other side of p = .05; would be consistent with Welch's t (unequal variances), if the SDs were SEs; Student's t (equal variances), if the SDs were SEs</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Before reading these as errors in the paper, check the values you entered, and</span></span>
 <span><span class="co">#&gt; whether the paper used a smaller n, covariates, weights, corrected p-values or</span></span>
@@ -246,13 +247,13 @@ reported value against the interval.</p>
 <span>                 nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/recalc_chisq.html">recalc_chisq</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="va">counts</span>, p <span class="op">=</span> <span class="fl">0.002</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check          reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chi-squared: p    0.002         0.001<span style="text-decoration: underline;">5</span>         0.002<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">53</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 6 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="other-checks">Other checks<a class="anchor" aria-label="anchor" href="#other-checks"></a>

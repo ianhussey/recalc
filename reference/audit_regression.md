@@ -55,7 +55,8 @@ audit_regression(
   sr2_digits = NULL,
   r_12_digits = NULL,
   delta_r2_blocks_digits = NULL,
-  rounding = "up_or_down"
+  ci_upper_digits = NULL,
+  rounding = NULL
 )
 ```
 
@@ -135,6 +136,12 @@ audit_regression(
   `p_model_digits` are not needed when the p is reported as an
   inequality.
 
+- ci_upper_digits:
+
+  Integer. Decimal places of the upper confidence limits, if they differ
+  from the lower ones (`ci_digits`). One number for all predictors, or
+  one per predictor.
+
 - rounding:
 
   How the reported values were rounded; see
@@ -190,7 +197,7 @@ audit_regression(
   sd_y_digits = 1, sd_x_digits = 1,
   predictor_names = c("AI_reliance", "override_freq")
 )
-#> # A tibble: 13 × 11
+#> # A tibble: 13 × 12
 #> # recalc:   1 of 3 reported values consistent, 2 inconsistent; 6 rows with no
 #> #   reported value; 0 of 4 possible readings of a label fit
 #>    check               reported reported_lower reported_upper recalculated_lower
@@ -208,6 +215,7 @@ audit_regression(
 #> 11 E1 (Interp B): col…     0.41          0.405          0.415          2.48e-  1
 #> 12 E2 (Interp A): rep…     0.41          0.405          0.415          4.83e-  1
 #> 13 E2 (Interp B): rep…    NA             0.406          0.416          4.83e-  1
-#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, predictor <chr>, significance <chr>
+#> # ℹ 7 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, predictor <chr>,
+#> #   significance <chr>
 ```

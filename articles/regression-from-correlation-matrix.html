@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -229,7 +230,7 @@ table, we can refit it from Table 1 alone.</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 16 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 16 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   no reported value to check</span></span></span>
 <span><span class="co">#&gt;    check       predictor reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span></span>
@@ -249,7 +250,7 @@ table, we can refit it from Table 1 alone.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> p           affect          <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>          1.01<span style="color: #949494;">e</span><span style="color: #BB0000;">-104</span>          3.01<span style="color: #949494;">e</span><span style="color: #BB0000;">- 77</span> <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> p           flexibil…       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>          3.02<span style="color: #949494;">e</span><span style="color: #BB0000;">- 16</span>          3.23<span style="color: #949494;">e</span><span style="color: #BB0000;">-  6</span> <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> p           support         <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>          4.74<span style="color: #949494;">e</span><span style="color: #BB0000;">-164</span>          1.77<span style="color: #949494;">e</span><span style="color: #BB0000;">-138</span> <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: matched_by &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>The output is in the standard <a href="https://ianhussey.github.io/recalc/">recalc</a> long format: one
 row per (predictor × quantity), with <code>recalculated_lower</code> and
 <code>recalculated_upper</code> giving the interval implied by the
@@ -301,7 +302,7 @@ and the function fills in <code>reported</code>,
 <span></span>
 <span><span class="va">fit_checked</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="st">"Std.Beta"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 4 reported values consistent</span></span></span>
 <span><span class="co">#&gt;   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict  </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
@@ -309,7 +310,7 @@ and the function fills in <code>reported</code>,
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE       consiste…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Std.Beta flexibility     0.08          0.075          0.085             0.054<span style="text-decoration: underline;">8</span>             0.096<span style="text-decoration: underline;">2</span> TRUE       consiste…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE       consiste…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: matched_by &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>All four <code>consistent</code> flags are <code>TRUE</code> — the
 published regression table is reconcilable with the published Table
 1.</p>
@@ -327,7 +328,7 @@ value:</p>
 <span>  betas_digits   <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">check</span> <span class="op">==</span> <span class="st">"Std.Beta"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 4 reported values consistent, 1 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check    predictor   reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict  </span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
@@ -335,7 +336,7 @@ value:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Std.Beta affect          0.24          0.235          0.245             0.218              0.255  TRUE       consiste…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Std.Beta flexibility     0.08          0.075          0.085             0.054<span style="text-decoration: underline;">8</span>             0.096<span style="text-decoration: underline;">2</span> TRUE       consiste…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Std.Beta support         0.27          0.265          0.275             0.259              0.282  TRUE       consiste…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: matched_by &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: matched_by &lt;chr&gt;, last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
 <p>The <code>stress</code> row now reads
 <code>consistent = FALSE</code>: the reported
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mtext mathvariant="normal">stress</mtext></msub><mo>=</mo><mn>0.99</mn></mrow><annotation encoding="application/x-tex">\beta_\text{stress} = 0.99</annotation></semantics></math>

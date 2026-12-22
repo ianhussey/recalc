@@ -16,7 +16,7 @@ recalc_adj_r2(
   n_digits = Inf,
   k_digits = Inf,
   adj_r2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -76,11 +76,11 @@ Other regression:
 ``` r
 recalc_adj_r2(r2 = 0.41, n = 1923, k = 2, adj_r2 = 0.41,
               r2_digits = 2, adj_r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 B3: R^2_adj = 1 - (…     0.41          0.405          0.415              0.404
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

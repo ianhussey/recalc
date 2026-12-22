@@ -24,7 +24,7 @@ recalc_mediation_p(
   method = NULL,
   label = NULL,
   software = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -132,12 +132,13 @@ recalc_mediation_p(a = 0.268, p_a = 0.038,
                    a_digits = 3, p_a_digits = 3,
                    b_digits = 3, p_b_digits = 3, p_digits = 3,
                    label = "HAM-D")
-#> # A tibble: 1 × 11
+#> # A tibble: 1 × 12
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent (1 on the other
 #> #   side of p = .05)
 #>   check       reported reported_lower reported_upper recalculated_lower
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 M2: Sobel p    0.046         0.0455         0.0465             0.0756
-#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>, label <chr>
+#> # ℹ 7 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>,
+#> #   label <chr>
 ```

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -53,6 +54,30 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.12.0" id="recalc-0120">recalc 0.12.0<a class="anchor" aria-label="anchor" href="#recalc-0120"></a></h2>
+<p>The rules behind the verdicts are now written down, in the article “How recalc decides”, and the checks follow them more closely.</p>
+<div class="section level3">
+<h3 id="fewer-correct-results-flagged-0-12-0">Fewer correct results flagged<a class="anchor" aria-label="anchor" href="#fewer-correct-results-flagged-0-12-0"></a></h3>
+<ul><li>Truncation counts as a second-tier form of rounding. The default of <code>rounding</code> is now <code>NULL</code>: a value that ordinary rounding does not reproduce is checked again as if all the numbers in that check had been truncated. If it then fits, its verdict is “niche choice only”. <code>rounding = "up_or_down"</code> gives the old behaviour.</li>
+<li>The two limits of a confidence interval can have different numbers of decimals: <code>d_ci_digits</code> and <code>ci_digits</code> take one number per limit, <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> have <code>or_ci_digits</code>, and <code><a href="../reference/audit_regression.html">audit_regression()</a></code> has <code>ci_upper_digits</code>. Odds ratios printed to three significant figures were often flagged before. <code>prop_digits</code>, <code>cor_mat_digits</code>, and the digits of <code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code> take one number per value too.</li>
+<li>Means, SDs, regression coefficients and SEs that were rounded to tens or hundreds can be checked, with negative digits (<code>b_digits = -1</code> for 1530).</li>
+<li>The check of whether p, t and d fit one set of means and SDs searches more finely. It could flag correct results when the means were reported to many decimals.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="verdicts-0-12-0">Verdicts<a class="anchor" aria-label="anchor" href="#verdicts-0-12-0"></a></h3>
+<ul><li>A choice that you set, such as <code>rounding = "trunc"</code> or <code>d_formulas = "glass_sd2"</code>, is taken as given: a value that fits it is “consistent” and no longer “niche choice only”.</li>
+<li>Inconsistent values have a <code>last_digits_off</code>: how many steps in the last printed digit separate them from the nearest value that would fit. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows it.</li>
+<li>
+<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> gives no mean for a missing group of nobody, instead of an infinite one.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="app-for-subgroups-0-12-0">App for subgroups<a class="anchor" aria-label="anchor" href="#app-for-subgroups-0-12-0"></a></h3>
+<ul><li>Uploading a file with another number of subgroups fills in its values the first time, and changing the number of subgroups keeps what was typed.</li>
+<li>The app asks for the numbers of decimals. They used to default to 2, so 2.4 was read as 2.40. The overall values can have their own. The t-test app no longer assumes 3 decimals for p and 2 for d either.</li>
+<li>It says what is missing or not allowed (an N of 15.5, one scale limit without the other) instead of showing an empty table, and accepts a subgroup of one person without an SD.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.11.0" id="recalc-0110">recalc 0.11.0<a class="anchor" aria-label="anchor" href="#recalc-0110"></a></h2>
 <div class="section level3">

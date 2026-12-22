@@ -35,7 +35,7 @@ res <- recalc_independent_t(
 )
 
 res
-#> # A tibble: 5 × 10
+#> # A tibble: 5 × 11
 #> # recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2
 #> #   inconsistent (1 would be consistent if the test were one-tailed)
 #>   check                reported reported_lower reported_upper recalculated_lower
@@ -45,8 +45,8 @@ res
 #> 3 t-test: d CI lower     0.2           0.195          0.205              0.0658 
 #> 4 t-test: d CI upper     0.9           0.895          0.905              0.844  
 #> 5 t-test: d CI (both …  NA             0.2            0.9               NA      
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```
 
 Every check in the package returns a tibble like this one, with one row
@@ -110,7 +110,7 @@ recalc_independent_t(
   p = 0.011, p_digits = 3,
   d = 0.52, d_digits = 2
 )
-#> # A tibble: 7 × 10
+#> # A tibble: 7 × 11
 #> # recalc:   5 of 5 reported values consistent (2 with the opposite sign); 2
 #> #   rows with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
@@ -122,8 +122,8 @@ recalc_independent_t(
 #> 5 t-test: d CI lower     NA            NA             NA                 0.0643 
 #> 6 t-test: d CI upper     NA            NA             NA                 0.842  
 #> 7 t-test: p, t and d …   NA            NA             NA                NA      
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```
 
 ### If the SDs were SEs
@@ -153,7 +153,7 @@ summary(res_se)
 #> recalc: 0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the SDs were SEs, 1 on the other side of p = .05); 3 rows with no reported value
 #> 
 #> Inconsistent:
-#>   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; on the other side of p = .05; would be consistent with Welch's t (unequal variances), if the SDs were SEs; Student's t (equal variances), if the SDs were SEs
+#>   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; off by 6,881 in the last digit; on the other side of p = .05; would be consistent with Welch's t (unequal variances), if the SDs were SEs; Student's t (equal variances), if the SDs were SEs
 #> 
 #> Before reading these as errors in the paper, check the values you entered, and
 #> whether the paper used a smaller n, covariates, weights, corrected p-values or
@@ -176,13 +176,13 @@ counts <- matrix(c(30, 20,
                  nrow = 2, byrow = TRUE)
 
 recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.002         0.0015         0.0025            0.00153
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```
 
 ## Other checks

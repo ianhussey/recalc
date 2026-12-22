@@ -17,7 +17,7 @@ recalc_se_from_ci(
   conf_level = 0.95,
   ci_digits = NULL,
   df_digits = Inf,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -38,7 +38,8 @@ recalc_se_from_ci(
 - ci_digits, df_digits:
 
   Integer. Number of decimal places each value was reported to. Required
-  for every value supplied (no defaults). `df_digits` defaults to `Inf`:
+  for every value supplied (no defaults). `ci_digits` takes one number
+  for both limits, or one for each. `df_digits` defaults to `Inf`:
   counts are exact.
 
 - rounding:
@@ -80,11 +81,11 @@ Other regression:
 
 ``` r
 recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   no reported value to check
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 D: SE = (CI_U - CI_…       NA             NA             NA              0.558
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

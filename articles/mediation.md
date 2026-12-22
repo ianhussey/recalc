@@ -37,7 +37,7 @@ summary(res)
 #> recalc: 1 of 2 reported values consistent, 1 inconsistent (1 on the other side of p = .05)
 #> 
 #> Inconsistent:
-#>   M2: Sobel p: reported 0.046, recalculated [0.07565, 0.1109]; on the other side of p = .05
+#>   M2: Sobel p: reported 0.046, recalculated [0.07565, 0.1109]; off by 30 in the last digit; on the other side of p = .05
 #> 
 #> Before reading these as errors in the paper, check the values you entered, and
 #> whether the paper used a smaller n, covariates, weights, corrected p-values or

@@ -13,7 +13,7 @@ recalc_r2_floor_from_correlations(
   r2 = NULL,
   r_y_digits = NULL,
   r2_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -72,11 +72,11 @@ Other regression:
 ``` r
 recalc_r2_floor_from_correlations(r_y = c(-0.53, 0.61), r2 = 0.41,
                                   r_y_digits = 2, r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C4: R^2 >= max_i r_…     0.41          0.405          0.415              0.366
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

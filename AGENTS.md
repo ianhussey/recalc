@@ -6,6 +6,14 @@ wrong `inconsistent` verdict can lead to an unfounded accusation, so
 avoiding false positives comes before speed, detection rate and
 convenience.
 
+## The rules behind the verdicts
+
+[`vignettes/articles/decision-rules.Rmd`](https://ianhussey.github.io/recalc/vignettes/articles/decision-rules.Rmd)
+says how recalc decides: which choices are first tier, what it means
+when the user sets an argument, and what never clears a value. Read it
+before you change a check, and change it in the same pull request if a
+rule changes.
+
 ## Before a bug review, or a change to any calculation
 
 Read the [error checklist for forensic

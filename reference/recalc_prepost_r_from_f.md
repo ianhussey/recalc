@@ -32,7 +32,7 @@ recalc_prepost_r_from_f(
   m_digits = NULL,
   sd_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -57,7 +57,9 @@ recalc_prepost_r_from_f(
 - f_digits, m_digits, sd_digits:
 
   Integer. Decimal places F, the means, and the SDs were reported to.
-  Required. `n1`, `n2` are treated as exact.
+  Required. `m_digits` and `sd_digits` take one number for all four
+  values, or one for each, in the order pre 1, post 1, pre 2, post 2.
+  `n1`, `n2` are treated as exact.
 
 - rounding:
 
@@ -87,11 +89,11 @@ recalc_prepost_r_from_f(
   m_pre2 = 24.81, sd_pre2 = 3.774, m_post2 = 15.95, sd_post2 = 5.714,
   n2 = 26,
   f_digits = 3, m_digits = 2, sd_digits = 3)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied common pre-…       NA             NA             NA              0.884
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

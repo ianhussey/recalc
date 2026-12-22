@@ -110,7 +110,8 @@ recalc_chisq(
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
-  rounding = "up_or_down",
+  or_ci_digits = NULL,
+  rounding = NULL,
   quiet = FALSE
 )
 ```
@@ -141,7 +142,8 @@ recalc_chisq(
 
   Integer. Number of decimal places `prop1`/`prop2` were reported to.
   Required for the proportion route. (For percentages reported to whole
-  numbers, pass proportions to 2 dp with `prop_digits = 2`.)
+  numbers, pass proportions to 2 dp with `prop_digits = 2`.) One number
+  for both, or one for each.
 
 - p:
 
@@ -273,6 +275,13 @@ recalc_chisq(
   Integer. Number of decimal places `chi2` was reported to. Required if
   `chi2` is supplied.
 
+- or_ci_digits:
+
+  Integer. Decimal places of the CI, if they differ from `or_digits`.
+  One number for both limits, or one for each: software that prints
+  three significant figures gives, e.g., 4.64 and 48.5, so
+  `or_ci_digits = c(2, 1)`.
+
 - rounding:
 
   How the reported values were rounded; see
@@ -355,22 +364,22 @@ Other contingency tables:
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_chisq(counts = counts, p = 0.002, p_digits = 3)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.002         0.0015         0.0025            0.00153
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 
 # From reported percentages and group sizes
 recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
              prop_digits = 2, p = 0.003, p_digits = 3)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check          reported reported_lower reported_upper recalculated_lower
 #>   <chr>             <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 chi-squared: p    0.003         0.0025         0.0035            0.00157
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```

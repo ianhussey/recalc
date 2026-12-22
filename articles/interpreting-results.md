@@ -17,7 +17,7 @@ res <- recalc_independent_t(
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2
 )
 res
-#> # A tibble: 5 × 10
+#> # A tibble: 5 × 11
 #> # recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported
 #> #   value
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
@@ -27,7 +27,7 @@ res
 #> 3 t-test: d …     0.2           0.195          0.205            0.0943             0.168   FALSE      incons… NA        
 #> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
 #> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA        
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 - `reported_lower` and `reported_upper` are the values the reported
@@ -45,6 +45,10 @@ res
 
 - `verdict` and `matched_by` say how the reported value can be
   reproduced; see the next section.
+
+- `last_digits_off`, for an inconsistent value, is how many steps in its
+  last printed digit it is from the nearest value that would fit. A 1
+  may be no more than rounding by hand.
 
 - `significance`, on rows that check a *p*, says whether the
   recalculated *p* is on the same side of .05 as the reported one:
@@ -67,6 +71,15 @@ which kind was needed:
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
 | inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
 | inconsistent | `FALSE` | nothing considered does |
+
+Numbers that were cut off instead of rounded are a niche choice: recalc
+tries truncation for a value that is otherwise inconsistent, and
+`matched_by` says so. A choice that you set yourself, such as
+`rounding = "trunc"` or one formula for *d*, is taken as given: the
+value then either fits it and is “consistent”, or it is inconsistent.
+The [decision
+rules](https://ianhussey.github.io/recalc/articles/decision-rules.md)
+explain all of this.
 
 Here the reported *p* can be reproduced, but only by the N − 1
 chi-squared:
@@ -152,7 +165,6 @@ evidence of misconduct by itself. Common innocent causes are:
   one-tailed *p* (the *t*-test checks, and
   [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)
   for regression).
-- **Truncation instead of rounding**: try `rounding = "trunc"`.
 
 One wrong value can make several checks inconsistent. If *b* is
 mistyped, the checks of *t*, *p*, the CI and beta that use it can all
@@ -173,31 +185,31 @@ into a pass.
 ## Flexibility trades sensitivity for fewer false alarms
 
 Each option that widens the multiverse (`direction = "both"`, several
-`alternative` values, `rounding = "up_or_down"`) makes a pass easier,
-and so makes a pass mean less. Here a reported *p* = .0024 cannot come
-from a two-sided test of these summary statistics, but allowing
-one-sided tests in either direction stretches the recalculated range
-from .002 to nearly 1, and the same *p* passes:
+`alternative` values) makes a pass easier, and so makes a pass mean
+less. Here a reported *p* = .0024 cannot come from a two-sided test of
+these summary statistics, but allowing one-sided tests in either
+direction stretches the recalculated range from .002 to nearly 1, and
+the same *p* passes:
 
 ``` r
 
 args <- list(m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
              m_digits = 1, sd_digits = 1, p = 0.0024, p_digits = 4)
 do.call(recalc_independent_t_p, args)
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the test were one-tailed)
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
 #> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE      inconsis… if the te…
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 do.call(recalc_independent_t_p,
         c(args, alternative = list(c("two.sided", "less", "greater"))))
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
 #> 1 t-test: p   0.0024        0.00235        0.00245            0.00231              0.998 TRUE       consiste… Welch's t…
-#> # ℹ 1 more variable: significance <chr>
+#> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 
 Use the narrowest settings the paper supports. If it says it ran a

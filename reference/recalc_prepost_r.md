@@ -19,7 +19,7 @@ recalc_prepost_r(
   sd_post_digits = NULL,
   sd_change_digits = NULL,
   r_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -92,21 +92,21 @@ Other pre-post designs:
 # Gauhar (2016) TSC-40, change SD 13.01 with the TABLE component SDs:
 recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied pre-post r …       NA             NA             NA             -0.677
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 # ... and with the (incompatible) TEXT component SDs:
 recalc_prepost_r(sd_pre = 14.58, sd_post = 7.79, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied pre-post r …       NA             NA             NA              0.457
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

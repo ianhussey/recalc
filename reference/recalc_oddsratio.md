@@ -40,7 +40,8 @@ recalc_oddsratio(
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
-  rounding = "up_or_down",
+  or_ci_digits = NULL,
+  rounding = NULL,
   quiet = FALSE
 )
 ```
@@ -71,7 +72,8 @@ recalc_oddsratio(
 
   Integer. Number of decimal places `prop1`/`prop2` were reported to.
   Required for the proportion route. (For percentages reported to whole
-  numbers, pass proportions to 2 dp with `prop_digits = 2`.)
+  numbers, pass proportions to 2 dp with `prop_digits = 2`.) One number
+  for both, or one for each.
 
 - p:
 
@@ -191,6 +193,13 @@ recalc_oddsratio(
   Integer. Number of decimal places `chi2` was reported to. Required if
   `chi2` is supplied.
 
+- or_ci_digits:
+
+  Integer. Decimal places of the CI, if they differ from `or_digits`.
+  One number for both limits, or one for each: software that prints
+  three significant figures gives, e.g., 4.64 and 48.5, so
+  `or_ci_digits = c(2, 1)`.
+
 - rounding:
 
   How the reported values were rounded; see
@@ -226,7 +235,7 @@ Other contingency tables:
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
-#> # A tibble: 4 × 10
+#> # A tibble: 4 × 11
 #> # recalc:   1 of 1 reported value consistent; 3 rows with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
@@ -234,6 +243,6 @@ recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
 #> 2 odds ratio: CI lower     NA            NA             NA               0.115  
 #> 3 odds ratio: CI upper     NA            NA             NA               0.644  
 #> 4 chi-squared: p           NA            NA             NA               0.00153
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```

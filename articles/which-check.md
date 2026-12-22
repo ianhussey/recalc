@@ -48,7 +48,7 @@ summary(res)
 #> recalc: 2 of 3 reported values consistent, 1 inconsistent (1 on the other side of p = .05)
 #> 
 #> Inconsistent:
-#>   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]; on the other side of p = .05
+#>   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]; off by 151 in the last digit; on the other side of p = .05
 #> 
 #> Before reading these as errors in the paper, check the values you entered, and
 #> whether the paper used a smaller n, covariates, weights, corrected p-values or

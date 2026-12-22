@@ -114,7 +114,7 @@ recalc_independent_t_d(
   include_se_sd_confusion = NULL,
   software = NULL,
   d_ci_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -173,7 +173,8 @@ recalc_independent_t_d(
 - d_ci_digits:
 
   Integer. Number of decimal places the CI of d uses, if it differs from
-  `d_digits`.
+  `d_digits`. One number for both limits, or one for each, e.g.
+  `c(2, 3)` for a CI from 0.46 to 0.941.
 
 ## Value
 
@@ -221,13 +222,13 @@ res <- recalc_independent_t_d(
   d = 0.54, d_digits = 2
 )
 res
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   1 of 1 reported value consistent; 2 rows with no reported value
 #>   check              reported reported_lower reported_upper recalculated_lower
 #>   <chr>                 <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: d              0.54          0.535          0.545             0.469 
 #> 2 t-test: d CI lower    NA            NA             NA                 0.0658
 #> 3 t-test: d CI upper    NA            NA             NA                 0.844 
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

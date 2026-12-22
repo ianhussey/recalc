@@ -86,12 +86,12 @@ diagnose_beta_label(
   coef_digits = 2, r_y_digits = 2, sd_x_digits = 1, sd_y_digits = 1,
   r2_digits = 2
 )
-#> # A tibble: 2 × 9
+#> # A tibble: 2 × 10
 #> # recalc:   0 of 2 possible readings of a label fit
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E1 (Interp A): colu…     0.41          0.405          0.415              0.483
 #> 2 E1 (Interp B): colu…     0.41          0.405          0.415              0.248
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

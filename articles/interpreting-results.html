@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +42,7 @@
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -101,7 +102,7 @@
 <span>  d <span class="op">=</span> <span class="fl">0.53</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.20</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.90</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported</span></span></span>
 <span><span class="co"><span style="color: #949494;">#&gt; #   value</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
@@ -111,7 +112,7 @@
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span>             0.168   FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <ul>
 <li><p><code>reported_lower</code> and <code>reported_upper</code> are
 the values the reported number could have been rounded from: a
@@ -128,6 +129,9 @@ the reported value. It is <code>NA</code> when nothing was reported to
 compare.</p></li>
 <li><p><code>verdict</code> and <code>matched_by</code> say how the
 reported value can be reproduced; see the next section.</p></li>
+<li><p><code>last_digits_off</code>, for an inconsistent value, is how
+many steps in its last printed digit it is from the nearest value that
+would fit. A 1 may be no more than rounding by hand.</p></li>
 <li><p><code>significance</code>, on rows that check a <em>p</em>, says
 whether the recalculated <em>p</em> is on the same side of .05 as the
 reported one: “same”, “reversed”, or “depends” when the choices or the
@@ -190,6 +194,13 @@ would be consistent if the test were one-tailed</td>
 </tr>
 </tbody>
 </table>
+<p>Numbers that were cut off instead of rounded are a niche choice:
+recalc tries truncation for a value that is otherwise inconsistent, and
+<code>matched_by</code> says so. A choice that you set yourself, such as
+<code>rounding = "trunc"</code> or one formula for <em>d</em>, is taken
+as given: the value then either fits it and is “consistent”, or it is
+inconsistent. The <a href="decision-rules.html">decision rules</a>
+explain all of this.</p>
 <p>Here the reported <em>p</em> can be reproduced, but only by the N − 1
 chi-squared:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -270,9 +281,6 @@ unstandardised <em>b</em> in a beta column
 (<code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>), one-tailed <em>p</em> (the
 <em>t</em>-test checks, and <code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code> for
 regression).</li>
-<li>
-<strong>Truncation instead of rounding</strong>: try
-<code>rounding = "trunc"</code>.</li>
 </ul>
 <p>One wrong value can make several checks inconsistent. If <em>b</em>
 is mistyped, the checks of <em>t</em>, <em>p</em>, the CI and beta that
@@ -295,29 +303,29 @@ much into a pass.</p>
 </h2>
 <p>Each option that widens the multiverse
 (<code>direction = "both"</code>, several <code>alternative</code>
-values, <code>rounding = "up_or_down"</code>) makes a pass easier, and
-so makes a pass mean less. Here a reported <em>p</em> = .0024 cannot
-come from a two-sided test of these summary statistics, but allowing
-one-sided tests in either direction stretches the recalculated range
-from .002 to nearly 1, and the same <em>p</em> passes:</p>
+values) makes a pass easier, and so makes a pass mean less. Here a
+reported <em>p</em> = .0024 cannot come from a two-sided test of these
+summary statistics, but allowing one-sided tests in either direction
+stretches the recalculated range from .002 to nearly 1, and the same
+<em>p</em> passes:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>m1 <span class="op">=</span> <span class="fl">10.3</span>, m2 <span class="op">=</span> <span class="fl">8.7</span>, sd1 <span class="op">=</span> <span class="fl">3.1</span>, sd2 <span class="op">=</span> <span class="fl">2.8</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>             m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p <span class="op">=</span> <span class="fl">0.0024</span>, p_digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_independent_t_p</span>, <span class="va">args</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the test were one-tailed)</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span>             0.015<span style="text-decoration: underline;">3</span> FALSE      inconsis… if the te…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_independent_t_p</span>,</span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args</span>, alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two.sided"</span>, <span class="st">"less"</span>, <span class="st">"greater"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 11</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.002<span style="text-decoration: underline;">31</span>              0.998 TRUE       consiste… Welch's t…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>Use the narrowest settings the paper supports. If it says it ran a
 two-sided Welch test, pass <code>p_methods = "welch_t"</code> and
 <code>alternative = "two.sided"</code>; widen only for a choice the

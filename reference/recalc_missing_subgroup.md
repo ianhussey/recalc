@@ -23,7 +23,7 @@ recalc_missing_subgroup(
   sd_digits = NULL,
   overall_m_digits = NULL,
   overall_sd_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -146,13 +146,13 @@ if (requireNamespace("strait", quietly = TRUE)) {
     n_digits = Inf, m_digits = 2, sd_digits = 2
   )
 }
-#> # A tibble: 3 × 9
+#> # A tibble: 3 × 10
 #> # recalc:   3 of 3 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E2: n_miss = N - su…       NA             NA             NA             50    
 #> 2 E2: M_miss = (N M -…       NA             NA             NA              5.48 
 #> 3 E2: SD_miss = sqrt(…       NA             NA             NA              0.678
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>
 ```

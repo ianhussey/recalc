@@ -18,7 +18,7 @@ recalc_p_from_r2(
   n_digits = Inf,
   k_digits = Inf,
   p_digits = NULL,
-  rounding = "up_or_down"
+  rounding = NULL
 )
 ```
 
@@ -82,11 +82,11 @@ Other regression:
 ``` r
 recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2, r2_digits = 2,
                  p = 0.001, p_op = "lt")
-#> # A tibble: 1 × 10
+#> # A tibble: 1 × 11
 #> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 F: p from R^2 (B1 -…    0.001           -Inf          0.001          2.95e-224
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 ```

@@ -3,11 +3,11 @@
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from roundwork::unround(), and
 recalculated bounds are rounded back to reporting precision with
-roundwork::reround(). The accepted values are roundwork's names:"><meta property="og:description" content="Every check that propagates input rounding takes a rounding argument.
+roundwork::reround()."><meta property="og:description" content="Every check that propagates input rounding takes a rounding argument.
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from roundwork::unround(), and
 recalculated bounds are rounded back to reporting precision with
-roundwork::reround(). The accepted values are roundwork's names:"><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
+roundwork::reround()."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -15,7 +15,7 @@ roundwork::reround(). The accepted values are roundwork's names:"><meta property
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,7 @@ roundwork::reround(). The accepted values are roundwork's names:"><meta property
     <li><h6 class="dropdown-header" data-toc-skip>Getting started</h6></li>
     <li><a class="dropdown-item" href="../articles/which-check.html">Which check do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/interpreting-results.html">Interpreting recalc results</a></li>
+    <li><a class="dropdown-item" href="../articles/decision-rules.html">How recalc decides: the rules behind the verdicts</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Worked examples</h6></li>
     <li><a class="dropdown-item" href="../articles/independent-t-test.html">Independent t-test: p and Cohen's d from M, SD and N</a></li>
@@ -67,14 +68,19 @@ roundwork::reround(). The accepted values are roundwork's names:"><meta property
 recalc does not implement rounding itself: the interval a reported value
 could have been rounded from comes from <code><a href="https://lhdjung.github.io/roundwork/reference/unround.html" class="external-link">roundwork::unround()</a></code>, and
 recalculated bounds are rounded back to reporting precision with
-<code><a href="https://lhdjung.github.io/roundwork/reference/reround.html" class="external-link">roundwork::reround()</a></code>. The accepted values are roundwork's names:</p>
+<code><a href="https://lhdjung.github.io/roundwork/reference/reround.html" class="external-link">roundwork::reround()</a></code>.</p>
     </div>
 
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-
-<ul><li><p><code>"up_or_down"</code> (default): rounded to the nearest value, with ties going
+    <p>With the default, <code>NULL</code>, a value is checked with <code>"up_or_down"</code>. If it is
+inconsistent, it is checked again as if every number had been truncated. A
+value that fits only then has the verdict "niche choice only", because
+truncation is a form of rounding, but not one that reporting guidelines
+recommend. Setting <code>rounding</code> uses that form of rounding alone, and a fit is
+then plain "consistent".</p>
+<p>The accepted values are roundwork's names:</p><ul><li><p><code>"up_or_down"</code>: rounded to the nearest value, with ties going
 up or down. Covers round half up, half down and half to even, which all
 give the closed interval from <code>value - ULP/2</code> to <code>value + ULP/2</code>.</p></li>
 <li><p><code>"up"</code>: round half up. The interval includes <code>value - ULP/2</code> but not

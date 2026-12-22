@@ -6,6 +6,8 @@
   need?](https://ianhussey.github.io/recalc/articles/which-check.md):
 - [Interpreting recalc
   results](https://ianhussey.github.io/recalc/articles/interpreting-results.md):
+- [How recalc decides: the rules behind the
+  verdicts](https://ianhussey.github.io/recalc/articles/decision-rules.md):
 
 ### Worked examples
 

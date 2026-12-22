@@ -80,7 +80,7 @@ res <- recalc_independent_t(
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2
 )
 res
-#> # A tibble: 5 × 10
+#> # A tibble: 5 × 11
 #> # recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2
 #> #   inconsistent; 1 row with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
@@ -90,13 +90,13 @@ res
 #> 3 t-test: d CI lower       0.2           0.195          0.205            0.0943 
 #> 4 t-test: d CI upper       0.9           0.895          0.905            0.878  
 #> 5 t-test: d CI (both …    NA             0.2            0.9             NA      
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, significance <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, last_digits_off <dbl>, significance <chr>
 summary(res)
 #> recalc: 2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported value
 #> 
 #> Inconsistent:
-#>   t-test: d CI lower: reported 0.2, recalculated [0.09427, 0.1684]
+#>   t-test: d CI lower: reported 0.2, recalculated [0.09427, 0.1684]; off by 3 in the last digit
 #>   t-test: d CI (both bounds from one combination): reported [0.2, 0.9], not reproducible by any single combination
 #> 
 #> Before reading these as errors in the paper, check the values you entered, and
