@@ -46,6 +46,13 @@
 #'           \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 #'                 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 #'                 already covered: its square equals \code{"pearson"}.)
+#'                 It depends on whether the groups are the rows or the columns,
+#'                 so both are tried when \code{counts} are given.
+#'           \item \code{"fisher_monte_carlo"} - for tables larger than 2x2, the
+#'                 values that Fisher's exact test can give when the program
+#'                 estimates it by simulation, which differ from run to run
+#'                 (R's \code{simulate.p.value}, SPSS and SAS Monte Carlo
+#'                 options, with 2,000 draws or more).
 #'           \item \code{"wald_logor"} - Wald test of the log odds ratio, as
 #'                 from a logistic regression. Considered only when the
 #'                 odds-ratio track is on.
@@ -98,7 +105,8 @@
 #'   applicable methods.
 #' @param fisher_simulate Logical. If TRUE, Fisher's exact p-values for tables
 #'   larger than 2x2 are obtained by Monte-Carlo simulation
-#'   (\code{simulate.p.value = TRUE}). Default FALSE.
+#'   (\code{simulate.p.value = TRUE}). Default FALSE: the exact p is used, or a
+#'   simulation where R cannot compute it.
 #' @param fisher_B Integer. Number of replicates when \code{fisher_simulate} is
 #'   TRUE. Default 1e5.
 #' @param fisher_seed Integer or \code{NULL}. Seed for the simulated Fisher
@@ -297,20 +305,6 @@ recalc_chisq <- function(
     }
   }
 
-  all_methods <- c(
-    "pearson",
-    "yates",
-    "likelihood_ratio",
-    "n1_chisq",
-    "fisher",
-    "fisher_central",
-    "fisher_midp",
-    "fisher_midp_sas",
-    "wald_z",
-    if (include_or) "wald_logor"
-  )
-  p_methods <- .validate_methods(p_methods, all_methods, "p_methods")
-
   # Build the candidate tables (one if exact counts; many if reconstructed
   # from rounded proportions).
   grid <- .build_chisq_grid(
@@ -324,6 +318,21 @@ recalc_chisq <- function(
     prop_digits = prop_digits,
     rounding = rounding
   )
+
+  all_methods <- c(
+    "pearson",
+    "yates",
+    "likelihood_ratio",
+    "n1_chisq",
+    "fisher",
+    "fisher_central",
+    "fisher_midp",
+    "fisher_midp_sas",
+    "wald_z",
+    if (!is.null(p_methods) || !grid$is_2x2) "fisher_monte_carlo",
+    if (include_or) "wald_logor"
+  )
+  p_methods <- .validate_methods(p_methods, all_methods, "p_methods")
 
   # Drop 2x2-only methods when the table is larger than 2x2.
   if (!grid$is_2x2) {
@@ -508,9 +517,9 @@ recalc_chisq <- function(
   } else {
     reported_interval(p, p_digits, op = p_op, rounding = rounding)
   }
-  rows <- list(.standard_row(
+  rows <- list(.with_significance(.standard_row(
     "chi-squared: p", p, p_int, rep$min_p, rep$max_p, rep$p_inbounds
-  ))
+  )))
   if (!is.null(out$or_results)) {
     or_int <- function(x) {
       if (is.null(x)) {
@@ -921,6 +930,40 @@ recalc_oddsratio <- function(
   as.numeric(out)
 }
 
+#' Fisher's exact p for a table larger than 2x2, as ranges.
+#'
+#' `exact` is the exact p. R cannot compute it for some larger tables; it is then
+#' estimated by simulation, and the range covers the error of the estimate.
+#' `monte_carlo` is the range of p-values that a program's own simulation can
+#' print (R's default is 2,000 draws, SPSS's and SAS's 10,000), wide enough to
+#' miss about 1 in 15,000. For a 2x2 table programs do not simulate.
+#' @noRd
+.fisher_range <- function(tab, simulate = FALSE, B = 1e5) {
+  if (nrow(tab) == 2L && ncol(tab) == 2L) {
+    return(list(exact = .fisher_p(tab, simulate, B), monte_carlo = NA_real_))
+  }
+  p <- .fisher_p(tab, simulate = simulate, B = B)
+  if (is.na(p) && !simulate && all(rowSums(tab) > 0) && all(colSums(tab) > 0)) {
+    .local_seed(1)
+    simulate <- TRUE
+    B <- 1e5
+    p <- .fisher_p(tab, simulate = TRUE, B = B)
+  }
+  if (is.na(p)) {
+    return(list(exact = NA_real_, monte_carlo = NA_real_))
+  }
+  exact <- if (simulate) {
+    pmin(pmax(p + c(-4, 4) * sqrt(p * (1 - p) / B), 0), 1)
+  } else {
+    p
+  }
+  tail <- stats::pnorm(-4)
+  draws <- 2000
+  monte_carlo <- (stats::qbinom(c(tail, 1 - tail), draws, range(exact)) + 1) /
+    (draws + 1)
+  list(exact = exact, monte_carlo = monte_carlo)
+}
+
 #' Central two-sided mid-p adjusted Fisher test (2x2).
 #'
 #' Halves the point probability off each one-sided exact tail, then doubles
@@ -1061,7 +1104,12 @@ recalc_oddsratio <- function(
     fisher = list(
       statistic = NA_real_,
       df = NA_real_,
-      p = .fisher_p(tab, fisher_simulate, fisher_B)
+      p = .fisher_range(tab, fisher_simulate, fisher_B)$exact
+    ),
+    fisher_monte_carlo = list(
+      statistic = NA_real_,
+      df = NA_real_,
+      p = .fisher_range(tab, fisher_simulate, fisher_B)$monte_carlo
     ),
     fisher_central = list(
       statistic = NA_real_,
@@ -1100,7 +1148,17 @@ recalc_oddsratio <- function(
     lbl <- grid$labels[ti]
     for (method in p_methods) {
       res <- .chisq_one(tab, method, fisher_simulate, fisher_B)
-      if (is.na(res$p)) {
+      if (method == "wald_z" && startsWith(lbl, "counts")) {
+        # the only test here that depends on whether the groups are the rows or
+        # the columns, which a table of counts does not say
+        across <- .wald_z(t(tab))
+        res$statistic <- c(res$statistic, across$statistic)
+        res$p <- c(res$p, across$p)
+        known <- !is.na(res$p)
+        res$statistic <- res$statistic[known]
+        res$p <- res$p[known]
+      }
+      if (length(res$p) == 0L || anyNA(res$p)) {
         next
       }
       rows[[length(rows) + 1L]] <- data.frame(

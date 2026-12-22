@@ -611,7 +611,10 @@ test_that("hedges_correction accepts logical (back-compat)", {
     sd_digits = s$sd_digits,
     hedges_correction = TRUE
   )
-  expect_true(all(multiverse(res_T)$d_results$hedges_correction %in% c("approx", "exact")))
+  expect_setequal(
+    multiverse(res_T)$d_results$hedges_correction,
+    c("approx", "exact", "exact_unequal")
+  )
 
   res_F <- recalc_independent_t_d(
     m1 = s$m1,

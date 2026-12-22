@@ -30,8 +30,8 @@ dat <- structure(list(m1 = c(0.05, 0.06, 0.04, -0.06, 0.03),
 # Reporting precision (means/SDs to 2 dp, p to 3 dp). Values like 0 and 1.3 are
 # treated as 0.00 / 1.30 to match the 2-dp convention of the rest of the table.
 m_digits <- 2L; sd_digits <- 2L; p_digits <- 3L
-rounding_map <- c(trunc = "truncate", truncate = "truncate",
-                  half_up = "half_up", bankers = "bankers")
+rounding_map <- c(trunc = "trunc", truncate = "trunc",
+                  half_up = "up", bankers = "even")
 
 # ---- recalc -----------------------------------------------------------------
 # Per study: does the reported p fall inside recalc's t-test p-multiverse
@@ -41,10 +41,10 @@ recalc_fit <- do.call(rbind, lapply(seq_len(nrow(dat)), function(i) {
     m1 = dat$m1[i], m2 = dat$m2[i], sd1 = dat$sd1[i], sd2 = dat$sd2[i],
     n1 = dat$n1[i], n2 = dat$n2[i],
     m_digits = m_digits, sd_digits = sd_digits,
-    p = dat$p[i], p_digits = p_digits, p_operator = "equals",
+    p = dat$p[i], p_digits = p_digits, p_op = "eq",
     alternative = "two.sided"
   ))
-  rp <- res$reproduced
+  rp <- multiverse(res)$reproduced
   data.frame(
     study            = i,
     p_reported       = dat$p[i],

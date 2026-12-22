@@ -167,12 +167,12 @@ recalc_p_from_f <- function(
       df2 = interval_from_digits(df2, df2_digits, rounding = rounding)
     )
   )
-  recalc_result(
+  .with_significance(recalc_result(
     "B2: p_model = 1 - F_F(F; df1, df2)",
     p,
     reported_interval(p, p_digits, op = p_op, rounding = rounding),
     recomp
-  )
+  ))
 }
 
 #' Recalculate adjusted R^2 from R^2, N, k

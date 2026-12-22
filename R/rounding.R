@@ -74,6 +74,9 @@ NULL
   if (is.infinite(digits)) {
     return(c(value, value))
   }
+  # roundwork counts decimals in text, so the decimal mark has to be a point
+  old <- options(OutDec = ".")
+  on.exit(options(old))
   b <- tryCatch(
     roundwork::unround(value, rounding = .rw_mode(rounding), digits = digits),
     error = function(e) {
@@ -126,7 +129,7 @@ interval_from_digits <- function(
 # alone would miss the extreme value there. propagate_intervals() accepts any
 # number of points per input.
 .with_zero <- function(int) {
-  if (int[1] < 0 && int[2] > 0) c(int, 0) else int
+  if (!anyNA(int) && int[1] < 0 && int[2] > 0) c(int, 0) else int
 }
 
 #' Reported interval implied by a value, its digits, and the comparison op

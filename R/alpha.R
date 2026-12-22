@@ -96,7 +96,7 @@ recalc_alpha_from_cor_sd <- function(
     sum_ss <- sum(ss^2)
     V <- sum_ss + 2 * sum(rr * ss[idx[, 1]] * ss[idx[, 2]])
     # no real set of items has a total score with a variance of 0 or less
-    if (V <= 0) {
+    if (is.na(V) || V <= 0) {
       return(NA_real_)
     }
     (p / (p - 1)) * (1 - sum_ss / V)

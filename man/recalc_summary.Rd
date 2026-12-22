@@ -22,8 +22,10 @@
 \code{summary()} returns a list of class \code{summary_recalc_tbl} with the
 counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \code{errors}, how
 many of the consistent ones are \code{niche} or \code{other_software}, and how many
-of the inconsistent ones are \code{error_only}), the inconsistent rows (\code{inconsistent_rows}), the rows that
-are consistent with a qualification (\code{qualified_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
+of the inconsistent ones are \code{fits_if_se}: consistent if the SDs were SEs, or
+\code{reversed}: on the other side of p = .05), the readings compared by a \verb{diagnose_*()} function, which
+are not counted as checks (\code{readings}), the inconsistent rows (\code{inconsistent_rows}), the rows that
+are consistent with a qualification (\code{qualified_rows}) and, for \code{\link{recalc_batch}()}
 results, the rows that failed (\code{failed_rows}). \code{print()} returns its input
 invisibly.
 }
@@ -32,9 +34,10 @@ Every check returns a tibble with one row per reported value (see
 \link{recalc}). When printed, its header says how many reported values were
 consistent with the recalculation. \code{summary()} lists only the
 inconsistent rows, with the reported value next to the range that could
-be recalculated and any known misreporting that would explain it, and the
+be recalculated and whether it would be consistent if the reported SDs were
+SEs (which does not show that they are), and the
 rows that are consistent only with a niche choice or with other software than
-you stated (see \code{\link[=recalc_choices]{recalc_choices()}}).
+you stated (see \code{\link{recalc_choices}()}).
 }
 \details{
 The result stays an ordinary tibble: dplyr verbs, \code{$} and \code{[} work as

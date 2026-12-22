@@ -54,7 +54,8 @@ where \eqn{\bar{d}_g} is the group-\eqn{g} mean change. Assuming a single
 common within-person \eqn{r} across groups, the pooled change variance is
 linear in \eqn{r} and is solved in closed form. As with
 \code{\link{recalc_prepost_r}}, an \eqn{r} outside \eqn{[-1, 1]} signals an
-\eqn{F} incompatible with the reported means and SDs.
+\eqn{F} incompatible with the reported means and SDs, and \code{consistent}
+is then \code{FALSE} even if no \code{r} was reported.
 }
 \examples{
 # Pu et al. (2026) HAMD-17: F(1,76) = 117.055 -> r ~ 0.885

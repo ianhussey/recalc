@@ -63,7 +63,9 @@ audit_regression(
 
 \item{b, se, t, p, beta}{Numeric vectors of length k (optional).}
 
-\item{p_op}{Comparison op for per-predictor p.}
+\item{p_op}{Comparison op for per-predictor p: one for all, or a vector with
+one per predictor, e.g. \code{c("eq", "lt")} for \code{p = .04} and
+\code{p < .001}.}
 
 \item{ci_lower, ci_upper}{Numeric vectors of length k (optional).}
 

@@ -6,9 +6,10 @@
 #' interpretation so the user can see which (if either) is consistent with
 #' the reported R^2.
 #'
-#' If A is consistent and B is not, the labeling is correct. If B is consistent
-#' and A is not, the column is mislabeled. If neither is consistent, the gap
-#' is structural.
+#' If only one is consistent, the reported R^2 fits that reading and not the
+#' other. This does not show that the column is mislabeled: values that are wrong
+#' for another reason can fit a reading too. If neither is consistent, a label
+#' cannot account for the gap.
 #'
 #' @param coef Numeric vector. Reported values from the column
 #'   labeled "beta" (or "b").

@@ -72,7 +72,8 @@ applicable methods.}
 
 \item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
 larger than 2x2 are obtained by Monte-Carlo simulation
-(\code{simulate.p.value = TRUE}). Default FALSE.}
+(\code{simulate.p.value = TRUE}). Default FALSE: the exact p is used, or a
+simulation where R cannot compute it.}
 
 \item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
 TRUE. Default 1e5.}

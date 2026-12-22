@@ -1,0 +1,583 @@
+---
+title: "How often does recalc flag correct results, and how often does it catch errors?"
+author: "Ian Hussey"
+date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    code-fold: true
+    code-tools: true
+    df-print: kable
+    theme: cosmo
+    html-math-method: mathml
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+options(scipen = 999)
+```
+
+# Introduction
+
+Earlier simulations in this folder asked whether recalc's interval covers a
+correctly reported value. That is only half of the question a forensic check has
+to answer, and it says nothing about the other half: a check that never flags
+anything has perfect coverage. This simulation asks both, in one design, for the
+three most used checks:
+
+1. **False flags.** How often is a correct result called inconsistent? The
+   target is zero, because a false flag accuses someone of an error they did not
+   make.
+2. **Errors caught.** When a realistic error is put into a result, how often is
+   it called inconsistent? This depends on the error, on the precision of the
+   reported numbers and on the sample size, so it is reported by each.
+
+The structure follows ADEMP (Morris, White, & Crowther, 2019).
+
+## Data-generating process
+
+Every design factor that the earlier simulations held constant and that matters
+for the formulas is varied here. In particular, **group sizes are unequal in half
+of the conditions**: with equal groups, Student's and Welch's *t* are the same,
+several *d* formulas give the same value, and an error in one of those choices
+cannot be seen.
+
+| Factor | Levels |
+|---|---|
+| Total N | 40, 200 |
+| Allocation | equal; 1 to 3 |
+| Decimals of M and SD (*t*-test, subgroups) | 1, 2 |
+| Error put in | none, or one of those below |
+
+- **_t_-test** (`recalc_independent_t()`): normal data, standardised difference
+  0.5, SDs of 1 and 1.5 times a base value of 3. The analyst used Student's or
+  Welch's *t* (at random), and Cohen's *d* or Hedges' *g* with a noncentral-*t*
+  CI (at random). *p* is reported to 3 decimals (or as *p* < .001), *d* and its
+  CI to 2.
+- **2 x 2 table** (`recalc_chisq()`): two proportions, .35 and .55. The analyst
+  used Pearson's chi-squared, Yates' correction or Fisher's exact test (at
+  random). *p* to 3 decimals. The counts are integers, so there is no precision
+  factor.
+- **Subgroups** (`recalc_total_from_subgroups()`): three subgroups with different
+  means, and the whole sample's N, M and SD. With 1 to 3 allocation the third
+  subgroup is three times as large as the others.
+
+## Errors
+
+| Error | *t*-test | 2 x 2 | Subgroups |
+|---|---|---|---|
+| Wrong digit in the result (one digit of *p* or *d*; *p*; the overall M or SD) | x | x | x |
+| Wrong digit in an input (one digit of a mean or SD, or of a count) | x | x | x |
+| SEs labelled as SDs (both groups; one subgroup) | x | | x |
+| SDs swapped between groups | x | | |
+| n before exclusions (each group's n too high by 10%) | x | x | x |
+| One-tailed *p*, not stated | x | x | |
+| Result copied from another analysis (same design, new data) | x | x | x |
+
+An error counts only if it changes what is printed. If it does not (for example,
+if the two SDs round to the same value, so that swapping them does nothing), the
+data are drawn again.
+
+## Estimands and performance measures
+
+The share of simulated results with at least one inconsistent row
+(`consistent = FALSE`), with its Monte Carlo standard error,
+$\sqrt{p(1 - p)/K}$. For correct results this is the false-flag rate; for wrong
+ones, the share caught. Verdicts are tabulated as well.
+
+Correct results are repeated 500 times per condition, wrong ones 200 times (Monte
+Carlo standard error at most .035 per condition).
+
+No share of 100% is expected for wrong results. An error that changes a printed
+number by less than rounding would, or that turns it into a value another
+legitimate analysis gives, cannot be detected from the printed numbers by any
+method.
+
+# Methods
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(furrr)
+library(readr)
+library(ggplot2)
+library(knitr)
+library(recalc)
+
+plan(multisession, workers = future::availableCores())
+```
+
+## Helpers
+
+```{r}
+round_half_up <- function(x, digits) {
+  sign(x) * floor(abs(x) * 10^digits + 0.5 + 1e-9) / 10^digits
+}
+
+# Replace one digit of a printed number with another. The leading digit is not
+# made 0, and the result stays a number of the same length.
+wrong_digit <- function(x, digits) {
+  text <- strsplit(formatC(abs(x), format = "f", digits = digits), "")[[1]]
+  where <- which(text != ".")
+  i <- where[sample.int(length(where), 1)]
+  text[i] <- sample(setdiff(as.character(0:9), text[i]), 1)
+  sign(x + (x == 0)) * as.numeric(paste(text, collapse = ""))
+}
+
+# p as printed: to 3 decimals, or as p < .001
+print_p <- function(p) {
+  if (p < 0.001) {
+    list(p = 0.001, p_op = "lt")
+  } else {
+    list(p = round_half_up(p, 3), p_op = "eq")
+  }
+}
+
+group_sizes <- function(n_total, allocation, k) {
+  weights <- if (allocation == "equal") rep(1, k) else c(rep(1, k - 1), 3)
+  n <- round(n_total * weights / sum(weights))
+  n[k] <- n_total - sum(n[-k])
+  n
+}
+
+more_n <- function(n) n + pmax(1, round(0.1 * n))
+
+pick <- function(x) x[[sample.int(length(x), 1)]]
+```
+
+## One reported *t*-test
+
+```{r}
+report_t <- function(n, digits, test, corrected) {
+  x <- rnorm(n[1], 10 + 0.5 * 3, 3)
+  y <- rnorm(n[2], 10, 3 * 1.5)
+  fit <- t.test(x, y, var.equal = test == "student")
+  one_sided <- t.test(x, y, var.equal = test == "student",
+                      alternative = pick(c("less", "greater")))
+
+  df <- sum(n) - 2
+  sp <- sqrt(((n[1] - 1) * var(x) + (n[2] - 1) * var(y)) / df)
+  scale <- sqrt(1 / n[1] + 1 / n[2])
+  t_student <- (mean(x) - mean(y)) / (sp * scale)
+  J <- if (corrected) {
+    exp(lgamma(df / 2) - 0.5 * log(df / 2) - lgamma((df - 1) / 2))
+  } else {
+    1
+  }
+  ncp <- function(prob) {
+    uniroot(function(delta) suppressWarnings(pt(t_student, df, delta)) - prob,
+            t_student + c(-8, 8), extendInt = "downX", tol = 1e-10)$root
+  }
+
+  list(
+    args = c(
+      list(
+        m1 = round_half_up(mean(x), digits), m2 = round_half_up(mean(y), digits),
+        sd1 = round_half_up(sd(x), digits), sd2 = round_half_up(sd(y), digits),
+        n1 = n[1], n2 = n[2], m_digits = digits, sd_digits = digits,
+        d = round_half_up(J * t_student * scale, 2),
+        d_ci_lower = round_half_up(J * ncp(0.975) * scale, 2),
+        d_ci_upper = round_half_up(J * ncp(0.025) * scale, 2),
+        d_digits = 2, p_digits = 3
+      ),
+      print_p(fit$p.value)
+    ),
+    p_one_sided = one_sided$p.value
+  )
+}
+
+t_errors <- c("none", "wrong digit in the result", "wrong digit in an input",
+              "SEs labelled as SDs", "SDs swapped", "n before exclusions",
+              "one-tailed p, not stated", "copied from another analysis")
+
+run_t <- function(n_total, allocation, digits, error) {
+  n <- group_sizes(n_total, allocation, 2)
+  repeat {
+    test <- pick(c("student", "welch"))
+    corrected <- pick(c(TRUE, FALSE))
+    true <- report_t(n, digits, test, corrected)
+    args <- true$args
+    if (error == "wrong digit in the result") {
+      if (args$p_op == "eq" && runif(1) < 0.5) {
+        args$p <- min(wrong_digit(args$p, 3), 1)
+      } else {
+        args$d <- wrong_digit(args$d, 2)
+      }
+    } else if (error == "wrong digit in an input") {
+      which <- pick(c("m1", "m2", "sd1", "sd2"))
+      args[[which]] <- wrong_digit(args[[which]], digits)
+      if (args[[which]] == 0) next
+    } else if (error == "SEs labelled as SDs") {
+      args$sd1 <- round_half_up(args$sd1 / sqrt(n[1]), digits)
+      args$sd2 <- round_half_up(args$sd2 / sqrt(n[2]), digits)
+    } else if (error == "SDs swapped") {
+      args[c("sd1", "sd2")] <- args[c("sd2", "sd1")]
+    } else if (error == "n before exclusions") {
+      args[c("n1", "n2")] <- as.list(more_n(n))
+    } else if (error == "one-tailed p, not stated") {
+      args[c("p", "p_op")] <- print_p(true$p_one_sided)
+    } else if (error == "copied from another analysis") {
+      other <- report_t(n, digits, test, corrected)$args
+      copied <- c("p", "p_op", "d", "d_ci_lower", "d_ci_upper")
+      args[copied] <- other[copied]
+    }
+    if (error == "none" || !isTRUE(all.equal(args, true$args, tolerance = 1e-9))) {
+      break
+    }
+  }
+  res <- do.call(recalc_independent_t, args)
+  tibble(check = res$check, consistent = res$consistent, verdict = res$verdict)
+}
+```
+
+## One reported 2 x 2 table
+
+```{r}
+chisq_errors <- c("none", "wrong digit in the result", "wrong digit in an input",
+                  "n before exclusions", "one-tailed p, not stated",
+                  "copied from another analysis")
+
+report_chisq <- function(n, test) {
+  repeat {
+    yes <- rbinom(2, n, c(0.35, 0.55))
+    counts <- cbind(yes, n - yes, deparse.level = 0)
+    if (all(colSums(counts) > 0)) break
+  }
+  p <- suppressWarnings(switch(
+    test,
+    pearson = chisq.test(counts, correct = FALSE)$p.value,
+    yates = chisq.test(counts, correct = TRUE)$p.value,
+    fisher = fisher.test(counts)$p.value
+  ))
+  one_sided <- if (test == "fisher") {
+    fisher.test(counts, alternative = pick(c("less", "greater")))$p.value
+  } else {
+    pick(c(p / 2, 1 - p / 2))
+  }
+  list(args = c(list(counts = counts, p_digits = 3), print_p(min(p, 1))),
+       p_one_sided = one_sided)
+}
+
+run_chisq <- function(n_total, allocation, error) {
+  n <- group_sizes(n_total, allocation, 2)
+  repeat {
+    test <- pick(c("pearson", "yates", "fisher"))
+    true <- report_chisq(n, test)
+    args <- true$args
+    if (error == "wrong digit in the result") {
+      if (args$p_op == "lt") next
+      args$p <- min(wrong_digit(args$p, 3), 1)
+    } else if (error == "wrong digit in an input") {
+      i <- sample.int(4, 1)
+      args$counts[i] <- wrong_digit(args$counts[i], 0)
+      if (any(colSums(args$counts) == 0) || any(rowSums(args$counts) == 0)) next
+    } else if (error == "n before exclusions") {
+      args$counts[, 2] <- more_n(n) - args$counts[, 1]
+    } else if (error == "one-tailed p, not stated") {
+      args[c("p", "p_op")] <- print_p(min(true$p_one_sided, 1))
+    } else if (error == "copied from another analysis") {
+      args[c("p", "p_op")] <- report_chisq(n, test)$args[c("p", "p_op")]
+    }
+    if (error == "none" || !isTRUE(all.equal(args, true$args, tolerance = 1e-9))) {
+      break
+    }
+  }
+  res <- suppressMessages(do.call(recalc_chisq, args))
+  tibble(check = res$check, consistent = res$consistent, verdict = res$verdict)
+}
+```
+
+## One reported whole sample with its subgroups
+
+```{r}
+subgroup_errors <- c("none", "wrong digit in the result",
+                     "wrong digit in an input", "SEs labelled as SDs",
+                     "n before exclusions", "copied from another analysis")
+
+report_subgroups <- function(n, digits) {
+  groups <- Map(function(size, m) rnorm(size, m, 3), n, c(9, 10, 12))
+  all <- unlist(groups)
+  list(
+    n = n,
+    m = round_half_up(vapply(groups, mean, 1), digits),
+    sd = round_half_up(vapply(groups, sd, 1), digits),
+    overall_n = length(all),
+    overall_m = round_half_up(mean(all), digits),
+    overall_sd = round_half_up(sd(all), digits),
+    m_digits = digits, sd_digits = digits
+  )
+}
+
+run_subgroups <- function(n_total, allocation, digits, error) {
+  n <- group_sizes(n_total, allocation, 3)
+  repeat {
+    true <- report_subgroups(n, digits)
+    args <- true
+    i <- sample.int(3, 1)
+    if (error == "wrong digit in the result") {
+      which <- pick(c("overall_m", "overall_sd"))
+      args[[which]] <- wrong_digit(args[[which]], digits)
+    } else if (error == "wrong digit in an input") {
+      which <- pick(c("m", "sd"))
+      args[[which]][i] <- wrong_digit(args[[which]][i], digits)
+    } else if (error == "SEs labelled as SDs") {
+      args$sd[i] <- round_half_up(args$sd[i] / sqrt(n[i]), digits)
+    } else if (error == "n before exclusions") {
+      # the groups' n and their total were taken before exclusions, so they
+      # still add up
+      args$n <- as.integer(more_n(n))
+      args$overall_n <- sum(args$n)
+    } else if (error == "copied from another analysis") {
+      other <- report_subgroups(n, digits)
+      args[c("overall_m", "overall_sd")] <- other[c("overall_m", "overall_sd")]
+    }
+    if (error == "none" || !isTRUE(all.equal(args, true, tolerance = 1e-9))) {
+      break
+    }
+  }
+  res <- do.call(recalc_total_from_subgroups, args)
+  tibble(check = res$check, consistent = res$consistent, verdict = res$verdict)
+}
+```
+
+## Run
+
+An error in a call is not caught, so a crash would stop the simulation instead of
+being counted as anything else. Delete the .rds file to run it again.
+
+```{r}
+conditions <- bind_rows(
+  "t-test" = expand_grid(
+    n_total = c(40, 200), allocation = c("equal", "1 to 3"), digits = 1:2,
+    error = t_errors
+  ),
+  "2 x 2 table" = expand_grid(
+    n_total = c(40, 200), allocation = c("equal", "1 to 3"),
+    error = chisq_errors
+  ),
+  "subgroups" = expand_grid(
+    n_total = c(40, 200), allocation = c("equal", "1 to 3"), digits = 1:2,
+    error = subgroup_errors
+  ),
+  .id = "design"
+) |>
+  mutate(condition = row_number())
+
+# Each condition has its own seed, and is saved when it finishes, so a run that
+# is stopped continues where it was.
+run_condition <- function(design, n_total, allocation, digits, error, condition) {
+  file <- file.path("partial", paste0(condition, ".rds"))
+  if (file.exists(file)) return(readRDS(file))
+  set.seed(20261222 + condition)
+  out <- map(seq_len(if (error == "none") 500 else 200), function(i) {
+    switch(
+      design,
+      "t-test" = run_t(n_total, allocation, digits, error),
+      "2 x 2 table" = run_chisq(n_total, allocation, error),
+      "subgroups" = run_subgroups(n_total, allocation, digits, error)
+    )
+  }) |>
+    list_rbind(names_to = "iteration")
+  saveRDS(out, file)
+  out
+}
+
+if (file.exists("simulation.rds")) {
+  simulation <- read_rds("simulation.rds")
+} else {
+  dir.create("partial", showWarnings = FALSE)
+  simulation <- conditions |>
+    mutate(result = future_pmap(conditions, run_condition, .options = furrr_options(
+      seed = TRUE, scheduling = Inf,
+      packages = c("recalc", "tibble", "purrr")
+    ))) |>
+    unnest(result) |>
+    mutate(id = paste(condition, iteration))
+  attr(simulation, "recalc_version") <- as.character(packageVersion("recalc"))
+  write_rds(simulation, "simulation.rds", compress = "xz")
+  unlink("partial", recursive = TRUE)
+}
+
+results <- simulation |>
+  group_by(design, n_total, allocation, digits, error, id) |>
+  summarise(
+    flagged = any(consistent %in% FALSE),
+    error_only = any(verdict %in% "inconsistent, fits if SE"),
+    qualified = any(verdict %in% "niche choice only"),
+    .groups = "drop"
+  ) |>
+  mutate(design = factor(design, c("t-test", "2 x 2 table", "subgroups")))
+
+share <- function(x) {
+  p <- mean(x)
+  sprintf("%.1f%% (%.1f)", 100 * p, 100 * sqrt(p * (1 - p) / length(x)))
+}
+```
+
+Results below were made with recalc `r attr(simulation, "recalc_version")`.
+
+# Results
+
+## Correct results flagged
+
+Percentages, with the Monte Carlo standard error in brackets. With no flags in K
+results, the 95% upper limit for the true rate is about 3/K.
+
+```{r}
+honest <- results |> filter(error == "none")
+honest |>
+  group_by(design) |>
+  summarise(
+    K = n(),
+    `Flagged` = sum(flagged),
+    `False-flag rate` = share(flagged),
+    `95% upper limit` = sprintf("%.2f%%", 100 * qbeta(0.975, sum(flagged) + 1,
+                                                       n() - sum(flagged))),
+    `Needs a niche choice` = share(qualified)
+  ) |>
+  kable()
+```
+
+## Errors caught
+
+```{r}
+caught <- results |> filter(error != "none")
+caught |>
+  group_by(design, error) |>
+  summarise(caught = share(flagged), .groups = "drop") |>
+  pivot_wider(names_from = design, values_from = caught, values_fill = "") |>
+  kable()
+```
+
+### By precision and sample size
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+#| fig-alt: "Share of each kind of error caught, by total sample size and decimals reported, for the three designs."
+caught |>
+  mutate(
+    precision = ifelse(is.na(digits), "counts",
+                       paste(digits, ifelse(digits == 1, "decimal", "decimals"))),
+    N = paste("N =", n_total),
+    N = factor(N, c("N = 40", "N = 200"))
+  ) |>
+  group_by(design, error, precision, N) |>
+  summarise(rate = mean(flagged), se = sqrt(rate * (1 - rate) / n()),
+            .groups = "drop") |>
+  ggplot(aes(rate, error, colour = precision, shape = N)) +
+  geom_linerange(aes(xmin = pmax(rate - 1.96 * se, 0),
+                     xmax = pmin(rate + 1.96 * se, 1)),
+                 position = position_dodge(width = 0.6)) +
+  geom_point(size = 2.2, position = position_dodge(width = 0.6)) +
+  facet_wrap(~ design) +
+  scale_x_continuous("Errors caught (95% interval)", limits = c(0, 1),
+                     labels = scales::percent) +
+  scale_colour_manual(NULL, values = c(`1 decimal` = "#b45309",
+                                       `2 decimals` = "#1d4ed8",
+                                       counts = "#374151")) +
+  labs(y = NULL, shape = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom", panel.spacing = unit(1.2, "lines"))
+```
+
+```{r}
+caught |>
+  mutate(cell = paste0("N = ", n_total,
+                       ifelse(is.na(digits), "", paste0(", ", digits, " dec.")))) |>
+  group_by(design, error, cell) |>
+  summarise(caught = share(flagged), .groups = "drop") |>
+  pivot_wider(names_from = cell, values_from = caught, values_fill = "") |>
+  kable()
+```
+
+### Equal and unequal groups
+
+```{r}
+caught |>
+  group_by(design, error, allocation) |>
+  summarise(caught = share(flagged), .groups = "drop") |>
+  pivot_wider(names_from = allocation, values_from = caught) |>
+  kable()
+```
+
+## Which part of a *t*-test report catches the error
+
+```{r}
+simulation |>
+  filter(design == "t-test", error != "none", !is.na(consistent)) |>
+  mutate(check = factor(check, unique(check))) |>
+  group_by(error, check) |>
+  summarise(flagged = sprintf("%.0f%%", 100 * mean(!consistent)),
+            .groups = "drop") |>
+  pivot_wider(names_from = check, values_from = flagged) |>
+  kable()
+```
+
+## Verdicts
+
+How often a wrong result has at least one value with the verdict "inconsistent,
+fits if SE", when the SDs really were SEs and when they were not:
+
+```{r}
+caught |>
+  filter(design == "t-test") |>
+  group_by(error) |>
+  summarise(
+    caught = share(flagged),
+    `"fits if SE" among those caught` = share(error_only[flagged])
+  ) |>
+  kable()
+```
+
+# Discussion
+
+**No correct result was flagged**, in 10,000. The upper limits are about 0.1% for
+*t*-tests and subgroups and 0.2% for 2 x 2 tables. This holds for analyses that
+recalc tries. A result from a formula that it does not try can still be flagged,
+and this design cannot show how often that happens.
+
+**Decimals matter more than sample size.** With M and SD to 2 decimals, a wrong n
+in a *t*-test was caught in over 95% of cases. With 1 decimal it was caught in 5%
+(N = 200) and 19% (N = 40). "Consistent" says little about n when M and SD have
+1 decimal.
+
+**A larger sample does not generally make errors easier to catch.** For a given number of
+decimals, rounding spreads the recalculated *p* more when N is large, because the
+SE is smaller relative to the rounding. In *t*-tests at 1 decimal, fewer
+swapped SDs, wrong n, one-tailed *p* and copied results were caught at N = 200 than
+at N = 40. The same holds for errors in the counts of
+a table, where one wrong count matters less in a larger table.
+
+**Some errors cannot be found this way:**
+
+- SDs swapped between groups of equal size change nothing that is recalculated:
+  none were caught, against 52% with unequal groups. An equal-groups design would
+  have reported only the zero.
+- If every subgroup's n is too high by the same percentage, the overall mean and SD
+  hardly change. These were caught only in small samples with 2 decimals (50%),
+  because the n are whole numbers and so not all exactly 10% too high.
+- A one-tailed *p* that is not stated is caught by the *p* alone. If only *d* is
+  checked, it is not.
+
+**"Fits if SE" does not detect SEs labelled as SDs.** Every caught result whose SDs
+really were SEs had this verdict. But so did 15% of the
+caught results that were copied from another analysis, and 9% of those with a
+wrong digit in an input, because reading the SDs as SEs gives a second, larger
+range of *p* near 1 and of *d* near 0, which a wrong value can match by chance. The value is inconsistent
+in either case.
+
+## Limitations
+
+- The errors are plausible, not sampled from real papers, so the rates should not be
+  averaged into one figure for how sensitive recalc is.
+- Data are normal, and only one effect size is used.
+- Each result has one error.
+
+# Session info
+
+```{r}
+sessionInfo()
+```

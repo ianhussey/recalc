@@ -34,8 +34,10 @@ only when \code{r} is supplied.}
 \value{
 One-row tibble with the standard columns (see
 \code{\link{recalc}}): the recalculated
-\code{[lower, upper]} interval for the implied \eqn{r}, and-if \code{r} is
-supplied-whether it is consistent with that interval.
+\code{[lower, upper]} interval for the implied \eqn{r}. \code{consistent}
+says whether a reported \code{r} lies in that interval or, without one,
+whether the interval reaches \eqn{[-1, 1]}, i.e. whether the SDs are
+possible together.
 }
 \description{
 For a pre/post (repeated-measures) design the change-score variance is tied
@@ -54,7 +56,9 @@ values outside \eqn{[-1, 1]} so impossibility is visible.
 \strong{Possibility.} A real change SD must lie in
 \eqn{[\,|SD_{pre} - SD_{post}|,\ SD_{pre} + SD_{post}\,]} (the \eqn{r = +1}
 and \eqn{r = -1} limits). When the whole recalculated interval falls above
-\eqn{+1} or below \eqn{-1}, the three SDs cannot coexist. Whether a given
+\eqn{+1} or below \eqn{-1}, the three SDs cannot coexist, and
+\code{consistent} is \code{FALSE} even if no \code{r} was reported. This
+assumes that all three SDs describe the same participants. Whether a given
 \eqn{r} is \emph{plausible} (e.g. negative, or near 1) is a separate, measure-
 dependent judgement left to the caller.
 

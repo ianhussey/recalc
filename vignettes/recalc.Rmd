@@ -77,14 +77,15 @@ plot_multiverse_p(res)
 plot_multiverse_d(res)
 ```
 
-### SD / SE confusion
+### If the SDs were SEs
 
 A common source of irreproducible *t*-tests is a table that labels standard
-errors as standard deviations. Setting `include_se_sd_confusion = TRUE` adds a
-branch to the multiverse in which the reported SDs are reinterpreted as SEs and
-converted with `SD = SE * sqrt(n)`. A value that only this branch reproduces is
-still inconsistent, but its `verdict` is "error only", which names the likely
-cause.
+errors as standard deviations. When nothing else reproduces a value, the check
+reads the reported SDs as SEs, converts them with `SD = SE * sqrt(n)`, and tries
+again. A value that then fits has the `verdict` "inconsistent, fits if SE": it is
+inconsistent with the SDs as reported, and would be consistent if they were SEs.
+That is not evidence that they are SEs, because a value that is wrong for
+another reason can fit too.
 
 ```{r se-sd}
 res_se <- recalc_independent_t(
@@ -93,8 +94,7 @@ res_se <- recalc_independent_t(
   n1 = 50,   n2 = 48,
   m_digits  = 1,
   sd_digits = 1,
-  p = 0.7034, p_digits = 4,
-  include_se_sd_confusion = TRUE
+  p = 0.7034, p_digits = 4
 )
 
 summary(res_se)

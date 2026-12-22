@@ -73,7 +73,8 @@ applicable methods.}
 
 \item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
 larger than 2x2 are obtained by Monte-Carlo simulation
-(\code{simulate.p.value = TRUE}). Default FALSE.}
+(\code{simulate.p.value = TRUE}). Default FALSE: the exact p is used, or a
+simulation where R cannot compute it.}
 
 \item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
 TRUE. Default 1e5.}
@@ -245,6 +246,13 @@ observed one, itself included).
 \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 already covered: its square equals \code{"pearson"}.)
+It depends on whether the groups are the rows or the columns,
+so both are tried when \code{counts} are given.
+\item \code{"fisher_monte_carlo"} - for tables larger than 2x2, the
+values that Fisher's exact test can give when the program
+estimates it by simulation, which differ from run to run
+(R's \code{simulate.p.value}, SPSS and SAS Monte Carlo
+options, with 2,000 draws or more).
 \item \code{"wald_logor"} - Wald test of the log odds ratio, as
 from a logistic regression. Considered only when the
 odds-ratio track is on.

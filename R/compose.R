@@ -111,11 +111,11 @@ recalc_p_from_r2 <- function(
       k = interval_from_digits(k, k_digits, rounding = rounding)
     )
   )
-  recalc_result(
+  .with_significance(recalc_result(
     "F: p from R^2 (B1 -> B2)",
     p,
     reported_interval(p, p_digits, op = p_op, rounding = rounding),
     recomp
-  )
+  ))
 }
 

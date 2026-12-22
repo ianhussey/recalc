@@ -19,7 +19,9 @@
 #' @param p_model_op Comparison op for \code{p_model}.
 #' @param sd_y Numeric scalar (optional).
 #' @param b,se,t,p,beta Numeric vectors of length k (optional).
-#' @param p_op Comparison op for per-predictor p.
+#' @param p_op Comparison op for per-predictor p: one for all, or a vector with
+#'   one per predictor, e.g. \code{c("eq", "lt")} for \code{p = .04} and
+#'   \code{p < .001}.
 #' @param ci_lower,ci_upper Numeric vectors of length k (optional).
 #' @param r_y,sd_x,sr2 Numeric vectors of length k (optional).
 #' @param predictor_names Character vector of length k (optional).
@@ -104,6 +106,14 @@ audit_regression <- function(
     vector_ok = c("b", "se", "t", "p", "beta", "ci_lower", "ci_upper", "r_y", "sd_x", "sr2", "r_12", "delta_r2_blocks")
   )
   .validate_conf_level(conf_level)
+  if (!is.null(p) && !length(p_op) %in% c(1L, length(p))) {
+    stop("`p_op` must have one value, or one per value of `p`.", call. = FALSE)
+  }
+  p_ops <- rep_len(
+    vapply(p_op, match.arg, character(1), choices = .p_op_choices,
+           USE.NAMES = FALSE),
+    max(1L, length(p))
+  )
   .need_digits(
     list(
       r2,
@@ -114,7 +124,7 @@ audit_regression <- function(
       b,
       se,
       t,
-      if (identical(p_op, "eq")) p,
+      if (any(p_ops == "eq" & !is.na(p))) p,
       beta,
       if (is.null(ci_lower) && is.null(ci_upper)) NULL else TRUE,
       r_y,
@@ -206,7 +216,7 @@ audit_regression <- function(
           ti,
           df,
           p = pi_,
-          p_op = p_op,
+          p_op = if (is.null(pi_)) "eq" else p_ops[i],
           t_digits = t_digits,
           df_digits = Inf,
           p_digits = p_digits,
@@ -479,7 +489,7 @@ audit_regression <- function(
             ti,
             df,
             p = pi_,
-            p_op = p_op,
+            p_op = p_ops[i],
             t_digits = t_digits,
             df_digits = Inf,
             p_digits = p_digits,
@@ -543,7 +553,7 @@ summarise_audit <- function(audit, quiet = FALSE) {
     max(0, rep_lo - rec_hi, rec_lo - rep_hi)
   }
 
-  is_diag <- grepl("^E[123]", audit$check)
+  is_diag <- .is_interpretation(audit$check)
   diag <- audit[is_diag, , drop = FALSE]
   main <- audit[!is_diag, , drop = FALSE]
 
@@ -616,9 +626,9 @@ summarise_audit <- function(audit, quiet = FALSE) {
     resolved_by <- resolved_by[resolved_by != ""]
     L <- c(
       L,
-      "Conclusion: INCONSISTENT AS REPORTED, but resolved by labeling correction(s).",
+      "Conclusion: INCONSISTENT AS REPORTED, but would be consistent under another labeling.",
       sprintf(
-        "%d of %d direct checks fail. The following labeling diagnostic(s) are uniquely consistent and would reconcile the report:",
+        "%d of %d direct checks fail. The values would be consistent under the following reading(s), which does not show that they were mislabeled:",
         n_fail,
         n_cmp
       ),
@@ -634,6 +644,12 @@ summarise_audit <- function(audit, quiet = FALSE) {
         n_cmp
       )
     )
+  }
+  if (n_fail > 1) {
+    L <- c(L, paste(
+      "Checks that share a value fail together, so one wrong number can cause",
+      "several failures. Do not count them as separate errors."
+    ))
   }
   L <- c(L, "")
 

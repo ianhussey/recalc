@@ -178,7 +178,7 @@ ui <- fluidPage(
 
       checkboxInput(
         "include_se_sd_confusion",
-        "Treat SDs as if they may have been SEs confused for SDs",
+        "Show the SDs read as SEs in the multiverse (always tried when a value is inconsistent)",
         value = FALSE
       ),
 
@@ -279,7 +279,7 @@ server <- function(input, output, session) {
         d_digits = input$d_digits,
         hedges_correction = get_hedges_correction(),
         ci_methods = get_ci_methods(),
-        include_se_sd_confusion = isTRUE(input$include_se_sd_confusion)
+        include_se_sd_confusion = if (isTRUE(input$include_se_sd_confusion)) TRUE
       )
     },
     ignoreNULL = TRUE # before first click, recalc_res() returns NULL
@@ -364,7 +364,7 @@ server <- function(input, output, session) {
         d_digits = input$d_digits,
         hedges_correction = get_hedges_correction(),
         ci_methods = get_ci_methods(),
-        include_se_sd_confusion = isTRUE(input$include_se_sd_confusion)
+        include_se_sd_confusion = if (isTRUE(input$include_se_sd_confusion)) TRUE
       )
 
       out <- rmarkdown::render(

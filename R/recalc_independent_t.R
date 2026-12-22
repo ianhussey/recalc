@@ -16,9 +16,10 @@
 #'         \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 #'         are allowed and iterate the multiverse.
 #'   \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
-#'   \item \strong{SD vs SE confusion (optional)}: if
+#'   \item \strong{SDs read as SEs}: tried when the
+#'         reported value is inconsistent; with
 #'         \code{include_se_sd_confusion = TRUE}, the multiverse also includes
-#'         a branch where \code{sd1}/\code{sd2} are reinterpreted as SEs and
+#'         this branch, where \code{sd1}/\code{sd2} are reinterpreted as SEs and
 #'         converted via \eqn{SD = SE \sqrt{n}}.
 #' }
 #'
@@ -57,11 +58,15 @@
 #'   \eqn{t = (\text{difference} - \text{null})/SE}
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
-#' @param include_se_sd_confusion Logical. Default FALSE. If TRUE, a value
-#'   reproduced only by reading the SDs as SEs has the verdict
-#'   \code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+#' @param include_se_sd_confusion Logical, or NULL (default). A value that is
+#'   inconsistent with the SDs as reported, but would be consistent if they were
+#'   SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+#'   \code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+#'   is wrong for another reason can fit too. \code{consistent} is
 #'   \code{FALSE} either way, and the recalculated range leaves this reading
-#'   out. In \code{\link{multiverse}()} it is included throughout.
+#'   out. By default this reading is tried only when a value is
+#'   inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
+#'   adds it to the multiverse; FALSE does not look for it.
 #' @param software Character. The program the paper says it used, one of
 #'   \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
 #'   \code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
@@ -78,7 +83,7 @@
 #'   \code{matched_by}. \code{consistent} is the gap-aware union decision
 #'   described below. \code{verdict} qualifies it: \code{"consistent"},
 #'   \code{"niche choice only"}, \code{"other software only"},
-#'   \code{"error only"} or \code{"inconsistent"}, with the choices that
+#'   \code{"inconsistent, fits if SE"} or \code{"inconsistent"}, with the choices that
 #'   reproduce the value in \code{matched_by} (see
 #'   \code{\link{recalc_choices}}).
 #'
@@ -125,12 +130,13 @@ recalc_independent_t_p <- function(
   alternative = "two.sided",
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 ) {
   .validate_inputs()
   direction <- match.arg(direction)
+  args <- mget(names(formals()))
   p_op <- match.arg(p_op, .p_op_choices)
   p_operator <- .op_to_p_operator(p_op)
   software <- .match_software(software)
@@ -233,14 +239,31 @@ recalc_independent_t_p <- function(
     p_results = p_results,
     method_intervals = applied$method_intervals
   )
+  row <- .with_verdict(
+    .t_p_rows(detail$reproduced, detail$method_intervals, p, p_digits, p_op,
+              rounding),
+    judged
+  )
   .attach_multiverse(
-    .with_verdict(
-      .t_p_rows(detail$reproduced, detail$method_intervals, p, p_digits, p_op,
-                rounding),
-      judged
-    ),
+    .with_significance(.try_sds_as_ses(row, recalc_independent_t_p, args)),
     detail
   )
+}
+
+# With `include_se_sd_confusion = NULL`, read the SDs as SEs only when a value
+# is inconsistent. A fit is reported beside the value but never clears it.
+#' @noRd
+.try_sds_as_ses <- function(rows, check, args) {
+  bad <- rows$consistent %in% FALSE
+  if (!is.null(args$include_se_sd_confusion) || !any(bad)) {
+    return(rows)
+  }
+  args$include_se_sd_confusion <- TRUE
+  again <- suppressWarnings(do.call(check, args))
+  hit <- bad & again$verdict %in% .fits_if_se
+  rows$verdict[hit] <- again$verdict[hit]
+  rows$matched_by[hit] <- again$matched_by[hit]
+  rows
 }
 
 
@@ -322,11 +345,14 @@ recalc_independent_t_p <- function(
 #'         noncentral-t CIs and the two Hedges-Olkin SEs only.
 #'   \item \strong{Direction}: \code{"m1_minus_m2"} (default),
 #'         \code{"m2_minus_m1"}, or both.
-#'   \item \strong{SD vs SE confusion (optional)}: as for the p-value version.
+#'   \item \strong{SDs read as SEs}: as for the p-value version.
 #' }
 #'
-#' Hedges' correction is applied to both the point estimate and the CI bounds
-#' (i.e. \eqn{g_L = J\,d_L}).
+#' For the noncentral-t CIs, Hedges' correction J multiplies the CI bounds as
+#' well as the point estimate. The other CIs are built around the corrected
+#' estimate g, as g plus or minus the critical value times the SE. That SE is
+#' computed from g and is itself multiplied by J only for
+#' \code{"hedges_olkin_j"}.
 #'
 #' @param m1,m2,sd1,sd2,n1,n2,m_digits,sd_digits,rounding,direction,include_se_sd_confusion,software
 #'   See \code{\link{recalc_independent_t_p}}.
@@ -338,9 +364,10 @@ recalc_independent_t_p <- function(
 #'   "pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2",
 #'   "from_t")}. NULL (default) uses all of them.
 #' @param hedges_correction Character vector. Subset of \code{c("none",
-#'   "approx", "exact")}. NULL (default) uses all three. Logical
-#'   \code{TRUE}/\code{FALSE} are also accepted for back-compat
-#'   (\code{TRUE} -> \code{c("approx", "exact")}, \code{FALSE} ->
+#'   "approx", "exact", "exact_unequal")}. NULL (default) uses all of them.
+#'   \code{"exact_unequal"} applies only to the \code{d_formulas} that do not
+#'   assume equal variances. Logical \code{TRUE}/\code{FALSE} are also accepted
+#'   for back-compat (\code{TRUE} -> all but \code{"none"}, \code{FALSE} ->
 #'   \code{"none"}).
 #' @param ci_methods Character vector. Subset of \code{c("wald_t", "wald_z",
 #'   "welch_t", "nct", "nct_unequal")}. NULL (default) uses all of them.
@@ -407,7 +434,7 @@ recalc_independent_t_d <- function(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 ) {
@@ -415,6 +442,7 @@ recalc_independent_t_d <- function(
   .validate_conf_level(conf_level)
   alpha <- 1 - conf_level
   direction <- match.arg(direction)
+  args <- mget(names(formals()))
   software <- .match_software(software)
 
   .validate_msd_inputs(m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits)
@@ -555,10 +583,12 @@ recalc_independent_t_d <- function(
     method_intervals = applied$method_intervals,
     ci_method_intervals = ci_out$method_intervals
   )
+  rows <- .t_d_rows(
+    detail$reproduced, detail$method_intervals, detail$ci_method_intervals, d,
+    d_ci_lower, d_ci_upper, d_digits, rounding, judged
+  )
   .attach_multiverse(
-    .t_d_rows(detail$reproduced, detail$method_intervals,
-              detail$ci_method_intervals, d, d_ci_lower, d_ci_upper, d_digits,
-              rounding, judged),
+    .try_sds_as_ses(rows, recalc_independent_t_d, args),
     detail
   )
 }
@@ -621,7 +651,7 @@ recalc_independent_t <- function(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 ) {
@@ -732,8 +762,8 @@ recalc_independent_t <- function(
 
 # === Standard rows ============================================================
 
-# The recalculated range shown in a row leaves out known misreportings, so that
-# a value only they reproduce lies outside it.
+# The recalculated range shown in a row leaves out the SDs read as SEs, so that
+# a value only that reading reproduces lies outside it.
 #' @noRd
 .correct_range <- function(intervals, prefix) {
   correct <- !grepl("se_converted", intervals$method, fixed = TRUE)
@@ -840,6 +870,24 @@ recalc_independent_t <- function(
   ggplot2::geom_vline(xintercept = value, linetype = "dashed", colour = "red")
 }
 
+# The ranges to shade for p or d: one for each run of overlapping methods.
+.shaded_ranges <- function(res, what, values) {
+  intervals <- res[[paste0(what, "_method_intervals")]]
+  if (is.null(intervals)) intervals <- res$method_intervals
+  lower <- intervals[[paste0(what, "_min")]]
+  upper <- intervals[[paste0(what, "_max")]]
+  if (is.null(lower) || is.null(upper)) {
+    return(data.frame(lower = min(values, na.rm = TRUE),
+                      upper = max(values, na.rm = TRUE)))
+  }
+  sorted <- order(lower)
+  lower <- lower[sorted]
+  upper <- cummax(upper[sorted])
+  starts <- c(TRUE, lower[-1] > upper[-length(upper)])
+  run <- cumsum(starts)
+  data.frame(lower = lower[starts], upper = as.numeric(tapply(upper, run, max)))
+}
+
 .check_plot_packages <- function() {
   needed <- c("ggplot2", "scales")
   missing <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
@@ -893,8 +941,7 @@ plot_multiverse_d <- function(res) {
 
   xmin_shade <- min(res_d$ci_lower_plot, na.rm = TRUE)
   xmax_shade <- max(res_d$ci_upper_plot, na.rm = TRUE)
-  xmin_shade2 <- min(res_d$d_plot, na.rm = TRUE)
-  xmax_shade2 <- max(res_d$d_plot, na.rm = TRUE)
+  shade <- .shaded_ranges(res, "d", res_d$d_plot)
 
   ggplot2::ggplot(
     res_d,
@@ -915,8 +962,8 @@ plot_multiverse_d <- function(res) {
     ) +
     ggplot2::annotate(
       "rect",
-      xmin = xmin_shade2,
-      xmax = xmax_shade2,
+      xmin = shade$lower,
+      xmax = shade$upper,
       ymin = -Inf,
       ymax = Inf,
       alpha = 0.4
@@ -926,7 +973,7 @@ plot_multiverse_d <- function(res) {
     ggplot2::geom_point() +
     ggplot2::theme_linedraw() +
     ggplot2::scale_x_continuous(
-      name = "Recalculated standardised mean difference and its 95% CIs",
+      name = "Recalculated standardised mean difference and its CIs",
       breaks = scales::breaks_pretty(n = 8),
       expand = ggplot2::expansion(mult = c(0.1, 0.1))
     ) +
@@ -934,7 +981,7 @@ plot_multiverse_d <- function(res) {
       labels = NULL,
       name = "Set of analytic choices"
     ) +
-    ggplot2::ggtitle("Multiverse of d / Hedges' g and 95% CIs")
+    ggplot2::ggtitle("Multiverse of d / Hedges' g and CIs")
 }
 
 #' Plot multiverse of p-values
@@ -969,8 +1016,9 @@ plot_multiverse_p <- function(res) {
     dplyr::mutate(rowname = as.numeric(.data$rowname)) |>
     dplyr::rename(p_plot = "p_unrounded")
 
-  xmin_shade <- min(res_p$p_plot, na.rm = TRUE)
-  xmax_shade <- max(res_p$p_plot, na.rm = TRUE)
+  # Shade what each method can produce, not the gaps between methods: a reported
+  # p that falls in a gap is inconsistent.
+  shade <- .shaded_ranges(res, "p", res_p$p_plot)
 
   ggplot2::ggplot(
     res_p,
@@ -978,8 +1026,8 @@ plot_multiverse_p <- function(res) {
   ) +
     ggplot2::annotate(
       "rect",
-      xmin = xmin_shade,
-      xmax = xmax_shade,
+      xmin = shade$lower,
+      xmax = shade$upper,
       ymin = -Inf,
       ymax = Inf,
       alpha = 0.4
@@ -1007,7 +1055,8 @@ plot_multiverse_p <- function(res) {
   if (is.null(x) || length(x) == 0 || is.na(x)) {
     return(0L)
   }
-  sx <- sub("^-", "", as.character(x[1L]))
+  sx <- sub("^-", "", format(x[1L], digits = 15, scientific = FALSE,
+                                 decimal.mark = "."))
   if (!grepl("\\.", sx)) {
     return(0L)
   }
@@ -1158,7 +1207,7 @@ plot_multiverse_p <- function(res) {
 
 #' @noRd
 .validate_hedges <- function(hc) {
-  allowed <- c("none", "approx", "exact")
+  allowed <- c("none", "approx", "exact", "exact_unequal")
   if (is.null(hc)) {
     return(allowed)
   }
@@ -1166,11 +1215,11 @@ plot_multiverse_p <- function(res) {
     if (any(is.na(hc))) {
       stop("'hedges_correction' must not contain NA.")
     }
-    # Back-compat: TRUE -> approx + exact; FALSE -> none. If both supplied:
+    # Back-compat: TRUE -> all but none; FALSE -> none. If both supplied:
     # union over the mapping.
     out <- character(0)
     if (any(hc)) {
-      out <- c(out, "approx", "exact")
+      out <- c(out, setdiff(allowed, "none"))
     }
     if (any(!hc)) {
       out <- c(out, "none")
@@ -1180,7 +1229,7 @@ plot_multiverse_p <- function(res) {
   if (!is.character(hc)) {
     stop(
       "'hedges_correction' must be NULL, a logical, or a character vector ",
-      "from c('none','approx','exact')."
+      "from c('none','approx','exact','exact_unequal')."
     )
   }
   bad <- setdiff(hc, allowed)
@@ -1858,14 +1907,24 @@ plot_multiverse_p <- function(res) {
         for (hc_type in hedges_correction) {
           # The point estimate always takes the pooled df for the Hedges
           # correction (the standard choice).
-          J <- .hedges_J(df_pooled, hc_type)
-          if (is.na(J)) {
+          # "exact_unequal" takes the df that go with unequal variances.
+          J <- if (hc_type != "exact_unequal") {
+            .hedges_J(df_pooled, hc_type)
+          } else if (is.null(df_unequal)) {
+            NA_real_
+          } else {
+            vapply(df_unequal, .hedges_J, numeric(1), type = "exact")
+          }
+          if (all(is.na(J))) {
             next
           }
           es <- J * d_raw
           block <- function(ci_method, se_formula, t_used, df_used, lower,
                             upper) {
-            ok <- is.na(ci_method) | is.finite(lower) | is.finite(upper)
+            ok <- rep_len(
+              is.na(ci_method) | is.finite(lower) | is.finite(upper),
+              length(keep)
+            )
             if (!any(ok)) {
               return(NULL)
             }
@@ -1889,9 +1948,13 @@ plot_multiverse_p <- function(res) {
           }
 
           blocks <- list()
-          for (ci_method in intersect(ci_methods, names(nct))) {
+          nct_used <- intersect(ci_methods, names(nct))
+          if (hc_type == "exact_unequal") {
+            nct_used <- intersect(nct_used, "nct_unequal")
+          }
+          for (ci_method in nct_used) {
             x <- nct[[ci_method]]
-            J_ci <- if (ci_method == "nct") {
+            J_ci <- if (ci_method == "nct" || hc_type == "exact_unequal") {
               J
             } else {
               vapply(x$df, .hedges_J, numeric(1), type = hc_type)
@@ -1912,6 +1975,9 @@ plot_multiverse_p <- function(res) {
           wald <- intersect(
             ci_methods, c("wald_t", "wald_z", if (!few) "welch_t")
           )
+          if (hc_type == "exact_unequal") {
+            wald <- character()
+          }
           for (ci_method in wald) {
             df_use <- switch(
               ci_method,

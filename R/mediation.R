@@ -40,12 +40,12 @@ sobel_p <- function(
   method <- match.arg(method)
   tail_factor <- if (two_tailed) 2 else 1
   crit <- if (is.null(df)) {
-    function(p) stats::qnorm(p)
+    function(p) stats::qnorm(p, lower.tail = FALSE)
   } else {
-    function(p) stats::qt(p, df = df)
+    function(p) stats::qt(p, df = df, lower.tail = FALSE)
   }
-  q_a <- crit(1 - p_a / tail_factor)
-  q_b <- crit(1 - p_b / tail_factor)
+  q_a <- crit(p_a / tail_factor)
+  q_b <- crit(p_b / tail_factor)
   SE_a <- abs(a) / q_a
   SE_b <- abs(b) / q_b
   var_ab <- b^2 * SE_a^2 + a^2 * SE_b^2
@@ -70,9 +70,10 @@ sobel_p <- function(
 
 # Input interval for a reported p-value: rounding interval if reported as
 # equality, one-sided interval if reported as p < x or p > x. Clamped to
-# (.Machine$double.eps, 1) so that inverse-CDF calls remain finite.
+# (.Machine$double.xmin, 1) so that inverse-CDF calls remain finite. (A larger
+# lower limit would rule out strong paths reported as p < .001.)
 p_input_interval <- function(p, digits, op = "eq", rounding = "up_or_down") {
-  eps <- .Machine$double.eps
+  eps <- .Machine$double.xmin
   switch(
     op,
     eq = interval_from_digits(p, digits, lo = eps, hi = 1, rounding = rounding),
@@ -290,7 +291,7 @@ recalc_mediation_p <- function(
     bound(results$recalculated_upper, max),
     any_or_na(results$consistent)
   )
-  out <- .with_verdict(out, .judge(
+  out <- .with_verdict(.with_significance(out), .judge(
     paste(results$method, ifelse(is.na(results$df_t), "z", "t"), sep = "|"),
     c("mediation", "reference"),
     "indirect effect p",

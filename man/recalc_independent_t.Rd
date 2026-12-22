@@ -29,7 +29,7 @@ recalc_independent_t(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 )
@@ -83,9 +83,10 @@ Required if \code{d} is non-NULL.}
 "from_t")}. NULL (default) uses all of them.}
 
 \item{hedges_correction}{Character vector. Subset of \code{c("none",
-"approx", "exact")}. NULL (default) uses all three. Logical
-\code{TRUE}/\code{FALSE} are also accepted for back-compat
-(\code{TRUE} -> \code{c("approx", "exact")}, \code{FALSE} ->
+"approx", "exact", "exact_unequal")}. NULL (default) uses all of them.
+\code{"exact_unequal"} applies only to the \code{d_formulas} that do not
+assume equal variances. Logical \code{TRUE}/\code{FALSE} are also accepted
+for back-compat (\code{TRUE} -> all but \code{"none"}, \code{FALSE} ->
 \code{"none"}).}
 
 \item{ci_methods}{Character vector. Subset of \code{c("wald_t", "wald_z",
@@ -100,11 +101,15 @@ them. Only used by the Wald CI methods.}
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, \code{"both"}.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE. If TRUE, a value
-reproduced only by reading the SDs as SEs has the verdict
-\code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+\item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
+inconsistent with the SDs as reported, but would be consistent if they were
+SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+\code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+is wrong for another reason can fit too. \code{consistent} is
 \code{FALSE} either way, and the recalculated range leaves this reading
-out. In \code{\link{multiverse}()} it is included throughout.}
+out. By default this reading is tried only when a value is
+inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
+adds it to the multiverse; FALSE does not look for it.}
 
 \item{software}{Character. The program the paper says it used, one of
 \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},

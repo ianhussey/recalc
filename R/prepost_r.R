@@ -15,7 +15,9 @@
 #' \strong{Possibility.} A real change SD must lie in
 #' \eqn{[\,|SD_{pre} - SD_{post}|,\ SD_{pre} + SD_{post}\,]} (the \eqn{r = +1}
 #' and \eqn{r = -1} limits). When the whole recalculated interval falls above
-#' \eqn{+1} or below \eqn{-1}, the three SDs cannot coexist. Whether a given
+#' \eqn{+1} or below \eqn{-1}, the three SDs cannot coexist, and
+#' \code{consistent} is \code{FALSE} even if no \code{r} was reported. This
+#' assumes that all three SDs describe the same participants. Whether a given
 #' \eqn{r} is *plausible* (e.g. negative, or near 1) is a separate, measure-
 #' dependent judgement left to the caller.
 #'
@@ -36,8 +38,10 @@
 #'   \code{\link{recalc_rounding}}.
 #' @return One-row tibble with the standard columns (see
 #'   \code{\link{recalc}}): the recalculated
-#'   \code{[lower, upper]} interval for the implied \eqn{r}, and-if \code{r} is
-#'   supplied-whether it is consistent with that interval.
+#'   \code{[lower, upper]} interval for the implied \eqn{r}. \code{consistent}
+#'   says whether a reported \code{r} lies in that interval or, without one,
+#'   whether the interval reaches \eqn{[-1, 1]}, i.e. whether the SDs are
+#'   possible together.
 #' @examples
 #' # Gauhar (2016) TSC-40, change SD 13.01 with the TABLE component SDs:
 #' recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
@@ -93,12 +97,29 @@ recalc_prepost_r <- function(
     (sd_pre^2 + sd_post^2 - sd_change^2) / (2 * sd_pre * sd_post)
   }
   recomp <- .propagate(fn, inputs)
-  recalc_result(
+  .implied_r_result(
     "implied pre-post r = (sd_pre^2 + sd_post^2 - sd_change^2) / (2 sd_pre sd_post)",
     r,
     reported_interval(r, r_digits, rounding = rounding),
     recomp
   )
+}
+
+# Result row for an implied correlation. One that cannot lie in [-1, 1] for any
+# rounding of the inputs is inconsistent whether or not an r was reported.
+#' @noRd
+.implied_r_result <- function(check, r, reported_int, recomp) {
+  box <- attr(recomp, "box")
+  attr(recomp, "box") <- NULL
+  possible <- .search_box(recomp, c(-1, 1), box$fn, box$inputs)
+  feasible <- possible[["upper"]] >= -1 - 1e-9 && possible[["lower"]] <= 1 + 1e-9
+  if (is.null(r) || is.na(feasible) || !feasible) {
+    out <- recalc_result(check, r, reported_int, possible)
+    return(.set_consistent(out, feasible))
+  }
+  attr(recomp, "box") <- box
+  reported_int <- c(max(reported_int[1], -1), min(reported_int[2], 1))
+  recalc_result(check, r, reported_int, recomp)
 }
 
 #' Change-score SD expected for a given pre-post correlation (reverse direction)
@@ -182,7 +203,8 @@ recalc_change_sd_from_r <- function(
 #' common within-person \eqn{r} across groups, the pooled change variance is
 #' linear in \eqn{r} and is solved in closed form. As with
 #' \code{\link{recalc_prepost_r}}, an \eqn{r} outside \eqn{[-1, 1]} signals an
-#' \eqn{F} incompatible with the reported means and SDs.
+#' \eqn{F} incompatible with the reported means and SDs, and \code{consistent}
+#' is then \code{FALSE} even if no \code{r} was reported.
 #'
 #' @param f Numeric. Reported Group x Time interaction F.
 #' @param m_pre1,sd_pre1,m_post1,sd_post1,n1 Numeric. Group 1 pre (baseline)
@@ -273,7 +295,7 @@ recalc_prepost_r_from_f <- function(
     (A - s_pooled^2) / B
   }
   recomp <- .propagate(fn, inputs, na.rm = TRUE)
-  recalc_result(
+  .implied_r_result(
     "implied common pre-post r from 2x2 (group x time) RM-ANOVA interaction F",
     r,
     reported_interval(r, r_digits, rounding = rounding),
