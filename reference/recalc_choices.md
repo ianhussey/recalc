@@ -56,7 +56,7 @@ The `verdict` column of every result is one of:
   A standard choice reproduces the reported value, or a choice made by
   the software you named in `software`.
 
-- niche choice only:
+- consistent but niche choices:
 
   Only a niche choice reproduces it.
 
@@ -106,6 +106,7 @@ Other helpers:
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
+[`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
 

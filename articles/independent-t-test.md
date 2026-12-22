@@ -123,7 +123,7 @@ res
 #> 1 t-test: p       0.01       -Inf              0.01             0.00871            0.00994 TRUE       consis… Welch's t…
 #> 2 t-test: d       0.53          0.525          0.535            0.498              0.572   TRUE       consis… pooled SD…
 #> 3 t-test: d …     0.2           0.195          0.205            0.0943             0.168   FALSE      incons… NA        
-#> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
+#> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       consis… Glass's d…
 #> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA        
 #> 6 t-test: p,…    NA            NA             NA               NA                 NA       TRUE       consis… NA        
 #> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
@@ -134,9 +134,9 @@ the reported CI is not: no combination of *d* formula, Hedges
 correction, CI method and SE formula produces a lower bound of .20 from
 these M, SD and N. The upper bound of .90 can be reached, but only by a
 choice that common statistics packages do not make, so its `verdict` is
-“niche choice only” and `matched_by` names the choice. The last row asks
-the stricter question of whether one combination produces both bounds at
-once.
+“consistent but niche choices” and `matched_by` names the choice. The
+last row asks the stricter question of whether one combination produces
+both bounds at once.
 
 The full multiverse is attached to the result.
 `multiverse(res)$reproduced` is a one-row summary with the unrounded and
@@ -738,7 +738,7 @@ res_d
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 t-test: d       0.53          0.525          0.535             0.498               0.572 TRUE       consis… pooled SD…
 #> 2 t-test: d …     0.2           0.195          0.205             0.0943              0.168 FALSE      incons… NA        
-#> 3 t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       niche … Glass's d…
+#> 3 t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       consis… Glass's d…
 #> 4 t-test: d …    NA             0.2            0.9              NA                  NA     FALSE      incons… NA        
 #> # ℹ 1 more variable: last_digits_off <dbl>
 ```
@@ -784,9 +784,10 @@ most journals use. If the report instead **truncates** (e.g. `M = 3.1`
 for an actual mean of 3.18), a check with `"up_or_down"` flags many
 correct results. The default, `rounding = NULL`, therefore tries
 truncation for a value that ordinary rounding does not reproduce, and
-gives it the verdict “niche choice only”. If you know that the report
-truncates, pass `rounding = "trunc"`: the numbers are then checked as
-truncated only, and a fit is plain “consistent”. See the [decision
+gives it the verdict “consistent but niche choices”. If you know that
+the report truncates, pass `rounding = "trunc"`: the numbers are then
+checked as truncated only, and a fit is plain “consistent”. See the
+[decision
 rules](https://ianhussey.github.io/recalc/articles/decision-rules.md).
 
 ## Direction of effect, and SDs read as SEs

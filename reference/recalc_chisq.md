@@ -304,7 +304,7 @@ reported, plus the odds-ratio rows when the odds-ratio track is active
 (see
 [`recalc_oddsratio`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)).
 `consistent` is the gap-aware union decision described below. `verdict`
-qualifies it: `"consistent"`, `"niche choice only"`,
+qualifies it: `"consistent"`, `"consistent but niche choices"`,
 `"other software only"`, or `"inconsistent"`, with the choices that
 reproduce the value in `matched_by` (see
 [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)).

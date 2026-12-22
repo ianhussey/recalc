@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -151,13 +151,17 @@
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/recalc_batch.html">recalc_batch</a></span><span class="op">(</span><span class="va">studies</span>, <span class="va">recalc_independent_t_p</span>,</span>
 <span>                    m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>  <span class="co"># which reported values were inconsistent</span></span></code></pre></div>
+<p>One table can hold results from many articles. Name the column that says which rows belong together, and recalc also asks whether each article used one form of rounding, one test and one formula throughout:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/recalc_batch.html">recalc_batch</a></span><span class="op">(</span><span class="va">all_results</span>, <span class="va">recalc_independent_t_p</span>, source <span class="op">=</span> <span class="st">"article"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/recalc_sources.html">recalc_sources</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>  <span class="co"># one row per article: its verdict, and uniform or mixed</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="known-failure-case-false-precision-from-excel">Known failure case: false precision from Excel<a class="anchor" aria-label="anchor" href="#known-failure-case-false-precision-from-excel"></a>
 </h3>
 <p>The digits arguments say how many decimals the article printed. If they are too large, the rounding ranges become too narrow and a correct result can come out as <code>inconsistent</code>. Excel makes this mistake easy, <strong>above all if your own code counts the digits to fill in <code>m_digits</code>, <code>sd_digits</code>, <code>p_digits</code> and so on</strong>, for example as columns for <code><a href="reference/recalc_batch.html">recalc_batch()</a></code>.</p>
 <p>Excel can store 3.40 as <code>3.3999999999999999</code>, although the cell shows 3.4. The extra digits appear when the value is read as text, for example with <code>readxl::read_excel(col_types = "text")</code>, or when a column mixes numbers with text such as “&lt; .001”. Code that counts digits then finds 16 or 17 decimals instead of 2.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># A correct result: means of 3.40 and 3.16, SDs of 0.83 and 0.96, p = .185</span></span>
 <span><span class="va">check</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m_digits</span>, <span class="va">sd_digits</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="reference/recalc_independent_t_p.html">recalc_independent_t_p</a></span><span class="op">(</span></span>
@@ -193,7 +197,7 @@
 <div class="section level3">
 <h3 id="contingency-tables">Contingency tables<a class="anchor" aria-label="anchor" href="#contingency-tables"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">20</span>,</span>
 <span>                   <span class="fl">15</span>, <span class="fl">35</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -362,6 +366,10 @@
 <tr>
 <td><code><a href="reference/recalc_batch.html">recalc_batch()</a></code></td>
 <td>run any check on every row of a data frame</td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_sources.html">recalc_sources()</a></code></td>
+<td>ask whether the rows from one article or table share their rounding, test and formula</td>
 </tr>
 <tr>
 <td><code><a href="reference/recalc_choices.html">recalc_choices()</a></code></td>

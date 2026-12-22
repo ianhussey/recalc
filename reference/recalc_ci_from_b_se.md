@@ -57,7 +57,8 @@ recalc_ci_from_b_se(
 Two-row tibble, one row per bound. If the t distribution does not
 reproduce the CI but \\b \pm z \times SE\\ (such as \\b \pm 1.96 SE\\)
 gives both bounds, the rows show that range and their `verdict` is
-`"niche choice only"`. For a CI that is known to use z, give `df = Inf`.
+`"consistent but niche choices"`. For a CI that is known to use z, give
+`df = Inf`.
 
 ## See also
 

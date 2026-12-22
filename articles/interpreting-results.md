@@ -25,7 +25,7 @@ res
 #> 1 t-test: p      NA            NA             NA                0.00871            0.00994 NA         NA      NA        
 #> 2 t-test: d       0.53          0.525          0.535            0.498              0.572   TRUE       consis… pooled SD…
 #> 3 t-test: d …     0.2           0.195          0.205            0.0943             0.168   FALSE      incons… NA        
-#> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
+#> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       consis… Glass's d…
 #> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA        
 #> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
@@ -66,7 +66,7 @@ which kind was needed:
 | `verdict` | `consistent` | meaning |
 |----|----|----|
 | consistent | `TRUE` | a choice that common statistics packages make reproduces the value |
-| niche choice only | `TRUE` | only a choice that few or none of them make does |
+| consistent but niche choices | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
 | inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
@@ -91,7 +91,7 @@ summary(recalc_chisq(counts, p = 0.045, p_digits = 3))
 #> recalc: 1 of 1 reported value consistent (1 only with a niche choice)
 #> 
 #> Consistent, with a qualification:
-#>   chi-squared: p: reported 0.045, niche choice only: N - 1 (Mantel-Haenszel) chi-squared [SPSS, SAS, NCSS, MedCalc, OpenEpi, web calculator]
+#>   chi-squared: p: reported 0.045, consistent but niche choices: N - 1 (Mantel-Haenszel) chi-squared [SPSS, SAS, NCSS, MedCalc, OpenEpi, web calculator]
 ```
 
 If the paper names its software, say so. The *p* of this table by
@@ -115,9 +115,9 @@ lists every choice, its tier, and what is known about each program.
 Where a program is not known to make a choice or not to, the software is
 not held against the reported value.
 
-“Niche choice only” and “other software only” are questions to put to
-the authors, not findings of error: which test, formula or program was
-used?
+“Consistent but niche choices” and “other software only” are questions
+to put to the authors, not findings of error: which test, formula or
+program was used?
 
 “Inconsistent, fits if SE” is a conditional statement, not a diagnosis.
 It says that the value would be consistent if the reported SDs were SEs.

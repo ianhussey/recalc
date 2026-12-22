@@ -10,9 +10,9 @@ convenience.
 
 [`vignettes/articles/decision-rules.Rmd`](https://ianhussey.github.io/recalc/vignettes/articles/decision-rules.Rmd)
 says how recalc decides: which choices are first tier, what it means
-when the user sets an argument, and what never clears a value. Read it
-before you change a check, and change it in the same pull request if a
-rule changes.
+when the user sets an argument, what never clears a value, and how rows
+from one source are compared. Read it before you change a check, and
+change it in the same pull request if a rule changes.
 
 ## Before a bug review, or a change to any calculation
 

@@ -13,7 +13,7 @@ check's arguments, and stacks the results into one tibble."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@ check's arguments, and stacks the results into one tibble.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">recalc_batch</span><span class="op">(</span><span class="va">data</span>, <span class="va">check</span>, <span class="va">...</span>, stop_on_error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">recalc_batch</span><span class="op">(</span><span class="va">data</span>, <span class="va">check</span>, <span class="va">...</span>, source <span class="op">=</span> <span class="cn">NULL</span>, stop_on_error <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -95,6 +95,17 @@ are copied to the output to identify each row.</p></dd>
 <dd><p>Arguments passed to every call, for values that are the same
 in every row (e.g. <code>m_digits = 2</code> or <code>rounding = "up"</code>). A column
 of <code>data</code> with the same name takes precedence.</p></dd>
+
+
+<dt id="arg-source">source<a class="anchor" aria-label="anchor" href="#arg-source"></a></dt>
+<dd><p>Optional. The name of the column of <code>data</code> that says which rows
+come from the same source, such as a table in a paper; or several names, such
+as <code>c("paper", "table")</code>. The rows of each source are then compared: can one
+form of rounding, one test, one formula and one sign convention explain all of
+them? The answer is in <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="recalc_sources.html">recalc_sources()</a></code>, and does not change
+the verdict on any value. Rows where a source column is <code>NA</code> are not compared.
+A table is usually a better source than a whole paper. This about doubles the
+running time.</p></dd>
 
 
 <dt id="arg-stop-on-error">stop_on_error<a class="anchor" aria-label="anchor" href="#arg-stop-on-error"></a></dt>
@@ -122,6 +133,7 @@ not kept; rerun that row's check and use <code><a href="multiverse.html">multive
 <code><a href="propagate_intervals.html">propagate_intervals()</a></code>,
 <code><a href="recalc_choices.html">recalc_choices()</a></code>,
 <code><a href="recalc_rounding.html">recalc_rounding</a></code>,
+<code><a href="recalc_sources.html">recalc_sources()</a></code>,
 <code><a href="recalc_summary.html">recalc_summary</a></code>,
 <code><a href="reported_interval.html">reported_interval()</a></code></p></div>
     </div>
@@ -152,6 +164,17 @@ not kept; rerun that row's check and use <code><a href="multiverse.html">multive
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   error &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> recalc: 3 of 3 reported values consistent</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># do the rows of one table share a form of rounding, a test and a formula?</span></span></span>
+<span class="r-in"><span><span class="va">studies</span><span class="op">$</span><span class="va">table</span> <span class="op">&lt;-</span> <span class="st">"Table 1"</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="recalc_sources.html">recalc_sources</a></span><span class="op">(</span><span class="fu">recalc_batch</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">studies</span>, <span class="va">recalc_independent_t_p</span>, source <span class="op">=</span> <span class="st">"table"</span>,</span></span>
+<span class="r-in"><span>  m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p_digits <span class="op">=</span> <span class="fl">3</span></span></span>
+<span class="r-in"><span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 7</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   table    rows values inconsistent verdict    uniformity mixed_in</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> Table 1     3      3            0 consistent uniform    <span style="color: #BB0000;">NA</span>      </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -8,7 +8,7 @@ check's arguments, and stacks the results into one tibble.
 ## Usage
 
 ``` r
-recalc_batch(data, check, ..., stop_on_error = FALSE)
+recalc_batch(data, check, ..., source = NULL, stop_on_error = FALSE)
 ```
 
 ## Arguments
@@ -33,6 +33,19 @@ recalc_batch(data, check, ..., stop_on_error = FALSE)
   Arguments passed to every call, for values that are the same in every
   row (e.g. `m_digits = 2` or `rounding = "up"`). A column of `data`
   with the same name takes precedence.
+
+- source:
+
+  Optional. The name of the column of `data` that says which rows come
+  from the same source, such as a table in a paper; or several names,
+  such as `c("paper", "table")`. The rows of each source are then
+  compared: can one form of rounding, one test, one formula and one sign
+  convention explain all of them? The answer is in
+  [`summary()`](https://rdrr.io/r/base/summary.html) and
+  [`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md),
+  and does not change the verdict on any value. Rows where a source
+  column is `NA` are not compared. A table is usually a better source
+  than a whole paper. This about doubles the running time.
 
 - stop_on_error:
 
@@ -62,6 +75,7 @@ Other helpers:
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
 [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
+[`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
 
@@ -92,4 +106,15 @@ res
 #> #   error <chr>
 summary(res)
 #> recalc: 3 of 3 reported values consistent
+
+# do the rows of one table share a form of rounding, a test and a formula?
+studies$table <- "Table 1"
+recalc_sources(recalc_batch(
+  studies, recalc_independent_t_p, source = "table",
+  m_digits = 1, sd_digits = 1, p_digits = 3
+))
+#> # A tibble: 1 × 7
+#>   table    rows values inconsistent verdict    uniformity mixed_in
+#>   <chr>   <int>  <int>        <int> <chr>      <chr>      <chr>   
+#> 1 Table 1     3      3            0 consistent uniform    NA      
 ```

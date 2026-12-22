@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
 <p><code>recalc</code> is an R package that recalculates statistical results from reported summary and test statistics, to check whether they agree. A wrong <code>inconsistent</code> verdict can lead to an unfounded accusation, so avoiding false positives comes before speed, detection rate and convenience.</p>
 <div class="section level2">
 <h2 id="the-rules-behind-the-verdicts">The rules behind the verdicts<a class="anchor" aria-label="anchor" href="#the-rules-behind-the-verdicts"></a></h2>
-<p><a href="vignettes/articles/decision-rules.Rmd"><code>vignettes/articles/decision-rules.Rmd</code></a> says how recalc decides: which choices are first tier, what it means when the user sets an argument, and what never clears a value. Read it before you change a check, and change it in the same pull request if a rule changes.</p>
+<p><a href="vignettes/articles/decision-rules.Rmd"><code>vignettes/articles/decision-rules.Rmd</code></a> says how recalc decides: which choices are first tier, what it means when the user sets an argument, what never clears a value, and how rows from one source are compared. Read it before you change a check, and change it in the same pull request if a rule changes.</p>
 </div>
 <div class="section level2">
 <h2 id="before-a-bug-review-or-a-change-to-any-calculation">Before a bug review, or a change to any calculation<a class="anchor" aria-label="anchor" href="#before-a-bug-review-or-a-change-to-any-calculation"></a></h2>

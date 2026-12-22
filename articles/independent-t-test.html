@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -211,7 +211,7 @@ numbers are consistent with each other.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p       0.01       -<span style="color: #BB0000;">Inf</span>              0.01             0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE       consis… Welch's t…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d       0.53          0.525          0.535            0.498              0.572   TRUE       consis… pooled SD…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span>             0.168   FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       consis… Glass's d…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> t-test: p,…    <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
@@ -220,7 +220,7 @@ summary statistics, but the reported CI is not: no combination of
 <em>d</em> formula, Hedges correction, CI method and SE formula produces
 a lower bound of .20 from these M, SD and N. The upper bound of .90 can
 be reached, but only by a choice that common statistics packages do not
-make, so its <code>verdict</code> is “niche choice only” and
+make, so its <code>verdict</code> is “consistent but niche choices” and
 <code>matched_by</code> names the choice. The last row asks the stricter
 question of whether one combination produces both bounds at once.</p>
 <p>The full multiverse is attached to the result.
@@ -817,7 +817,7 @@ the SMD multiverse.</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: d       0.53          0.525          0.535             0.498               0.572 TRUE       consis… pooled SD…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d …     0.2           0.195          0.205             0.094<span style="text-decoration: underline;">3</span>              0.168 FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       niche … Glass's d…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.9           0.895          0.905             0.878               1.00  TRUE       consis… Glass's d…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9              <span style="color: #BB0000;">NA</span>                  <span style="color: #BB0000;">NA</span>     FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
@@ -862,8 +862,8 @@ use. If the report instead <strong>truncates</strong>
 <code>"up_or_down"</code> flags many correct results. The default,
 <code>rounding = NULL</code>, therefore tries truncation for a value
 that ordinary rounding does not reproduce, and gives it the verdict
-“niche choice only”. If you know that the report truncates, pass
-<code>rounding = "trunc"</code>: the numbers are then checked as
+“consistent but niche choices”. If you know that the report truncates,
+pass <code>rounding = "trunc"</code>: the numbers are then checked as
 truncated only, and a fit is plain “consistent”. See the <a href="decision-rules.html">decision rules</a>.</p>
 </div>
 <div class="section level2">

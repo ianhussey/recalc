@@ -51,7 +51,9 @@ checks (`readings`), the inconsistent rows (`inconsistent_rows`), the
 rows that are consistent with a qualification (`qualified_rows`) and,
 for
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
-results, the rows that failed (`failed_rows`).
+results, the rows that failed (`failed_rows`) and the comparison within
+each source (`sources`, see
+[`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md)).
 [`print()`](https://rdrr.io/r/base/print.html) returns its input
 invisibly.
 
@@ -69,6 +71,7 @@ Other helpers:
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
+[`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)
 
 ## Examples
@@ -104,5 +107,5 @@ summary(res)
 #> another analysis that recalc does not try.
 #> 
 #> Consistent, with a qualification:
-#>   t-test: d CI upper: reported 0.9, niche choice only: Glass's delta, SD of group 1, noncentral t CI with unequal variances [R]; Glass's delta, SD of group 1, Hedges' correction (exact), noncentral t CI [Stata, R]; Glass's delta, SD of group 1, Hedges' correction (approximate), noncentral t CI [R]; and 4 more
+#>   t-test: d CI upper: reported 0.9, consistent but niche choices: Glass's delta, SD of group 1, noncentral t CI with unequal variances [R]; Glass's delta, SD of group 1, Hedges' correction (exact), noncentral t CI [Stata, R]; Glass's delta, SD of group 1, Hedges' correction (approximate), noncentral t CI [R]; and 4 more
 ```

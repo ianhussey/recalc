@@ -184,7 +184,7 @@ A tibble with the row `"t-test: p"`, after rows `"t-test: t"` and
 `reported`, `reported_lower`, `reported_upper`, `recalculated_lower`,
 `recalculated_upper`, `consistent`, `verdict` and `matched_by`.
 `consistent` is the gap-aware union decision described below. `verdict`
-qualifies it: `"consistent"`, `"niche choice only"`,
+qualifies it: `"consistent"`, `"consistent but niche choices"`,
 `"other software only"`, `"inconsistent, fits if SE"`,
 `"inconsistent, fits if one-tailed"` or `"inconsistent"`, with the
 choices that reproduce the value in `matched_by` (see

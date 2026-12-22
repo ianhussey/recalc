@@ -21,7 +21,7 @@ you stated (see recalc_choices())."><meta property="og:image" content="https://i
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,7 +116,8 @@ consistent if the SDs were SEs, <code>fits_if_one_tailed</code>, or
 <code>reversed</code>: on the other side of p = .05), the readings compared by a <code>diagnose_*()</code> function, which
 are not counted as checks (<code>readings</code>), the inconsistent rows (<code>inconsistent_rows</code>), the rows that
 are consistent with a qualification (<code>qualified_rows</code>) and, for <code><a href="recalc_batch.html">recalc_batch()</a></code>
-results, the rows that failed (<code>failed_rows</code>). <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> returns its input
+results, the rows that failed (<code>failed_rows</code>) and the comparison within each
+source (<code>sources</code>, see <code><a href="recalc_sources.html">recalc_sources()</a></code>). <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> returns its input
 invisibly.</p>
     </div>
     <div class="section level2">
@@ -133,6 +134,7 @@ usual.</p>
 <code><a href="recalc_batch.html">recalc_batch()</a></code>,
 <code><a href="recalc_choices.html">recalc_choices()</a></code>,
 <code><a href="recalc_rounding.html">recalc_rounding</a></code>,
+<code><a href="recalc_sources.html">recalc_sources()</a></code>,
 <code><a href="reported_interval.html">reported_interval()</a></code></p></div>
     </div>
 
@@ -168,7 +170,7 @@ usual.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> another analysis that recalc does not try.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Consistent, with a qualification:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI upper: reported 0.9, niche choice only: Glass's delta, SD of group 1, noncentral t CI with unequal variances [R]; Glass's delta, SD of group 1, Hedges' correction (exact), noncentral t CI [Stata, R]; Glass's delta, SD of group 1, Hedges' correction (approximate), noncentral t CI [R]; and 4 more</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI upper: reported 0.9, consistent but niche choices: Glass's delta, SD of group 1, noncentral t CI with unequal variances [R]; Glass's delta, SD of group 1, Hedges' correction (exact), noncentral t CI [Stata, R]; Glass's delta, SD of group 1, Hedges' correction (approximate), noncentral t CI [R]; and 4 more</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,7 +110,7 @@
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p      <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d       0.53          0.525          0.535            0.498              0.572   TRUE       consis… pooled SD…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span>             0.168   FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       consis… Glass's d…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <ul>
@@ -165,7 +165,7 @@ which kind was needed:</p>
 value</td>
 </tr>
 <tr class="even">
-<td>niche choice only</td>
+<td>consistent but niche choices</td>
 <td><code>TRUE</code></td>
 <td>only a choice that few or none of them make does</td>
 </tr>
@@ -209,7 +209,7 @@ chi-squared:</p>
 <span><span class="co">#&gt; recalc: 1 of 1 reported value consistent (1 only with a niche choice)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Consistent, with a qualification:</span></span>
-<span><span class="co">#&gt;   chi-squared: p: reported 0.045, niche choice only: N - 1 (Mantel-Haenszel) chi-squared [SPSS, SAS, NCSS, MedCalc, OpenEpi, web calculator]</span></span></code></pre></div>
+<span><span class="co">#&gt;   chi-squared: p: reported 0.045, consistent but niche choices: N - 1 (Mantel-Haenszel) chi-squared [SPSS, SAS, NCSS, MedCalc, OpenEpi, web calculator]</span></span></code></pre></div>
 <p>If the paper names its software, say so. The <em>p</em> of this table
 by doubling the one-sided Fisher test is something OpenEpi prints and
 jamovi does not:</p>
@@ -226,9 +226,9 @@ jamovi does not:</p>
 is known about each program. Where a program is not known to make a
 choice or not to, the software is not held against the reported
 value.</p>
-<p>“Niche choice only” and “other software only” are questions to put to
-the authors, not findings of error: which test, formula or program was
-used?</p>
+<p>“Consistent but niche choices” and “other software only” are
+questions to put to the authors, not findings of error: which test,
+formula or program was used?</p>
 <p>“Inconsistent, fits if SE” is a conditional statement, not a
 diagnosis. It says that the value would be consistent if the reported
 SDs were SEs. It does not say that they are: in simulations, about 1 in

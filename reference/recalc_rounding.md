@@ -11,10 +11,10 @@ and recalculated bounds are rounded back to reporting precision with
 
 With the default, `NULL`, a value is checked with `"up_or_down"`. If it
 is inconsistent, it is checked again as if every number had been
-truncated. A value that fits only then has the verdict "niche choice
-only", because truncation is a form of rounding, but not one that
-reporting guidelines recommend. Setting `rounding` uses that form of
-rounding alone, and a fit is then plain "consistent".
+truncated. A value that fits only then has the verdict "consistent but
+niche choices", because truncation is a form of rounding, but not one
+that reporting guidelines recommend. Setting `rounding` uses that form
+of rounding alone, and a fit is then plain "consistent".
 
 The accepted values are roundwork's names:
 
@@ -57,5 +57,6 @@ Other helpers:
 [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md),
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
+[`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md),
 [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md)

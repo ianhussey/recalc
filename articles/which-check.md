@@ -61,3 +61,22 @@ reported values that the recalculation could not reproduce: here Study
 rounding or choice of t-test. The [interpretation
 guide](https://ianhussey.github.io/recalc/articles/interpreting-results.md)
 explains what that does and does not mean.
+
+If the data frame holds results from several articles or tables, name
+the column that says which. Each source then also gets an answer to
+whether one form of rounding, one test and one formula explain all its
+rows ([rules 11 to
+14](https://ianhussey.github.io/recalc/articles/decision-rules.md)):
+
+``` r
+
+studies$article <- c("A", "B", "A")
+recalc_batch(studies, recalc_independent_t_p, source = "article",
+             m_digits = 1, sd_digits = 1, p_digits = 3) |>
+  recalc_sources()
+#> # A tibble: 2 × 7
+#>   article  rows values inconsistent verdict      uniformity   mixed_in
+#>   <chr>   <int>  <int>        <int> <chr>        <chr>        <chr>   
+#> 1 A           2      2            0 consistent   uniform      NA      
+#> 2 B           1      1            1 inconsistent not compared NA
+```

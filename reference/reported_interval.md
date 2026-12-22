@@ -43,6 +43,7 @@ Other helpers:
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
 [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
 [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md),
+[`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md),
 [`recalc_summary`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
 
 ## Examples

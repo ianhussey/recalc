@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +54,18 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.13.0" id="recalc-0130">recalc 0.13.0<a class="anchor" aria-label="anchor" href="#recalc-0130"></a></h2>
+<div class="section level3">
+<h3 id="results-from-one-source-compared-0-13-0">Results from one source, compared<a class="anchor" aria-label="anchor" href="#results-from-one-source-compared-0-13-0"></a></h3>
+<ul><li>
+<code><a href="../reference/recalc_batch.html">recalc_batch()</a></code> has a new argument <code>source</code>: the name of the column that says which rows come from the same article or table. The rows of each source are then compared. Can one form of rounding, one test, one formula, one CI method and one sign convention explain all of them? One call handles many sources.</li>
+<li>
+<code><a href="../reference/recalc_sources.html">recalc_sources()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> give two separate answers for each source: a verdict (“consistent”, “consistent but niche choices” or “inconsistent”) and whether its choices are “uniform” or “mixed”. Neither changes the verdict on any value, and mixed is not an error: authors can have a reason to switch, and one wrong row is enough to cause it.</li>
+<li>The verdict “niche choice only” is now called “consistent but niche choices”, for single values and for sources. Code that looks for the old name needs changing.</li>
+<li>When a value fits only if truncated, <code>matched_by</code> now says so if another value in the same check fits only if rounded. No single form of rounding then explains both. The verdicts are the same as before.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.0" id="recalc-0120">recalc 0.12.0<a class="anchor" aria-label="anchor" href="#recalc-0120"></a></h2>
 <p>The rules behind the verdicts are now written down, in the article “How recalc decides”, and the checks follow them more closely.</p>

@@ -122,6 +122,16 @@ res <- recalc_batch(studies, recalc_independent_t_p,
 summary(res)  # which reported values were inconsistent
 ```
 
+One table can hold results from many articles. Name the column that says
+which rows belong together, and recalc also asks whether each article
+used one form of rounding, one test and one formula throughout:
+
+``` r
+
+res <- recalc_batch(all_results, recalc_independent_t_p, source = "article")
+recalc_sources(res)  # one row per article: its verdict, and uniform or mixed
+```
+
 ### Known failure case: false precision from Excel
 
 The digits arguments say how many decimals the article printed. If they
@@ -227,6 +237,7 @@ and a result tibble with a `consistent` column); see
 | **Helpers** |  |
 | [`triangle_to_cor_matrix()`](https://ianhussey.github.io/recalc/reference/triangle_to_cor_matrix.md) | expand a correlation triangle to a full symmetric matrix |
 | [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md) | run any check on every row of a data frame |
+| [`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md) | ask whether the rows from one article or table share their rounding, test and formula |
 | [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md) | the analytic choices each check considers, how common each is, and which software makes it |
 | [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md), [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md), [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md) | rounding-interval building blocks for your own checks |

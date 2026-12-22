@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -277,6 +277,20 @@ recalculation could not reproduce: here Study 2’s <em>p</em> = .034,
 which its means, SDs and Ns cannot produce under any rounding or choice
 of t-test. The <a href="interpreting-results.html">interpretation
 guide</a> explains what that does and does not mean.</p>
+<p>If the data frame holds results from several articles or tables, name
+the column that says which. Each source then also gets an answer to
+whether one form of rounding, one test and one formula explain all its
+rows (<a href="decision-rules.html">rules 11 to 14</a>):</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">studies</span><span class="op">$</span><span class="va">article</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"A"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/recalc_batch.html">recalc_batch</a></span><span class="op">(</span><span class="va">studies</span>, <span class="va">recalc_independent_t_p</span>, source <span class="op">=</span> <span class="st">"article"</span>,</span>
+<span>             m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/recalc_sources.html">recalc_sources</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 7</span></span></span>
+<span><span class="co">#&gt;   article  rows values inconsistent verdict      uniformity   mixed_in</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A           2      2            0 consistent   uniform      <span style="color: #BB0000;">NA</span>      </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> B           1      1            1 inconsistent not compared <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 </div>
   </main>
 </div>

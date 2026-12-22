@@ -15,7 +15,7 @@ roundwork::reround()."><meta property="og:image" content="https://ianhussey.gith
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,7 @@ recalculated bounds are rounded back to reporting precision with
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>With the default, <code>NULL</code>, a value is checked with <code>"up_or_down"</code>. If it is
 inconsistent, it is checked again as if every number had been truncated. A
-value that fits only then has the verdict "niche choice only", because
+value that fits only then has the verdict "consistent but niche choices", because
 truncation is a form of rounding, but not one that reporting guidelines
 recommend. Setting <code>rounding</code> uses that form of rounding alone, and a fit is
 then plain "consistent".</p>
@@ -110,6 +110,7 @@ for exact ties.</p>
 <code><a href="propagate_intervals.html">propagate_intervals()</a></code>,
 <code><a href="recalc_batch.html">recalc_batch()</a></code>,
 <code><a href="recalc_choices.html">recalc_choices()</a></code>,
+<code><a href="recalc_sources.html">recalc_sources()</a></code>,
 <code><a href="recalc_summary.html">recalc_summary</a></code>,
 <code><a href="reported_interval.html">reported_interval()</a></code></p></div>
     </div>

@@ -8,6 +8,8 @@
   Test Statistics
 - [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
   : Run a check on every row of a data frame
+- [`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md)
+  : Do the results from one source share their analytic choices?
 - [`summary(`*`<recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
   [`print(`*`<summary_recalc_tbl>`*`)`](https://ianhussey.github.io/recalc/reference/recalc_summary.md)
   : Print and summarise recalc results
