@@ -43,12 +43,13 @@ print(x, ...)
 [`summary()`](https://rdrr.io/r/base/summary.html) returns a list of
 class `summary_recalc_tbl` with the counts (`rows`, `checked`,
 `consistent`, `inconsistent`, `errors`, how many of the consistent ones
-are `niche` or `other_software`, and how many of the inconsistent ones
-are `fits_if_se`: consistent if the SDs were SEs, or `reversed`: on the
-other side of p = .05), the readings compared by a `diagnose_*()`
-function, which are not counted as checks (`readings`), the inconsistent
-rows (`inconsistent_rows`), the rows that are consistent with a
-qualification (`qualified_rows`) and, for
+are `niche`, `other_software` or `opposite_sign`, and how many of the
+inconsistent ones are `fits_if_se`: consistent if the SDs were SEs,
+`fits_if_one_tailed`, or `reversed`: on the other side of p = .05), the
+readings compared by a `diagnose_*()` function, which are not counted as
+checks (`readings`), the inconsistent rows (`inconsistent_rows`), the
+rows that are consistent with a qualification (`qualified_rows`) and,
+for
 [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md)
 results, the rows that failed (`failed_rows`).
 [`print()`](https://rdrr.io/r/base/print.html) returns its input

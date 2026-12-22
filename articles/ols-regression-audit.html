@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -484,18 +484,28 @@ from correlations
 (regression) for any
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k = 2</annotation></semantics></math>
 paper. When both Table 1 and Table 2 are reported, this is independent
-of B4.</p>
+of B4. The third row checks that the three correlations can occur in one
+sample: given
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>Y</mi><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">r_{Y1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>Y</mi><mn>2</mn></mrow></msub><annotation encoding="application/x-tex">r_{Y2}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mn>12</mn></msub><annotation encoding="application/x-tex">r_{12}</annotation></semantics></math>
+lies within
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi>Y</mi><mn>1</mn></mrow></msub><msub><mi>r</mi><mrow><mi>Y</mi><mn>2</mn></mrow></msub><mo>±</mo><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>r</mi><mrow><mi>Y</mi><mn>1</mn></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msubsup><mi>r</mi><mrow><mi>Y</mi><mn>2</mn></mrow><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo></mrow></msqrt></mrow><annotation encoding="application/x-tex">r_{Y1} r_{Y2} \pm \sqrt{(1 - r_{Y1}^2)(1 - r_{Y2}^2)}</annotation></semantics></math>.
+Correlations computed with pairwise deletion can break this limit
+without an error in the paper.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_betas_from_corrs_k2.html">recalc_betas_from_corrs_k2</a></span><span class="op">(</span>r_y1 <span class="op">=</span> <span class="op">-</span><span class="fl">0.53</span>, r_y2 <span class="op">=</span> <span class="fl">0.61</span>, r_12 <span class="op">=</span> <span class="op">-</span><span class="fl">0.45</span>,</span>
 <span>                           betas <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.39</span>, <span class="fl">0.47</span><span class="op">)</span>,</span>
 <span>                           r_y1_digits <span class="op">=</span> <span class="fl">2</span>, r_y2_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                           r_12_digits <span class="op">=</span> <span class="fl">2</span>, betas_digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 9</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 2 reported values consistent, 1 inconsistent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 3 reported values consistent, 1 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> C2: beta_1…    -<span style="color: #BB0000;">0.39</span>         -<span style="color: #BB0000;">0.395</span>         -<span style="color: #BB0000;">0.385</span>             -<span style="color: #BB0000;">0.331</span>             -<span style="color: #BB0000;">0.309</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> C2: beta_2…     0.47          0.465          0.475              0.456              0.476 TRUE       consis… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> C2: beta_2…     0.47          0.465          0.475              0.456              0.476 TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> C2: r_12 p…    -<span style="color: #BB0000;">0.45</span>         -<span style="color: #BB0000;">0.455</span>         -<span style="color: #BB0000;">0.445</span>             -<span style="color: #BB0000;">0.996</span>              0.360 TRUE       consis… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="c4--r2-floor-from-zero-order-correlations">C4.

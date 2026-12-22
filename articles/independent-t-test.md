@@ -103,7 +103,9 @@ res <- recalc_independent_t(
   conf_level        = 0.95,
 
   # ---- direction and the SDs read as SEs -------------------------------
-  direction               = "m1_minus_m2",   # or "m2_minus_m1", "both"
+  # NULL = M1 - M2, or the opposite sign if only that fits;
+  # "m1_minus_m2", "m2_minus_m1" or "both" to set it yourself
+  direction               = NULL,
   include_se_sd_confusion = NULL   # NULL = only when nothing else fits
 )
 ```
@@ -113,8 +115,8 @@ res <- recalc_independent_t(
 ``` r
 
 res
-#> # A tibble: 5 × 10
-#> # recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2 inconsistent
+#> # A tibble: 6 × 10
+#> # recalc:   4 of 6 reported values consistent (1 only with a niche choice), 2 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 t-test: p       0.01       -Inf              0.01             0.00871            0.00994 TRUE       consis… Welch's t…
@@ -122,6 +124,7 @@ res
 #> 3 t-test: d …     0.2           0.195          0.205            0.0943             0.168   FALSE      incons… NA        
 #> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
 #> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA        
+#> 6 t-test: p,…    NA            NA             NA               NA                 NA       TRUE       consis… NA        
 #> # ℹ 1 more variable: significance <chr>
 ```
 
@@ -785,8 +788,11 @@ simulation for a quantitative breakdown.
 
 Two further axes do not widen the default multiverse:
 
-- `direction = "both"` iterates over M1 − M2 and M2 − M1, useful when
-  the report’s sign convention is unclear.
+- `direction` is M1 − M2 by default. If a reported *d*, its CI or *t*
+  does not fit, M2 − M1 is tried too, and `matched_by` says when the
+  opposite sign was needed. Set `"m1_minus_m2"` or `"m2_minus_m1"` to
+  allow only that order. `"both"` puts both in the multiverse and its
+  plots.
 - `include_se_sd_confusion` controls whether the reported “SDs” are read
   as SEs (`SD = SE × sqrt(n)`). By default this is tried only for a
   value that nothing else reproduces. If the value then fits, it stays
@@ -795,5 +801,5 @@ Two further axes do not widen the default multiverse:
   adds the reading to the multiverse and its plots; `FALSE` leaves it
   out altogether.
 
-`direction = "both"` makes more values consistent, so enable it only
+`direction = "both"` also widens one-sided *p*-values, so enable it only
 when you have a specific reason to.

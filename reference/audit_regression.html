@@ -21,7 +21,7 @@ inputs are available."><meta property="og:image" content="https://ianhussey.gith
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -198,7 +198,9 @@ where their inputs are available.</p></dd>
 
 
 <dt id="arg-r-digits-adj-r-digits-f-digits-p-model-digits-sd-y-digits-b-digits-se-digits-t-digits-p-digits-beta-digits-ci-digits-r-y-digits-sd-x-digits-sr-digits-r-digits-delta-r-blocks-digits">r2_digits, adj_r2_digits, f_digits, p_model_digits, sd_y_digits, b_digits, se_digits, t_digits, p_digits, beta_digits, ci_digits, r_y_digits, sd_x_digits, sr2_digits, r_12_digits, delta_r2_blocks_digits<a class="anchor" aria-label="anchor" href="#arg-r-digits-adj-r-digits-f-digits-p-model-digits-sd-y-digits-b-digits-se-digits-t-digits-p-digits-beta-digits-ci-digits-r-y-digits-sd-x-digits-sr-digits-r-digits-delta-r-blocks-digits"></a></dt>
-<dd><p>Integer. Number of decimal places each value was reported to. Required
+<dd><p>Integer. Number of decimal places each value was reported to. For
+quantities with one value per predictor, give one number for all or one per
+predictor, e.g. <code>b_digits = c(1, 3)</code> for 1.2 and 0.034. Required
 for every value supplied (no defaults); <code>p_digits</code> and
 <code>p_model_digits</code> are not needed when the p is reported as an
 inequality.</p></dd>

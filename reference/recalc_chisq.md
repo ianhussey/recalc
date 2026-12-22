@@ -108,6 +108,8 @@ recalc_chisq(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   software = NULL,
+  chi2 = NULL,
+  chi2_digits = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -260,6 +262,17 @@ recalc_chisq(
   not stated. See
   [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
 
+- chi2:
+
+  Numeric. Reported chi-squared statistic (optional). It is compared
+  with the statistics of the `"pearson"`, `"yates"`,
+  `"likelihood_ratio"` and `"n1_chisq"` methods.
+
+- chi2_digits:
+
+  Integer. Number of decimal places `chi2` was reported to. Required if
+  `chi2` is supplied.
+
 - rounding:
 
   How the reported values were rounded; see
@@ -277,8 +290,9 @@ recalc_chisq(
 A tibble with the standard columns `check`, `reported`,
 `reported_lower`, `reported_upper`, `recalculated_lower`,
 `recalculated_upper`, `consistent`, `verdict` and `matched_by`: one row
-(`"chi-squared: p"`), plus the odds-ratio rows when the odds-ratio track
-is active (see
+(`"chi-squared: p"`), `"chi-squared: statistic"` when `chi2` is
+reported, plus the odds-ratio rows when the odds-ratio track is active
+(see
 [`recalc_oddsratio`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)).
 `consistent` is the gap-aware union decision described below. `verdict`
 qualifies it: `"consistent"`, `"niche choice only"`,

@@ -44,10 +44,14 @@ recalc_betas_from_corrs_k2(
 
   How the reported values were rounded; see
   [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md).
+  `betas_digits` takes one number for both, or one per beta.
 
 ## Value
 
-Two-row tibble: one row per beta.
+Three-row tibble: one row per beta, and one that compares r_12 with the
+values it can have given r_y1 and r_y2 (three correlations from one
+sample limit each other). Correlations that use different cases
+(pairwise deletion) can break that limit without any error in the paper.
 
 ## See also
 
@@ -82,12 +86,13 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            betas = c(-0.39, 0.47),
                            r_y1_digits = 2, r_y2_digits = 2,
                            r_12_digits = 2, betas_digits = 2)
-#> # A tibble: 2 × 9
-#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
+#> # A tibble: 3 × 9
+#> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 C2: beta_1 = (r_Y1 …    -0.39         -0.395         -0.385             -0.331
 #> 2 C2: beta_2 = (r_Y2 …     0.47          0.465          0.475              0.456
+#> 3 C2: r_12 possible g…    -0.45         -0.455         -0.445             -0.996
 #> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
 #> #   verdict <chr>, matched_by <chr>
 ```

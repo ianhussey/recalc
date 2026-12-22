@@ -17,6 +17,8 @@ recalc_total_from_subgroups(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
+  overall_m_digits = NULL,
+  overall_sd_digits = NULL,
   rounding = "up_or_down"
 )
 ```
@@ -50,6 +52,14 @@ recalc_total_from_subgroups(
   n as rounded to the nearest integer (+/-0.5), which lets a reported N
   that differs from the sum of the subgroup ns by up to (k + 1)/2 pass
   as consistent, and doubles the number of rounding corners per n.
+  `m_digits` and `sd_digits` take one number for all subgroups, or one
+  per subgroup.
+
+- overall_m_digits, overall_sd_digits:
+
+  Integer. Number of decimal places `overall_m` and `overall_sd` were
+  reported to, if it differs from the subgroups. By default `m_digits`
+  and `sd_digits` are used.
 
 - rounding:
 

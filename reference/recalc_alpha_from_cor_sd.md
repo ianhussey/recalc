@@ -41,6 +41,7 @@ recalc_alpha_from_cor_sd(
   Integer. Number of decimal places each value was reported to. No
   defaults: the caller must specify the precision of every value they
   supply. `alpha_digits` is required only when `alpha` is provided.
+  `sd_digits` takes one number for all items, or one per item.
 
 - rounding:
 
@@ -50,7 +51,9 @@ recalc_alpha_from_cor_sd(
 
 ## Value
 
-One-row tibble.
+One-row tibble. A warning is given when the correlations cannot all
+occur in one sample, which happens when a value is wrong, but also when
+each correlation was computed from the cases available for that pair.
 
 ## Details
 

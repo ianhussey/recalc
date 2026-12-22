@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -192,7 +192,9 @@ numbers are consistent with each other.</p>
 <span>  conf_level        <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span></span>
 <span>  <span class="co"># ---- direction and the SDs read as SEs -------------------------------</span></span>
-<span>  direction               <span class="op">=</span> <span class="st">"m1_minus_m2"</span>,   <span class="co"># or "m2_minus_m1", "both"</span></span>
+<span>  <span class="co"># NULL = M1 - M2, or the opposite sign if only that fits;</span></span>
+<span>  <span class="co"># "m1_minus_m2", "m2_minus_m1" or "both" to set it yourself</span></span>
+<span>  direction               <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  include_se_sd_confusion <span class="op">=</span> <span class="cn">NULL</span>   <span class="co"># NULL = only when nothing else fits</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
@@ -200,8 +202,8 @@ numbers are consistent with each other.</p>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2 inconsistent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   4 of 6 reported values consistent (1 only with a niche choice), 2 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p       0.01       -<span style="color: #BB0000;">Inf</span>              0.01             0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> TRUE       consis… Welch's t…</span></span>
@@ -209,6 +211,7 @@ numbers are consistent with each other.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span>             0.168   FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> t-test: p,…    <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>               <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>The reported <em>p</em> and <em>d</em> are consistent with the
 summary statistics, but the reported CI is not: no combination of
@@ -864,8 +867,12 @@ quantitative breakdown.</p>
 <p>Two further axes do not widen the default multiverse:</p>
 <ul>
 <li>
-<code>direction = "both"</code> iterates over M1 − M2 and M2 − M1,
-useful when the report’s sign convention is unclear.</li>
+<code>direction</code> is M1 − M2 by default. If a reported
+<em>d</em>, its CI or <em>t</em> does not fit, M2 − M1 is tried too, and
+<code>matched_by</code> says when the opposite sign was needed. Set
+<code>"m1_minus_m2"</code> or <code>"m2_minus_m1"</code> to allow only
+that order. <code>"both"</code> puts both in the multiverse and its
+plots.</li>
 <li>
 <code>include_se_sd_confusion</code> controls whether the reported
 “SDs” are read as SEs (<code>SD = SE × sqrt(n)</code>). By default this
@@ -875,8 +882,9 @@ if SE”. This says what would follow if the SDs were SEs, not that they
 are. <code>TRUE</code> also adds the reading to the multiverse and its
 plots; <code>FALSE</code> leaves it out altogether.</li>
 </ul>
-<p><code>direction = "both"</code> makes more values consistent, so
-enable it only when you have a specific reason to.</p>
+<p><code>direction = "both"</code> also widens one-sided
+<em>p</em>-values, so enable it only when you have a specific reason
+to.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -70,15 +70,22 @@ The `verdict` column of every result is one of:
   Nothing reproduces it from the SDs as reported. If the reported SDs
   were SEs, it would be consistent.
 
+- inconsistent, fits if one-tailed:
+
+  Nothing reproduces a *p* as two-sided. If the *t*-test were
+  one-tailed, it would be consistent. Tried by the *t*-test checks
+  before the SDs are read as SEs.
+
 - inconsistent:
 
   No choice considered reproduces it.
 
-`consistent` is `TRUE` for the first three and `FALSE` for the last two.
+`consistent` is `TRUE` for the first three and `FALSE` for the others.
 "Inconsistent, fits if SE" does not show that SEs were reported as SDs.
 It says what would follow if they had been, and a value that is wrong
-for another reason can fit too. `matched_by` names the choices that
-reproduce the value, with the software known to make them.
+for another reason can fit too. The same holds for "fits if one-tailed".
+`matched_by` names the choices that reproduce the value, with the
+software known to make them.
 
 ## Software
 

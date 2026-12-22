@@ -15,7 +15,7 @@ $$\text{SD}^2 = \big(\sum_g (n_g - 1) s_g^2 + \sum_g n_g (M_g - M)^2\big)
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,6 +82,8 @@ $$\text{SD}^2 = \big(\sum_g (n_g - 1) s_g^2 + \sum_g n_g (M_g - M)^2\big)
 <span>  n_digits <span class="op">=</span> <span class="cn">Inf</span>,</span>
 <span>  m_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sd_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  overall_m_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  overall_sd_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -117,7 +119,15 @@ Sample sizes are exact counts, so <code>n_digits</code> defaults to <code>Inf</c
 zero-width interval). <code>n_digits = 0</code> treats each n as rounded to the
 nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
-number of rounding corners per n.</p></dd>
+number of rounding corners per n.
+<code>m_digits</code> and <code>sd_digits</code> take one number for all subgroups, or one per
+subgroup.</p></dd>
+
+
+<dt id="arg-overall-m-digits-overall-sd-digits">overall_m_digits, overall_sd_digits<a class="anchor" aria-label="anchor" href="#arg-overall-m-digits-overall-sd-digits"></a></dt>
+<dd><p>Integer. Number of decimal places
+<code>overall_m</code> and <code>overall_sd</code> were reported to, if it differs from the
+subgroups. By default <code>m_digits</code> and <code>sd_digits</code> are used.</p></dd>
 
 
 <dt id="arg-rounding">rounding<a class="anchor" aria-label="anchor" href="#arg-rounding"></a></dt>

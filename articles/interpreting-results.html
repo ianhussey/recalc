@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,6 +178,12 @@ the choices that do</td>
 they were SEs</td>
 </tr>
 <tr class="odd">
+<td>inconsistent, fits if one-tailed</td>
+<td><code>FALSE</code></td>
+<td>nothing does with a two-sided <em>t</em>-test, but the <em>p</em>
+would be consistent if the test were one-tailed</td>
+</tr>
+<tr class="even">
 <td>inconsistent</td>
 <td><code>FALSE</code></td>
 <td>nothing considered does</td>
@@ -218,6 +224,18 @@ SDs were SEs. It does not say that they are: in simulations, about 1 in
 7 inconsistent results that had been copied from another analysis also
 fitted. Look for other evidence, such as SDs that are too small for the
 scale.</p>
+<p>The same goes for “inconsistent, fits if one-tailed”. Look for a
+one-tailed test in the paper, and pass <code>alternative = "less"</code>
+or <code>"greater"</code> if it reports one.</p>
+<p>A <em>d</em> or <em>t</em> that fits only with the opposite sign is
+consistent. The sign says which mean was subtracted from which, and
+papers often leave it out. <code>matched_by</code> says when this was
+needed, so you can check that the paper’s direction of effect agrees
+with its means.</p>
+<p>The <em>t</em>-test row “p, t and d from one set of means and SDs”
+can be inconsistent when every other row is consistent. Each value is
+then possible for some unrounded means and SDs, but no single set gives
+all of them.</p>
 </div>
 <div class="section level2">
 <h2 id="what-consistent-false-means-and-does-not-mean">What <code>consistent = FALSE</code> means, and does not mean<a class="anchor" aria-label="anchor" href="#what-consistent-false-means-and-does-not-mean"></a>
@@ -249,8 +267,9 @@ bootstrap.</li>
 <em>t</em>-test checks say whether a value would then fit),
 unstandardised <em>b</em> in a beta column
 (<code><a href="../reference/diagnose_beta_label.html">diagnose_beta_label()</a></code>), adjusted R² reported as R²
-(<code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>), one-tailed <em>p</em>
-(<code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code>).</li>
+(<code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>), one-tailed <em>p</em> (the
+<em>t</em>-test checks, and <code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code> for
+regression).</li>
 <li>
 <strong>Truncation instead of rounding</strong>: try
 <code>rounding = "trunc"</code>.</li>
@@ -286,10 +305,10 @@ from .002 to nearly 1, and the same <em>p</em> passes:</p>
 <span>             m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p <span class="op">=</span> <span class="fl">0.0024</span>, p_digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_independent_t_p</span>, <span class="va">args</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 1 reported value consistent, 1 inconsistent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the test were one-tailed)</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span>             0.015<span style="text-decoration: underline;">3</span> FALSE      inconsis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span>             0.015<span style="text-decoration: underline;">3</span> FALSE      inconsis… if the te…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_independent_t_p</span>,</span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args</span>, alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two.sided"</span>, <span class="st">"less"</span>, <span class="st">"greater"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>

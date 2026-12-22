@@ -47,7 +47,8 @@ recalc_r12_from_betas_corrs(
 
 Two-row tibble: one row per derivation of r_12. The second row uses the
 first derivation's interval as its reference to show whether both
-derivations agree.
+derivations agree. A row is also inconsistent if its r_12 cannot lie
+between -1 and 1.
 
 ## See also
 

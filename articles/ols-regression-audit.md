@@ -336,7 +336,12 @@ recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
 
 Hard cross-check between Table 1 (correlation matrix) and Table 2
 (regression) for any $`k = 2`$ paper. When both Table 1 and Table 2 are
-reported, this is independent of B4.
+reported, this is independent of B4. The third row checks that the three
+correlations can occur in one sample: given $`r_{Y1}`$ and $`r_{Y2}`$,
+$`r_{12}`$ lies within
+$`r_{Y1} r_{Y2} \pm \sqrt{(1 - r_{Y1}^2)(1 - r_{Y2}^2)}`$. Correlations
+computed with pairwise deletion can break this limit without an error in
+the paper.
 
 ``` r
 
@@ -344,12 +349,13 @@ recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,
                            betas = c(-0.39, 0.47),
                            r_y1_digits = 2, r_y2_digits = 2,
                            r_12_digits = 2, betas_digits = 2)
-#> # A tibble: 2 × 9
-#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
+#> # A tibble: 3 × 9
+#> # recalc:   2 of 3 reported values consistent, 1 inconsistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 C2: beta_1…    -0.39         -0.395         -0.385             -0.331             -0.309 FALSE      incons… NA        
-#> 2 C2: beta_2…     0.47          0.465          0.475              0.456              0.476 TRUE       consis… NA
+#> 2 C2: beta_2…     0.47          0.465          0.475              0.456              0.476 TRUE       consis… NA        
+#> 3 C2: r_12 p…    -0.45         -0.455         -0.445             -0.996              0.360 TRUE       consis… NA
 ```
 
 #### C4. $`R^2`$ floor from zero-order correlations

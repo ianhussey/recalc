@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -123,7 +123,7 @@ compatible with those inputs, and compares them against the reported
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2</span></span></span>
-<span><span class="co"><span style="color: #949494;">#&gt; #   inconsistent</span></span></span>
+<span><span class="co"><span style="color: #949494;">#&gt; #   inconsistent (1 would be consistent if the test were one-tailed)</span></span></span>
 <span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p              0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span></span></span>
@@ -159,6 +159,45 @@ is only reproducible under a narrow set of choices is easy to spot.</p>
 <p><img src="recalc_files/figure-html/plots-2.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level3">
+<h3 id="sign-mixed-decimals-and-t">Sign, mixed decimals, and <em>t</em><a class="anchor" aria-label="anchor" href="#sign-mixed-decimals-and-t"></a>
+</h3>
+<p>Papers often print <em>d</em> or <em>t</em> without its sign. If a
+value does not fit mean 1 minus mean 2, the check also tries the other
+order. A value that then fits is consistent, and <code>matched_by</code>
+begins with “opposite sign”. Set <code>direction</code> if the paper
+says which mean was subtracted.</p>
+<p><code>m_digits</code> and <code>sd_digits</code> take one number for
+each group when the groups have different decimals. When <em>t</em> is
+reported, add it: it is often the most precise number in the paper. With
+at least two of <em>p</em>, <em>t</em> and <em>d</em>, the last row asks
+whether one set of means and SDs can give all of them:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_independent_t.html">recalc_independent_t</a></span><span class="op">(</span></span>
+<span>  m1 <span class="op">=</span> <span class="fl">8.7</span>, m2 <span class="op">=</span> <span class="fl">10.25</span>,</span>
+<span>  sd1 <span class="op">=</span> <span class="fl">2.8</span>, sd2 <span class="op">=</span> <span class="fl">3.1</span>,</span>
+<span>  n1 <span class="op">=</span> <span class="fl">48</span>,   n2 <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>  m_digits  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  sd_digits <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  t <span class="op">=</span> <span class="fl">2.59</span>, t_digits <span class="op">=</span> <span class="fl">2</span>, df <span class="op">=</span> <span class="fl">96</span>, df_digits <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  p <span class="op">=</span> <span class="fl">0.011</span>, p_digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>  d <span class="op">=</span> <span class="fl">0.52</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   5 of 5 reported values consistent (2 with the opposite sign); 2</span></span></span>
+<span><span class="co"><span style="color: #949494;">#&gt; #   rows with no reported value</span></span></span>
+<span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: t               2.59          2.58           2.60              2.46   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: df             96            95.5           97                95.2    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: p               0.011         0.010<span style="text-decoration: underline;">5</span>         0.011<span style="text-decoration: underline;">5</span>            0.007<span style="text-decoration: underline;">37</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d               0.52          0.515          0.525             0.467  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d CI lower     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                 0.064<span style="text-decoration: underline;">3</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> t-test: d CI upper     <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                 0.842  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> t-test: p, t and d …   <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                <span style="color: #BB0000;">NA</span>      </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
+</div>
+<div class="section level3">
 <h3 id="if-the-sds-were-ses">If the SDs were SEs<a class="anchor" aria-label="anchor" href="#if-the-sds-were-ses"></a>
 </h3>
 <p>A common source of irreproducible <em>t</em>-tests is a table that
@@ -168,8 +207,10 @@ them with <code>SD = SE * sqrt(n)</code>, and tries again. A value that
 then fits has the <code>verdict</code> “inconsistent, fits if SE”: it is
 inconsistent with the SDs as reported, and would be consistent if they
 were SEs. That is not evidence that they are SEs, because a value that
-is wrong for another reason can fit too.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+is wrong for another reason can fit too. In the same way, a two-sided
+<em>p</em> that would fit a one-tailed test has the verdict
+“inconsistent, fits if one-tailed”.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recalc_independent_t.html">recalc_independent_t</a></span><span class="op">(</span></span>
 <span>  m1 <span class="op">=</span> <span class="fl">10.3</span>, m2 <span class="op">=</span> <span class="fl">8.7</span>,</span>
 <span>  sd1 <span class="op">=</span> <span class="fl">3.1</span>, sd2 <span class="op">=</span> <span class="fl">2.8</span>,</span>
@@ -199,7 +240,7 @@ reported proportions and group sizes) and, optionally, the reported
 <em>p</em>; it recomputes the <em>p</em>-value across test variants
 (Pearson, Yates, likelihood ratio, Fisher, and others) and checks the
 reported value against the interval.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">20</span>,</span>
 <span>                   <span class="fl">15</span>, <span class="fl">35</span><span class="op">)</span>,</span>
 <span>                 nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>

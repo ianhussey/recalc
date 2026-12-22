@@ -33,9 +33,14 @@ recalc_independent_t(
   ci_methods = NULL,
   se_formulas = NULL,
   conf_level = 0.95,
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   include_se_sd_confusion = NULL,
   software = NULL,
+  d_ci_digits = NULL,
+  t = NULL,
+  t_digits = NULL,
+  df = NULL,
+  df_digits = NULL,
   rounding = "up_or_down"
 )
 ```
@@ -57,7 +62,8 @@ recalc_independent_t(
 - m_digits, sd_digits:
 
   Integer. Number of decimal places to which the means / SDs were
-  reported. Required.
+  reported. One number for both groups, or one per group, e.g.
+  `sd_digits = c(1, 2)`. Required.
 
 - p:
 
@@ -144,8 +150,14 @@ recalc_independent_t(
 
 - direction:
 
-  Character. One of `"m1_minus_m2"` (default), `"m2_minus_m1"`,
-  `"both"`.
+  Character. `NULL` (default) computes M1 - M2. Papers often report the
+  size of d or t without its sign, or subtract the other way round, so
+  if a reported d, its CI or t is inconsistent, M2 - M1 is tried too. A
+  value that then fits is consistent, and `matched_by` begins with
+  `"opposite sign (M2 - M1)"`. `"m1_minus_m2"` and `"m2_minus_m1"` allow
+  only that direction, so use them when the paper states which it is.
+  `"both"` puts both in the multiverse. One-sided p-values always refer
+  to the direction given, M1 - M2 for `NULL`.
 
 - include_se_sd_confusion:
 
@@ -170,6 +182,27 @@ recalc_independent_t(
   not stated. See
   [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
 
+- d_ci_digits:
+
+  Integer. Number of decimal places the CI of d uses, if it differs from
+  `d_digits`.
+
+- t:
+
+  Numeric. Reported t statistic (optional).
+
+- t_digits, df_digits:
+
+  Integer. Number of decimal places `t` and `df` were reported to.
+  Required if they are supplied. If p or d does not fit the means and
+  SDs but is what the reported t gives as rounded, it is consistent, and
+  `matched_by` says so.
+
+- df:
+
+  Numeric. Reported degrees of freedom of the t-test (optional). A whole
+  number may be Welch's df, rounded or cut off.
+
 - rounding:
 
   How the reported values were rounded; see
@@ -181,7 +214,18 @@ A tibble with the rows of
 [`recalc_independent_t_p`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md)
 and
 [`recalc_independent_t_d`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
-and the standard columns. The full multiverse returned by
+and the standard columns.
+
+If at least two of p, t and d are reported and each is consistent on its
+own, a further row,
+`"t-test: p, t and d from one set of means and SDs"`, says whether they
+are possible together. Each value alone may fit through different
+unrounded means and SDs, although no single set gives all of them. The
+row also allows for a d that the authors computed from the rounded means
+and SDs or from the rounded t, and for a p looked up from the rounded t.
+The CI of d and the df are not part of it.
+
+The full multiverse returned by
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
 is a list with elements `reproduced` (one row, combining the d and p
 summaries, where `d_inbounds` / `p_inbounds` are the default union
@@ -209,8 +253,8 @@ res <- recalc_independent_t(
   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
 )
 res
-#> # A tibble: 5 × 10
-#> # recalc:   5 of 5 reported values consistent
+#> # A tibble: 6 × 10
+#> # recalc:   6 of 6 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p               0.012         0.0115         0.0125            0.00463
@@ -218,6 +262,7 @@ res
 #> 3 t-test: d CI lower      0.13          0.125          0.135             0.0658 
 #> 4 t-test: d CI upper      0.94          0.935          0.945             0.844  
 #> 5 t-test: d CI (both …   NA             0.13           0.94             NA      
+#> 6 t-test: p, t and d …   NA            NA             NA                NA      
 #> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
 #> #   verdict <chr>, matched_by <chr>, significance <chr>
 ```

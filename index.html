@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,7 +134,8 @@
 <span><span class="fu"><a href="reference/multiverse.html">multiverse</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>         <span class="co"># every combination of choices behind it</span></span>
 <span><span class="fu"><a href="reference/plot_multiverse_p.html">plot_multiverse_p</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>  <span class="co"># every recalculated p against the reported one</span></span>
 <span><span class="fu"><a href="reference/plot_multiverse_d.html">plot_multiverse_d</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p>When nothing else reproduces a value, the check also asks whether it would be consistent if the reported SDs were SEs. Such a value is still inconsistent, with the verdict “inconsistent, fits if SE”. That does not show that the SDs are SEs, because a value that is wrong for another reason can fit too.</p>
+<p>When nothing else reproduces a value, the check also asks whether it would be consistent if the reported SDs were SEs. Such a value is still inconsistent, with the verdict “inconsistent, fits if SE”. That does not show that the SDs are SEs, because a value that is wrong for another reason can fit too. A <em>p</em> that would fit a one-tailed test is reported in the same way.</p>
+<p>The sign of <em>d</em> or <em>t</em> depends on which mean is subtracted from which, and many papers leave it out, so a <em>d</em> that fits only with the opposite sign is consistent, and the output says so. If the paper reports <em>t</em> and its <em>df</em>, add them (<code>t</code>, <code>t_digits</code>, <code>df</code>, <code>df_digits</code>): the check then also asks whether one set of means and SDs can give <em>p</em>, <em>t</em> and <em>d</em> together.</p>
 </div>
 <div class="section level3">
 <h3 id="many-results-at-once">Many results at once<a class="anchor" aria-label="anchor" href="#many-results-at-once"></a>

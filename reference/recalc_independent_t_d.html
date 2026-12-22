@@ -65,8 +65,8 @@ Hedges correction, as in the effsize package. Only
 for a corrected d.
 The last four d_formulas are combined with the
 noncentral-t CIs and the two Hedges-Olkin SEs only.
-Direction: &quot;m1_minus_m2&quot; (default),
-&quot;m2_minus_m1&quot;, or both.
+Direction: M1 - M2, and M2 - M1 if the reported values do
+not fit that (direction).
 SDs read as SEs: as for the p-value version.
 
 
@@ -140,8 +140,8 @@ Hedges correction, as in the effsize package. Only
 for a corrected d.
 The last four d_formulas are combined with the
 noncentral-t CIs and the two Hedges-Olkin SEs only.
-Direction: &quot;m1_minus_m2&quot; (default),
-&quot;m2_minus_m1&quot;, or both.
+Direction: M1 - M2, and M2 - M1 if the reported values do
+not fit that (direction).
 SDs read as SEs: as for the p-value version.
 
 
@@ -157,7 +157,7 @@ computed from g and is itself multiplied by J only for
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,8 +266,8 @@ Hedges correction, as in the <code>effsize</code> package. Only
 for a corrected d.</p></li>
 </ul><p>The last four <code>d_formulas</code> are combined with the
 noncentral-t CIs and the two Hedges-Olkin SEs only.</p></li>
-<li><p><strong>Direction</strong>: <code>"m1_minus_m2"</code> (default),
-<code>"m2_minus_m1"</code>, or both.</p></li>
+<li><p><strong>Direction</strong>: M1 - M2, and M2 - M1 if the reported values do
+not fit that (<code>direction</code>).</p></li>
 <li><p><strong>SDs read as SEs</strong>: as for the p-value version.</p></li>
 </ul><p>For the noncentral-t CIs, Hedges' correction J multiplies the CI bounds as
 well as the point estimate. The other CIs are built around the corrected
@@ -296,9 +296,10 @@ computed from g and is itself multiplied by J only for
 <span>  ci_methods <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  se_formulas <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conf_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
-<span>  direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"m1_minus_m2"</span>, <span class="st">"m2_minus_m1"</span>, <span class="st">"both"</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  include_se_sd_confusion <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  software <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  d_ci_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -352,6 +353,11 @@ them. Only used by the Wald CI methods.</p></dd>
 
 <dt id="arg-conf-level">conf_level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
 <dd><p>Numeric. Confidence level of the CI. Default 0.95.</p></dd>
+
+
+<dt id="arg-d-ci-digits">d_ci_digits<a class="anchor" aria-label="anchor" href="#arg-d-ci-digits"></a></dt>
+<dd><p>Integer. Number of decimal places the CI of d uses, if it
+differs from <code>d_digits</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

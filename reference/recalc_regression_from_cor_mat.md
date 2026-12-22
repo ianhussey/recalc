@@ -68,7 +68,8 @@ recalc_regression_from_cor_mat(
 
   Integer. Number of decimal places each value was reported to. Required
   for every value supplied (no defaults), except `n_digits`, which
-  defaults to `Inf` (counts are exact).
+  defaults to `Inf` (counts are exact). `sd_digits`, `betas_digits` and
+  `b_digits` take one number for all values, or one per value.
 
 - conf_level:
 

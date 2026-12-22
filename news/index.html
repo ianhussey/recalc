@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,36 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.0" id="recalc-0110">recalc 0.11.0<a class="anchor" aria-label="anchor" href="#recalc-0110"></a></h2>
+<div class="section level3">
+<h3 id="fewer-correct-results-flagged-0-11-0">Fewer correct results flagged<a class="anchor" aria-label="anchor" href="#fewer-correct-results-flagged-0-11-0"></a></h3>
+<ul><li>A reported d, its CI or t that fits only with the opposite sign is consistent, and <code>matched_by</code> says that the opposite sign was needed. Papers often leave the sign out. The default of <code>direction</code> in the t-test checks is now <code>NULL</code>, which allows this; <code>"m1_minus_m2"</code> gives the old behaviour.</li>
+<li>Values reported to different numbers of decimals can be checked together. <code>m_digits</code> and <code>sd_digits</code> take one number per group or subgroup, the digits arguments of <code><a href="../reference/audit_regression.html">audit_regression()</a></code> and the other regression checks take one per predictor, <code>d_ci_digits</code> is separate from <code>d_digits</code>, and the subgroup checks have <code>overall_m_digits</code> and <code>overall_sd_digits</code>.</li>
+<li>A p or d that was computed from the reported t, as rounded, is consistent.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-checks-0-11-0">New checks<a class="anchor" aria-label="anchor" href="#new-checks-0-11-0"></a></h3>
+<ul><li>The t-test checks take a reported <code>t</code> and <code>df</code>, and <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> take a chi-squared statistic, <code>chi2</code>.</li>
+<li>
+<code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code> asks whether one set of means and SDs can give the reported p, t and d together, when at least two are reported and each is consistent on its own.</li>
+<li>An inconsistent two-sided p that would fit a one-tailed t-test has the verdict “inconsistent, fits if one-tailed”. <code>consistent</code> stays <code>FALSE</code>.</li>
+<li>
+<code><a href="../reference/recalc_betas_from_corrs_k2.html">recalc_betas_from_corrs_k2()</a></code> has a third row: whether its three correlations can occur in one sample. <code><a href="../reference/recalc_r12_from_betas_corrs.html">recalc_r12_from_betas_corrs()</a></code> is inconsistent when the implied correlation cannot lie between -1 and 1.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="input-checks-0-11-0">Input checks<a class="anchor" aria-label="anchor" href="#input-checks-0-11-0"></a></h3>
+<ul><li>
+<code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code> and <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code> stop if the correlation matrix is not symmetric or its diagonal is not 1. For correlations that cannot all occur in one sample, however they were rounded, the first gives a warning and the second an error.</li>
+<li>
+<code><a href="../reference/recalc_se_from_ci.html">recalc_se_from_ci()</a></code> stops if the limits are reversed, instead of returning a negative SE.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-11-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-11-0"></a></h3>
+<ul><li>The t-test app’s report no longer needs the kableExtra package.</li>
+<li>Tests against independent calculations were added for the unstandardised CI from a correlation matrix, the indirect-effect formulas, the Wald CI of d, the model p in <code><a href="../reference/audit_regression.html">audit_regression()</a></code>, the doubled mid-p, tables built from proportions and the mid-p CI of the odds ratio.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.0" id="recalc-0100">recalc 0.10.0<a class="anchor" aria-label="anchor" href="#recalc-0100"></a></h2>
 <div class="section level3">

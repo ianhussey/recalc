@@ -143,7 +143,7 @@ alternative/direction axis as in the t-test functions."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -288,6 +288,8 @@ instead, there is a single table and no input-rounding multiverse.</p></li>
 <span>  or_cc <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  or_cc_apply <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"on_zero"</span>, <span class="st">"always"</span>, <span class="st">"never"</span><span class="op">)</span>,</span>
 <span>  software <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  chi2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  chi2_digits <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span>,</span>
 <span>  quiet <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -445,6 +447,17 @@ this program is known not to produce, but others do, is marked
 means not stated. See <code><a href="recalc_choices.html">recalc_choices</a></code>.</p></dd>
 
 
+<dt id="arg-chi-">chi2<a class="anchor" aria-label="anchor" href="#arg-chi-"></a></dt>
+<dd><p>Numeric. Reported chi-squared statistic (optional). It is
+compared with the statistics of the <code>"pearson"</code>, <code>"yates"</code>,
+<code>"likelihood_ratio"</code> and <code>"n1_chisq"</code> methods.</p></dd>
+
+
+<dt id="arg-chi-digits">chi2_digits<a class="anchor" aria-label="anchor" href="#arg-chi-digits"></a></dt>
+<dd><p>Integer. Number of decimal places <code>chi2</code> was
+reported to. Required if <code>chi2</code> is supplied.</p></dd>
+
+
 <dt id="arg-rounding">rounding<a class="anchor" aria-label="anchor" href="#arg-rounding"></a></dt>
 <dd><p>How the reported values were rounded; see
 <code><a href="recalc_rounding.html">recalc_rounding</a></code>.
@@ -463,7 +476,8 @@ Default <code>FALSE</code>.</p></dd>
 <code>reported_lower</code>, <code>reported_upper</code>, <code>recalculated_lower</code>,
 <code>recalculated_upper</code>, <code>consistent</code>, <code>verdict</code> and
 <code>matched_by</code>: one row
-(<code>"chi-squared: p"</code>), plus the odds-ratio rows when the odds-ratio
+(<code>"chi-squared: p"</code>), <code>"chi-squared: statistic"</code> when
+<code>chi2</code> is reported, plus the odds-ratio rows when the odds-ratio
 track is active (see <code><a href="recalc_oddsratio.html">recalc_oddsratio</a></code>). <code>consistent</code>
 is the gap-aware union decision described below.
 <code>verdict</code> qualifies it: <code>"consistent"</code>,

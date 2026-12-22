@@ -37,7 +37,7 @@ res <- recalc_independent_t(
 res
 #> # A tibble: 5 × 10
 #> # recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2
-#> #   inconsistent
+#> #   inconsistent (1 would be consistent if the test were one-tailed)
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p              0.0024        0.00235        0.00245            0.00463
@@ -85,6 +85,47 @@ plot_multiverse_d(res)
 
 ![](recalc_files/figure-html/plots-2.png)
 
+### Sign, mixed decimals, and *t*
+
+Papers often print *d* or *t* without its sign. If a value does not fit
+mean 1 minus mean 2, the check also tries the other order. A value that
+then fits is consistent, and `matched_by` begins with “opposite sign”.
+Set `direction` if the paper says which mean was subtracted.
+
+`m_digits` and `sd_digits` take one number for each group when the
+groups have different decimals. When *t* is reported, add it: it is
+often the most precise number in the paper. With at least two of *p*,
+*t* and *d*, the last row asks whether one set of means and SDs can give
+all of them:
+
+``` r
+
+recalc_independent_t(
+  m1 = 8.7, m2 = 10.25,
+  sd1 = 2.8, sd2 = 3.1,
+  n1 = 48,   n2 = 50,
+  m_digits  = c(1, 2),
+  sd_digits = 1,
+  t = 2.59, t_digits = 2, df = 96, df_digits = 0,
+  p = 0.011, p_digits = 3,
+  d = 0.52, d_digits = 2
+)
+#> # A tibble: 7 × 10
+#> # recalc:   5 of 5 reported values consistent (2 with the opposite sign); 2
+#> #   rows with no reported value
+#>   check                reported reported_lower reported_upper recalculated_lower
+#>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
+#> 1 t-test: t               2.59          2.58           2.60              2.46   
+#> 2 t-test: df             96            95.5           97                95.2    
+#> 3 t-test: p               0.011         0.0105         0.0115            0.00737
+#> 4 t-test: d               0.52          0.515          0.525             0.467  
+#> 5 t-test: d CI lower     NA            NA             NA                 0.0643 
+#> 6 t-test: d CI upper     NA            NA             NA                 0.842  
+#> 7 t-test: p, t and d …   NA            NA             NA                NA      
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, significance <chr>
+```
+
 ### If the SDs were SEs
 
 A common source of irreproducible *t*-tests is a table that labels
@@ -94,7 +135,8 @@ value, the check reads the reported SDs as SEs, converts them with
 `verdict` “inconsistent, fits if SE”: it is inconsistent with the SDs as
 reported, and would be consistent if they were SEs. That is not evidence
 that they are SEs, because a value that is wrong for another reason can
-fit too.
+fit too. In the same way, a two-sided *p* that would fit a one-tailed
+test has the verdict “inconsistent, fits if one-tailed”.
 
 ``` r
 

@@ -128,8 +128,10 @@ audit_regression(
   r_y_digits, sd_x_digits, sr2_digits, r_12_digits,
   delta_r2_blocks_digits:
 
-  Integer. Number of decimal places each value was reported to. Required
-  for every value supplied (no defaults); `p_digits` and
+  Integer. Number of decimal places each value was reported to. For
+  quantities with one value per predictor, give one number for all or
+  one per predictor, e.g. `b_digits = c(1, 3)` for 1.2 and 0.034.
+  Required for every value supplied (no defaults); `p_digits` and
   `p_model_digits` are not needed when the p is reported as an
   inequality.
 

@@ -65,6 +65,7 @@ which kind was needed:
 | niche choice only | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
+| inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
 | inconsistent | `FALSE` | nothing considered does |
 
 Here the reported *p* can be reproduced, but only by the N − 1
@@ -111,6 +112,20 @@ It does not say that they are: in simulations, about 1 in 7 inconsistent
 results that had been copied from another analysis also fitted. Look for
 other evidence, such as SDs that are too small for the scale.
 
+The same goes for “inconsistent, fits if one-tailed”. Look for a
+one-tailed test in the paper, and pass `alternative = "less"` or
+`"greater"` if it reports one.
+
+A *d* or *t* that fits only with the opposite sign is consistent. The
+sign says which mean was subtracted from which, and papers often leave
+it out. `matched_by` says when this was needed, so you can check that
+the paper’s direction of effect agrees with its means.
+
+The *t*-test row “p, t and d from one set of means and SDs” can be
+inconsistent when every other row is consistent. Each value is then
+possible for some unrounded means and SDs, but no single set gives all
+of them.
+
 ## What `consistent = FALSE` means, and does not mean
 
 `FALSE` means no combination of the inputs’ rounding and the correct
@@ -134,8 +149,9 @@ evidence of misconduct by itself. Common innocent causes are:
   ([`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md)),
   adjusted R² reported as R²
   ([`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md)),
-  one-tailed *p*
-  ([`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)).
+  one-tailed *p* (the *t*-test checks, and
+  [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)
+  for regression).
 - **Truncation instead of rounding**: try `rounding = "trunc"`.
 
 One wrong value can make several checks inconsistent. If *b* is
@@ -169,10 +185,10 @@ args <- list(m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
              m_digits = 1, sd_digits = 1, p = 0.0024, p_digits = 4)
 do.call(recalc_independent_t_p, args)
 #> # A tibble: 1 × 10
-#> # recalc:   0 of 1 reported value consistent, 1 inconsistent
+#> # recalc:   0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the test were one-tailed)
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
-#> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE      inconsis… NA        
+#> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE      inconsis… if the te…
 #> # ℹ 1 more variable: significance <chr>
 do.call(recalc_independent_t_p,
         c(args, alternative = list(c("two.sided", "less", "greater"))))

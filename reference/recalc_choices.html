@@ -15,7 +15,7 @@ it."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -131,14 +131,19 @@ reproduces the value is one that this software is known not to offer.</p></dd>
 <dd><p>Nothing reproduces it from the SDs as
 reported. If the reported SDs were SEs, it would be consistent.</p></dd>
 
+<dt>inconsistent, fits if one-tailed</dt>
+<dd><p>Nothing reproduces a <em>p</em> as
+two-sided. If the <em>t</em>-test were one-tailed, it would be consistent. Tried
+by the <em>t</em>-test checks before the SDs are read as SEs.</p></dd>
+
 <dt>inconsistent</dt>
 <dd><p>No choice considered reproduces it.</p></dd>
 
 
-</dl><p><code>consistent</code> is <code>TRUE</code> for the first three and <code>FALSE</code> for the last two.
+</dl><p><code>consistent</code> is <code>TRUE</code> for the first three and <code>FALSE</code> for the others.
 "Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
 says what would follow if they had been, and a value that is wrong for
-another reason can fit too. <code>matched_by</code> names the choices that reproduce the value, with
+another reason can fit too. The same holds for "fits if one-tailed". <code>matched_by</code> names the choices that reproduce the value, with
 the software known to make them.</p>
     </div>
     <div class="section level2">

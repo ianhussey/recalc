@@ -19,7 +19,7 @@ enumerating \(2^{p(p+1)/2}\) corner combinations (\(p\) item SDs plus
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -109,7 +109,8 @@ enumerating \(2^{p(p+1)/2}\) corner combinations (\(p\) item SDs plus
 <dd><p>Integer. Number of
 decimal places each value was reported to. No defaults: the caller must
 specify the precision of every value they supply. <code>alpha_digits</code> is
-required only when <code>alpha</code> is provided.</p></dd>
+required only when <code>alpha</code> is provided.
+<code>sd_digits</code> takes one number for all items, or one per item.</p></dd>
 
 
 <dt id="arg-rounding">rounding<a class="anchor" aria-label="anchor" href="#arg-rounding"></a></dt>
@@ -118,7 +119,9 @@ required only when <code>alpha</code> is provided.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>One-row tibble.</p>
+    <p>One-row tibble. A warning is given when the correlations cannot all
+occur in one sample, which happens when a value is wrong, but also when
+each correlation was computed from the cases available for that pair.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

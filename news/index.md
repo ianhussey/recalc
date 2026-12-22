@@ -1,5 +1,66 @@
 # Changelog
 
+## recalc 0.11.0
+
+### Fewer correct results flagged
+
+- A reported d, its CI or t that fits only with the opposite sign is
+  consistent, and `matched_by` says that the opposite sign was needed.
+  Papers often leave the sign out. The default of `direction` in the
+  t-test checks is now `NULL`, which allows this; `"m1_minus_m2"` gives
+  the old behaviour.
+- Values reported to different numbers of decimals can be checked
+  together. `m_digits` and `sd_digits` take one number per group or
+  subgroup, the digits arguments of
+  [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)
+  and the other regression checks take one per predictor, `d_ci_digits`
+  is separate from `d_digits`, and the subgroup checks have
+  `overall_m_digits` and `overall_sd_digits`.
+- A p or d that was computed from the reported t, as rounded, is
+  consistent.
+
+### New checks
+
+- The t-test checks take a reported `t` and `df`, and
+  [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+  and
+  [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
+  take a chi-squared statistic, `chi2`.
+- [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
+  asks whether one set of means and SDs can give the reported p, t and d
+  together, when at least two are reported and each is consistent on its
+  own.
+- An inconsistent two-sided p that would fit a one-tailed t-test has the
+  verdict “inconsistent, fits if one-tailed”. `consistent` stays
+  `FALSE`.
+- [`recalc_betas_from_corrs_k2()`](https://ianhussey.github.io/recalc/reference/recalc_betas_from_corrs_k2.md)
+  has a third row: whether its three correlations can occur in one
+  sample.
+  [`recalc_r12_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.md)
+  is inconsistent when the implied correlation cannot lie between -1 and
+  1.
+
+### Input checks
+
+- [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md)
+  and
+  [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md)
+  stop if the correlation matrix is not symmetric or its diagonal is
+  not 1. For correlations that cannot all occur in one sample, however
+  they were rounded, the first gives a warning and the second an error.
+- [`recalc_se_from_ci()`](https://ianhussey.github.io/recalc/reference/recalc_se_from_ci.md)
+  stops if the limits are reversed, instead of returning a negative SE.
+
+### Other changes
+
+- The t-test app’s report no longer needs the kableExtra package.
+- Tests against independent calculations were added for the
+  unstandardised CI from a correlation matrix, the indirect-effect
+  formulas, the Wald CI of d, the model p in
+  [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md),
+  the doubled mid-p, tables built from proportions and the mid-p CI of
+  the odds ratio.
+
 ## recalc 0.10.0
 
 ### Verdicts

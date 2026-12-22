@@ -94,7 +94,15 @@ When nothing else reproduces a value, the check also asks whether it
 would be consistent if the reported SDs were SEs. Such a value is still
 inconsistent, with the verdict “inconsistent, fits if SE”. That does not
 show that the SDs are SEs, because a value that is wrong for another
-reason can fit too.
+reason can fit too. A *p* that would fit a one-tailed test is reported
+in the same way.
+
+The sign of *d* or *t* depends on which mean is subtracted from which,
+and many papers leave it out, so a *d* that fits only with the opposite
+sign is consistent, and the output says so. If the paper reports *t* and
+its *df*, add them (`t`, `t_digits`, `df`, `df_digits`): the check then
+also asks whether one set of means and SDs can give *p*, *t* and *d*
+together.
 
 ### Many results at once
 

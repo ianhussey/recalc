@@ -38,6 +38,8 @@ recalc_oddsratio(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   software = NULL,
+  chi2 = NULL,
+  chi2_digits = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -177,6 +179,17 @@ recalc_oddsratio(
   `"other software only"`. Several can be given. `NULL` (default) means
   not stated. See
   [`recalc_choices`](https://ianhussey.github.io/recalc/reference/recalc_choices.md).
+
+- chi2:
+
+  Numeric. Reported chi-squared statistic (optional). It is compared
+  with the statistics of the `"pearson"`, `"yates"`,
+  `"likelihood_ratio"` and `"n1_chisq"` methods.
+
+- chi2_digits:
+
+  Integer. Number of decimal places `chi2` was reported to. Required if
+  `chi2` is supplied.
 
 - rounding:
 
