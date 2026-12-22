@@ -80,7 +80,6 @@ recalc_total_from_subgroups(
 }
 \seealso{
 Other subgroups:
-\code{\link[=recalc_missing_subgroup]{recalc_missing_subgroup()}},
-\code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}
+\code{\link[=recalc_missing_subgroup]{recalc_missing_subgroup()}}
 }
 \concept{subgroups}

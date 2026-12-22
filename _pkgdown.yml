@@ -101,7 +101,6 @@ reference:
     contents:
       - recalc_total_from_subgroups
       - recalc_missing_subgroup
-      - recalc_sd_concentration
   - title: Pre-post designs
     contents:
       - recalc_prepost_r
