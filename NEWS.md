@@ -1,3 +1,10 @@
+# recalc 0.14.0
+
+* `recalc_sd_concentration()`, the test of whether subgroup SDs are too similar, is
+  removed. It was marked experimental. It should flag 5% of correct tables, but it
+  flagged 8% to 22% with uniform data and 11% to 61% with polarised Likert data.
+  There is no replacement.
+
 # recalc 0.13.0
 
 ## Results from one source, compared
