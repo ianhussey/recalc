@@ -55,7 +55,7 @@ needed:
 | `verdict` | `consistent` | meaning |
 |---|---|---|
 | consistent | `TRUE` | a choice that common statistics packages make reproduces the value |
-| niche choice only | `TRUE` | only a choice that few or none of them make does |
+| consistent but niche choices | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
 | inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
@@ -88,7 +88,7 @@ summary(recalc_chisq(counts, p = 0.032, p_digits = 3, software = "OpenEpi"))
 program. Where a program is not known to make a choice or not to, the
 software is not held against the reported value.
 
-"Niche choice only" and "other software only" are questions to put to the
+"Consistent but niche choices" and "other software only" are questions to put to the
 authors, not findings of error: which test, formula or program was used?
 
 "Inconsistent, fits if SE" is a conditional statement, not a diagnosis. It says

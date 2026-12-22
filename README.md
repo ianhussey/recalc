@@ -88,6 +88,15 @@ res <- recalc_batch(studies, recalc_independent_t_p,
 summary(res)  # which reported values were inconsistent
 ```
 
+One table can hold results from many articles. Name the column that says which rows
+belong together, and recalc also asks whether each article used one form of rounding,
+one test and one formula throughout:
+
+``` r
+res <- recalc_batch(all_results, recalc_independent_t_p, source = "article")
+recalc_sources(res)  # one row per article: its verdict, and uniform or mixed
+```
+
 ### Known failure case: false precision from Excel
 
 The digits arguments say how many decimals the article printed. If they are too large, the rounding ranges become too narrow and a correct result can come out as `inconsistent`. Excel makes this mistake easy, **above all if your own code counts the digits to fill in `m_digits`, `sd_digits`, `p_digits` and so on**, for example as columns for `recalc_batch()`.
@@ -171,6 +180,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
 | `recalc_batch()` | run any check on every row of a data frame |
+| `recalc_sources()` | ask whether the rows from one article or table share their rounding, test and formula |
 | `recalc_choices()` | the analytic choices each check considers, how common each is, and which software makes it |
 | `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |

@@ -14,7 +14,7 @@ coefficient <- function(...) {
 test_that("truncation is a second-tier form of rounding", {
   res <- coefficient()
   expect_true(res$consistent)
-  expect_equal(res$verdict, "niche choice only")
+  expect_equal(res$verdict, "consistent but niche choices")
   expect_equal(res$matched_by, "truncated, not rounded")
   # ordinary rounding is preferred when it fits
   res <- recalc_t_from_b_se(b = 1, se = 0.32, t = 3.12,
@@ -28,11 +28,11 @@ test_that("a form of rounding that the user sets is first tier, pass or fail", {
 })
 
 test_that("a method that the user sets is first tier, pass or fail", {
-  expect_equal(glass()$verdict, "niche choice only")
+  expect_equal(glass()$verdict, "consistent but niche choices")
   expect_equal(glass(d_formulas = "glass_sd2")$verdict, "consistent")
   expect_equal(glass(d_formulas = "pooled_df")$verdict, "inconsistent")
   # setting one argument leaves the others as they were
-  expect_equal(glass(ci_methods = "wald_t")$verdict, "niche choice only")
+  expect_equal(glass(ci_methods = "wald_t")$verdict, "consistent but niche choices")
   counts <- c(20, 10, 12, 22)
   p <- stats::fisher.test(matrix(counts, 2, byrow = TRUE))$p.value
   check <- function(...) {
@@ -53,7 +53,7 @@ test_that("niche choices can be combined, and are still niche choices", {
   }
   res <- check()
   expect_true(res$consistent)
-  expect_equal(res$verdict, "niche choice only")
+  expect_equal(res$verdict, "consistent but niche choices")
   expect_match(res$matched_by, "^truncated, not rounded.*Glass")
   expect_false(check(rounding = "up_or_down")$consistent)
 })
@@ -245,6 +245,6 @@ test_that("a p that is .001 too low can look like a truncated p", {
                        p_digits = 3)$verdict
   }
   expect_equal(check(.033), "consistent")
-  expect_equal(check(.032), "niche choice only")
+  expect_equal(check(.032), "consistent but niche choices")
   expect_equal(check(.034), "inconsistent")
 })

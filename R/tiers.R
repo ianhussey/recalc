@@ -23,6 +23,9 @@
 
 .tier_names <- c("standard", "niche", "relabelled")
 
+# The verdict on a value, or a source, that needs a niche choice.
+.niche_verdict <- "consistent but niche choices"
+
 # The verdict on a value that is inconsistent as reported, and would be
 # consistent if the SDs were SEs.
 .fits_if_se <- "inconsistent, fits if SE"
@@ -233,7 +236,7 @@
 #' \describe{
 #'   \item{consistent}{A standard choice reproduces the reported value, or a
 #'     choice made by the software you named in `software`.}
-#'   \item{niche choice only}{Only a niche choice reproduces it.}
+#'   \item{consistent but niche choices}{Only a niche choice reproduces it.}
 #'   \item{other software only}{You named the software, and every choice that
 #'     reproduces the value is one that this software is known not to offer.}
 #'   \item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
@@ -343,6 +346,9 @@ recalc_choices <- function(quantity = NULL) {
   if (length(reached) == 0L) {
     return(out)
   }
+  if (.recording$on) {
+    out$fits <- .fitting_choices(methods[reached], cols, quantity, software, set)
+  }
   parts <- .method_choices(methods[reached], cols)
   table <- .choices_table()
   table <- table[table$quantity %in% quantity, ]
@@ -394,15 +400,15 @@ recalc_choices <- function(quantity = NULL) {
     } else if (any(by[usable] == "unknown")) {
       best <- usable & by == "unknown"
       best <- best & tier == min(tier[best])
-      out$verdict <- c("consistent", "niche choice only")[min(tier[best])]
+      out$verdict <- c("consistent", .niche_verdict)[min(tier[best])]
     } else if (any(by[usable] == "other name")) {
       best <- usable & by == "other name"
-      out$verdict <- "niche choice only"
+      out$verdict <- .niche_verdict
     } else {
       out$verdict <- "other software only"
     }
   } else {
-    out$verdict <- c("consistent", "niche choice only", .fits_if_se)[min(tier)]
+    out$verdict <- c("consistent", .niche_verdict, .fits_if_se)[min(tier)]
   }
   pick <- which(best)
   pick <- pick[order(tier[pick], nchar(text[pick]))]
@@ -452,5 +458,8 @@ recalc_choices <- function(quantity = NULL) {
   }
   row$verdict <- judged$verdict
   row$matched_by <- judged$matched_by
+  if (.recording$on) {
+    row$.fits <- list(judged$fits)
+  }
   row
 }

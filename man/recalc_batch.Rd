@@ -4,7 +4,7 @@
 \alias{recalc_batch}
 \title{Run a check on every row of a data frame}
 \usage{
-recalc_batch(data, check, ..., stop_on_error = FALSE)
+recalc_batch(data, check, ..., source = NULL, stop_on_error = FALSE)
 }
 \arguments{
 \item{data}{A data frame with one row per reported result. Columns whose
@@ -20,6 +20,15 @@ are copied to the output to identify each row.}
 \item{...}{Arguments passed to every call, for values that are the same
 in every row (e.g. \code{m_digits = 2} or \code{rounding = "up"}). A column
 of \code{data} with the same name takes precedence.}
+
+\item{source}{Optional. The name of the column of \code{data} that says which rows
+come from the same source, such as a table in a paper; or several names, such
+as \code{c("paper", "table")}. The rows of each source are then compared: can one
+form of rounding, one test, one formula and one sign convention explain all of
+them? The answer is in \code{summary()} and \code{\link[=recalc_sources]{recalc_sources()}}, and does not change
+the verdict on any value. Rows where a source column is \code{NA} are not compared.
+A table is usually a better source than a whole paper. This about doubles the
+running time.}
 
 \item{stop_on_error}{If \code{FALSE} (default), a row whose check fails (for
 example, an input out of range) gives one output row with the error
@@ -55,15 +64,23 @@ res <- recalc_batch(
 )
 res
 summary(res)
+
+# do the rows of one table share a form of rounding, a test and a formula?
+studies$table <- "Table 1"
+recalc_sources(recalc_batch(
+  studies, recalc_independent_t_p, source = "table",
+  m_digits = 1, sd_digits = 1, p_digits = 3
+))
 }
 \seealso{
-Other helpers: 
-\code{\link{interval_from_digits}()},
-\code{\link{multiverse}()},
-\code{\link{propagate_intervals}()},
-\code{\link{recalc_choices}()},
+Other helpers:
+\code{\link[=interval_from_digits]{interval_from_digits()}},
+\code{\link[=multiverse]{multiverse()}},
+\code{\link[=propagate_intervals]{propagate_intervals()}},
+\code{\link[=recalc_choices]{recalc_choices()}},
 \code{\link{recalc_rounding}},
+\code{\link[=recalc_sources]{recalc_sources()}},
 \code{\link{recalc_summary}},
-\code{\link{reported_interval}()}
+\code{\link[=reported_interval]{reported_interval()}}
 }
 \concept{helpers}

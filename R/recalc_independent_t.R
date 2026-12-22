@@ -101,7 +101,7 @@
 #'   \code{recalculated_upper}, \code{consistent}, \code{verdict} and
 #'   \code{matched_by}. \code{consistent} is the gap-aware union decision
 #'   described below. \code{verdict} qualifies it: \code{"consistent"},
-#'   \code{"niche choice only"}, \code{"other software only"},
+#'   \code{"consistent but niche choices"}, \code{"other software only"},
 #'   \code{"inconsistent, fits if SE"}, \code{"inconsistent, fits if one-tailed"}
 #'   or \code{"inconsistent"}, with the choices that
 #'   reproduce the value in \code{matched_by} (see
@@ -339,13 +339,16 @@ recalc_independent_t_p <- function(
 
 # A p or d that does not fit the means and SDs, but is what the reported t gives
 # (`values`), was computed from that t as rounded.
+.from_t <- "computed from the reported t, as rounded"
 .from_reported_t <- function(row, values) {
   values <- values[is.finite(values)]
   if (any(.at_least(values, row$reported_lower) &
             .at_least(row$reported_upper, values))) {
     row$consistent <- TRUE
     row$verdict <- "consistent"
-    row$matched_by <- "computed from the reported t, as rounded"
+    row$matched_by <- .from_t
+    # it says nothing about the test or the formula
+    if (.recording$on) row$.fits <- list(NULL)
   }
   row
 }

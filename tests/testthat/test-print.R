@@ -47,5 +47,5 @@ test_that("results that need a qualification are counted and listed", {
   s <- summary(niche)
   expect_equal(nrow(s$inconsistent_rows), 0)
   expect_equal(nrow(s$qualified_rows), 1)
-  expect_output(print(s), "niche choice only: N - 1")
+  expect_output(print(s), "consistent but niche choices: N - 1")
 })

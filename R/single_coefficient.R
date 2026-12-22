@@ -151,7 +151,7 @@ recalc_p_from_t_df <- function(
 #' @return Two-row tibble, one row per bound. If the t distribution does not
 #'   reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE})
 #'   gives both bounds, the rows show that range and their \code{verdict} is
-#'   \code{"niche choice only"}. For a CI that is known to use z, give
+#'   \code{"consistent but niche choices"}. For a CI that is known to use z, give
 #'   \code{df = Inf}.
 #' @examples
 #' recalc_ci_from_b_se(b = -5.34, se = 0.56, df = 30,
@@ -204,7 +204,7 @@ recalc_ci_from_b_se <- function(
       .propagate(function(b, se) fn_upper(b, se, Inf), inputs[c("b", "se")])
     )
     if (all(normal$consistent %in% TRUE)) {
-      normal$verdict <- "niche choice only"
+      normal$verdict <- .niche_verdict
       normal$matched_by <- "normal distribution (z) instead of t"
       return(normal)
     }

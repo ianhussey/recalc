@@ -18,6 +18,14 @@
 #' @param ... Arguments passed to every call, for values that are the same
 #'   in every row (e.g. `m_digits = 2` or `rounding = "up"`). A column
 #'   of `data` with the same name takes precedence.
+#' @param source Optional. The name of the column of `data` that says which rows
+#'   come from the same source, such as a table in a paper; or several names, such
+#'   as `c("paper", "table")`. The rows of each source are then compared: can one
+#'   form of rounding, one test, one formula and one sign convention explain all of
+#'   them? The answer is in `summary()` and [recalc_sources()], and does not change
+#'   the verdict on any value. Rows where a source column is `NA` are not compared.
+#'   A table is usually a better source than a whole paper. This about doubles the
+#'   running time.
 #' @param stop_on_error If `FALSE` (default), a row whose check fails (for
 #'   example, an input out of range) gives one output row with the error
 #'   message in the `error` column, and the other rows still run. If `TRUE`,
@@ -44,8 +52,15 @@
 #' )
 #' res
 #' summary(res)
+#'
+#' # do the rows of one table share a form of rounding, a test and a formula?
+#' studies$table <- "Table 1"
+#' recalc_sources(recalc_batch(
+#'   studies, recalc_independent_t_p, source = "table",
+#'   m_digits = 1, sd_digits = 1, p_digits = 3
+#' ))
 #' @export
-recalc_batch <- function(data, check, ..., stop_on_error = FALSE) {
+recalc_batch <- function(data, check, ..., source = NULL, stop_on_error = FALSE) {
   if (!is.data.frame(data)) {
     stop("`data` must be a data frame with one row per reported result.",
          call. = FALSE)
@@ -58,6 +73,13 @@ recalc_batch <- function(data, check, ..., stop_on_error = FALSE) {
     stop("`check` must be a recalc check function or its name.",
          call. = FALSE)
   }
+  if (!is.null(source) &&
+        (!is.character(source) || length(source) == 0L ||
+           !all(source %in% names(data)))) {
+    stop("`source` must be the name of one or more columns of `data`.",
+         call. = FALSE)
+  }
+  run <- if (is.null(source)) do.call else .run_for_source
   arg_names <- setdiff(names(formals(check)), "...")
   constants <- list(...)
   unknown <- setdiff(names(constants), arg_names)
@@ -96,7 +118,7 @@ recalc_batch <- function(data, check, ..., stop_on_error = FALSE) {
       args[[col]] <- value
     }
     res <- tryCatch(
-      do.call(check, args),
+      run(check, args),
       error = function(e) {
         if (stop_on_error) {
           stop("Row ", i, " of `data`: ", conditionMessage(e), call. = FALSE)
@@ -118,5 +140,15 @@ recalc_batch <- function(data, check, ..., stop_on_error = FALSE) {
   out <- dplyr::bind_rows(out)
   first <- c(id_cols, "row")
   out <- out[, c(first, setdiff(names(out), c(first, "error")), "error")]
-  .new_recalc_tbl(out)
+  if (is.null(source)) {
+    return(.new_recalc_tbl(out))
+  }
+  if (!".fits" %in% names(out)) out$.fits <- vector("list", nrow(out))
+  ids <- tibble::as_tibble(data)[out$row, source]
+  label <- do.call(paste, c(unname(lapply(ids, as.character)), sep = "\r"))
+  label[!stats::complete.cases(ids)] <- NA
+  sources <- .judge_sources(out, label, ids)
+  out <- .new_recalc_tbl(out[setdiff(names(out), ".fits")])
+  attr(out, "sources") <- sources
+  out
 }
