@@ -22,8 +22,8 @@ test_that("simulated Fisher p-values are a niche choice, not an error", {
   verdicts <- vapply(unique(round(p, 3)), function(x) {
     recalc_chisq(counts, p = x, p_digits = 3, quiet = TRUE)$verdict
   }, character(1))
-  expect_true(all(verdicts %in% c("consistent", "niche choice only")))
-  expect_true("niche choice only" %in% verdicts)
+  expect_true(all(verdicts %in% c("consistent", "consistent but niche choices")))
+  expect_true("consistent but niche choices" %in% verdicts)
   expect_false(
     recalc_chisq(counts, p = 0.02, p_digits = 3, quiet = TRUE)$consistent
   )
@@ -159,7 +159,7 @@ test_that("b +/- 1.96 SE is a niche choice when df are given", {
   t <- do.call(recalc_ci_from_b_se, c(args, ci = list(ci(qt(0.975, 30)))))
   expect_equal(t$verdict, rep("consistent", 2))
   z <- do.call(recalc_ci_from_b_se, c(args, ci = list(ci(1.96))))
-  expect_equal(z$verdict, rep("niche choice only", 2))
+  expect_equal(z$verdict, rep("consistent but niche choices", 2))
   # both bounds have to use it
   mixed <- c(ci(qt(0.975, 30))[1], ci(1.96)[2])
   expect_true(any(!do.call(recalc_ci_from_b_se,

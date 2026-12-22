@@ -34,7 +34,7 @@ test_that("the table of choices covers every choice the checks make", {
 test_that("a standard choice is consistent and a niche one is qualified", {
   expect_equal(verdict_p(tab, "pearson")$verdict, "consistent")
   niche <- verdict_p(tab, "fisher_central")
-  expect_equal(niche$verdict, "niche choice only")
+  expect_equal(niche$verdict, "consistent but niche choices")
   expect_true(niche$consistent)
   expect_match(niche$matched_by, "doubled one-sided p.*OpenEpi")
   none <- recalc_chisq(tab, p = 0.5, p_digits = 3)
@@ -49,11 +49,11 @@ test_that("stated software changes the verdict only where it is known", {
   expect_equal(verdict_p(tab, "fisher_central", "jamovi")$verdict,
                "other software only")
   expect_equal(verdict_p(tab, "fisher_central", "SPSS")$verdict,
-               "niche choice only")
+               "consistent but niche choices")
   # a standard choice the software lacks
   expect_equal(verdict_p(tab, "yates", "Stata")$verdict, "other software only")
   # printed under another name
-  expect_equal(verdict_p(tab, "n1_chisq", "SPSS")$verdict, "niche choice only")
+  expect_equal(verdict_p(tab, "n1_chisq", "SPSS")$verdict, "consistent but niche choices")
   # any of several programs will do; case does not matter
   expect_equal(verdict_p(tab, "fisher_central", c("JAMOVI", "openepi"))$verdict,
                "consistent")
@@ -70,7 +70,7 @@ test_that("software works per row in recalc_batch()", {
   p <- verdict_p(tab, "fisher_central")$reported
   res <- recalc_batch(papers, recalc_chisq, p = p, p_digits = 3)
   expect_equal(res$verdict,
-               c("consistent", "other software only", "niche choice only"))
+               c("consistent", "other software only", "consistent but niche choices"))
 })
 
 t_d <- function(...) {
@@ -105,7 +105,7 @@ test_that("d formulas and CIs match the packages they come from", {
 
 test_that("d is qualified by formula", {
   expect_equal(t_d(d = 0.828)$verdict[1], "consistent")
-  expect_equal(t_d(d = 1)$verdict[1], "niche choice only")
+  expect_equal(t_d(d = 1)$verdict[1], "consistent but niche choices")
   # jamovi divides by the mean variance, SPSS does not
   expect_equal(t_d(d = 0.784, software = "jamovi")$verdict[1], "consistent")
   expect_equal(t_d(d = 0.784, software = "SPSS")$verdict[1],
@@ -200,7 +200,7 @@ test_that("mediation: Sobel is standard, Aroian niche", {
     )$verdict
   }
   expect_equal(check(p(0)), "consistent")
-  expect_equal(check(p(1)), "niche choice only")
+  expect_equal(check(p(1)), "consistent but niche choices")
   expect_equal(check(p(1), software = "web calculator"), "consistent")
 })
 
@@ -229,6 +229,6 @@ test_that("Hedges' g with unequal variances is reproduced as effectsize gives it
     sd2 = round(sd(y), 5), n1 = 12, n2 = 20, m_digits = 5, sd_digits = 5,
     d = round(g, 4), d_digits = 4
   )
-  expect_equal(res$verdict[1], "niche choice only")
+  expect_equal(res$verdict[1], "consistent but niche choices")
   expect_match(res$matched_by[1], "unequal-variance df")
 })

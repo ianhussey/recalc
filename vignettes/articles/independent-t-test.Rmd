@@ -101,7 +101,7 @@ res <- recalc_independent_t(
 res
 ```
 
-The reported *p* and *d* are consistent with the summary statistics, but the reported CI is not: no combination of *d* formula, Hedges correction, CI method and SE formula produces a lower bound of .20 from these M, SD and N. The upper bound of .90 can be reached, but only by a choice that common statistics packages do not make, so its `verdict` is "niche choice only" and `matched_by` names the choice. The last row asks the stricter question of whether one combination produces both bounds at once.
+The reported *p* and *d* are consistent with the summary statistics, but the reported CI is not: no combination of *d* formula, Hedges correction, CI method and SE formula produces a lower bound of .20 from these M, SD and N. The upper bound of .90 can be reached, but only by a choice that common statistics packages do not make, so its `verdict` is "consistent but niche choices" and `matched_by` names the choice. The last row asks the stricter question of whether one combination produces both bounds at once.
 
 The full multiverse is attached to the result. `multiverse(res)$reproduced` is a one-row summary with the unrounded and rounded bounds, and `multiverse(res)$ci_method_intervals` gives the CI range for each combination of analytic choices:
 
@@ -180,7 +180,7 @@ Each constraint narrows the multiverse and makes any inconsistency easier to det
 
 # Notes on rounding modes
 
-`rounding = "up_or_down"` covers the symmetric half-up / half-down / half-to-even interval (`[value − ½ULP, value + ½ULP]`), which is what most journals use. If the report instead **truncates** (e.g. `M = 3.1` for an actual mean of 3.18), a check with `"up_or_down"` flags many correct results. The default, `rounding = NULL`, therefore tries truncation for a value that ordinary rounding does not reproduce, and gives it the verdict "niche choice only". If you know that the report truncates, pass `rounding = "trunc"`: the numbers are then checked as truncated only, and a fit is plain "consistent". See the [decision rules](decision-rules.html).
+`rounding = "up_or_down"` covers the symmetric half-up / half-down / half-to-even interval (`[value − ½ULP, value + ½ULP]`), which is what most journals use. If the report instead **truncates** (e.g. `M = 3.1` for an actual mean of 3.18), a check with `"up_or_down"` flags many correct results. The default, `rounding = NULL`, therefore tries truncation for a value that ordinary rounding does not reproduce, and gives it the verdict "consistent but niche choices". If you know that the report truncates, pass `rounding = "trunc"`: the numbers are then checked as truncated only, and a fit is plain "consistent". See the [decision rules](decision-rules.html).
 
 # Direction of effect, and SDs read as SEs
 

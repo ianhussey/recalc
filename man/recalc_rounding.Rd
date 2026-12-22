@@ -13,7 +13,7 @@ recalculated bounds are rounded back to reporting precision with
 \details{
 With the default, \code{NULL}, a value is checked with \code{"up_or_down"}. If it is
 inconsistent, it is checked again as if every number had been truncated. A
-value that fits only then has the verdict "niche choice only", because
+value that fits only then has the verdict "consistent but niche choices", because
 truncation is a form of rounding, but not one that reporting guidelines
 recommend. Setting \code{rounding} uses that form of rounding alone, and a fit is
 then plain "consistent".

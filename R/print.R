@@ -30,7 +30,7 @@
     consistent = sum(consistent %in% TRUE),
     inconsistent = sum(consistent %in% FALSE),
     errors = errors,
-    niche = sum(verdict %in% "niche choice only"),
+    niche = sum(verdict %in% .niche_verdict),
     other_software = sum(verdict %in% "other software only"),
     fits_if_se = sum(verdict %in% .fits_if_se),
     fits_if_one_tailed = sum(verdict %in% .fits_if_one_tailed),

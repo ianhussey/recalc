@@ -7,10 +7,12 @@
   compared. Can one form of rounding, one test, one formula, one CI method and one
   sign convention explain all of them? One call handles many sources.
 * `recalc_sources()` and `summary()` give two separate answers for each source: a
-  verdict ("consistent", "consistent but niche" or "inconsistent") and whether its
+  verdict ("consistent", "consistent but niche choices" or "inconsistent") and whether its
   choices are "uniform" or "mixed". Neither changes the verdict on any value, and
   mixed is not an error: authors can have a reason to switch, and one wrong row is
   enough to cause it.
+* The verdict "niche choice only" is now called "consistent but niche choices", for
+  single values and for sources. Code that looks for the old name needs changing.
 * When a value fits only if truncated, `matched_by` now says so if another value in
   the same check fits only if rounded. No single form of rounding then explains
   both. The verdicts are the same as before.

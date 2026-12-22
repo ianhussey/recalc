@@ -405,7 +405,7 @@ results <- simulation |>
   summarise(
     flagged = any(consistent %in% FALSE),
     error_only = any(verdict %in% "inconsistent, fits if SE"),
-    qualified = any(verdict %in% "niche choice only"),
+    qualified = any(verdict %in% "consistent but niche choices"),
     .groups = "drop"
   ) |>
   mutate(design = factor(design, c("t-test", "2 x 2 table", "subgroups")))

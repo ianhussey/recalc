@@ -36,10 +36,10 @@ test_that("a source with rounded and truncated rows is mixed, and verdicts stay"
   bare <- res
   attr(bare, "sources") <- NULL
   expect_equal(bare, plain)
-  expect_equal(res$verdict, c("consistent", "consistent", "niche choice only"))
+  expect_equal(res$verdict, c("consistent", "consistent", "consistent but niche choices"))
 
   src <- recalc_sources(res)
-  expect_equal(src$verdict, "consistent but niche")
+  expect_equal(src$verdict, "consistent but niche choices")
   expect_equal(src$uniformity, "mixed")
   expect_equal(src$mixed_in, "rounding (A1: t = b / SE)")
   one <- recalc_sources(res, by_choice = TRUE)
@@ -55,7 +55,7 @@ test_that("truncation throughout is uniform, and a niche choice", {
   src <- recalc_sources(
     recalc_batch(cut, recalc_t_from_b_se, source = "table")
   )
-  expect_equal(src$verdict, "consistent but niche")
+  expect_equal(src$verdict, "consistent but niche choices")
   expect_equal(src$uniformity, "uniform")
 })
 
@@ -133,12 +133,12 @@ test_that("the formula for d is compared, with niche and standard ones apart", {
     recalc_batch(x, recalc_independent_t_d, source = "article", d_digits = 2)
   }
   same <- check(groups$glass)
-  expect_equal(recalc_sources(same)$verdict, "consistent but niche")
+  expect_equal(recalc_sources(same)$verdict, "consistent but niche choices")
   expect_equal(recalc_sources(same)$uniformity, "uniform")
   expect_match(kind_of(same, "formula")$choice, "Glass's delta, SD of group 2")
 
   one <- check(c(groups$pooled[1:3], groups$glass[4]))
-  expect_equal(recalc_sources(one)$verdict, "consistent but niche")
+  expect_equal(recalc_sources(one)$verdict, "consistent but niche choices")
   expect_equal(recalc_sources(one)$uniformity, "mixed")
   expect_equal(kind_of(one, "formula")$rows_differ[[1]], 4L)
 
@@ -246,7 +246,7 @@ test_that("a truncated value says if another in its check fits only when rounded
     d_formulas = "pooled_df", hedges_correction = "none"
   )))
   row <- res[res$check == "t-test: d", ]
-  expect_equal(row$verdict, "niche choice only")
+  expect_equal(row$verdict, "consistent but niche choices")
   expect_match(row$matched_by, "but \"t-test: p\" fits only if rounded", fixed = TRUE)
 })
 

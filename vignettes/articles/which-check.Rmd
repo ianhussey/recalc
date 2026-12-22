@@ -60,7 +60,7 @@ what that does and does not mean.
 If the data frame holds results from several articles or tables, name the column that
 says which. Each source then also gets an answer to whether one form of rounding, one
 test and one formula explain all its rows
-([rule 11](decision-rules.html)):
+([rules 11 to 14](decision-rules.html)):
 
 ```{r}
 studies$article <- c("A", "B", "A")

@@ -12,7 +12,7 @@
 #'
 #' With the default, `NULL`, a value is checked with `"up_or_down"`. If it is
 #' inconsistent, it is checked again as if every number had been truncated. A
-#' value that fits only then has the verdict "niche choice only", because
+#' value that fits only then has the verdict "consistent but niche choices", because
 #' truncation is a form of rounding, but not one that reporting guidelines
 #' recommend. Setting `rounding` uses that form of rounding alone, and a fit is
 #' then plain "consistent".
@@ -281,7 +281,7 @@ reported_interval <- function(
   }
   detail <- attr(rows, "multiverse")
   new <- truncated[at[fits], ]
-  new$verdict[new$verdict %in% "consistent"] <- "niche choice only"
+  new$verdict[new$verdict %in% "consistent"] <- .niche_verdict
   new$matched_by <- ifelse(
     is.na(new$matched_by), .truncated, paste0(.truncated, ", ", new$matched_by)
   )

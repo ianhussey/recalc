@@ -37,7 +37,7 @@ the rows of each source, and \code{recalc_sources()} returns what it found.
 worst value:
 \describe{
 \item{consistent}{A standard choice reproduces every value.}
-\item{consistent but niche}{Every value can be reproduced, but at least one
+\item{consistent but niche choices}{Every value can be reproduced, but at least one
 only with a niche choice, or with one that the stated software does not
 offer.}
 \item{inconsistent}{At least one value cannot be reproduced.}
@@ -50,7 +50,7 @@ offer.}
 }
 With the same \code{verdict}, mixed is weaker than uniform. Otherwise the two are not
 ranked: recalc takes no position on whether "consistent, mixed" is better or
-worse than "consistent but niche, uniform".
+worse than "consistent but niche choices, uniform".
 
 Uniformity never changes a verdict. A mixed source is a reason to look again,
 not an error. One wrong row is enough to cause it, and authors can have a good
