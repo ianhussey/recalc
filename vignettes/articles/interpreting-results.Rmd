@@ -54,7 +54,7 @@ needed:
 | consistent | `TRUE` | a choice that common statistics packages make reproduces the value |
 | niche choice only | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
-| error only | `FALSE` | no correct choice does, but assuming a known misreporting would, such as SEs labelled as SDs |
+| inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
 | inconsistent | `FALSE` | nothing considered does |
 
 Here the reported *p* can be reproduced, but only by the N − 1 chi-squared:
@@ -80,7 +80,12 @@ software is not held against the reported value.
 
 "Niche choice only" and "other software only" are questions to put to the
 authors, not findings of error: which test, formula or program was used?
-"Error only" is an inconsistency with a likely cause to suggest.
+
+"Inconsistent, fits if SE" is a conditional statement, not a diagnosis. It says
+that the value would be consistent if the reported SDs were SEs. It does not say
+that they are: in simulations, about 1 in 7 inconsistent results that had been
+copied from another analysis also fitted. Look for other evidence, such as SDs
+that are too small for the scale.
 
 ## What `consistent = FALSE` means, and does not mean
 
@@ -94,8 +99,8 @@ misconduct by itself. Common innocent causes are:
 - **A different analysis from the one described**, such as covariates, a
   different sample after exclusions, or a paired test reported as
   independent.
-- **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks look for
-  this themselves), unstandardised *b* in a beta column
+- **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks say
+  whether a value would then fit), unstandardised *b* in a beta column
   (`diagnose_beta_label()`), adjusted R² reported as R²
   (`diagnose_r2_label()`), one-tailed *p* (`diagnose_p_tails()`).
 - **Truncation instead of rounding**: try `rounding = "trunc"`.

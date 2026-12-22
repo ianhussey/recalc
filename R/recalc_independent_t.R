@@ -16,7 +16,7 @@
 #'         \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 #'         are allowed and iterate the multiverse.
 #'   \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
-#'   \item \strong{SD vs SE confusion}: tried as an explanation when the
+#'   \item \strong{SDs read as SEs}: tried when the
 #'         reported value is inconsistent; with
 #'         \code{include_se_sd_confusion = TRUE}, the multiverse also includes
 #'         this branch, where \code{sd1}/\code{sd2} are reinterpreted as SEs and
@@ -59,10 +59,12 @@
 #'   for non-inferiority / equivalence / TOST-style reports where the disclosed
 #'   null is a margin rather than zero. A single finite number.
 #' @param include_se_sd_confusion Logical, or NULL (default). A value that is
-#'   reproduced only by reading the SDs as SEs has the verdict
-#'   \code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+#'   inconsistent with the SDs as reported, but would be consistent if they were
+#'   SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+#'   \code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+#'   is wrong for another reason can fit too. \code{consistent} is
 #'   \code{FALSE} either way, and the recalculated range leaves this reading
-#'   out. By default this explanation is looked for only when a value is
+#'   out. By default this reading is tried only when a value is
 #'   inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
 #'   adds it to the multiverse; FALSE does not look for it.
 #' @param software Character. The program the paper says it used, one of
@@ -81,7 +83,7 @@
 #'   \code{matched_by}. \code{consistent} is the gap-aware union decision
 #'   described below. \code{verdict} qualifies it: \code{"consistent"},
 #'   \code{"niche choice only"}, \code{"other software only"},
-#'   \code{"error only"} or \code{"inconsistent"}, with the choices that
+#'   \code{"inconsistent, fits if SE"} or \code{"inconsistent"}, with the choices that
 #'   reproduce the value in \code{matched_by} (see
 #'   \code{\link{recalc_choices}}).
 #'
@@ -243,22 +245,22 @@ recalc_independent_t_p <- function(
     judged
   )
   .attach_multiverse(
-    .with_significance(.explain_by_error(row, recalc_independent_t_p, args)),
+    .with_significance(.try_sds_as_ses(row, recalc_independent_t_p, args)),
     detail
   )
 }
 
-# With `include_se_sd_confusion = NULL`, look for this error only when a value
-# is inconsistent: it can explain such a value but never clears it.
+# With `include_se_sd_confusion = NULL`, read the SDs as SEs only when a value
+# is inconsistent. A fit is reported beside the value but never clears it.
 #' @noRd
-.explain_by_error <- function(rows, check, args) {
+.try_sds_as_ses <- function(rows, check, args) {
   bad <- rows$consistent %in% FALSE
   if (!is.null(args$include_se_sd_confusion) || !any(bad)) {
     return(rows)
   }
   args$include_se_sd_confusion <- TRUE
   again <- suppressWarnings(do.call(check, args))
-  hit <- bad & again$verdict %in% "error only"
+  hit <- bad & again$verdict %in% .fits_if_se
   rows$verdict[hit] <- again$verdict[hit]
   rows$matched_by[hit] <- again$matched_by[hit]
   rows
@@ -343,7 +345,7 @@ recalc_independent_t_p <- function(
 #'         noncentral-t CIs and the two Hedges-Olkin SEs only.
 #'   \item \strong{Direction}: \code{"m1_minus_m2"} (default),
 #'         \code{"m2_minus_m1"}, or both.
-#'   \item \strong{SD vs SE confusion}: as for the p-value version.
+#'   \item \strong{SDs read as SEs}: as for the p-value version.
 #' }
 #'
 #' For the noncentral-t CIs, Hedges' correction J multiplies the CI bounds as
@@ -586,7 +588,7 @@ recalc_independent_t_d <- function(
     d_ci_lower, d_ci_upper, d_digits, rounding, judged
   )
   .attach_multiverse(
-    .explain_by_error(rows, recalc_independent_t_d, args),
+    .try_sds_as_ses(rows, recalc_independent_t_d, args),
     detail
   )
 }
@@ -760,8 +762,8 @@ recalc_independent_t <- function(
 
 # === Standard rows ============================================================
 
-# The recalculated range shown in a row leaves out known misreportings, so that
-# a value only they reproduce lies outside it.
+# The recalculated range shown in a row leaves out the SDs read as SEs, so that
+# a value only that reading reproduces lies outside it.
 #' @noRd
 .correct_range <- function(intervals, prefix) {
   correct <- !grepl("se_converted", intervals$method, fixed = TRUE)

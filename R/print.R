@@ -32,7 +32,7 @@
     errors = errors,
     niche = sum(verdict %in% "niche choice only"),
     other_software = sum(verdict %in% "other software only"),
-    error_only = sum(verdict %in% "error only"),
+    fits_if_se = sum(verdict %in% .fits_if_se),
     reversed = sum(
       consistent %in% FALSE & significance %in% "reversed"
     ),
@@ -102,8 +102,8 @@
 # Internal: what else is known about the inconsistent values, in words.
 .recalc_inconsistent_notes <- function(n) {
   notes <- c(
-    if (n[["error_only"]] > 0) {
-      paste(n[["error_only"]], "explained by a known misreporting")
+    if (n[["fits_if_se"]] > 0) {
+      paste(n[["fits_if_se"]], "would be consistent if the SDs were SEs")
     },
     if (n[["reversed"]] > 0) {
       paste(n[["reversed"]], "on the other side of p = .05")
@@ -118,7 +118,8 @@
 #' [recalc]). When printed, its header says how many reported values were
 #' consistent with the recalculation. `summary()` lists only the
 #' inconsistent rows, with the reported value next to the range that could
-#' be recalculated and any known misreporting that would explain it, and the
+#' be recalculated and whether it would be consistent if the reported SDs were
+#' SEs (which does not show that they are), and the
 #' rows that are consistent only with a niche choice or with other software than
 #' you stated (see [recalc_choices()]).
 #'
@@ -132,8 +133,8 @@
 #' @return `summary()` returns a list of class `summary_recalc_tbl` with the
 #'   counts (`rows`, `checked`, `consistent`, `inconsistent`, `errors`, how
 #'   many of the consistent ones are `niche` or `other_software`, and how many
-#'   of the inconsistent ones are `error_only`, or `reversed`: on the other
-#'   side of p = .05), the readings compared by a `diagnose_*()` function, which
+#'   of the inconsistent ones are `fits_if_se`: consistent if the SDs were SEs, or
+#'   `reversed`: on the other side of p = .05), the readings compared by a `diagnose_*()` function, which
 #'   are not counted as checks (`readings`), the inconsistent rows (`inconsistent_rows`), the rows that
 #'   are consistent with a qualification (`qualified_rows`) and, for [recalc_batch()]
 #'   results, the rows that failed (`failed_rows`). `print()` returns its input
@@ -196,9 +197,9 @@ print.summary_recalc_tbl <- function(x, ...) {
         .fmt(bad$recalculated_upper), "]"
       )
     )
-    cause <- ifelse(
-      bad$verdict %in% "error only",
-      paste0("; error only: ", bad$matched_by), ""
+    if_se <- ifelse(
+      bad$verdict %in% .fits_if_se,
+      paste0("; would be consistent with ", bad$matched_by), ""
     )
     reversed <- if ("significance" %in% names(bad)) {
       ifelse(bad$significance %in% "reversed",
@@ -207,7 +208,7 @@ print.summary_recalc_tbl <- function(x, ...) {
       ""
     }
     cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, reversed,
-               cause, "\n"),
+               if_se, "\n"),
         sep = "")
   }
   qualified <- x$qualified_rows

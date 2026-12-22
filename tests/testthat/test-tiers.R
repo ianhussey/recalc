@@ -124,7 +124,7 @@ test_that("Glass's delta has no limit when its SD could be 0", {
   expect_true(res$consistent[1])
 })
 
-test_that("SEs read as SDs give the verdict 'error only'", {
+test_that("a value that fits if the SDs were SEs stays inconsistent", {
   # SEs of 0.70 and 0.63 (SDs 3.13 and 2.82) reported as SDs
   args <- list(m1 = 10.3, m2 = 8.7, sd1 = 0.70, sd2 = 0.63, n1 = 20, n2 = 20,
                m_digits = 1, sd_digits = 2, p = 0.097, p_digits = 3)
@@ -137,16 +137,16 @@ test_that("SEs read as SDs give the verdict 'error only'", {
   args$include_se_sd_confusion <- TRUE
   expect_equal(as.data.frame(do.call(recalc_independent_t_p, args)),
                as.data.frame(res), ignore_attr = TRUE)
-  expect_equal(res$verdict, "error only")
-  # inconsistent, with a cause; the range is that of the correct readings
+  expect_equal(res$verdict, "inconsistent, fits if SE")
+  # the range is that of the SDs as reported
   expect_false(res$consistent)
   expect_lt(res$recalculated_upper, 0.001)
-  expect_match(res$matched_by, "SEs reported as SDs")
-  expect_match(.recalc_verdict(res), "1 inconsistent (1 explained", fixed = TRUE)
-  expect_output(print(summary(res)), "error only: Student's t", fixed = TRUE)
+  expect_match(res$matched_by, "if the SDs were SEs")
+  expect_match(.recalc_verdict(res), "1 inconsistent (1 would be consistent if", fixed = TRUE)
+  expect_output(print(summary(res)), "would be consistent with Student's t (equal variances), if the SDs were SEs", fixed = TRUE)
   expect_equal(nrow(summary(res)$qualified_rows), 0)
   args$software <- "SPSS"
-  expect_equal(do.call(recalc_independent_t_p, args)$verdict, "error only")
+  expect_equal(do.call(recalc_independent_t_p, args)$verdict, "inconsistent, fits if SE")
 })
 
 test_that("SEs read as SDs do not excuse d or its CI", {
@@ -155,7 +155,7 @@ test_that("SEs read as SDs do not excuse d or its CI", {
     m_digits = 1, sd_digits = 2, d = 0.54, d_ci_lower = -0.10,
     d_ci_upper = 1.17, d_digits = 2
   )
-  expect_equal(unique(res$verdict), "error only")
+  expect_equal(unique(res$verdict), "inconsistent, fits if SE")
   expect_false(any(res$consistent))
   expect_true(all(res$recalculated_lower[1:3] > res$reported_upper[1:3] |
                     res$recalculated_upper[1:3] < res$reported_lower[1:3]))

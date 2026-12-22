@@ -69,7 +69,7 @@ inputs <- data.frame(
     "Direction",
     "Rounding", "d_digits",
     "Hedges' correction", "CI method",
-    "Include SE/SD confusion"
+    "Include the SDs read as SEs"
   ),
   Value = c(
     params$m1, params$m2, params$sd1, params$sd2, params$n1, params$n2,

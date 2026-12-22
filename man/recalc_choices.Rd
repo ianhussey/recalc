@@ -31,8 +31,9 @@ it is the default of one of them.}
 \item{niche}{A correct calculation that does not meet that rule: for
 example, one offered only by a web calculator, or printed by the common
 packages under a different name (Glass's delta reported as Cohen's d).}
-\item{error}{A known way of misreporting a result, such as SEs labelled
-as SDs. Looked for when nothing else reproduces the value.}
+\item{relabelled}{An input read as a different quantity from the one
+reported: the SDs read as SEs. Tried when nothing else reproduces the
+value.}
 }
 A result that needs several choices has the tier of the least common one.
 }
@@ -46,13 +47,14 @@ choice made by the software you named in \code{software}.}
 \item{niche choice only}{Only a niche choice reproduces it.}
 \item{other software only}{You named the software, and every choice that
 reproduces the value is one that this software is known not to offer.}
-\item{error only}{No correct choice reproduces it, but assuming a known
-misreporting does.}
+\item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
+reported. If the reported SDs were SEs, it would be consistent.}
 \item{inconsistent}{No choice considered reproduces it.}
 }
-\code{consistent} is \code{TRUE} for the first three and \code{FALSE} for the last two: a
-value that only a misreporting explains is inconsistent, with a known
-possible cause. \code{matched_by} names the choices that reproduce the value, with
+\code{consistent} is \code{TRUE} for the first three and \code{FALSE} for the last two.
+"Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
+says what would follow if they had been, and a value that is wrong for
+another reason can fit too. \code{matched_by} names the choices that reproduce the value, with
 the software known to make them.
 }
 

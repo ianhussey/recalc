@@ -8,7 +8,9 @@
 #   jamovi, JASP, Prism) report it under the name a paper would use, or it is
 #   the default of one of them.
 # niche: a correct calculation that does not meet that rule.
-# error: a known misreporting, considered only when the user asks for it.
+# relabelled: an input read as a different quantity from the one reported (SDs
+#   as SEs), looked for only when nothing else fits. A match does not show that
+#   the input was mislabelled, only that the value would fit if it were.
 #
 # Software entries come from the program's documentation or source, or from
 # outputs recorded in ianhussey/recalc-verification. A program in neither `yes`
@@ -19,7 +21,11 @@
   "NCSS", "MedCalc", "Python", "MATLAB", "OpenEpi", "web calculator"
 )
 
-.tier_names <- c("standard", "niche", "error")
+.tier_names <- c("standard", "niche", "relabelled")
+
+# The verdict on a value that is inconsistent as reported, and would be
+# consistent if the SDs were SEs.
+.fits_if_se <- "inconsistent, fits if SE"
 
 .choice <- function(quantity, argument, choice, tier, description,
                     yes = character(), no = character(),
@@ -173,11 +179,11 @@
     .choice(med, "df_t", "t", "niche", "t distribution",
             no = "web calculator"),
 
-    # misreporting
-    .choice("t-test p", "include_se_sd_confusion", "se_converted", "error",
-            "SEs reported as SDs", .software_names),
-    .choice(d, "include_se_sd_confusion", "se_converted", "error",
-            "SEs reported as SDs", .software_names)
+    # inputs read as another quantity
+    .choice("t-test p", "include_se_sd_confusion", "se_converted", "relabelled",
+            "if the SDs were SEs", .software_names),
+    .choice(d, "include_se_sd_confusion", "se_converted", "relabelled",
+            "if the SDs were SEs", .software_names)
   )
   out <- .rows_to_df(rows)
   names(out) <- names(rows[[1L]])
@@ -209,8 +215,9 @@
 #'   \item{niche}{A correct calculation that does not meet that rule: for
 #'     example, one offered only by a web calculator, or printed by the common
 #'     packages under a different name (Glass's delta reported as Cohen's d).}
-#'   \item{error}{A known way of misreporting a result, such as SEs labelled
-#'     as SDs. Looked for when nothing else reproduces the value.}
+#'   \item{relabelled}{An input read as a different quantity from the one
+#'     reported: the SDs read as SEs. Tried when nothing else reproduces the
+#'     value.}
 #' }
 #' A result that needs several choices has the tier of the least common one.
 #'
@@ -222,13 +229,14 @@
 #'   \item{niche choice only}{Only a niche choice reproduces it.}
 #'   \item{other software only}{You named the software, and every choice that
 #'     reproduces the value is one that this software is known not to offer.}
-#'   \item{error only}{No correct choice reproduces it, but assuming a known
-#'     misreporting does.}
+#'   \item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
+#'     reported. If the reported SDs were SEs, it would be consistent.}
 #'   \item{inconsistent}{No choice considered reproduces it.}
 #' }
-#' `consistent` is `TRUE` for the first three and `FALSE` for the last two: a
-#' value that only a misreporting explains is inconsistent, with a known
-#' possible cause. `matched_by` names the choices that reproduce the value, with
+#' `consistent` is `TRUE` for the first three and `FALSE` for the last two.
+#' "Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
+#' says what would follow if they had been, and a value that is wrong for
+#' another reason can fit too. `matched_by` names the choices that reproduce the value, with
 #' the software known to make them.
 #'
 #' @section Software:
@@ -306,7 +314,8 @@ recalc_choices <- function(quantity = NULL) {
 # `methods` are the combinations of choices (pasted with "|", in the order of
 # `cols`) and `reached` says which of them reproduce the reported value.
 # `consistent` is the decision already made, over every combination including
-# the known errors; `.with_verdict()` turns it into FALSE for "error only".
+# the SDs read as SEs; `.with_verdict()` turns it into FALSE for a value that
+# only that reading fits.
 .judge <- function(methods, cols, quantity, reached, consistent,
                    software = NULL) {
   out <- list(verdict = NA_character_, matched_by = NA_character_)
@@ -352,8 +361,8 @@ recalc_choices <- function(quantity = NULL) {
   }
   best <- tier == min(tier)
   if (min(tier) < 3L && !is.null(software)) {
-    # the stated software settles the question where it is known; an error in
-    # reporting is not a feature of any program, so it is left out
+    # the stated software settles the question where it is known; reading an input
+    # as another quantity is not a feature of any program, so it is left out
     usable <- tier < 3L
     by <- apply(status[, software, drop = FALSE], 1L, function(s) {
       .status_or[max(match(s, .status_or))]
@@ -372,7 +381,7 @@ recalc_choices <- function(quantity = NULL) {
       out$verdict <- "other software only"
     }
   } else {
-    out$verdict <- c("consistent", "niche choice only", "error only")[min(tier)]
+    out$verdict <- c("consistent", "niche choice only", .fits_if_se)[min(tier)]
   }
   pick <- which(best)
   pick <- pick[order(tier[pick], nchar(text[pick]))]
@@ -409,10 +418,10 @@ recalc_choices <- function(quantity = NULL) {
   value >= col("min_rounded") - tol & value <= col("max_rounded") + tol
 }
 
-# Internal: put a judgement on a standard row. A value that only a known error
-# reproduces is inconsistent, with a cause to suggest.
+# Internal: put a judgement on a standard row. A value that fits only if
+# the SDs were SEs is inconsistent as reported.
 .with_verdict <- function(row, judged) {
-  if (judged$verdict %in% "error only") {
+  if (judged$verdict %in% .fits_if_se) {
     row$consistent <- FALSE
   }
   row$verdict <- judged$verdict

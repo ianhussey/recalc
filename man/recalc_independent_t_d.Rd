@@ -162,7 +162,7 @@ The last four \code{d_formulas} are combined with the
 noncentral-t CIs and the two Hedges-Olkin SEs only.
 \item \strong{Direction}: \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, or both.
-\item \strong{SD vs SE confusion}: as for the p-value version.
+\item \strong{SDs read as SEs}: as for the p-value version.
 }
 
 For the noncentral-t CIs, Hedges' correction J multiplies the CI bounds as

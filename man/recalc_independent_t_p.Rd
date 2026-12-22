@@ -66,10 +66,12 @@ for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 
 \item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
-reproduced only by reading the SDs as SEs has the verdict
-\code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+inconsistent with the SDs as reported, but would be consistent if they were
+SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+\code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+is wrong for another reason can fit too. \code{consistent} is
 \code{FALSE} either way, and the recalculated range leaves this reading
-out. By default this explanation is looked for only when a value is
+out. By default this reading is tried only when a value is
 inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
 adds it to the multiverse; FALSE does not look for it.}
 
@@ -93,7 +95,7 @@ columns \code{check}, \code{reported}, \code{reported_lower},
 \code{matched_by}. \code{consistent} is the gap-aware union decision
 described below. \code{verdict} qualifies it: \code{"consistent"},
 \code{"niche choice only"}, \code{"other software only"},
-\code{"error only"} or \code{"inconsistent"}, with the choices that
+\code{"inconsistent, fits if SE"} or \code{"inconsistent"}, with the choices that
 reproduce the value in \code{matched_by} (see
 \code{\link{recalc_choices}}).
 
@@ -128,7 +130,7 @@ and \code{rounding}. See \code{\link{recalc_rounding}}.
 \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 are allowed and iterate the multiverse.
 \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
-\item \strong{SD vs SE confusion}: tried as an explanation when the
+\item \strong{SDs read as SEs}: tried when the
 reported value is inconsistent; with
 \code{include_se_sd_confusion = TRUE}, the multiverse also includes
 this branch, where \code{sd1}/\code{sd2} are reinterpreted as SEs and

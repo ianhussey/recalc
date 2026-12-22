@@ -102,10 +102,12 @@ them. Only used by the Wald CI methods.}
 \code{"m2_minus_m1"}, \code{"both"}.}
 
 \item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
-reproduced only by reading the SDs as SEs has the verdict
-\code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+inconsistent with the SDs as reported, but would be consistent if they were
+SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+\code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+is wrong for another reason can fit too. \code{consistent} is
 \code{FALSE} either way, and the recalculated range leaves this reading
-out. By default this explanation is looked for only when a value is
+out. By default this reading is tried only when a value is
 inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
 adds it to the multiverse; FALSE does not look for it.}
 

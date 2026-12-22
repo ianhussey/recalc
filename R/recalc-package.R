@@ -7,7 +7,7 @@
 #' recalculated values rather than a single one. The `recalc_*()` functions
 #' recompute p-values and standardised effect sizes across the multiverse of
 #' defensible choices (input/output rounding, Student's versus Welch's t-tests,
-#' one- versus two-sided tests, SD/SE confusion, and so on) and report whether
+#' one- versus two-sided tests, SDs read as SEs, and so on) and report whether
 #' the reported value falls inside the resulting interval.
 #'
 #' @section Conventions:

@@ -178,7 +178,7 @@ ui <- fluidPage(
 
       checkboxInput(
         "include_se_sd_confusion",
-        "Show SEs mislabelled as SDs in the multiverse (always looked for when a value is inconsistent)",
+        "Show the SDs read as SEs in the multiverse (always tried when a value is inconsistent)",
         value = FALSE
       ),
 

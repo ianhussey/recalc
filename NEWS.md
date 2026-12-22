@@ -2,11 +2,14 @@
 
 ## Verdicts
 
-* SEs labelled as SDs are now looked for automatically when nothing else
-  reproduces a reported p or d, like every other tier. The value stays
-  inconsistent, with the verdict "error only". The default of
+* When nothing else reproduces a reported p or d, the t-test checks now always
+  ask whether it would be consistent if the reported SDs were SEs. Such a value
+  stays inconsistent. Its verdict is "inconsistent, fits if SE", which replaces
+  "error only": a fit does not show that the SDs are SEs, and the output and
+  documentation no longer suggest a cause. The default of
   `include_se_sd_confusion` is now `NULL`; `TRUE` also adds the reading to the
-  multiverse, and `FALSE` does not look for it.
+  multiverse, and `FALSE` does not try it. In `recalc_choices()`, the tier
+  "error" is now "relabelled".
 * Rows that check a p gain a `significance` column, which says whether the
   recalculated p is on the same side of .05 as the reported one: "same",
   "reversed" or "depends" on the choices made. `summary()` counts and marks the

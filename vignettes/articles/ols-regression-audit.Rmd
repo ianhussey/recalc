@@ -247,7 +247,7 @@ recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2,
 
 # Misreporting diagnostics
 
-Some inconsistencies are not arithmetic errors but **label confusions**: a column intended as one quantity is reported as another. The checks above will flag them, but framing the diagnostic explicitly tells you *which* labeling resolves the discrepancy. Two label confusions are particularly common in OLS regression reporting.
+Some inconsistencies are not arithmetic errors but **label confusions**: a column intended as one quantity is reported as another. The checks above will flag them, but framing the diagnostic explicitly tells you under *which* labeling the values would be consistent. Two label confusions are particularly common in OLS regression reporting.
 
 ## $\beta$ mislabeled as $b$ (or vice versa)
 
@@ -256,7 +256,7 @@ The most common label error is unstandardized coefficients in a column titled "$
 - Interpretation A (column is true $\beta$): apply B4 directly with `betas = coef`.
 - Interpretation B (column is $b$ mislabeled as $\beta$): convert each value via $\beta_\text{implied} = b \cdot \text{SD}_X / \text{SD}_Y$ (A4), then apply B4 with the implied $\beta$s.
 
-If A is consistent and B is not, the labeling is correct (and any remaining inconsistency is arithmetic). If B is consistent and A is not, the column is mislabeled. If neither is consistent, the gap is structural — the model that was fit is not the model described.
+If only one is consistent, the reported $R^2$ fits that reading and not the other. That is a conditional statement (*if* the column were $b$, it would be consistent), not a detection of mislabeling: values that are wrong for another reason can fit a reading too. If neither is consistent, a label cannot account for the gap.
 
 ```{r}
 diagnose_beta_label(
@@ -274,7 +274,7 @@ diagnose_beta_label(
 
 Papers occasionally report a value called "$R^2$" that is actually adjusted $R^2$ (or vice versa). Diagnostic: invert B3 to back out the implied raw $R^2$ from a candidate adjusted-$R^2$ reading, then test against an independent recomputation (B4 from $\beta$ and $r_{Yi}$).
 
-If $R^2_\text{reported}$ matches B4 directly, it is the raw $R^2$ as labeled. If it does not match B4 but the raw $R^2$ implied by $R^2_\text{reported} = R^2_\text{adj}$ does match B4, the value is mislabeled adjusted $R^2$. (At large $N$ the two are nearly identical and the diagnostic has little power — by design.)
+If $R^2_\text{reported}$ matches B4 directly, it is consistent with being the raw $R^2$, as labeled. If it does not match B4 but the raw $R^2$ implied by $R^2_\text{reported} = R^2_\text{adj}$ does, it would be consistent if it were adjusted $R^2$, which does not show that it is. (At large $N$ the two are nearly identical and the diagnostic has little power — by design.)
 
 ```{r}
 diagnose_r2_label(
@@ -287,7 +287,7 @@ diagnose_r2_label(
 
 ## One-tailed $p$ reported as two-tailed (or vice versa)
 
-A reported $p$ that fails A2 under the default two-tailed assumption may be consistent with a one-tailed test. The diagnostic runs A2 under both tail conventions and reports both intervals; if exactly one is consistent with the reported $p$, the tail convention is the issue.
+A reported $p$ that fails A2 under the default two-tailed assumption may be consistent with a one-tailed test. The diagnostic runs A2 under both tail conventions and reports both intervals; if exactly one is consistent, the reported $p$ fits that convention and not the other.
 
 This matters most for borderline-significant findings. Catches a common error in directional-hypothesis reporting.
 
@@ -343,7 +343,7 @@ The natural-language report:
 summarise_audit(baldeo)
 ```
 
-The summary states the overall verdict (inconsistent, with no labeling correction reconciling the gap), enumerates each failed check with reported value, recalculated interval, and minimum interval gap, lists passes and reconstructed quantities, and reports a verdict for each diagnostic group: both E1 and E2 are flagged "does not explain" because neither labeling interpretation is consistent. The reported quantities cannot be reconciled under any of the standard labeling errors.
+The summary states the overall verdict (inconsistent, with no other labeling under which the values are consistent), enumerates each failed check with reported value, recalculated interval, and minimum interval gap, lists passes and reconstructed quantities, and reports a verdict for each diagnostic group: neither reading of E1 or E2 is consistent. The reported quantities cannot be reconciled under any of the standard labeling errors.
 
 # Summary
 

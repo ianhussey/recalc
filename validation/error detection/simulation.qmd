@@ -404,7 +404,7 @@ results <- simulation |>
   group_by(design, n_total, allocation, digits, error, id) |>
   summarise(
     flagged = any(consistent %in% FALSE),
-    error_only = any(verdict %in% "error only"),
+    error_only = any(verdict %in% "inconsistent, fits if SE"),
     qualified = any(verdict %in% "niche choice only"),
     .groups = "drop"
   ) |>
@@ -518,9 +518,8 @@ simulation |>
 
 ## Verdicts
 
-How often a wrong result's inconsistent values are put down to SEs labelled as SDs
-("error only", for at least one value), when that was the error and when it was
-not:
+How often a wrong result has at least one value with the verdict "inconsistent,
+fits if SE", when the SDs really were SEs and when they were not:
 
 ```{r}
 caught |>
@@ -528,7 +527,7 @@ caught |>
   group_by(error) |>
   summarise(
     caught = share(flagged),
-    `"error only" among those caught` = share(error_only[flagged])
+    `"fits if SE" among those caught` = share(error_only[flagged])
   ) |>
   kable()
 ```
@@ -563,8 +562,8 @@ a table, where one wrong count matters less in a larger table.
 - A one-tailed *p* that is not stated is caught by the *p* alone. If only *d* is
   checked, it is not.
 
-**"Error only" is a suggestion, not a diagnosis.** SEs labelled as SDs were named as
-the cause every time they were caught. But the same label was given to 15% of the
+**"Fits if SE" does not detect SEs labelled as SDs.** Every caught result whose SDs
+really were SEs had this verdict. But so did 15% of the
 caught results that were copied from another analysis, and to 9% of those with a
 wrong digit in an input, because reading the SDs as SEs gives a second, larger
 range of *p* near 1 and of *d* near 0, which a wrong value can match by chance. The value is inconsistent

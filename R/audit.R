@@ -626,9 +626,9 @@ summarise_audit <- function(audit, quiet = FALSE) {
     resolved_by <- resolved_by[resolved_by != ""]
     L <- c(
       L,
-      "Conclusion: INCONSISTENT AS REPORTED, but resolved by labeling correction(s).",
+      "Conclusion: INCONSISTENT AS REPORTED, but would be consistent under another labeling.",
       sprintf(
-        "%d of %d direct checks fail. The following labeling diagnostic(s) are uniquely consistent and would reconcile the report:",
+        "%d of %d direct checks fail. The values would be consistent under the following reading(s), which does not show that they were mislabeled:",
         n_fail,
         n_cmp
       ),
