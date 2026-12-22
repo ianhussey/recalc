@@ -88,6 +88,43 @@ res <- recalc_batch(studies, recalc_independent_t_p,
 summary(res)  # which reported values were inconsistent
 ```
 
+### Known failure case: false precision from Excel
+
+The digits arguments say how many decimals the article printed. If they are too large, the rounding ranges become too narrow and a correct result can come out as `inconsistent`. Excel makes this mistake easy, **above all if your own code counts the digits to fill in `m_digits`, `sd_digits`, `p_digits` and so on**, for example as columns for `recalc_batch()`.
+
+Excel can store 3.40 as `3.3999999999999999`, although the cell shows 3.4. The extra digits appear when the value is read as text, for example with `readxl::read_excel(col_types = "text")`, or when a column mixes numbers with text such as "< .001". Code that counts digits then finds 16 or 17 decimals instead of 2.
+
+``` r
+# A correct result: means of 3.40 and 3.16, SDs of 0.83 and 0.96, p = .185
+check <- function(m_digits, sd_digits) {
+  recalc_independent_t_p(
+    m1 = 3.40, m2 = 3.16, sd1 = 0.83, sd2 = 0.96, n1 = 50, n2 = 48,
+    m_digits = m_digits, sd_digits = sd_digits, p = 0.185, p_digits = 3
+  )$verdict
+}
+check(m_digits = 2, sd_digits = 2)
+#> [1] "consistent"
+
+# The same values with all the digits that Excel can store
+m  <- sprintf("%.17g", c(3.40, 3.16))
+sd <- sprintf("%.17g", c(0.83, 0.96))
+m
+#> [1] "3.3999999999999999" "3.1600000000000001"
+count_digits <- function(x) max(nchar(sub("^[^.]*\\.?", "", x)))
+check(m_digits = count_digits(m), sd_digits = count_digits(sd))   # wrong
+#> [1] "inconsistent"
+
+# Drop the false digits before counting
+count_digits(as.character(signif(as.numeric(m), 15)))
+#> [1] 2
+```
+
+The *t*-test checks warn that the digits are "larger than the apparent precision", as they do here. Most other checks give no warning. To avoid the problem:
+
+- **Take the digits from the article**, not from the file, and pass them explicitly: `m_digits = 2`. The false digits in the values themselves do no harm.
+- **If you must count digits**, round to 15 significant digits first, as above, and look at the result. More than three or four decimals is rare in an article.
+- **Remember that Excel also drops zeros at the end**: 3.40 becomes 3.4. A count is then too low, which makes the check more lenient, so it can miss an error. Zeros can be kept by formatting the cells as text before typing the values.
+
 ### Contingency tables
 
 ``` r
