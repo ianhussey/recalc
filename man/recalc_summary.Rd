@@ -27,7 +27,8 @@ consistent if the SDs were SEs, \code{fits_if_one_tailed}, or
 \code{reversed}: on the other side of p = .05), the readings compared by a \verb{diagnose_*()} function, which
 are not counted as checks (\code{readings}), the inconsistent rows (\code{inconsistent_rows}), the rows that
 are consistent with a qualification (\code{qualified_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
-results, the rows that failed (\code{failed_rows}). \code{print()} returns its input
+results, the rows that failed (\code{failed_rows}) and the comparison within each
+source (\code{sources}, see \code{\link[=recalc_sources]{recalc_sources()}}). \code{print()} returns its input
 invisibly.
 }
 \description{
@@ -61,6 +62,7 @@ Other helpers:
 \code{\link[=recalc_batch]{recalc_batch()}},
 \code{\link[=recalc_choices]{recalc_choices()}},
 \code{\link{recalc_rounding}},
+\code{\link[=recalc_sources]{recalc_sources()}},
 \code{\link[=reported_interval]{reported_interval()}}
 }
 \concept{helpers}

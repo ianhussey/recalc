@@ -44,7 +44,7 @@ The \code{verdict} column of every result is one of:
 \describe{
 \item{consistent}{A standard choice reproduces the reported value, or a
 choice made by the software you named in \code{software}.}
-\item{niche choice only}{Only a niche choice reproduces it.}
+\item{consistent but niche choices}{Only a niche choice reproduces it.}
 \item{other software only}{You named the software, and every choice that
 reproduces the value is one that this software is known not to offer.}
 \item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
@@ -83,6 +83,7 @@ Other helpers:
 \code{\link[=propagate_intervals]{propagate_intervals()}},
 \code{\link[=recalc_batch]{recalc_batch()}},
 \code{\link{recalc_rounding}},
+\code{\link[=recalc_sources]{recalc_sources()}},
 \code{\link{recalc_summary}},
 \code{\link[=reported_interval]{reported_interval()}}
 }
