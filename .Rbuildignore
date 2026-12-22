@@ -24,3 +24,4 @@
 ^man/figures/logo\.R$
 ^man/figures/logo-large\.png$
 ^vignettes/articles$
+^AGENTS\.md$
