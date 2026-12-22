@@ -40,12 +40,12 @@ sobel_p <- function(
   method <- match.arg(method)
   tail_factor <- if (two_tailed) 2 else 1
   crit <- if (is.null(df)) {
-    function(p) stats::qnorm(p)
+    function(p) stats::qnorm(p, lower.tail = FALSE)
   } else {
-    function(p) stats::qt(p, df = df)
+    function(p) stats::qt(p, df = df, lower.tail = FALSE)
   }
-  q_a <- crit(1 - p_a / tail_factor)
-  q_b <- crit(1 - p_b / tail_factor)
+  q_a <- crit(p_a / tail_factor)
+  q_b <- crit(p_b / tail_factor)
   SE_a <- abs(a) / q_a
   SE_b <- abs(b) / q_b
   var_ab <- b^2 * SE_a^2 + a^2 * SE_b^2
@@ -70,9 +70,10 @@ sobel_p <- function(
 
 # Input interval for a reported p-value: rounding interval if reported as
 # equality, one-sided interval if reported as p < x or p > x. Clamped to
-# (.Machine$double.eps, 1) so that inverse-CDF calls remain finite.
+# (.Machine$double.xmin, 1) so that inverse-CDF calls remain finite. (A larger
+# lower limit would rule out strong paths reported as p < .001.)
 p_input_interval <- function(p, digits, op = "eq", rounding = "up_or_down") {
-  eps <- .Machine$double.eps
+  eps <- .Machine$double.xmin
   switch(
     op,
     eq = interval_from_digits(p, digits, lo = eps, hi = 1, rounding = rounding),
@@ -137,7 +138,7 @@ recalc_mediation_ab <- function(
   if (!is.null(ab)) {
     require_digits(ab_digits = ab_digits)
   }
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(a, b) a * b,
     inputs = list(
       a = interval_from_digits(a, a_digits, rounding = rounding),
@@ -166,9 +167,9 @@ recalc_mediation_ab <- function(
 #'
 #' Bounds on the recalculated p-value are obtained by corner enumeration of
 #' the joint rounding intervals of \eqn{a}, \eqn{p_a}, \eqn{b}, \eqn{p_b}
-#' (via \code{propagate_intervals()}). For each requested reference
-#' distribution a separate row is returned; the z-based row is always
-#' included.
+#' (via \code{propagate_intervals()}). The reported p is checked once,
+#' against every requested method and reference distribution; the normal
+#' distribution is always included.
 #'
 #' @param a,b Numeric. Path coefficients.
 #' @param p_a,p_b Numeric. Reported per-path p-values.
@@ -183,13 +184,24 @@ recalc_mediation_ab <- function(
 #' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}:
 #'   whether the reported per-path p-values are two- or one-tailed.
 #' @param df_t Numeric vector or \code{NULL}. If \code{NULL}, only the
-#'   z-based row is returned. Otherwise the z row plus one t-based row per
-#'   element of \code{df_t}.
+#'   normal distribution is used. Otherwise also a t distribution with each of
+#'   these degrees of freedom.
 #' @param method Character vector of methods to run, any subset of
 #'   \code{c("sobel", "aroian", "goodman")}. \code{NULL} (the default) runs
 #'   all three.
+#' @param software Character. The program the paper says it used, one of
+#'   \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+#'   \code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+#'   \code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+#'   \code{"web calculator"}. It changes only the \code{verdict}: a value that
+#'   this program is known not to produce, but others do, is marked
+#'   \code{"other software only"}. Several can be given. \code{NULL} (default)
+#'   means not stated. See \code{\link{recalc_choices}}.
 #' @param label Optional string included as a \code{label} column.
-#' @return Tibble, one row per method \eqn{\times} reference distribution.
+#' @return A one-row tibble. \code{verdict} says which kind of choice
+#'   reproduces the reported p (see \code{\link{recalc_choices}}). The range
+#'   for each method and reference distribution is in the \code{p_results}
+#'   element returned by \code{\link{multiverse}()}.
 #' @examples
 #' # Rutherford et al. 2017, HAM-D outcome - all three Sobel variants
 #' recalc_mediation_p(a = 0.268, p_a = 0.038,
@@ -219,10 +231,12 @@ recalc_mediation_p <- function(
   df_t = NULL,
   method = NULL,
   label = NULL,
+  software = NULL,
   rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = "df_t")
   two_sided <- .match_tails(alternative)
+  software <- .match_software(software)
   require_digits(
     a_digits = a_digits,
     p_a_digits = p_a_digits,
@@ -246,35 +260,53 @@ recalc_mediation_p <- function(
   )
   rep_int <- reported_interval(p, p_digits, op = p_op, rounding = rounding)
 
-  one_row <- function(df_val, m) {
+  # One reported p, so one row: it is consistent if any variant and reference
+  # distribution reproduces it. The rows for each are in multiverse().
+  one_method <- function(df_val, m) {
     fn <- function(a, b, p_a, p_b) {
       sobel_p(a, b, p_a, p_b, df = df_val, two_tailed = two_sided, method = m)
     }
-    recomp <- propagate_intervals(fn, inputs)
     out <- recalc_result(
-      sprintf("M2: Sobel p (%s)", m),
-      p,
-      rep_int,
-      recomp
+      sprintf("M2: Sobel p (%s)", m), p, rep_int, .propagate(fn, inputs)
     )
     out$method <- m
     out$reference <- if (is.null(df_val)) "z" else sprintf("t(%g)", df_val)
     out$df_t <- if (is.null(df_val)) NA_real_ else as.numeric(df_val)
     out
   }
+  results <- dplyr::bind_rows(lapply(methods, function(m) {
+    dplyr::bind_rows(
+      one_method(NULL, m),
+      lapply(df_t, function(d) one_method(d, m))
+    )
+  }))
 
-  rows <- list()
-  for (m in methods) {
-    rows[[length(rows) + 1L]] <- one_row(NULL, m)
-    for (d in df_t) {
-      rows[[length(rows) + 1L]] <- one_row(d, m)
-    }
-  }
-  out <- dplyr::bind_rows(rows)
+  any_or_na <- function(x) if (all(is.na(x))) NA else any(x, na.rm = TRUE)
+  bound <- function(x, f) if (all(is.na(x))) NA_real_ else f(x, na.rm = TRUE)
+  out <- .standard_row(
+    "M2: Sobel p",
+    p,
+    rep_int,
+    bound(results$recalculated_lower, min),
+    bound(results$recalculated_upper, max),
+    any_or_na(results$consistent)
+  )
+  out <- .with_verdict(.with_significance(out), .judge(
+    paste(results$method, ifelse(is.na(results$df_t), "z", "t"), sep = "|"),
+    c("mediation", "reference"),
+    "indirect effect p",
+    results$consistent,
+    out$consistent,
+    software
+  ))
   if (!is.null(label)) {
     out$label <- label
   }
-  out
+  keep <- setdiff(names(results), c("verdict", "matched_by"))
+  .attach_multiverse(
+    out,
+    list(p_results = tibble::as_tibble(results)[keep])
+  )
 }
 
 #' Recalculate a mediation indirect effect and its Sobel-family p-value
@@ -282,7 +314,7 @@ recalc_mediation_p <- function(
 #' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 #'
 #' Convenience wrapper that binds the row from \code{recalc_mediation_ab()}
-#' (the \eqn{ab = a \cdot b} identity check) with the rows from
+#' (the \eqn{ab = a \cdot b} identity check) with the row from
 #' \code{recalc_mediation_p()} (the Sobel p-value check across reference
 #' distributions and variants). See those functions for the underlying
 #' identities and caveats.
@@ -301,13 +333,21 @@ recalc_mediation_p <- function(
 #' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}:
 #'   whether the reported per-path p-values are two- or one-tailed.
 #' @param df_t Numeric vector or \code{NULL}. Reference distributions for
-#'   the Sobel rows; see \code{recalc_mediation_p()}.
+#'   the Sobel p; see \code{recalc_mediation_p()}.
 #' @param method Character vector of methods to run, any subset of
 #'   \code{c("sobel", "aroian", "goodman")}. \code{NULL} (the default) runs
 #'   all three.
+#' @param software Character. The program the paper says it used, one of
+#'   \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+#'   \code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+#'   \code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+#'   \code{"web calculator"}. It changes only the \code{verdict}: a value that
+#'   this program is known not to produce, but others do, is marked
+#'   \code{"other software only"}. Several can be given. \code{NULL} (default)
+#'   means not stated. See \code{\link{recalc_choices}}.
 #' @param label Optional string included as a \code{label} column.
-#' @return Tibble: one M1 row plus one M2 row per method \eqn{\times}
-#'   reference distribution.
+#' @return A tibble with one M1 row and one M2 row. The multiverse of the
+#'   second is attached; see \code{recalc_mediation_p()}.
 #' @examples
 #' # Rutherford et al. 2017, HAM-D outcome - all three Sobel variants
 #' recalc_mediation(a = 0.268, p_a = 0.038,
@@ -341,10 +381,10 @@ recalc_mediation <- function(
   df_t = NULL,
   method = NULL,
   label = NULL,
+  software = NULL,
   rounding = "up_or_down"
 ) {
   .validate_inputs(vector_ok = "df_t")
-  two_sided <- .match_tails(alternative)
   row_ab <- recalc_mediation_ab(
     a,
     b,
@@ -354,9 +394,6 @@ recalc_mediation <- function(
     ab_digits = ab_digits,
     rounding = rounding
   )
-  row_ab$method <- NA_character_
-  row_ab$reference <- NA_character_
-  row_ab$df_t <- NA_real_
   rows_p <- recalc_mediation_p(
     a = a,
     p_a = p_a,
@@ -375,9 +412,13 @@ recalc_mediation <- function(
     df_t = df_t,
     method = method,
     label = NULL,
+    software = software,
     rounding = rounding
   )
-  out <- dplyr::bind_rows(row_ab, rows_p)
+  out <- .attach_multiverse(
+    dplyr::bind_rows(tibble::as_tibble(row_ab), tibble::as_tibble(rows_p)),
+    multiverse(rows_p)
+  )
   if (!is.null(label)) {
     out$label <- label
   }

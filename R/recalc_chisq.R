@@ -41,10 +41,21 @@
 #'                 mid-\emph{p}).
 #'           \item \code{"fisher_midp_sas"} - the exact mid-\emph{p} as computed
 #'                 by SAS \code{PROC FREQ} (two-sided Fisher \emph{p} minus half
-#'                 the point probability of the observed table).
+#'                 the probability of all tables exactly as likely as the
+#'                 observed one, itself included).
 #'           \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 #'                 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 #'                 already covered: its square equals \code{"pearson"}.)
+#'                 It depends on whether the groups are the rows or the columns,
+#'                 so both are tried when \code{counts} are given.
+#'           \item \code{"fisher_monte_carlo"} - for tables larger than 2x2, the
+#'                 values that Fisher's exact test can give when the program
+#'                 estimates it by simulation, which differ from run to run
+#'                 (R's \code{simulate.p.value}, SPSS and SAS Monte Carlo
+#'                 options, with 2,000 draws or more).
+#'           \item \code{"wald_logor"} - Wald test of the log odds ratio, as
+#'                 from a logistic regression. Considered only when the
+#'                 odds-ratio track is on.
 #'         }
 #'         For tables larger than 2x2, \code{"yates"}, \code{"fisher_central"},
 #'         \code{"fisher_midp"}, \code{"fisher_midp_sas"} and \code{"wald_z"} are
@@ -85,13 +96,17 @@
 #'   rounded-bound output.
 #' @param p_op Character. How the reported p relates to the true value: one
 #'   of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
-#'   \code{"ge"}.
+#'   \code{"ge"}. For the inequalities, \code{p} is a threshold taken at face
+#'   value and compared with the unrounded recalculated p: a recalculated .0503
+#'   is not consistent with "p < .05".
 #' @param p_methods Character vector. Subset of \code{c("pearson", "yates",
 #'   "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-#'   "fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.
+#'   "fisher_midp_sas", "wald_z", "wald_logor")}. NULL (default) uses all
+#'   applicable methods.
 #' @param fisher_simulate Logical. If TRUE, Fisher's exact p-values for tables
 #'   larger than 2x2 are obtained by Monte-Carlo simulation
-#'   (\code{simulate.p.value = TRUE}). Default FALSE.
+#'   (\code{simulate.p.value = TRUE}). Default FALSE: the exact p is used, or a
+#'   simulation where R cannot compute it.
 #' @param fisher_B Integer. Number of replicates when \code{fisher_simulate} is
 #'   TRUE. Default 1e5.
 #' @param fisher_seed Integer or \code{NULL}. Seed for the simulated Fisher
@@ -106,7 +121,8 @@
 #'   \code{or_*} elements are returned. Note that score, likelihood-ratio and
 #'   exact-conditional tests of OR != 1 coincide with the \code{pearson},
 #'   \code{likelihood_ratio} and \code{fisher} p-methods already in the p track,
-#'   so the only new OR-specific p here is the Wald test on log(OR).
+#'   so the only new OR-specific p here is the Wald test on log(OR), which is
+#'   added to the p methods as \code{"wald_logor"}.
 #' @param odds_ratio Numeric. Reported odds ratio to check against (optional).
 #' @param or_ci_lower,or_ci_upper Numeric. Reported CI bounds for the odds ratio
 #'   to check against (optional).
@@ -117,8 +133,9 @@
 #'   (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
 #'   uses both.
 #' @param or_ci_methods Character vector. Subset of \code{c("wald_logor",
-#'   "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
-#'   uses all four. \code{profile_likelihood} is the default CI from
+#'   "cornfield_exact", "midp_exact", "profile_likelihood",
+#'   "baptista_pike")}. NULL (default) uses all five. \code{baptista_pike}
+#'   inverts Fisher's two-sided test, and is the CI GraphPad Prism recommends. \code{profile_likelihood} is the default CI from
 #'   \code{confint()} on a logistic \code{glm} and from SAS
 #'   \code{PROC LOGISTIC CLODDS=PL}.
 #' @param or_orientation One of \code{"both"} (default) or \code{"as_is"}.
@@ -132,6 +149,14 @@
 #'   is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 #'   the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 #'   mid-p) CIs are computed on the raw integer table.
+#' @param software Character. The program the paper says it used, one of
+#'   \code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+#'   \code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+#'   \code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+#'   \code{"web calculator"}. It changes only the \code{verdict}: a value that
+#'   this program is known not to produce, but others do, is marked
+#'   \code{"other software only"}. Several can be given. \code{NULL} (default)
+#'   means not stated. See \code{\link{recalc_choices}}.
 #' @param quiet Logical. If \code{TRUE}, suppress the messages that say a
 #'   2x2-only method or the odds-ratio track was skipped for a larger table.
 #'   Default \code{FALSE}.
@@ -139,10 +164,16 @@
 #'
 #' @return A tibble with the standard columns \code{check}, \code{reported},
 #'   \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
-#'   \code{recalculated_upper} and \code{consistent}: one row
-#'   (\code{"chi-squared: p"}), plus four odds-ratio rows when the odds-ratio
+#'   \code{recalculated_upper}, \code{consistent}, \code{verdict} and
+#'   \code{matched_by}: one row
+#'   (\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
 #'   track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 #'   is the gap-aware union decision described below.
+#'   \code{verdict} qualifies it: \code{"consistent"},
+#'   \code{"niche choice only"}, \code{"other software only"},
+#'   or \code{"inconsistent"}, with the choices that
+#'   reproduce the value in \code{matched_by} (see
+#'   \code{\link{recalc_choices}}).
 #'
 #'   The full multiverse is attached and returned by
 #'   \code{\link{multiverse}()}, a list with three elements:
@@ -171,12 +202,16 @@
 #'   When the odds-ratio track is active (\code{include_or}, 2x2 only), the list
 #'   additionally contains \code{or_results} (long-format OR multiverse, one row
 #'   per estimator / CI-method / orientation / continuity-correction
-#'   combination) and \code{or_method_intervals} (per-method OR point-estimate
-#'   intervals), and \code{reproduced} gains OR-prefixed columns: the reported
+#'   combination), \code{or_method_intervals} (per-method OR point-estimate
+#'   intervals) and \code{or_ci_method_intervals} (the range and verdict of each
+#'   CI bound per combination of CI method, orientation and continuity
+#'   correction), and \code{reproduced} gains OR-prefixed columns: the reported
 #'   \code{odds_ratio}, hull bounds \code{min_or}/\code{max_or} (+ rounded), the
 #'   gap-aware union decision \code{or_inbounds} with its \code{or_inbounds_hull}
-#'   fallback, the CI-bound reconciliations \code{or_ci_lower_inbounds} /
-#'   \code{or_ci_upper_inbounds}, and the OR-specific Wald p decision
+#'   fallback, the CI decisions \code{or_ci_lower_inbounds} /
+#'   \code{or_ci_upper_inbounds} (each bound is reproduced by at least one
+#'   combination) and \code{or_ci_inbounds} (a single combination reproduces
+#'   both bounds; \code{NA} unless both are reported), and the OR-specific Wald p decision
 #'   \code{or_p_inbounds}.
 #'
 #' @importFrom stats pchisq dhyper phyper fisher.test pnorm qnorm uniroot
@@ -220,6 +255,7 @@ recalc_chisq <- function(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
+  software = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 ) {
@@ -234,6 +270,7 @@ recalc_chisq <- function(
   rounding <- .rw_mode(rounding)
   or_orientation <- match.arg(or_orientation)
   or_cc_apply <- match.arg(or_cc_apply)
+  software <- .match_software(software)
 
   # The OR track is opt-in: switched on explicitly, or implicitly whenever a
   # reported OR / OR-CI bound is supplied to be checked.
@@ -250,7 +287,8 @@ recalc_chisq <- function(
     )
     or_ci_methods <- .validate_methods(
       or_ci_methods,
-      c("wald_logor", "cornfield_exact", "midp_exact", "profile_likelihood"),
+      c("wald_logor", "cornfield_exact", "midp_exact", "profile_likelihood",
+        "baptista_pike"),
       "or_ci_methods"
     )
     if (is.null(or_digits)) {
@@ -267,19 +305,6 @@ recalc_chisq <- function(
     }
   }
 
-  all_methods <- c(
-    "pearson",
-    "yates",
-    "likelihood_ratio",
-    "n1_chisq",
-    "fisher",
-    "fisher_central",
-    "fisher_midp",
-    "fisher_midp_sas",
-    "wald_z"
-  )
-  p_methods <- .validate_methods(p_methods, all_methods, "p_methods")
-
   # Build the candidate tables (one if exact counts; many if reconstructed
   # from rounded proportions).
   grid <- .build_chisq_grid(
@@ -294,6 +319,21 @@ recalc_chisq <- function(
     rounding = rounding
   )
 
+  all_methods <- c(
+    "pearson",
+    "yates",
+    "likelihood_ratio",
+    "n1_chisq",
+    "fisher",
+    "fisher_central",
+    "fisher_midp",
+    "fisher_midp_sas",
+    "wald_z",
+    if (!is.null(p_methods) || !grid$is_2x2) "fisher_monte_carlo",
+    if (include_or) "wald_logor"
+  )
+  p_methods <- .validate_methods(p_methods, all_methods, "p_methods")
+
   # Drop 2x2-only methods when the table is larger than 2x2.
   if (!grid$is_2x2) {
     twobytwo_only <- c(
@@ -301,10 +341,11 @@ recalc_chisq <- function(
       "fisher_central",
       "fisher_midp",
       "fisher_midp_sas",
-      "wald_z"
+      "wald_z",
+      "wald_logor"
     )
     keep <- setdiff(p_methods, twobytwo_only)
-    dropped <- intersect(p_methods, twobytwo_only)
+    dropped <- setdiff(intersect(p_methods, twobytwo_only), "wald_logor")
     if (length(dropped) > 0 && !quiet) {
       message(
         "Dropping 2x2-only method(s) for a larger table: ",
@@ -328,10 +369,19 @@ recalc_chisq <- function(
 
   p_results <- .multiverse_chisq_p_results(
     grid,
-    p_methods,
+    setdiff(p_methods, "wald_logor"),
     fisher_simulate,
     fisher_B
   )
+  if ("wald_logor" %in% p_methods) {
+    # A paper that reports an odds ratio may have taken its p from there. It is
+    # one more way to get the same reported p, not a second value to check.
+    p_results <- rbind(
+      p_results,
+      .or_wald_p_results(grid, or_cc, or_cc_apply)
+    )
+    p_results <- p_results[order(p_results$p_unrounded), ]
+  }
 
   reproduced_out <- .reproduced_p_summary(
     p_results,
@@ -406,11 +456,46 @@ recalc_chisq <- function(
       )
       out$or_results <- or_track$or_results
       out$or_method_intervals <- or_track$or_method_intervals
+      out$or_ci_method_intervals <- or_track$or_ci_method_intervals
+    }
+  }
+
+  judged <- list(p = .judge(
+    method_intervals$method,
+    "method",
+    "chi-squared p",
+    .methods_reached(method_intervals, p_num, p_operator, p_digits, "v"),
+    applied$reproduced$p_inbounds,
+    software
+  ))
+  if (!is.null(out$or_results)) {
+    or_num <- if (is.null(odds_ratio)) NA_real_ else as.numeric(odds_ratio)
+    judged$or <- .judge(
+      out$or_method_intervals$method,
+      .or_choices,
+      "odds ratio",
+      .methods_reached(
+        out$or_method_intervals, or_num, "equals", or_digits, "or"
+      ),
+      out$reproduced$or_inbounds,
+      software
+    )
+    for (what in c("ci_lower", "ci_upper", "ci")) {
+      flag <- paste0(what, "_inbounds")
+      judged[[what]] <- .judge(
+        out$or_ci_method_intervals$method,
+        .or_ci_choices,
+        "odds ratio CI",
+        out$or_ci_method_intervals[[flag]],
+        out$reproduced[[paste0("or_", flag)]],
+        software
+      )
     }
   }
 
   rows <- .chisq_rows(
     out,
+    judged,
     p = p,
     p_digits = p_digits,
     p_op = p_op,
@@ -424,7 +509,7 @@ recalc_chisq <- function(
 }
 
 #' @noRd
-.chisq_rows <- function(out, p, p_digits, p_op, odds_ratio, or_ci_lower,
+.chisq_rows <- function(out, judged, p, p_digits, p_op, odds_ratio, or_ci_lower,
                         or_ci_upper, or_digits, rounding) {
   rep <- out$reproduced
   p_int <- if (is.null(p)) {
@@ -432,9 +517,9 @@ recalc_chisq <- function(
   } else {
     reported_interval(p, p_digits, op = p_op, rounding = rounding)
   }
-  rows <- list(.standard_row(
+  rows <- list(.with_significance(.standard_row(
     "chi-squared: p", p, p_int, rep$min_p, rep$max_p, rep$p_inbounds
-  ))
+  )))
   if (!is.null(out$or_results)) {
     or_int <- function(x) {
       if (is.null(x)) {
@@ -443,8 +528,6 @@ recalc_chisq <- function(
         reported_interval(x, or_digits, rounding = rounding)
       }
     }
-    or_p <- out$or_results$p_unrounded
-    or_p <- or_p[is.finite(or_p)]
     rows <- c(rows, list(
       .standard_row("odds ratio: OR", odds_ratio, or_int(odds_ratio),
                     rep$min_or, rep$max_or, rep$or_inbounds),
@@ -453,13 +536,23 @@ recalc_chisq <- function(
                     rep$or_ci_lower_inbounds),
       .standard_row("odds ratio: CI upper", or_ci_upper, or_int(or_ci_upper),
                     rep$min_or_ci_upper, rep$max_or_ci_upper,
-                    rep$or_ci_upper_inbounds),
-      .standard_row("odds ratio: Wald p", p, p_int,
-                    if (length(or_p)) min(or_p) else NA_real_,
-                    if (length(or_p)) max(or_p) else NA_real_,
-                    rep$or_p_inbounds)
+                    rep$or_ci_upper_inbounds)
     ))
+    if (!is.null(or_ci_lower) && !is.null(or_ci_upper)) {
+      # Joint check: one combination of choices reproduces both bounds. The
+      # reported interval is the reported CI itself.
+      joint <- .standard_row(
+        "odds ratio: CI (both bounds from one combination)",
+        NA_real_,
+        c(or_ci_lower, or_ci_upper),
+        NA_real_,
+        NA_real_,
+        rep$or_ci_inbounds
+      )
+      rows <- c(rows, list(joint))
+    }
   }
+  rows <- Map(.with_verdict, rows, unname(judged)[seq_along(rows)])
   dplyr::bind_rows(rows)
 }
 
@@ -511,7 +604,9 @@ recalc_chisq <- function(
 #'
 #' @return The same tibble as \code{\link{recalc_chisq}}, with the
 #'   odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
-#'   \code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first. The
+#'   \code{"odds ratio: CI upper"}) first, plus
+#'   \code{"odds ratio: CI (both bounds from one combination)"} when both CI
+#'   bounds are reported. The
 #'   attached \code{\link{multiverse}()} list also has \code{or_results} and
 #'   \code{or_method_intervals}, and the odds-ratio columns come first in its
 #'   \code{reproduced}.
@@ -547,6 +642,7 @@ recalc_oddsratio <- function(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
+  software = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 ) {
@@ -561,7 +657,7 @@ recalc_oddsratio <- function(
     or_digits = or_digits, or_estimators = or_estimators,
     or_ci_methods = or_ci_methods, or_orientation = or_orientation,
     conf_level = conf_level, or_cc = or_cc, or_cc_apply = or_cc_apply,
-    rounding = rounding, quiet = quiet
+    software = software, rounding = rounding, quiet = quiet
   )
   detail <- multiverse(res)
 
@@ -581,6 +677,7 @@ recalc_oddsratio <- function(
     "or_ci_upper",
     "or_ci_lower_inbounds",
     "or_ci_upper_inbounds",
+    "or_ci_inbounds",
     "or_p",
     "or_p_inbounds"
   )
@@ -833,6 +930,40 @@ recalc_oddsratio <- function(
   as.numeric(out)
 }
 
+#' Fisher's exact p for a table larger than 2x2, as ranges.
+#'
+#' `exact` is the exact p. R cannot compute it for some larger tables; it is then
+#' estimated by simulation, and the range covers the error of the estimate.
+#' `monte_carlo` is the range of p-values that a program's own simulation can
+#' print (R's default is 2,000 draws, SPSS's and SAS's 10,000), wide enough to
+#' miss about 1 in 15,000. For a 2x2 table programs do not simulate.
+#' @noRd
+.fisher_range <- function(tab, simulate = FALSE, B = 1e5) {
+  if (nrow(tab) == 2L && ncol(tab) == 2L) {
+    return(list(exact = .fisher_p(tab, simulate, B), monte_carlo = NA_real_))
+  }
+  p <- .fisher_p(tab, simulate = simulate, B = B)
+  if (is.na(p) && !simulate && all(rowSums(tab) > 0) && all(colSums(tab) > 0)) {
+    .local_seed(1)
+    simulate <- TRUE
+    B <- 1e5
+    p <- .fisher_p(tab, simulate = TRUE, B = B)
+  }
+  if (is.na(p)) {
+    return(list(exact = NA_real_, monte_carlo = NA_real_))
+  }
+  exact <- if (simulate) {
+    pmin(pmax(p + c(-4, 4) * sqrt(p * (1 - p) / B), 0), 1)
+  } else {
+    p
+  }
+  tail <- stats::pnorm(-4)
+  draws <- 2000
+  monte_carlo <- (stats::qbinom(c(tail, 1 - tail), draws, range(exact)) + 1) /
+    (draws + 1)
+  list(exact = exact, monte_carlo = monte_carlo)
+}
+
 #' Central two-sided mid-p adjusted Fisher test (2x2).
 #'
 #' Halves the point probability off each one-sided exact tail, then doubles
@@ -860,9 +991,13 @@ recalc_oddsratio <- function(
 
 #' SAS PROC FREQ exact mid-p (2x2).
 #'
-#' Two-sided Fisher exact p minus half the point probability of the observed
-#' table, matching SAS \code{PROC FREQ} EXACT mid-p output. Reproduces the
-#' value implemented in the \code{reappraised} package as \code{midp.sas}.
+#' SAS defines the mid-p as the exact p minus half the exact point probability,
+#' which is the probability that the test statistic \emph{equals} its observed
+#' value. For Fisher's two-sided test the statistic is the table probability, so
+#' that is the total probability of every table tied with the observed one (e.g.
+#' its mirror image when the margins are balanced), not of the observed table
+#' alone. The \code{midp.sas} option of the \code{reappraised} package
+#' subtracts only the latter, and differs from SAS when there are ties.
 #' @noRd
 .fisher_midp_sas <- function(tab) {
   if (nrow(tab) != 2L || ncol(tab) != 2L) {
@@ -872,8 +1007,14 @@ recalc_oddsratio <- function(
   if (is.na(pf)) {
     return(NA_real_)
   }
+  r1 <- sum(tab[1, ])
+  r2 <- sum(tab[2, ])
+  c1 <- sum(tab[, 1])
+  probs <- dhyper(max(0, c1 - r2):min(r1, c1), m = r1, n = r2, k = c1)
   pt_obs <- .hyper_point(tab)
-  max(0, min(1, pf - 0.5 * pt_obs))
+  # same relative tolerance for ties as stats::fisher.test()
+  ties <- abs(probs - pt_obs) <= 1e-7 * pt_obs
+  max(0, min(1, pf - 0.5 * sum(probs[ties])))
 }
 
 #' N-1 (Campbell / Richardson) chi-square: (N-1)/N times Pearson.
@@ -963,7 +1104,12 @@ recalc_oddsratio <- function(
     fisher = list(
       statistic = NA_real_,
       df = NA_real_,
-      p = .fisher_p(tab, fisher_simulate, fisher_B)
+      p = .fisher_range(tab, fisher_simulate, fisher_B)$exact
+    ),
+    fisher_monte_carlo = list(
+      statistic = NA_real_,
+      df = NA_real_,
+      p = .fisher_range(tab, fisher_simulate, fisher_B)$monte_carlo
     ),
     fisher_central = list(
       statistic = NA_real_,
@@ -1002,7 +1148,17 @@ recalc_oddsratio <- function(
     lbl <- grid$labels[ti]
     for (method in p_methods) {
       res <- .chisq_one(tab, method, fisher_simulate, fisher_B)
-      if (is.na(res$p)) {
+      if (method == "wald_z" && startsWith(lbl, "counts")) {
+        # the only test here that depends on whether the groups are the rows or
+        # the columns, which a table of counts does not say
+        across <- .wald_z(t(tab))
+        res$statistic <- c(res$statistic, across$statistic)
+        res$p <- c(res$p, across$p)
+        known <- !is.na(res$p)
+        res$statistic <- res$statistic[known]
+        res$p <- res$p[known]
+      }
+      if (length(res$p) == 0L || anyNA(res$p)) {
         next
       }
       rows[[length(rows) + 1L]] <- data.frame(

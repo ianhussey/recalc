@@ -48,20 +48,27 @@ recalc_p_from_z <- function(
       p_digits = p_digits
     )
   )
-  recomp <- propagate_intervals(
-    fn = function(z) {
-      (if (two_sided) 2 else 1) * stats::pnorm(abs(z), lower.tail = FALSE)
-    },
-    inputs = list(
-      z = .with_zero(interval_from_digits(z, z_digits, rounding = rounding))
-    )
-  )
-  recalc_result(
-    if (two_sided) "p = 2(1 - Phi(|z|))" else "p = 1 - Phi(|z|)",
-    p,
-    reported_interval(p, p_digits, op = p_op, rounding = rounding),
-    recomp
-  )
+  result <- function(fn) {
+    .with_significance(recalc_result(
+      if (two_sided) "p = 2(1 - Phi(|z|))" else "p = 1 - Phi(|z|)",
+      p,
+      reported_interval(p, p_digits, op = p_op, rounding = rounding),
+      .propagate(fn, list(
+        z = .with_zero(interval_from_digits(z, z_digits, rounding = rounding))
+      ))
+    ))
+  }
+  out <- result(function(z) {
+    (if (two_sided) 2 else 1) * stats::pnorm(abs(z), lower.tail = FALSE)
+  })
+  if (!two_sided && out$consistent %in% FALSE) {
+    # an effect against the predicted direction has a one-tailed p above .5
+    against <- result(function(z) stats::pnorm(abs(z)))
+    if (against$consistent %in% TRUE) {
+      return(against)
+    }
+  }
+  out
 }
 
 #' Recalculate p from a chi-squared statistic and its df
@@ -120,19 +127,19 @@ recalc_p_from_chisq <- function(
       p_digits = p_digits
     )
   )
-  recomp <- propagate_intervals(
+  recomp <- .propagate(
     fn = function(chisq, df) {
       stats::pchisq(chisq, df = df, lower.tail = FALSE)
     },
     inputs = list(
-      chisq = interval_from_digits(chisq, chisq_digits, rounding = rounding),
+      chisq = interval_from_digits(chisq, chisq_digits, lo = 0, rounding = rounding),
       df = interval_from_digits(df, df_digits, rounding = rounding)
     )
   )
-  recalc_result(
+  .with_significance(recalc_result(
     "p = 1 - F_chisq(chisq; df)",
     p,
     reported_interval(p, p_digits, op = p_op, rounding = rounding),
     recomp
-  )
+  ))
 }

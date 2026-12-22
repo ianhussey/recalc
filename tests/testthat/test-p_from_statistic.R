@@ -91,3 +91,44 @@ test_that("inputs are checked, and recalc_batch() works", {
   res <- recalc_batch(d, recalc_p_from_chisq, chisq_digits = 2, p_digits = 3)
   expect_equal(res$consistent, c(TRUE, FALSE))
 })
+
+test_that("a one-tailed p against the predicted direction is not flagged", {
+  expect_true(recalc_p_from_z(z = -1.2, z_digits = 1, p = 0.885, p_digits = 3,
+                              alternative = "one.sided")$consistent)
+})
+
+test_that("exact values are not flagged for floating-point error", {
+  for (z in c(-2.3, 0.1, 1.7, 9)) {
+    expect_true(recalc_p_from_z(z = z, p = 2 * (1 - stats::pnorm(abs(z))),
+                                z_digits = Inf, p_digits = Inf)$consistent)
+  }
+  expect_true(recalc_p_from_chisq(chisq = 7.3, df = 3,
+                                  p = 1 - stats::pchisq(7.3, 3),
+                                  chisq_digits = Inf, p_digits = Inf)$consistent)
+})
+
+test_that("significance is compared for z and chi-squared", {
+  expect_equal(recalc_p_from_z(z = 1.5, z_digits = 2, p = 0.03,
+                               p_digits = 2)$significance, "reversed")
+  expect_equal(recalc_p_from_chisq(chisq = 6.25, df = 2, p = 0.044,
+                                   chisq_digits = 2, p_digits = 3)$significance,
+               "same")
+})
+
+test_that("valid z and chi-squared reports are never flagged, at any rounding", {
+  set.seed(1)
+  for (i in 1:200) {
+    d <- sample(1:3, 2, TRUE)
+    z <- stats::rnorm(1, 0, 2)
+    df <- sample(1:12, 1)
+    x <- stats::rchisq(1, df)
+    expect_true(recalc_p_from_z(
+      z = round(z, d[1]), z_digits = d[1],
+      p = round(2 * stats::pnorm(-abs(z)), d[2]), p_digits = d[2]
+    )$consistent)
+    expect_true(recalc_p_from_chisq(
+      chisq = round(x, d[1]), df = df, chisq_digits = d[1],
+      p = round(stats::pchisq(x, df, lower.tail = FALSE), d[2]), p_digits = d[2]
+    )$consistent)
+  }
+})

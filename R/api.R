@@ -71,7 +71,8 @@ multiverse <- function(x) {
     stop(
       "`x` has no multiverse attached. multiverse() works on results of ",
       "recalc_independent_t(), recalc_independent_t_p(), ",
-      "recalc_independent_t_d(), recalc_chisq() and recalc_oddsratio(). ",
+      "recalc_independent_t_d(), recalc_chisq(), recalc_oddsratio() and ",
+      "recalc_mediation_p(). ",
       "dplyr verbs drop the attachment, so call it on the result itself.",
       call. = FALSE
     )
@@ -81,6 +82,32 @@ multiverse <- function(x) {
 
 # Build one standard row from a recalculated interval and a verdict that the
 # multiverse code has already computed.
+# Internal: does the recalculated p fall on the same side of .05 as the reported
+# one? "same" or "reversed" when the whole recalculated range is on one side,
+# "depends" when it straddles .05, NA when nothing was reported or the reported
+# p does not say which side it is on (p = .05, p < .10).
+#' @noRd
+.with_significance <- function(row) {
+  alpha <- 0.05
+  tol <- 1e-9
+  side <- function(low, high) {
+    ifelse(high < alpha + tol, "below", ifelse(low > alpha - tol, "above", NA))
+  }
+  reported <- side(row$reported_lower, row$reported_upper)
+  # a rounded p whose interval contains .05 is read at face value
+  point <- is.na(reported) & row$reported > row$reported_lower + tol &
+    row$reported < row$reported_upper - tol
+  point <- point %in% TRUE & abs(row$reported - alpha) > tol
+  reported[point] <- ifelse(row$reported[point] < alpha, "below", "above")
+  recalculated <- side(row$recalculated_lower, row$recalculated_upper)
+  row$significance <- ifelse(
+    is.na(reported) | is.na(row$recalculated_lower), NA_character_,
+    ifelse(is.na(recalculated), "depends",
+           ifelse(recalculated == reported, "same", "reversed"))
+  )
+  row
+}
+
 #' @noRd
 .standard_row <- function(
   check,
@@ -106,6 +133,13 @@ multiverse <- function(x) {
 }
 
 #' @noRd
+# Replace the decision on a one-row result whose rule is not plain overlap.
+.set_consistent <- function(row, consistent) {
+  row$consistent <- consistent
+  row$verdict <- NA_character_
+  .new_recalc_tbl(row)
+}
+
 .attach_multiverse <- function(result, detail) {
   result <- .new_recalc_tbl(result)
   attr(result, "multiverse") <- detail
@@ -118,7 +152,10 @@ multiverse <- function(x) {
 .need_digits <- function(values, digits) {
   missing <- character(0)
   for (i in seq_along(digits)) {
-    if (!is.null(values[[i]]) && is.null(digits[[i]])) {
+    if (
+      !is.null(values[[i]]) && !all(is.na(values[[i]])) &&
+        (is.null(digits[[i]]) || anyNA(digits[[i]]))
+    ) {
       missing <- c(missing, names(digits)[i])
     }
   }
@@ -170,6 +207,13 @@ multiverse <- function(x) {
   for (nm in setdiff(names(formals(fn)), c("...", "rounding"))) {
     if (eval(call("missing", as.name(nm)), env)) next
     x <- get(nm, envir = env)
+    if ((is.character(x) || is.factor(x)) && .is_number_arg(nm, formals(fn))) {
+      stop(
+        "`", nm, "` must be a number, not text (\"", as.character(x)[1], "\"). ",
+        "Give an inequality such as \"< .05\" as `p = 0.05, p_op = \"lt\"`.",
+        call. = FALSE
+      )
+    }
     if (is.null(x) || !(is.numeric(x) || is.logical(x) && all(is.na(x)))) next
     if (!is.numeric(x)) next
     rule <- .input_rule(nm)
@@ -211,6 +255,15 @@ multiverse <- function(x) {
     }
   }
   invisible(NULL)
+}
+
+# Is this argument a number? Those that come with a `_digits` argument, or that
+# have a range rule of their own, are.
+.is_number_arg <- function(nm, args) {
+  !grepl("_formulas$", nm) && (
+    paste0(nm, "_digits") %in% names(args) || .input_rule(nm) != "any" ||
+      nm %in% c("m1", "m2", "d", "m", "overall_m", "odds_ratio")
+  )
 }
 
 # Vectors that describe the same items (subgroups, predictors) must match in
@@ -264,6 +317,18 @@ multiverse <- function(x) {
 .new_recalc_tbl <- function(x) {
   if (!inherits(x, "recalc_tbl")) {
     class(x) <- c("recalc_tbl", class(x))
+  }
+  # Every result has a verdict. Checks with no analytic choice to make have no
+  # tier, so theirs follows from `consistent` alone.
+  if ("consistent" %in% names(x)) {
+    if (!"verdict" %in% names(x)) {
+      x$verdict <- rep(NA_character_, nrow(x))
+      x$matched_by <- rep(NA_character_, nrow(x))
+    }
+    plain <- is.na(x$verdict) & !is.na(x$consistent)
+    x$verdict[plain] <- ifelse(
+      x$consistent[plain], "consistent", "inconsistent"
+    )
   }
   x
 }

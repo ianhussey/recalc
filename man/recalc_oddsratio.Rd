@@ -30,6 +30,7 @@ recalc_oddsratio(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
+  software = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -60,15 +61,19 @@ rounded-bound output.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
-\code{"ge"}.}
+\code{"ge"}. For the inequalities, \code{p} is a threshold taken at face
+value and compared with the unrounded recalculated p: a recalculated .0503
+is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-"fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.}
+"fisher_midp_sas", "wald_z", "wald_logor")}. NULL (default) uses all
+applicable methods.}
 
 \item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
 larger than 2x2 are obtained by Monte-Carlo simulation
-(\code{simulate.p.value = TRUE}). Default FALSE.}
+(\code{simulate.p.value = TRUE}). Default FALSE: the exact p is used, or a
+simulation where R cannot compute it.}
 
 \item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
 TRUE. Default 1e5.}
@@ -88,13 +93,14 @@ to check against (optional).}
 Required if \code{odds_ratio} or a CI bound is supplied.}
 
 \item{or_estimators}{Character vector. Subset of \code{c("uncond_mle",
-  "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
+"cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
 (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
 uses both.}
 
 \item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
-  "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
-uses all four. \code{profile_likelihood} is the default CI from
+"cornfield_exact", "midp_exact", "profile_likelihood",
+"baptista_pike")}. NULL (default) uses all five. \code{baptista_pike}
+inverts Fisher's two-sided test, and is the CI GraphPad Prism recommends. \code{profile_likelihood} is the default CI from
 \code{confint()} on a logistic \code{glm} and from SAS
 \code{PROC LOGISTIC CLODDS=PL}.}
 
@@ -113,6 +119,15 @@ is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.}
 
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.
 Only relevant on the proportion route.}
@@ -124,7 +139,9 @@ Default \code{FALSE}.}
 \value{
 The same tibble as \code{\link{recalc_chisq}}, with the
 odds-ratio rows (\code{"odds ratio: OR"}, \code{"odds ratio: CI lower"},
-\code{"odds ratio: CI upper"}, \code{"odds ratio: Wald p"}) first. The
+\code{"odds ratio: CI upper"}) first, plus
+\code{"odds ratio: CI (both bounds from one combination)"} when both CI
+bounds are reported. The
 attached \code{\link{multiverse}()} list also has \code{or_results} and
 \code{or_method_intervals}, and the odds-ratio columns come first in its
 \code{reproduced}.

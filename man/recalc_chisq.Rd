@@ -31,6 +31,7 @@ recalc_chisq(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
+  software = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -61,15 +62,19 @@ rounded-bound output.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default), \code{"lt"}, \code{"le"}, \code{"gt"} or
-\code{"ge"}.}
+\code{"ge"}. For the inequalities, \code{p} is a threshold taken at face
+value and compared with the unrounded recalculated p: a recalculated .0503
+is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-"fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.}
+"fisher_midp_sas", "wald_z", "wald_logor")}. NULL (default) uses all
+applicable methods.}
 
 \item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
 larger than 2x2 are obtained by Monte-Carlo simulation
-(\code{simulate.p.value = TRUE}). Default FALSE.}
+(\code{simulate.p.value = TRUE}). Default FALSE: the exact p is used, or a
+simulation where R cannot compute it.}
 
 \item{fisher_B}{Integer. Number of replicates when \code{fisher_simulate} is
 TRUE. Default 1e5.}
@@ -87,7 +92,8 @@ which case the output is exactly the chi-square p multiverse and no
 \code{or_*} elements are returned. Note that score, likelihood-ratio and
 exact-conditional tests of OR != 1 coincide with the \code{pearson},
 \code{likelihood_ratio} and \code{fisher} p-methods already in the p track,
-so the only new OR-specific p here is the Wald test on log(OR).}
+so the only new OR-specific p here is the Wald test on log(OR), which is
+added to the p methods as \code{"wald_logor"}.}
 
 \item{odds_ratio}{Numeric. Reported odds ratio to check against (optional).}
 
@@ -98,13 +104,14 @@ to check against (optional).}
 Required if \code{odds_ratio} or a CI bound is supplied.}
 
 \item{or_estimators}{Character vector. Subset of \code{c("uncond_mle",
-  "cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
+"cond_mle")}: the unconditional MLE \eqn{(ad)/(bc)} and the conditional MLE
 (noncentral-hypergeometric, as from \code{fisher.test}). NULL (default)
 uses both.}
 
 \item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
-  "cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
-uses all four. \code{profile_likelihood} is the default CI from
+"cornfield_exact", "midp_exact", "profile_likelihood",
+"baptista_pike")}. NULL (default) uses all five. \code{baptista_pike}
+inverts Fisher's two-sided test, and is the CI GraphPad Prism recommends. \code{profile_likelihood} is the default CI from
 \code{confint()} on a logistic \code{glm} and from SAS
 \code{PROC LOGISTIC CLODDS=PL}.}
 
@@ -123,6 +130,15 @@ is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.}
 
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.
 Only relevant on the proportion route.}
@@ -134,10 +150,16 @@ Default \code{FALSE}.}
 \value{
 A tibble with the standard columns \code{check}, \code{reported},
 \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
-\code{recalculated_upper} and \code{consistent}: one row
-(\code{"chi-squared: p"}), plus four odds-ratio rows when the odds-ratio
+\code{recalculated_upper}, \code{consistent}, \code{verdict} and
+\code{matched_by}: one row
+(\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
 track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 is the gap-aware union decision described below.
+\code{verdict} qualifies it: \code{"consistent"},
+\code{"niche choice only"}, \code{"other software only"},
+or \code{"inconsistent"}, with the choices that
+reproduce the value in \code{matched_by} (see
+\code{\link{recalc_choices}}).
 
 The full multiverse is attached and returned by
 \code{\link{multiverse}()}, a list with three elements:
@@ -166,12 +188,16 @@ chi-square-family methods (NA for the exact Fisher methods).}
 When the odds-ratio track is active (\code{include_or}, 2x2 only), the list
 additionally contains \code{or_results} (long-format OR multiverse, one row
 per estimator / CI-method / orientation / continuity-correction
-combination) and \code{or_method_intervals} (per-method OR point-estimate
-intervals), and \code{reproduced} gains OR-prefixed columns: the reported
+combination), \code{or_method_intervals} (per-method OR point-estimate
+intervals) and \code{or_ci_method_intervals} (the range and verdict of each
+CI bound per combination of CI method, orientation and continuity
+correction), and \code{reproduced} gains OR-prefixed columns: the reported
 \code{odds_ratio}, hull bounds \code{min_or}/\code{max_or} (+ rounded), the
 gap-aware union decision \code{or_inbounds} with its \code{or_inbounds_hull}
-fallback, the CI-bound reconciliations \code{or_ci_lower_inbounds} /
-\code{or_ci_upper_inbounds}, and the OR-specific Wald p decision
+fallback, the CI decisions \code{or_ci_lower_inbounds} /
+\code{or_ci_upper_inbounds} (each bound is reproduced by at least one
+combination) and \code{or_ci_inbounds} (a single combination reproduces
+both bounds; \code{NA} unless both are reported), and the OR-specific Wald p decision
 \code{or_p_inbounds}.
 }
 \description{
@@ -215,10 +241,21 @@ adjusted Fisher test (StatXact, OpenEpi, \code{epitools}
 mid-\emph{p}).
 \item \code{"fisher_midp_sas"} - the exact mid-\emph{p} as computed
 by SAS \code{PROC FREQ} (two-sided Fisher \emph{p} minus half
-the point probability of the observed table).
+the probability of all tables exactly as likely as the
+observed one, itself included).
 \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 already covered: its square equals \code{"pearson"}.)
+It depends on whether the groups are the rows or the columns,
+so both are tried when \code{counts} are given.
+\item \code{"fisher_monte_carlo"} - for tables larger than 2x2, the
+values that Fisher's exact test can give when the program
+estimates it by simulation, which differ from run to run
+(R's \code{simulate.p.value}, SPSS and SAS Monte Carlo
+options, with 2,000 draws or more).
+\item \code{"wald_logor"} - Wald test of the log odds ratio, as
+from a logistic regression. Considered only when the
+odds-ratio track is on.
 }
 For tables larger than 2x2, \code{"yates"}, \code{"fisher_central"},
 \code{"fisher_midp"}, \code{"fisher_midp_sas"} and \code{"wald_z"} are

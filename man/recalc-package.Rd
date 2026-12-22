@@ -13,7 +13,7 @@ left unstated, a single reported result is compatible with a range of
 recalculated values rather than a single one. The \verb{recalc_*()} functions
 recompute p-values and standardised effect sizes across the multiverse of
 defensible choices (input/output rounding, Student's versus Welch's t-tests,
-one- versus two-sided tests, SD/SE confusion, and so on) and report whether
+one- versus two-sided tests, SDs read as SEs, and so on) and report whether
 the reported value falls inside the resulting interval.
 }
 \section{Conventions}{
@@ -25,13 +25,19 @@ quantity and the standard columns \code{check} (what was recalculated),
 \code{reported}, \code{reported_lower} and \code{reported_upper} (the interval the
 reported value could have been rounded from), \code{recalculated_lower} and
 \code{recalculated_upper}, and \code{consistent} (\code{TRUE} when the two intervals
-overlap, \code{NA} when nothing was reported to compare). Some checks add
-columns after these (e.g. \code{predictor}, \code{method}). Printing a result shows
+overlap, \code{NA} when nothing was reported to compare). Two more columns
+qualify it: \code{verdict} says whether a common analytic choice reproduces the
+value, or only a niche one, or one that the stated \code{software} does not
+make, and \code{matched_by} names the choice (see \code{\link{recalc_choices}()}). Rows that
+check a p also have \code{significance}: whether the recalculated p is on the
+"same" side of .05 as the reported one, "reversed", or "depends" on the
+choices made. Some checks add
+columns after these (e.g. \code{predictor}, \code{label}). Printing a result shows
 how many reported values were consistent; \code{summary()} lists the
 inconsistent ones (see \link{recalc_summary}). Each check takes one reported
-result; \code{\link[=recalc_batch]{recalc_batch()}} runs a check on every row of a data frame. The multiverse checks
-(\code{\link[=recalc_independent_t]{recalc_independent_t()}}, \code{\link[=recalc_chisq]{recalc_chisq()}}, \code{\link[=recalc_oddsratio]{recalc_oddsratio()}}) attach
-their full multiverse, which \code{\link[=multiverse]{multiverse()}} returns.
+result; \code{\link{recalc_batch}()} runs a check on every row of a data frame. The multiverse checks
+(\code{\link{recalc_independent_t}()}, \code{\link[=recalc_chisq]{recalc_chisq()}}, \code{\link[=recalc_oddsratio]{recalc_oddsratio()}}) attach
+their full multiverse, which \code{\link{multiverse}()} returns.
 
 \strong{Digits.} Each value has a matching \verb{<name>_digits} argument: the number
 of decimal places it was reported to. Digits have no defaults and are
@@ -54,8 +60,8 @@ confidence level of a CI (default 0.95). Method selectors such as
 
 \strong{Lifecycle.} Checks whose behaviour or interpretation is still being
 validated carry an \emph{Experimental} badge on their help page: currently the
-mediation checks (\code{\link[=recalc_mediation]{recalc_mediation()}}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
-\code{\link[=recalc_mediation_p]{recalc_mediation_p()}}) and \code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}. Their arguments
+mediation checks (\code{\link{recalc_mediation}()}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
+\code{\link{recalc_mediation_p}()}) and \code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}. Their arguments
 and results may change without a deprecation period.
 
 \strong{Renamed in 0.7.0.} The 0.6 argument and function names were removed in
@@ -64,10 +70,10 @@ and results may change without a deprecation period.
 
 \seealso{
 Useful entry points:
-\code{\link[=recalc_independent_t]{recalc_independent_t()}} (independent-samples t-test), \code{\link[=recalc_chisq]{recalc_chisq()}}
-(contingency tables), \code{\link[=recalc_regression_from_cor_mat]{recalc_regression_from_cor_mat()}} and
-\code{\link[=audit_regression]{audit_regression()}} (regression), \code{\link[=recalc_mediation]{recalc_mediation()}} (mediation), and
-\code{\link[=recalc_missing_subgroup]{recalc_missing_subgroup()}} (whole-vs-subgroup checks).
+\code{\link{recalc_independent_t}()} (independent-samples t-test), \code{\link[=recalc_chisq]{recalc_chisq()}}
+(contingency tables), \code{\link{recalc_regression_from_cor_mat}()} and
+\code{\link{audit_regression}()} (regression), \code{\link[=recalc_mediation]{recalc_mediation()}} (mediation), and
+\code{\link{recalc_missing_subgroup}()} (whole-vs-subgroup checks).
 }
 \author{
 \strong{Maintainer}: Ian Hussey \email{ian.hussey@unibe.ch} (\href{https://orcid.org/0000-0001-8906-7559}{ORCID}) [copyright holder]

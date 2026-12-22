@@ -294,6 +294,87 @@
 }
 
 
+#' Baptista-Pike exact odds-ratio CI.
+#'
+#' Inverts Fisher's two-sided exact test itself, with the p-value summed over
+#' tables no more likely than the observed one, instead of two one-sided tests.
+#' The limits are the smallest and largest odds ratios that test does not
+#' reject. It is the CI that GraphPad Prism recommends.
+#' @noRd
+.or_ci_baptista_pike <- function(tab, alpha) {
+  r1 <- sum(tab[1, ])
+  r2 <- sum(tab[2, ])
+  k <- sum(tab[, 1])
+  a <- tab[1, 1]
+  lo <- max(0, k - r2)
+  hi <- min(k, r1)
+  if (r1 == 0 || r2 == 0 || k == 0 || (r1 + r2 - k) == 0) {
+    return(c(NA_real_, NA_real_))
+  }
+  x <- lo:hi
+  base <- lchoose(r1, x) + lchoose(r2, k - x)
+  p_at <- function(log_or) {
+    lw <- base + x * log_or
+    w <- exp(lw - max(lw))
+    w <- w / sum(w)
+    sum(w[w <= w[x == a] * (1 + 1e-7)])
+  }
+  # p jumps as tables enter or leave the sum, so step in from outside the
+  # equal-tailed limits and then bisect the first step that is not rejected.
+  outer <- log(.or_ci_fisher_raw(tab, alpha))
+  limit <- function(from, to) {
+    steps <- seq(from, to, length.out = 400L)
+    kept <- which(vapply(steps, p_at, numeric(1)) > alpha)[1]
+    if (is.na(kept)) return(NA_real_)
+    if (kept == 1L) return(exp(from))
+    out <- steps[kept - 1L]
+    inside <- steps[kept]
+    for (i in seq_len(40L)) {
+      mid <- (out + inside) / 2
+      if (p_at(mid) > alpha) inside <- mid else out <- mid
+    }
+    exp(inside)
+  }
+  # the MLE is never rejected, and is finite unless a is at an end
+  mle <- if (a == lo || a == hi) NULL else log(.or_cond(tab))
+  margin <- 0.5
+  lower <- if (a == lo) {
+    0
+  } else {
+    limit(outer[1] - margin, if (is.null(mle)) outer[1] + 20 else mle)
+  }
+  upper <- if (a == hi) {
+    NA_real_
+  } else {
+    limit(outer[2] + margin, if (is.null(mle)) outer[2] - 20 else mle)
+  }
+  c(.finite_or_na(lower), .finite_or_na(upper))
+}
+
+# The exact CI from fisher.test(), keeping an infinite limit.
+.or_ci_fisher_raw <- function(tab, alpha) {
+  as.numeric(suppressWarnings(
+    fisher.test(tab, conf.level = 1 - alpha)$conf.int
+  ))
+}
+
+# Rows for the chi-squared p results: the Wald test of log(OR) on each table.
+.or_wald_p_results <- function(grid, or_cc, or_cc_apply) {
+  p <- vapply(grid$tables, function(tab) {
+    .or_wald_p(.or_apply_cc(tab, or_cc, or_cc_apply)$tab)
+  }, numeric(1))
+  out <- data.frame(
+    source = "counts",
+    method = "wald_logor",
+    input_adj_counts = grid$labels,
+    statistic = NA_real_,
+    df = NA_real_,
+    p_unrounded = p,
+    stringsAsFactors = FALSE
+  )
+  out[!is.na(out$p_unrounded), , drop = FALSE]
+}
+
 # --- multiverse assembly ------------------------------------------------------
 
 #' Build the odds-ratio multiverse results frame over the candidate-table grid.
@@ -336,7 +417,8 @@
       wald_logor = .or_ci_wald(tab_cc, or_alpha),
       cornfield_exact = .or_ci_fisher(tab, or_alpha),
       midp_exact = .or_ci_midp(tab, or_alpha),
-      profile_likelihood = .or_ci_profile(tab, or_alpha)
+      profile_likelihood = .or_ci_profile(tab, or_alpha),
+      baptista_pike = .or_ci_baptista_pike(tab, or_alpha)
     )
     p_wald <- .or_wald_p(tab_cc)
 
@@ -394,19 +476,20 @@
 }
 
 
+.or_choices <- c("estimator", "orientation", "cc_label")
+.or_ci_choices <- c("ci_method", "orientation", "cc_label")
+
 # --- reproduced summary -------------------------------------------------------
 
 #' One-row reproduced summary for the odds-ratio track (hull decisions).
 #'
 #' The gap-aware union decision for the OR point estimate is applied on top of
-#' this by `.apply_union_default`; the CI-bound reconciliation is reported as a
-#' convex hull of the achievable bounds.
+#' this by `.apply_union_default`. The reported CI is judged per method by
+#' `.ci_consistency()` in `.run_or_track()`.
 #' @noRd
 .reproduced_or_summary <- function(
   or_results,
   or_num,
-  or_ci_lower_num,
-  or_ci_upper_num,
   or_digits,
   rounding
 ) {
@@ -421,36 +504,16 @@
   } else {
     numeric(0)
   }
-  lo <- if (!is.null(or_results) && nrow(or_results) > 0) {
-    fin(or_results$ci_lower_unrounded)
-  } else {
-    numeric(0)
-  }
-  hi <- if (!is.null(or_results) && nrow(or_results) > 0) {
-    fin(or_results$ci_upper_unrounded)
-  } else {
-    numeric(0)
-  }
 
   min_or <- if (length(est)) min(est) else NA_real_
   max_or <- if (length(est)) max(est) else NA_real_
-  min_ci_lower <- if (length(lo)) min(lo) else NA_real_
-  max_ci_lower <- if (length(lo)) max(lo) else NA_real_
-  min_ci_upper <- if (length(hi)) min(hi) else NA_real_
-  max_ci_upper <- if (length(hi)) max(hi) else NA_real_
 
   out <- tibble::tibble(
     odds_ratio = or_num,
     min_or = min_or,
     max_or = max_or,
     min_or_rounded = .round_for_report(min_or, or_digits, rounding),
-    max_or_rounded = .round_for_report(max_or, or_digits, rounding, "upper"),
-    or_ci_lower = or_ci_lower_num,
-    or_ci_upper = or_ci_upper_num,
-    min_or_ci_lower = min_ci_lower,
-    max_or_ci_lower = max_ci_lower,
-    min_or_ci_upper = min_ci_upper,
-    max_or_ci_upper = max_ci_upper
+    max_or_rounded = .round_for_report(max_or, or_digits, rounding, "upper")
   )
 
   out$or_inbounds <- if (is.na(or_num)) {
@@ -458,25 +521,6 @@
   } else {
     dplyr::between(or_num, out$min_or_rounded, out$max_or_rounded)
   }
-  out$or_ci_lower_inbounds <- if (is.na(or_ci_lower_num)) {
-    NA
-  } else {
-    dplyr::between(
-      or_ci_lower_num,
-      .round_for_report(min_ci_lower, or_digits, rounding),
-      .round_for_report(max_ci_lower, or_digits, rounding, "upper")
-    )
-  }
-  out$or_ci_upper_inbounds <- if (is.na(or_ci_upper_num)) {
-    NA
-  } else {
-    dplyr::between(
-      or_ci_upper_num,
-      .round_for_report(min_ci_upper, or_digits, rounding),
-      .round_for_report(max_ci_upper, or_digits, rounding, "upper")
-    )
-  }
-
   out
 }
 
@@ -485,8 +529,9 @@
 #' folds into its result list.
 #'
 #' Returns a list with `reproduced` (one row, OR-prefixed columns incl. the
-#' gap-aware union decision and the OR-Wald p union), `or_results` (long), and
-#' `or_method_intervals` (per-method OR-estimate intervals).
+#' gap-aware union decision and the OR-Wald p union), `or_results` (long),
+#' `or_method_intervals` (per-method OR-estimate intervals), and
+#' `or_ci_method_intervals` (per-method range and verdict of each CI bound).
 #' @noRd
 .run_or_track <- function(
   grid,
@@ -530,10 +575,24 @@
   reproduced <- .reproduced_or_summary(
     or_results,
     or_num,
+    or_digits,
+    rounding
+  )
+  # A CI "method" is a CI method, an orientation and a continuity-correction
+  # policy; the estimator does not move the CI.
+  ci_out <- .ci_consistency(
+    or_results,
+    .or_ci_choices,
     or_ci_lower_num,
     or_ci_upper_num,
     or_digits,
     rounding
+  )
+  names(ci_out$summary) <- sub("ci_", "or_ci_", names(ci_out$summary))
+  reproduced <- dplyr::bind_cols(
+    reproduced,
+    tibble::tibble(or_ci_lower = or_ci_lower_num, or_ci_upper = or_ci_upper_num),
+    ci_out$summary
   )
 
   # Gap-aware union for the OR point estimate. A "method" is a combination of
@@ -542,7 +601,7 @@
   est_intervals <- .method_intervals(
     or_results,
     "or_unrounded",
-    c("estimator", "orientation", "cc_label"),
+    .or_choices,
     or_digits,
     rounding
   )
@@ -587,6 +646,7 @@
   list(
     reproduced = reproduced,
     or_results = or_results,
-    or_method_intervals = applied$method_intervals
+    or_method_intervals = applied$method_intervals,
+    or_ci_method_intervals = ci_out$method_intervals
   )
 }

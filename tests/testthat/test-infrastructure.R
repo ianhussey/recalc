@@ -59,3 +59,12 @@ test_that("propagate_intervals finds the extremes over the corners", {
                                       list(a = c(1, 2), b = c(0, 0.5)))
   expect_equal(unname(out), c(0.5, 2))
 })
+
+test_that("propagate_intervals evaluates extra points such as a turning point", {
+  sq <- function(x) x^2
+  expect_equal(propagate_intervals(sq, list(x = c(-1, 2)))[["lower"]], 1)
+  expect_equal(
+    propagate_intervals(sq, list(x = .with_zero(c(-1, 2))))[["lower"]], 0
+  )
+  expect_equal(.with_zero(c(1, 2)), c(1, 2))
+})

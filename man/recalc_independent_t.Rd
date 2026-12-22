@@ -29,7 +29,8 @@ recalc_independent_t(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
@@ -50,18 +51,23 @@ Required if \code{p} is non-NULL.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
-\code{"gt"} or \code{"ge"}.}
+\code{"gt"} or \code{"ge"}. For the inequalities, \code{p} is a
+threshold taken at face value and compared with the unrounded recalculated
+p: a recalculated .0503 is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("student_t",
 "welch_t")}. NULL (default) uses both.}
 
 \item{alternative}{Character vector. Subset of \code{c("two.sided",
-  "less", "greater")}. Default \code{"two.sided"}. Passing a vector
+"less", "greater")}. Default \code{"two.sided"}. Passing a vector
 iterates the multiverse over all of them.}
 
 \item{mu}{Numeric. The null value for the mean difference, i.e. the
 hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
-difference). A non-zero value gives \eqn{t = (\text{difference} - \mu)/SE}
+difference). It is always stated for M1 - M2, whatever \code{direction}
+is: for M2 - M1 the null value is \eqn{-\mu}, so the two-sided p is the
+same in both directions. A non-zero value gives
+\eqn{t = (\text{difference} - \text{null})/SE}
 for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 
@@ -73,27 +79,46 @@ null is a margin rather than zero. A single finite number.}
 Required if \code{d} is non-NULL.}
 
 \item{d_formulas}{Character vector. Subset of \code{c("pooled_df",
-"pooled_n", "simple_avg")}. NULL (default) uses all three.}
+"pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2",
+"from_t")}. NULL (default) uses all of them.}
 
 \item{hedges_correction}{Character vector. Subset of \code{c("none",
-  "approx", "exact")}. NULL (default) uses all three. Logical
-\code{TRUE}/\code{FALSE} are also accepted for back-compat
-(\code{TRUE} -> \code{c("approx", "exact")}, \code{FALSE} ->
+"approx", "exact", "exact_unequal")}. NULL (default) uses all of them.
+\code{"exact_unequal"} applies only to the \code{d_formulas} that do not
+assume equal variances. Logical \code{TRUE}/\code{FALSE} are also accepted
+for back-compat (\code{TRUE} -> all but \code{"none"}, \code{FALSE} ->
 \code{"none"}).}
 
 \item{ci_methods}{Character vector. Subset of \code{c("wald_t", "wald_z",
-"welch_t", "nct")}. NULL (default) uses all four.}
+"welch_t", "nct", "nct_unequal")}. NULL (default) uses all of them.}
 
 \item{se_formulas}{Character vector. Subset of \code{c("hedges_olkin",
-  "cumming", "uncorrected")}. NULL (default) uses all three. Only used
-by the Wald CI methods.}
+"cumming", "uncorrected", "hedges_olkin_j")}. NULL (default) uses all of
+them. Only used by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, \code{"both"}.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE.}
+\item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
+inconsistent with the SDs as reported, but would be consistent if they were
+SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+\code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+is wrong for another reason can fit too. \code{consistent} is
+\code{FALSE} either way, and the recalculated range leaves this reading
+out. By default this reading is tried only when a value is
+inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
+adds it to the multiverse; FALSE does not look for it.}
+
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}

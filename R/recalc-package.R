@@ -7,7 +7,7 @@
 #' recalculated values rather than a single one. The `recalc_*()` functions
 #' recompute p-values and standardised effect sizes across the multiverse of
 #' defensible choices (input/output rounding, Student's versus Welch's t-tests,
-#' one- versus two-sided tests, SD/SE confusion, and so on) and report whether
+#' one- versus two-sided tests, SDs read as SEs, and so on) and report whether
 #' the reported value falls inside the resulting interval.
 #'
 #' @section Conventions:
@@ -18,8 +18,14 @@
 #' `reported`, `reported_lower` and `reported_upper` (the interval the
 #' reported value could have been rounded from), `recalculated_lower` and
 #' `recalculated_upper`, and `consistent` (`TRUE` when the two intervals
-#' overlap, `NA` when nothing was reported to compare). Some checks add
-#' columns after these (e.g. `predictor`, `method`). Printing a result shows
+#' overlap, `NA` when nothing was reported to compare). Two more columns
+#' qualify it: `verdict` says whether a common analytic choice reproduces the
+#' value, or only a niche one, or one that the stated `software` does not
+#' make, and `matched_by` names the choice (see [recalc_choices()]). Rows that
+#' check a p also have `significance`: whether the recalculated p is on the
+#' "same" side of .05 as the reported one, "reversed", or "depends" on the
+#' choices made. Some checks add
+#' columns after these (e.g. `predictor`, `label`). Printing a result shows
 #' how many reported values were consistent; `summary()` lists the
 #' inconsistent ones (see [recalc_summary]). Each check takes one reported
 #' result; [recalc_batch()] runs a check on every row of a data frame. The multiverse checks

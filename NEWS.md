@@ -3,17 +3,153 @@
 * New `recalc_p_from_z()` and `recalc_p_from_chisq()` recalculate a p-value
   from a reported z, or from a reported chi-squared statistic and its df.
   `recalc_chisq()` still needs the table of counts (or proportions).
-* `recalc_p_from_t_df()`, `diagnose_p_tails()` and
-  `recalc_semipartial_r2_from_t()` treated a t that was rounded to 0 as if it
-  could not have been exactly 0. A correct p close to 1, such as t(48) = 0.00,
-  p = 1.000, was flagged as inconsistent.
-* `recalc_r2_floor_from_correlations()` had the same problem when every
-  correlation was rounded to 0: a correct R^2 of 0.000 could be flagged. It
-  now finds its limits directly, which is also quick for many correlations.
-* `recalc_t_bound_from_beta()` gave too high a lower limit for |t| when beta
-  was rounded to 0. The verdict was not affected.
-* `recalc_regression_from_cor_mat()` gave too low an upper limit for p when the
-  range of a coefficient includes 0. The limit is now 1.
+* `recalc_r2_floor_from_correlations()` finds its limits directly instead of
+  trying every combination of rounding limits, which took very long with many
+  correlations.
+
+# recalc 0.10.0
+
+## Verdicts
+
+* When nothing else reproduces a reported p or d, the t-test checks now always
+  ask whether it would be consistent if the reported SDs were SEs. Such a value
+  stays inconsistent. Its verdict is "inconsistent, fits if SE", which replaces
+  "error only": a fit does not show that the SDs are SEs, and the output and
+  documentation no longer suggest a cause. The default of
+  `include_se_sd_confusion` is now `NULL`; `TRUE` also adds the reading to the
+  multiverse, and `FALSE` does not try it. In `recalc_choices()`, the tier
+  "error" is now "relabelled".
+* Rows that check a p gain a `significance` column, which says whether the
+  recalculated p is on the same side of .05 as the reported one: "same",
+  "reversed" or "depends" on the choices made. `summary()` counts and marks the
+  inconsistent values that are "reversed".
+* `recalc_prepost_r()` and `recalc_prepost_r_from_f()` return
+  `consistent = FALSE` when the implied correlation cannot lie between -1 and 1,
+  even if no r was reported.
+* The readings compared by `diagnose_*()` functions are no longer counted as
+  failed checks. Printing and `summary()` list them separately.
+
+## Choices added
+
+* Hedges' g corrected with the unequal-variance degrees of freedom, as the
+  effectsize package does for a d that does not use the pooled SD (niche).
+
+## Other changes
+
+* `audit_regression()` takes one `p_op` per predictor, for tables that mix
+  "p = .04" and "p < .001".
+* `recalc_total_from_subgroups()` and `recalc_missing_subgroup()` are much
+  faster with many subgroups (12 s to 0.1 s with 8).
+
+## Fixes
+
+* `recalc_missing_subgroup()` compared the missing subgroup's SD with the
+  largest possible one at the ends of its mean's range only, although it is
+  larger in between. Correct results could be flagged.
+* `recalc_independent_t_d()` no longer fails when `ci_methods` leaves some d
+  formulas without a CI, as `ci_methods = "nct_unequal"` did.
+* Fisher's exact test on tables larger than 2 x 2. When R could not compute the
+  exact p, the method was left out without a message and a correct p was called
+  inconsistent. It is now estimated by simulation. Values that a program's own
+  simulation can give are also accepted, as a niche choice: about a third of
+  correct ones were flagged in one example.
+* `recalc_missing_subgroup()` returned `consistent = FALSE` when a mean or SD was
+  missing. A missing input now gives a missing verdict. The SD of a subgroup of
+  one person can be `NA`, there and in `recalc_total_from_subgroups()`.
+* Values given as exact (`digits = Inf`) could be called inconsistent because of
+  floating-point error in the last digits.
+* `recalc_p_from_t_df(alternative = "one.sided")` flagged a correct p above .5,
+  from an effect against the predicted direction.
+* `recalc_mediation_p()` flagged about 2% of correct results, those in which one
+  path was very strong and reported as p < .001.
+* `recalc_ci_from_b_se()` tries b +/- z x SE when the t distribution does not
+  reproduce the CI, as a niche choice. The usual b +/- 1.96 x SE was called
+  inconsistent.
+* The unpooled z-test for two proportions tries the groups as rows and as
+  columns, because entering a table the other way round changes its p.
+* Numbers read as text or as factors work in `recalc_batch()`, and other text gives
+  an error. A p such as "< .05" used to be dropped with a warning. A missing
+  `digits` value for a reported number is an error in every check.
+* `summary()` prints enough digits to show that an inconsistent value lies
+  outside its range, and names explanations to rule out first.
+* `plot_multiverse_p()` and `plot_multiverse_d()` no longer shade the gaps between
+  methods, and no longer say "95%" for other confidence levels.
+* Results no longer depend on `options(OutDec = ",")`.
+
+# recalc 0.9.0
+
+Results now say what kind of analytic choice was needed to reproduce a reported
+value.
+
+## Verdicts by tier and by software
+
+* Every result has a `verdict`: "consistent", "niche choice only", "other
+  software only", "error only" or "inconsistent". `matched_by` names the
+  choices that reproduce the value, and the software known to make them.
+  `consistent` is `FALSE` for "inconsistent" and for "error only", which is an
+  inconsistent value that a known misreporting would explain. Every
+  tier is always run. Printing and `summary()` count and list the qualified
+  values.
+* `include_se_sd_confusion = TRUE` can no longer make a value consistent. It
+  marks the values that SEs labelled as SDs would explain as "error only", and
+  the recalculated range in the results leaves that reading out.
+* New `software` argument in the t-test, contingency-table and mediation checks,
+  for the program a paper says it used.
+* `recalc_choices()` lists the choices, their tiers, and what is known about 13
+  programs.
+
+## Choices added
+
+* Cohen's d: SD with N as the divisor, Glass's delta with either SD, and
+  2t / sqrt(df). d CI: the noncentral-t interval with unequal variances, and
+  the standard error of a corrected d as the effsize package computes it.
+* The noncentral-t CI for a d that does not use the pooled SD is built from
+  that d, as jamovi and JASP do. It was built from Student's t.
+* Odds ratio CI: the Baptista-Pike interval, which GraphPad Prism recommends.
+
+## Changes to rows
+
+* With a reported odds ratio, a reported p was judged twice, and one of the two
+  rows usually called a correct p inconsistent. The "odds ratio: Wald p" row is
+  gone; the Wald test is now one of the methods behind "chi-squared: p".
+* `recalc_mediation_p()` and `recalc_mediation()` return one row for the
+  reported p instead of one per method and distribution, most of which called a
+  correct p inconsistent. The rows per method are in `multiverse()`.
+
+# recalc 0.8.10
+
+Fixes errors that gave wrong verdicts. Some results change as a result.
+
+## Fixes
+
+* Inequalities such as "p < .05" are compared with the unrounded recalculated
+  p in `recalc_independent_t()`, `recalc_independent_t_p()`, `recalc_chisq()`
+  and `recalc_oddsratio()`. The recalculated p was rounded first, so .0503
+  could pass as "p < .05".
+* `recalc_oddsratio()` judges a reported CI against each combination of CI
+  method, orientation and continuity correction, as `recalc_independent_t_d()`
+  already did. Each bound was compared with a range spanning all of them, which
+  accepted impossible CIs. When both bounds are reported, a new row,
+  "odds ratio: CI (both bounds from one combination)", says whether one
+  combination reproduces both. `multiverse()` gains `or_ci_method_intervals`.
+* The `"fisher_midp_sas"` p subtracts half the probability of every table tied
+  with the observed one, as SAS does, not only of the observed table.
+* Correct results are no longer flagged where a rounding interval contains a
+  turning point or passes a natural limit: a t, or a mean difference minus
+  `mu`, that could be 0 (where two-sided p peaks at 1); SDs and SEs that round
+  to 0; R^2 and correlations that round to 1; correlations that round to 0 in
+  `recalc_r2_floor_from_correlations()`; betas that could be 0 in
+  `recalc_regression_from_cor_mat()`. `recalc_r12_from_betas_corrs()` returns
+  an unbounded range when it would divide by a beta that could be 0.
+* Before a reported value is called inconsistent, the inside of the rounding
+  box is searched for inputs that reproduce it, not only its corners. This can
+  only clear a flag, and only when it finds such inputs.
+* `recalc_alpha_from_cor_sd()` finds the highest alpha when it lies between the
+  ends of the SD intervals. It is also much faster with many items.
+* When both SDs of a t-test round to 0, d, its CI and t have no upper limit,
+  and correct values are no longer flagged.
+* `mu` is the null value of M1 - M2 in both directions. With
+  `direction = "m2_minus_m1"` its sign was not reversed.
 
 # recalc 0.8.9
 

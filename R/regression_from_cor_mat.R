@@ -165,6 +165,9 @@ recalc_regression_from_cor_mat <- function(
   }
 
   R0 <- cor_mat[vars, vars, drop = FALSE]
+  if (anyNA(R0)) {
+    stop("cor_mat has missing values for the variables in formula", call. = FALSE)
+  }
   idx <- which(upper.tri(R0), arr.ind = TRUE)
   n_corr <- nrow(idx)
   corr_names <- sprintf("r_%d_%d", idx[, 1], idx[, 2])
@@ -293,11 +296,13 @@ recalc_regression_from_cor_mat <- function(
 
   lower <- suppressWarnings(apply(vals, 2, min, na.rm = TRUE))
   upper <- suppressWarnings(apply(vals, 2, max, na.rm = TRUE))
+  # A two-sided p peaks at 1 where its beta is 0. If beta changes sign between
+  # corners that point is inside the box, though no corner sits on it.
+  p_cols <- 3L * k + seq_len(k)
+  crosses_zero <- which(lower[seq_len(k)] < 0 & upper[seq_len(k)] > 0)
+  upper[p_cols[crosses_zero]] <- 1
   lower[!is.finite(lower)] <- NA_real_
   upper[!is.finite(upper)] <- NA_real_
-  # p peaks at 1 where a coefficient is 0, which lies between the corners.
-  spans_zero <- which(lower[seq_len(k)] < 0 & upper[seq_len(k)] > 0)
-  upper[3L * k + spans_zero] <- 1
 
   # Each predictor contributes n_quant rows. For predictor i and quantity q,
   # the column index in vals is (q - 1) * k + i.
@@ -332,7 +337,16 @@ recalc_regression_from_cor_mat <- function(
         check = qname,
         reported_value = reported_value,
         reported_int = reported_int,
-        recalculated_int = c(lower = lower[col], upper = upper[col])
+        recalculated_int = structure(
+          c(lower = lower[col], upper = upper[col]),
+          box = list(
+            fn = local({
+              j <- col
+              function(...) corner_fn(...)[j]
+            }),
+            inputs = all_inputs
+          )
+        )
       )
       rows[[r]]$predictor <- xs[i]
       r <- r + 1L

@@ -23,12 +23,13 @@ recalc_independent_t_d(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
 \arguments{
-\item{m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits, rounding, direction, include_se_sd_confusion}{See \code{\link{recalc_independent_t_p}}.}
+\item{m1, m2, sd1, sd2, n1, n2, m_digits, sd_digits, rounding, direction, include_se_sd_confusion, software}{See \code{\link{recalc_independent_t_p}}.}
 
 \item{d}{Numeric. Reported standardised effect size (optional).}
 
@@ -38,20 +39,22 @@ recalc_independent_t_d(
 Required if \code{d} is non-NULL.}
 
 \item{d_formulas}{Character vector. Subset of \code{c("pooled_df",
-"pooled_n", "simple_avg")}. NULL (default) uses all three.}
+"pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2",
+"from_t")}. NULL (default) uses all of them.}
 
 \item{hedges_correction}{Character vector. Subset of \code{c("none",
-  "approx", "exact")}. NULL (default) uses all three. Logical
-\code{TRUE}/\code{FALSE} are also accepted for back-compat
-(\code{TRUE} -> \code{c("approx", "exact")}, \code{FALSE} ->
+"approx", "exact", "exact_unequal")}. NULL (default) uses all of them.
+\code{"exact_unequal"} applies only to the \code{d_formulas} that do not
+assume equal variances. Logical \code{TRUE}/\code{FALSE} are also accepted
+for back-compat (\code{TRUE} -> all but \code{"none"}, \code{FALSE} ->
 \code{"none"}).}
 
 \item{ci_methods}{Character vector. Subset of \code{c("wald_t", "wald_z",
-"welch_t", "nct")}. NULL (default) uses all four.}
+"welch_t", "nct", "nct_unequal")}. NULL (default) uses all of them.}
 
 \item{se_formulas}{Character vector. Subset of \code{c("hedges_olkin",
-  "cumming", "uncorrected")}. NULL (default) uses all three. Only used
-by the Wald CI methods.}
+"cumming", "uncorrected", "hedges_olkin_j")}. NULL (default) uses all of
+them. Only used by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 }
@@ -103,7 +106,15 @@ in \code{\link{recalc_independent_t_p}}.
 reported, particularly in older psychology textbooks).
 \item \code{"simple_avg"}: \eqn{s_p =
                 \sqrt{(s_1^2 + s_2^2)/2}} (Cohen's original 1988 form when
-group sizes are equal; some calculators apply it generally).
+group sizes are equal). jamovi and JASP report it with
+Welch's test.
+\item \code{"n_divisor"}: as \code{"pooled_df"} but divided by
+\eqn{n_1+n_2} instead of \eqn{n_1+n_2-2} (the
+\code{psych} package's d).
+\item \code{"glass_sd1"}, \code{"glass_sd2"}: the SD of one
+group, which gives Glass's delta.
+\item \code{"from_t"}: \eqn{d = 2t/\sqrt{df}} from Student's t,
+a shortcut that assumes equal group sizes.
 }
 \item \strong{Hedges' correction}:
 \itemize{
@@ -124,7 +135,11 @@ with pooled df.
 (normal-approx Wald, common in meta-analytic conventions).
 \item \code{"welch_t"}: like \code{"wald_t"} but with Welch df.
 \item \code{"nct"}: noncentral-t inversion (Cumming style, used
-by \code{MBESS} and \code{effectsize} for exact CIs).
+by \code{MBESS} and \code{effectsize} for exact CIs), with
+d turned back into a t with the pooled df.
+\item \code{"nct_unequal"}: the noncentral-t CI that
+\code{effectsize} gives when equal variances are not
+assumed. Only for \code{"simple_avg"} and Glass's delta.
 }
 \item \strong{SE-of-d formula (se_formulas)}: used only for the Wald
 methods, since NCT does not depend on a closed-form SE.
@@ -139,14 +154,22 @@ methods, since NCT does not depend on a closed-form SE.
 (drops the \eqn{d^2}-bias correction; common in
 textbook-style calculators and a small-effect-size
 approximation).
+\item \code{"hedges_olkin_j"}: \code{"hedges_olkin"} times the
+Hedges correction, as in the \code{effsize} package. Only
+for a corrected d.
 }
+The last four \code{d_formulas} are combined with the
+noncentral-t CIs and the two Hedges-Olkin SEs only.
 \item \strong{Direction}: \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, or both.
-\item \strong{SD vs SE confusion (optional)}: as for the p-value version.
+\item \strong{SDs read as SEs}: as for the p-value version.
 }
 
-Hedges' correction is applied to both the point estimate and the CI bounds
-(i.e. \eqn{g_L = J\,d_L}).
+For the noncentral-t CIs, Hedges' correction J multiplies the CI bounds as
+well as the point estimate. The other CIs are built around the corrected
+estimate g, as g plus or minus the critical value times the SE. That SE is
+computed from g and is itself multiplied by J only for
+\code{"hedges_olkin_j"}.
 }
 \examples{
 res <- recalc_independent_t_d(

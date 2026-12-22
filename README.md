@@ -19,7 +19,7 @@ It recalculates *p*-values and standardised effect sizes (e.g. Cohen's *d*) from
 
 A reported statistical result is not a single number. It was computed from inputs that are rounded, and via an analysis whose choices a paper rarely states in full. So a reported result is compatible with a *range* of recalculated values, not one.
 
-`recalc` recomputes the result across the multiverse of those choices — the rounding of every input and output, Student's vs Welch's *t*, one- vs two-sided tests, SD/SE confusion, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under *any* defensible choice is thereby distinguished from one that merely depends on an unstated convention.
+`recalc` recomputes the result across the multiverse of those choices — the rounding of every input and output, Student's vs Welch's *t*, one- vs two-sided tests, SDs read as SEs, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under *any* defensible choice is thereby distinguished from one that merely depends on an unstated convention.
 
 As a recalculation method it is conceptually related to
 [statcheck](https://CRAN.R-project.org/package=statcheck). It was inspired by:
@@ -68,7 +68,7 @@ plot_multiverse_p(res)  # every recalculated p against the reported one
 plot_multiverse_d(res)
 ```
 
-Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests.
+When nothing else reproduces a value, the check also asks whether it would be consistent if the reported SDs were SEs. Such a value is still inconsistent, with the verdict "inconsistent, fits if SE". That does not show that the SDs are SEs, because a value that is wrong for another reason can fit too.
 
 ### Many results at once
 
@@ -135,6 +135,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
 | `recalc_batch()` | run any check on every row of a data frame |
+| `recalc_choices()` | the analytic choices each check considers, how common each is, and which software makes it |
 | `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
 

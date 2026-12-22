@@ -58,10 +58,10 @@ test_that("wald_z is the unpooled two-proportion z (and != pooled/Pearson)", {
   p1 <- tab[1, 1] / n1
   p2 <- tab[2, 1] / n2
   z <- (p1 - p2) / sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
-  expect_equal(
-    multiverse(recalc_chisq(counts = tab, p_methods = "wald_z"))$p_results$p_unrounded[1],
-    2 * pnorm(-abs(z))
-  )
+  # one p with the groups as rows, and one with them as columns
+  p <- multiverse(recalc_chisq(counts = tab, p_methods = "wald_z"))$p_results$p_unrounded
+  expect_length(p, 2)
+  expect_equal(min(abs(p - 2 * pnorm(-abs(z)))), 0)
   expect_false(isTRUE(all.equal(
     multiverse(recalc_chisq(counts = tab, p_methods = "wald_z"))$p_results$p_unrounded[1],
     suppressWarnings(chisq.test(tab, correct = FALSE)$p.value)

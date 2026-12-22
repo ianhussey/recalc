@@ -20,7 +20,8 @@ recalc_independent_t_p(
   alternative = "two.sided",
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
@@ -41,13 +42,15 @@ Required if \code{p} is non-NULL.}
 
 \item{p_op}{Character. How the reported p relates to the true value: one
 of \code{"eq"} (default; p = .012), \code{"lt"} (p < .05), \code{"le"},
-\code{"gt"} or \code{"ge"}.}
+\code{"gt"} or \code{"ge"}. For the inequalities, \code{p} is a
+threshold taken at face value and compared with the unrounded recalculated
+p: a recalculated .0503 is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("student_t",
 "welch_t")}. NULL (default) uses both.}
 
 \item{alternative}{Character vector. Subset of \code{c("two.sided",
-  "less", "greater")}. Default \code{"two.sided"}. Passing a vector
+"less", "greater")}. Default \code{"two.sided"}. Passing a vector
 iterates the multiverse over all of them.}
 
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
@@ -55,11 +58,31 @@ iterates the multiverse over all of them.}
 
 \item{mu}{Numeric. The null value for the mean difference, i.e. the
 hypothesised \eqn{\mu_1 - \mu_2}. Default \code{0} (the usual test of no
-difference). A non-zero value gives \eqn{t = (\text{difference} - \mu)/SE}
+difference). It is always stated for M1 - M2, whatever \code{direction}
+is: for M2 - M1 the null value is \eqn{-\mu}, so the two-sided p is the
+same in both directions. A non-zero value gives
+\eqn{t = (\text{difference} - \text{null})/SE}
 for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE.}
+\item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
+inconsistent with the SDs as reported, but would be consistent if they were
+SEs, has the verdict \code{"inconsistent, fits if SE"} rather than
+\code{"inconsistent"}. This does not show that the SDs are SEs: a value that
+is wrong for another reason can fit too. \code{consistent} is
+\code{FALSE} either way, and the recalculated range leaves this reading
+out. By default this reading is tried only when a value is
+inconsistent, and is not part of \code{\link{multiverse}()}. TRUE also
+adds it to the multiverse; FALSE does not look for it.}
+
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
@@ -68,8 +91,15 @@ null is a margin rather than zero. A single finite number.}
 A tibble with one row (\code{"t-test: p"}) and the standard
 columns \code{check}, \code{reported}, \code{reported_lower},
 \code{reported_upper}, \code{recalculated_lower},
-\code{recalculated_upper} and \code{consistent}. \code{consistent} is the
-gap-aware union decision described below. The full multiverse is attached
+\code{recalculated_upper}, \code{consistent}, \code{verdict} and
+\code{matched_by}. \code{consistent} is the gap-aware union decision
+described below. \code{verdict} qualifies it: \code{"consistent"},
+\code{"niche choice only"}, \code{"other software only"},
+\code{"inconsistent, fits if SE"} or \code{"inconsistent"}, with the choices that
+reproduce the value in \code{matched_by} (see
+\code{\link{recalc_choices}}).
+
+The full multiverse is attached
 and returned by \code{\link{multiverse}()}: a list with elements
 \code{reproduced}, \code{p_results}, and
 \code{method_intervals}. In \code{reproduced}, \code{p_inbounds} is the
@@ -100,9 +130,10 @@ and \code{rounding}. See \code{\link{recalc_rounding}}.
 \code{"less"}, or \code{"greater"} (\code{alternative}). Vectors
 are allowed and iterate the multiverse.
 \item \strong{Direction}: M1 - M2, M2 - M1, or both (\code{direction}).
-\item \strong{SD vs SE confusion (optional)}: if
+\item \strong{SDs read as SEs}: tried when the
+reported value is inconsistent; with
 \code{include_se_sd_confusion = TRUE}, the multiverse also includes
-a branch where \code{sd1}/\code{sd2} are reinterpreted as SEs and
+this branch, where \code{sd1}/\code{sd2} are reinterpreted as SEs and
 converted via \eqn{SD = SE \sqrt{n}}.
 }
 

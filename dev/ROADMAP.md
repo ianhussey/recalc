@@ -26,3 +26,6 @@ plan for 0.6.6 to 0.7.2 is complete; see NEWS.md for what changed.
   realistic (k, n_g) and under mild non-normality; characterize power against
   plausible fabricated-SD patterns; only then graduate it from "diagnostic" to
   "check" and consider inclusion in any `audit_*()` wrapper.
+  First results (December 2026): the 5% false-positive rate holds for normal
+  data (4.8% to 5.2%), but not for uniform (8% to 22%) or polarised Likert data
+  (11% to 61%). Adjusting for kurtosis might fix this and has not been tried.
