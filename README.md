@@ -177,7 +177,6 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_partial_eta2_from_f()` | partial eta-squared from *F* |
 | **Subgroups** | |
 | `recalc_total_from_subgroups()`, `recalc_missing_subgroup()` | recover overall or missing-subgroup N / M / SD |
-| `recalc_sd_concentration()` | test for insufficient variance among subgroup SDs (experimental) |
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
 | `recalc_batch()` | run any check on every row of a data frame |

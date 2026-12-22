@@ -20,12 +20,11 @@ plan for 0.6.6 to 0.7.2 is complete; see NEWS.md for what changed.
   other check whose inputs include means and SDs on a bounded scale. Factor
   `scale_min` / `scale_max` arguments, a shared Bhatia-Davis bound helper, and a
   granularity helper into a common layer used by every reported-descriptive check.
-- Validate `recalc_sd_concentration()` (E3): the lower-tail Bartlett
-  interpretation as a TIVA-style forensic signal is currently flagged as
-  exploratory in its docstring and vignette. Run null-calibration sims at
-  realistic (k, n_g) and under mild non-normality; characterize power against
-  plausible fabricated-SD patterns; only then graduate it from "diagnostic" to
-  "check" and consider inclusion in any `audit_*()` wrapper.
-  First results (December 2026): the 5% false-positive rate holds for normal
-  data (4.8% to 5.2%), but not for uniform (8% to 22%) or polarised Likert data
-  (11% to 61%). Adjusting for kurtosis might fix this and has not been tried.
+
+## Tried and dropped
+
+- `recalc_sd_concentration()`, a test of whether subgroup SDs are too similar
+  (lower tail of Bartlett's test), was removed in December 2026. Its 5%
+  false-positive rate held for normal data (4.8% to 5.2%), but not for uniform
+  (8% to 22%) or polarised Likert data (11% to 61%). Adjusting for kurtosis was
+  not tried.

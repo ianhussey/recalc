@@ -143,18 +143,6 @@ test_that("the missing subgroup's largest SD is taken over the whole mean range"
   expect_equal(res$consistent[3], res$recalculated_lower[3] <= largest)
 })
 
-test_that("the SD concentration p reaches 0 when the SDs could be equal", {
-  res <- recalc_sd_concentration(n = c(20, 30, 40), sd = c(1.2, 1.2, 1.2),
-                                 sd_digits = 1)
-  expect_lt(res$recalculated_lower, 1e-6)
-  unequal <- recalc_sd_concentration(n = c(20, 30), sd = c(1.2, 1.3),
-                                     sd_digits = 1)
-  expect_lt(unequal$recalculated_lower, 1e-6) # both could be 1.25
-  apart <- recalc_sd_concentration(n = c(20, 30), sd = c(1.2, 2.4),
-                                   sd_digits = 1)
-  expect_gt(apart$recalculated_lower, 0.9)
-})
-
 test_that("d formulas without the CI method asked for keep their estimates", {
   for (method in c("wald_z", "nct_unequal")) {
     res <- recalc_independent_t_d(

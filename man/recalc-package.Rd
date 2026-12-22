@@ -64,8 +64,8 @@ confidence level of a CI (default 0.95). Method selectors such as
 \strong{Lifecycle.} Checks whose behaviour or interpretation is still being
 validated carry an \emph{Experimental} badge on their help page: currently the
 mediation checks (\code{\link[=recalc_mediation]{recalc_mediation()}}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
-\code{\link{recalc_mediation_p}()}) and \code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}}. Their arguments
-and results may change without a deprecation period.
+\code{\link{recalc_mediation_p}()}). Their arguments and results may change without a
+deprecation period.
 
 \strong{Renamed in 0.7.0.} The 0.6 argument and function names were removed in
 0.8.0; \code{NEWS.md} lists each old name with its replacement.

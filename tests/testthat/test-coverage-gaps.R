@@ -98,17 +98,6 @@ test_that("recalc_total_from_subgroups checks the overall SD", {
   expect_false(bad$consistent[3])
 })
 
-test_that("recalc_sd_concentration flags identical SDs and passes varied ones", {
-  same <- recalc_sd_concentration(n = rep(40, 4), sd = rep(2.40, 4),
-                                  sd_digits = 2)
-  varied <- recalc_sd_concentration(n = rep(40, 4), sd = c(1, 2, 3, 4),
-                                    sd_digits = 2)
-  expect_lt(same$recalculated_upper, 0.05)
-  expect_gt(varied$recalculated_lower, 0.95)
-  expect_error(recalc_sd_concentration(n = 40, sd = 2, sd_digits = 0),
-               "At least 2 subgroups")
-})
-
 test_that("recalc_missing_subgroup bounds the SD with strait::sd_bounds()", {
   skip_if_not_installed("strait")
   res <- recalc_missing_subgroup(
