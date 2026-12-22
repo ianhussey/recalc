@@ -34,7 +34,7 @@ recalc_independent_t(
   se_formulas = NULL,
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
-  include_se_sd_confusion = FALSE,
+  include_se_sd_confusion = NULL,
   software = NULL,
   rounding = "up_or_down"
 )
@@ -119,9 +119,12 @@ recalc_independent_t(
 
 - hedges_correction:
 
-  Character vector. Subset of `c("none", "approx", "exact")`. NULL
-  (default) uses all three. Logical `TRUE`/`FALSE` are also accepted for
-  back-compat (`TRUE` -\> `c("approx", "exact")`, `FALSE` -\> `"none"`).
+  Character vector. Subset of
+  `c("none", "approx", "exact", "exact_unequal")`. NULL (default) uses
+  all of them. `"exact_unequal"` applies only to the `d_formulas` that
+  do not assume equal variances. Logical `TRUE`/`FALSE` are also
+  accepted for back-compat (`TRUE` -\> all but `"none"`, `FALSE` -\>
+  `"none"`).
 
 - ci_methods:
 
@@ -146,12 +149,15 @@ recalc_independent_t(
 
 - include_se_sd_confusion:
 
-  Logical. Default FALSE. If TRUE, a value reproduced only by reading
-  the SDs as SEs has the verdict `"error only"` rather than
-  `"inconsistent"`. `consistent` is `FALSE` either way, and the
-  recalculated range leaves this reading out. In
-  [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
-  it is included throughout.
+  Logical, or NULL (default). A value that is inconsistent with the SDs
+  as reported, but would be consistent if they were SEs, has the verdict
+  `"inconsistent, fits if SE"` rather than `"inconsistent"`. This does
+  not show that the SDs are SEs: a value that is wrong for another
+  reason can fit too. `consistent` is `FALSE` either way, and the
+  recalculated range leaves this reading out. By default this reading is
+  tried only when a value is inconsistent, and is not part of
+  [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md).
+  TRUE also adds it to the multiverse; FALSE does not look for it.
 
 - software:
 
@@ -203,15 +209,15 @@ res <- recalc_independent_t(
   d = 0.54, d_ci_lower = 0.13, d_ci_upper = 0.94, d_digits = 2
 )
 res
-#> # A tibble: 5 × 9
+#> # A tibble: 5 × 10
 #> # recalc:   5 of 5 reported values consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 t-test: p               0.012         0.0115         0.0125            0.00463
-#> 2 t-test: d               0.54          0.535          0.545             0.472  
+#> 2 t-test: d               0.54          0.535          0.545             0.469  
 #> 3 t-test: d CI lower      0.13          0.125          0.135             0.0658 
 #> 4 t-test: d CI upper      0.94          0.935          0.945             0.844  
 #> 5 t-test: d CI (both …   NA             0.13           0.94             NA      
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, significance <chr>
 ```

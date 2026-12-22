@@ -7,7 +7,8 @@ where \(\bar{d}_g\) is the group-\(g\) mean change. Assuming a single
 common within-person \(r\) across groups, the pooled change variance is
 linear in \(r\) and is solved in closed form. As with
 recalc_prepost_r, an \(r\) outside \([-1, 1]\) signals an
-\(F\) incompatible with the reported means and SDs."><meta property="og:description" content="For two timepoints the Group x Time interaction \(F\) of a 2 (group) x 2
+\(F\) incompatible with the reported means and SDs, and consistent
+is then FALSE even if no r was reported."><meta property="og:description" content="For two timepoints the Group x Time interaction \(F\) of a 2 (group) x 2
 (time) repeated-measures ANOVA equals \(t^2\) of an independent-samples
 test on the change scores, so \(F\) fixes the pooled change-score SD
 $$SD_{pool} = |\bar{d}_1 - \bar{d}_2| / (\sqrt{F}\,\sqrt{1/n_1 + 1/n_2}),$$
@@ -15,7 +16,8 @@ where \(\bar{d}_g\) is the group-\(g\) mean change. Assuming a single
 common within-person \(r\) across groups, the pooled change variance is
 linear in \(r\) and is solved in closed form. As with
 recalc_prepost_r, an \(r\) outside \([-1, 1]\) signals an
-\(F\) incompatible with the reported means and SDs."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
+\(F\) incompatible with the reported means and SDs, and consistent
+is then FALSE even if no r was reported."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -23,7 +25,7 @@ recalc_prepost_r, an \(r\) outside \([-1, 1]\) signals an
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,7 +81,8 @@ where \(\bar{d}_g\) is the group-\(g\) mean change. Assuming a single
 common within-person \(r\) across groups, the pooled change variance is
 linear in \(r\) and is solved in closed form. As with
 <code><a href="recalc_prepost_r.html">recalc_prepost_r</a></code>, an \(r\) outside \([-1, 1]\) signals an
-\(F\) incompatible with the reported means and SDs.</p>
+\(F\) incompatible with the reported means and SDs, and <code>consistent</code>
+is then <code>FALSE</code> even if no <code>r</code> was reported.</p>
     </div>
 
     <div class="section level2">
@@ -161,7 +164,7 @@ exact.</p></dd>
 <span class="r-in"><span>  n2 <span class="op">=</span> <span class="fl">26</span>,</span></span>
 <span class="r-in"><span>  f_digits <span class="op">=</span> <span class="fl">3</span>, m_digits <span class="op">=</span> <span class="fl">2</span>, sd_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   no reported value to check</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> implied common pre-…       <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>              0.884</span>

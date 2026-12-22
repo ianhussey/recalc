@@ -1,5 +1,98 @@
 # Changelog
 
+## recalc 0.10.0
+
+### Verdicts
+
+- When nothing else reproduces a reported p or d, the t-test checks now
+  always ask whether it would be consistent if the reported SDs were
+  SEs. Such a value stays inconsistent. Its verdict is “inconsistent,
+  fits if SE”, which replaces “error only”: a fit does not show that the
+  SDs are SEs, and the output and documentation no longer suggest a
+  cause. The default of `include_se_sd_confusion` is now `NULL`; `TRUE`
+  also adds the reading to the multiverse, and `FALSE` does not try it.
+  In
+  [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md),
+  the tier “error” is now “relabelled”.
+- Rows that check a p gain a `significance` column, which says whether
+  the recalculated p is on the same side of .05 as the reported one:
+  “same”, “reversed” or “depends” on the choices made.
+  [`summary()`](https://rdrr.io/r/base/summary.html) counts and marks
+  the inconsistent values that are “reversed”.
+- [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md)
+  and
+  [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md)
+  return `consistent = FALSE` when the implied correlation cannot lie
+  between -1 and 1, even if no r was reported.
+- The readings compared by `diagnose_*()` functions are no longer
+  counted as failed checks. Printing and
+  [`summary()`](https://rdrr.io/r/base/summary.html) list them
+  separately.
+
+### Choices added
+
+- Hedges’ g corrected with the unequal-variance degrees of freedom, as
+  the effectsize package does for a d that does not use the pooled SD
+  (niche).
+
+### Other changes
+
+- [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)
+  takes one `p_op` per predictor, for tables that mix “p = .04” and “p
+  \< .001”.
+- [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md)
+  and
+  [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  are much faster with many subgroups (12 s to 0.1 s with 8).
+
+### Fixes
+
+- [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  compared the missing subgroup’s SD with the largest possible one at
+  the ends of its mean’s range only, although it is larger in between.
+  Correct results could be flagged.
+- [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md)
+  no longer fails when `ci_methods` leaves some d formulas without a CI,
+  as `ci_methods = "nct_unequal"` did.
+- Fisher’s exact test on tables larger than 2 x 2. When R could not
+  compute the exact p, the method was left out without a message and a
+  correct p was called inconsistent. It is now estimated by simulation.
+  Values that a program’s own simulation can give are also accepted, as
+  a niche choice: about a third of correct ones were flagged in one
+  example.
+- [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
+  returned `consistent = FALSE` when a mean or SD was missing. A missing
+  input now gives a missing verdict. The SD of a subgroup of one person
+  can be `NA`, there and in
+  [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md).
+- Values given as exact (`digits = Inf`) could be called inconsistent
+  because of floating-point error in the last digits.
+- `recalc_p_from_t_df(alternative = "one.sided")` flagged a correct p
+  above .5, from an effect against the predicted direction.
+- [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
+  flagged about 2% of correct results, those in which one path was very
+  strong and reported as p \< .001.
+- [`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md)
+  tries b +/- z x SE when the t distribution does not reproduce the CI,
+  as a niche choice. The usual b +/- 1.96 x SE was called inconsistent.
+- The unpooled z-test for two proportions tries the groups as rows and
+  as columns, because entering a table the other way round changes its
+  p.
+- Numbers read as text or as factors work in
+  [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md),
+  and other text gives an error. A p such as “\< .05” used to be dropped
+  with a warning. A missing `digits` value for a reported number is an
+  error in every check.
+- [`summary()`](https://rdrr.io/r/base/summary.html) prints enough
+  digits to show that an inconsistent value lies outside its range, and
+  names explanations to rule out first.
+- [`plot_multiverse_p()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_p.md)
+  and
+  [`plot_multiverse_d()`](https://ianhussey.github.io/recalc/reference/plot_multiverse_d.md)
+  no longer shade the gaps between methods, and no longer say “95%” for
+  other confidence levels.
+- Results no longer depend on `options(OutDec = ",")`.
+
 ## recalc 0.9.0
 
 Results now say what kind of analytic choice was needed to reproduce a

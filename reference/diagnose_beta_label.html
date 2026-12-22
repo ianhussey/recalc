@@ -15,7 +15,7 @@ the reported R^2."><meta property="og:image" content="https://ianhussey.github.i
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -128,9 +128,10 @@ was reported to. Required for every value supplied (no defaults).</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>If A is consistent and B is not, the labeling is correct. If B is consistent
-and A is not, the column is mislabeled. If neither is consistent, the gap
-is structural.</p>
+    <p>If only one is consistent, the reported R^2 fits that reading and not the
+other. This does not show that the column is mislabeled: values that are wrong
+for another reason can fit a reading too. If neither is consistent, a label
+cannot account for the gap.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -151,7 +152,7 @@ is structural.</p>
 <span class="r-in"><span>  r2_digits <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 9</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   0 of 2 reported values consistent, 2 inconsistent</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   0 of 2 possible readings of a label fit</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> E1 (Interp A): colu…     0.41          0.405          0.415              0.483</span>

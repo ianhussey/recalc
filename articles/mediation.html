@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -118,10 +118,14 @@ reference distribution, reproduces the reported <em>p</em> = .046:</p>
 <span>  ab_digits <span class="op">=</span> <span class="fl">3</span>, p_digits <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
-<span><span class="co">#&gt; recalc: 1 of 2 reported values consistent, 1 inconsistent</span></span>
+<span><span class="co">#&gt; recalc: 1 of 2 reported values consistent, 1 inconsistent (1 on the other side of p = .05)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Inconsistent:</span></span>
-<span><span class="co">#&gt;   M2: Sobel p: reported 0.046, recalculated [0.07565, 0.1109]</span></span></code></pre></div>
+<span><span class="co">#&gt;   M2: Sobel p: reported 0.046, recalculated [0.07565, 0.1109]; on the other side of p = .05</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Before reading these as errors in the paper, check the values you entered, and</span></span>
+<span><span class="co">#&gt; whether the paper used a smaller n, covariates, weights, corrected p-values or</span></span>
+<span><span class="co">#&gt; another analysis that recalc does not try.</span></span></code></pre></div>
 <p>A mismatch like this is common when the paper’s <em>p</em> comes from
 a bootstrap test, which these checks do not reproduce. Read a failure of
 the <em>p</em>-value check as a question to ask about the method, not as

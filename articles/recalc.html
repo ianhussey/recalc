@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -121,18 +121,18 @@ compatible with those inputs, and compares them against the reported
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 5 reported values consistent (1 only with a niche choice), 2</span></span></span>
 <span><span class="co"><span style="color: #949494;">#&gt; #   inconsistent</span></span></span>
 <span><span class="co">#&gt;   check                reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p              0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d              0.55          0.545          0.555              0.472  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d              0.55          0.545          0.555              0.469  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d CI lower     0.2           0.195          0.205              0.065<span style="text-decoration: underline;">8</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d CI upper     0.9           0.895          0.905              0.844  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d CI (both …  <span style="color: #BB0000;">NA</span>             0.2            0.9               <span style="color: #BB0000;">NA</span>      </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>Every check in the package returns a tibble like this one, with one
 row per checked quantity. <code>reported_lower</code> and
 <code>reported_upper</code> give the interval the reported value could
@@ -159,15 +159,16 @@ is only reproducible under a narrow set of choices is easy to spot.</p>
 <p><img src="recalc_files/figure-html/plots-2.png" class="r-plt" alt="" width="672"></p>
 </div>
 <div class="section level3">
-<h3 id="sd-se-confusion">SD / SE confusion<a class="anchor" aria-label="anchor" href="#sd-se-confusion"></a>
+<h3 id="if-the-sds-were-ses">If the SDs were SEs<a class="anchor" aria-label="anchor" href="#if-the-sds-were-ses"></a>
 </h3>
 <p>A common source of irreproducible <em>t</em>-tests is a table that
-labels standard errors as standard deviations. Setting
-<code>include_se_sd_confusion = TRUE</code> adds a branch to the
-multiverse in which the reported SDs are reinterpreted as SEs and
-converted with <code>SD = SE * sqrt(n)</code>. A value that only this
-branch reproduces is still inconsistent, but its <code>verdict</code> is
-“error only”, which names the likely cause.</p>
+labels standard errors as standard deviations. When nothing else
+reproduces a value, the check reads the reported SDs as SEs, converts
+them with <code>SD = SE * sqrt(n)</code>, and tries again. A value that
+then fits has the <code>verdict</code> “inconsistent, fits if SE”: it is
+inconsistent with the SDs as reported, and would be consistent if they
+were SEs. That is not evidence that they are SEs, because a value that
+is wrong for another reason can fit too.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recalc_independent_t.html">recalc_independent_t</a></span><span class="op">(</span></span>
 <span>  m1 <span class="op">=</span> <span class="fl">10.3</span>, m2 <span class="op">=</span> <span class="fl">8.7</span>,</span>
@@ -175,15 +176,18 @@ branch reproduces is still inconsistent, but its <code>verdict</code> is
 <span>  n1 <span class="op">=</span> <span class="fl">50</span>,   n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>  m_digits  <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  sd_digits <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  p <span class="op">=</span> <span class="fl">0.7034</span>, p_digits <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>  include_se_sd_confusion <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  p <span class="op">=</span> <span class="fl">0.7034</span>, p_digits <span class="op">=</span> <span class="fl">4</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res_se</span><span class="op">)</span></span>
-<span><span class="co">#&gt; recalc: 0 of 1 reported value consistent, 1 inconsistent (1 explained by a known misreporting); 3 rows with no reported value</span></span>
+<span><span class="co">#&gt; recalc: 0 of 1 reported value consistent, 1 inconsistent (1 would be consistent if the SDs were SEs, 1 on the other side of p = .05); 3 rows with no reported value</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Inconsistent:</span></span>
-<span><span class="co">#&gt;   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; error only: Welch's t (unequal variances), SEs reported as SDs; Student's t (equal variances), SEs reported as SDs</span></span></code></pre></div>
+<span><span class="co">#&gt;   t-test: p: reported 0.7034, recalculated [0.004627, 0.01533]; on the other side of p = .05; would be consistent with Welch's t (unequal variances), if the SDs were SEs; Student's t (equal variances), if the SDs were SEs</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Before reading these as errors in the paper, check the values you entered, and</span></span>
+<span><span class="co">#&gt; whether the paper used a smaller n, covariates, weights, corrected p-values or</span></span>
+<span><span class="co">#&gt; another analysis that recalc does not try.</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -201,13 +205,13 @@ reported value against the interval.</p>
 <span>                 nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/recalc_chisq.html">recalc_chisq</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="va">counts</span>, p <span class="op">=</span> <span class="fl">0.002</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check          reported reported_lower reported_upper recalculated_lower</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chi-squared: p    0.002         0.001<span style="text-decoration: underline;">5</span>         0.002<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">57</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> chi-squared: p    0.002         0.001<span style="text-decoration: underline;">5</span>         0.002<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">53</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="other-checks">Other checks<a class="anchor" aria-label="anchor" href="#other-checks"></a>

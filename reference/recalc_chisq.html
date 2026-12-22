@@ -41,6 +41,13 @@ observed one, itself included).
 &quot;wald_z&quot; - unpooled (Wald) two-sample proportion
 z-test. (The pooled two-proportion z is
 already covered: its square equals &quot;pearson&quot;.)
+It depends on whether the groups are the rows or the columns,
+so both are tried when counts are given.
+&quot;fisher_monte_carlo&quot; - for tables larger than 2x2, the
+values that Fisher's exact test can give when the program
+estimates it by simulation, which differ from run to run
+(R's simulate.p.value, SPSS and SAS Monte Carlo
+options, with 2,000 draws or more).
 &quot;wald_logor&quot; - Wald test of the log odds ratio, as
 from a logistic regression. Considered only when the
 odds-ratio track is on.
@@ -102,6 +109,13 @@ observed one, itself included).
 &quot;wald_z&quot; - unpooled (Wald) two-sample proportion
 z-test. (The pooled two-proportion z is
 already covered: its square equals &quot;pearson&quot;.)
+It depends on whether the groups are the rows or the columns,
+so both are tried when counts are given.
+&quot;fisher_monte_carlo&quot; - for tables larger than 2x2, the
+values that Fisher's exact test can give when the program
+estimates it by simulation, which differ from run to run
+(R's simulate.p.value, SPSS and SAS Monte Carlo
+options, with 2,000 draws or more).
 &quot;wald_logor&quot; - Wald test of the log odds ratio, as
 from a logistic regression. Considered only when the
 odds-ratio track is on.
@@ -129,7 +143,7 @@ alternative/direction axis as in the t-test functions."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -216,7 +230,14 @@ the probability of all tables exactly as likely as the
 observed one, itself included).</p></li>
 <li><p><code>"wald_z"</code> - unpooled (Wald) two-sample proportion
 <em>z</em>-test. (The <em>pooled</em> two-proportion <em>z</em> is
-already covered: its square equals <code>"pearson"</code>.)</p></li>
+already covered: its square equals <code>"pearson"</code>.)
+It depends on whether the groups are the rows or the columns,
+so both are tried when <code>counts</code> are given.</p></li>
+<li><p><code>"fisher_monte_carlo"</code> - for tables larger than 2x2, the
+values that Fisher's exact test can give when the program
+estimates it by simulation, which differ from run to run
+(R's <code>simulate.p.value</code>, SPSS and SAS Monte Carlo
+options, with 2,000 draws or more).</p></li>
 <li><p><code>"wald_logor"</code> - Wald test of the log odds ratio, as
 from a logistic regression. Considered only when the
 odds-ratio track is on.</p></li>
@@ -331,7 +352,8 @@ applicable methods.</p></dd>
 <dt id="arg-fisher-simulate">fisher_simulate<a class="anchor" aria-label="anchor" href="#arg-fisher-simulate"></a></dt>
 <dd><p>Logical. If TRUE, Fisher's exact p-values for tables
 larger than 2x2 are obtained by Monte-Carlo simulation
-(<code>simulate.p.value = TRUE</code>). Default FALSE.</p></dd>
+(<code>simulate.p.value = TRUE</code>). Default FALSE: the exact p is used, or a
+simulation where R cannot compute it.</p></dd>
 
 
 <dt id="arg-fisher-b">fisher_B<a class="anchor" aria-label="anchor" href="#arg-fisher-b"></a></dt>
@@ -502,24 +524,24 @@ both bounds; <code>NA</code> unless both are reported), and the OR-specific Wald
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">20</span>,</span></span>
 <span class="r-in"><span>                   <span class="fl">15</span>, <span class="fl">35</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">recalc_chisq</span><span class="op">(</span>counts <span class="op">=</span> <span class="va">counts</span>, p <span class="op">=</span> <span class="fl">0.002</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check          reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> chi-squared: p    0.002         0.001<span style="text-decoration: underline;">5</span>         0.002<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">57</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> chi-squared: p    0.002         0.001<span style="text-decoration: underline;">5</span>         0.002<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">53</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># From reported percentages and group sizes</span></span></span>
 <span class="r-in"><span><span class="fu">recalc_chisq</span><span class="op">(</span>prop1 <span class="op">=</span> <span class="fl">0.60</span>, prop2 <span class="op">=</span> <span class="fl">0.30</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">50</span>,</span></span>
 <span class="r-in"><span>             prop_digits <span class="op">=</span> <span class="fl">2</span>, p <span class="op">=</span> <span class="fl">0.003</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check          reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> chi-squared: p    0.003         0.002<span style="text-decoration: underline;">5</span>         0.003<span style="text-decoration: underline;">5</span>            0.001<span style="text-decoration: underline;">57</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

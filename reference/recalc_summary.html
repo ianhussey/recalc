@@ -3,13 +3,15 @@
 recalc). When printed, its header says how many reported values were
 consistent with the recalculation. summary() lists only the
 inconsistent rows, with the reported value next to the range that could
-be recalculated and any known misreporting that would explain it, and the
+be recalculated and whether it would be consistent if the reported SDs were
+SEs (which does not show that they are), and the
 rows that are consistent only with a niche choice or with other software than
 you stated (see recalc_choices())."><meta property="og:description" content="Every check returns a tibble with one row per reported value (see
 recalc). When printed, its header says how many reported values were
 consistent with the recalculation. summary() lists only the
 inconsistent rows, with the reported value next to the range that could
-be recalculated and any known misreporting that would explain it, and the
+be recalculated and whether it would be consistent if the reported SDs were
+SEs (which does not show that they are), and the
 rows that are consistent only with a niche choice or with other software than
 you stated (see recalc_choices())."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +21,7 @@ you stated (see recalc_choices())."><meta property="og:image" content="https://i
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +73,8 @@ you stated (see recalc_choices())."><meta property="og:image" content="https://i
 <a href="recalc-package.html">recalc</a>). When printed, its header says how many reported values were
 consistent with the recalculation. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists only the
 inconsistent rows, with the reported value next to the range that could
-be recalculated and any known misreporting that would explain it, and the
+be recalculated and whether it would be consistent if the reported SDs were
+SEs (which does not show that they are), and the
 rows that are consistent only with a niche choice or with other software than
 you stated (see <code><a href="recalc_choices.html">recalc_choices()</a></code>).</p>
     </div>
@@ -107,7 +110,9 @@ you stated (see <code><a href="recalc_choices.html">recalc_choices()</a></code>)
     <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns a list of class <code>summary_recalc_tbl</code> with the
 counts (<code>rows</code>, <code>checked</code>, <code>consistent</code>, <code>inconsistent</code>, <code>errors</code>, how
 many of the consistent ones are <code>niche</code> or <code>other_software</code>, and how many
-of the inconsistent ones are <code>error_only</code>), the inconsistent rows (<code>inconsistent_rows</code>), the rows that
+of the inconsistent ones are <code>fits_if_se</code>: consistent if the SDs were SEs, or
+<code>reversed</code>: on the other side of p = .05), the readings compared by a <code>diagnose_*()</code> function, which
+are not counted as checks (<code>readings</code>), the inconsistent rows (<code>inconsistent_rows</code>), the rows that
 are consistent with a qualification (<code>qualified_rows</code>) and, for <code><a href="recalc_batch.html">recalc_batch()</a></code>
 results, the rows that failed (<code>failed_rows</code>). <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> returns its input
 invisibly.</p>
@@ -137,24 +142,28 @@ usual.</p>
 <span class="r-in"><span>  d <span class="op">=</span> <span class="fl">0.53</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.20</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.90</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   inconsistent; 1 row with no reported value</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check                reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> t-test: p               <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                0.008<span style="text-decoration: underline;">71</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> t-test: d                0.53          0.525          0.535            0.502  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> t-test: d                0.53          0.525          0.535            0.498  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> t-test: d CI lower       0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> t-test: d CI upper       0.9           0.895          0.905            0.878  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> t-test: d CI (both …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> recalc: 2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported value</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Inconsistent:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI lower: reported 0.2, recalculated [0.09427, 0.1684]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI (both bounds from one combination): reported [0.2, 0.9], not reproducible by any single combination</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Before reading these as errors in the paper, check the values you entered, and</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> whether the paper used a smaller n, covariates, weights, corrected p-values or</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> another analysis that recalc does not try.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Consistent, with a qualification:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   t-test: d CI upper: reported 0.9, niche choice only: Glass's delta, SD of group 1, noncentral t CI with unequal variances [R]; Glass's delta, SD of group 1, Hedges' correction (exact), noncentral t CI [Stata, R]; Glass's delta, SD of group 1, Hedges' correction (approximate), noncentral t CI [R]; and 4 more</span>

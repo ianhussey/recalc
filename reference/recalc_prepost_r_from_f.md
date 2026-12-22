@@ -9,7 +9,8 @@ Assuming a single common within-person \\r\\ across groups, the pooled
 change variance is linear in \\r\\ and is solved in closed form. As with
 [`recalc_prepost_r`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md),
 an \\r\\ outside \\\[-1, 1\]\\ signals an \\F\\ incompatible with the
-reported means and SDs.
+reported means and SDs, and `consistent` is then `FALSE` even if no `r`
+was reported.
 
 ## Usage
 
@@ -87,7 +88,7 @@ recalc_prepost_r_from_f(
   n2 = 26,
   f_digits = 3, m_digits = 2, sd_digits = 3)
 #> # A tibble: 1 × 9
-#> # recalc:   no reported value to check
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied common pre-…       NA             NA             NA              0.884

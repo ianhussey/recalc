@@ -63,9 +63,10 @@ Two-row tibble: one row per interpretation.
 
 ## Details
 
-If A is consistent and B is not, the labeling is correct. If B is
-consistent and A is not, the column is mislabeled. If neither is
-consistent, the gap is structural.
+If only one is consistent, the reported R^2 fits that reading and not
+the other. This does not show that the column is mislabeled: values that
+are wrong for another reason can fit a reading too. If neither is
+consistent, a label cannot account for the gap.
 
 ## See also
 
@@ -86,7 +87,7 @@ diagnose_beta_label(
   r2_digits = 2
 )
 #> # A tibble: 2 × 9
-#> # recalc:   0 of 2 reported values consistent, 2 inconsistent
+#> # recalc:   0 of 2 possible readings of a label fit
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E1 (Interp A): colu…     0.41          0.405          0.415              0.483

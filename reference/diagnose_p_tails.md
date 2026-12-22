@@ -54,12 +54,12 @@ Other diagnostics:
 
 ``` r
 diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
-#> # A tibble: 2 × 9
-#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
+#> # A tibble: 2 × 10
+#> # recalc:   1 of 2 possible readings of a label fit
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 E3 (Interp A): one-…    0.033         0.0325         0.0335             0.0325
 #> 2 E3 (Interp B): two-…    0.033         0.0325         0.0335             0.0651
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, significance <chr>
 ```

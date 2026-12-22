@@ -72,17 +72,21 @@ recalc_t_from_b_se(b = -5.34, se = 0.56, t = -9.56,
 p_i = 2 \cdot \left[1 - F_t(|t_i|;\,\text{df})\right]
 ```
 
-Use `p_op = "lt"` for reports of the form `p < .001`. Composes with A1
-(recover $`t`$ first if only $`b`$ and SE are reported).
+Use `p_op = "lt"` for reports of the form `p < .001`.
+[`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)
+takes one `p_op` per predictor, so a table can mix `p = .04` and
+`p < .001`. Composes with A1 (recover $`t`$ first if only $`b`$ and SE
+are reported).
 
 ``` r
 
 recalc_p_from_t_df(t = -9.56, df = 30, p = 0.001, p_op = "lt", t_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 A2: p = 2(…    0.001           -Inf          0.001           1.28e-10           1.31e-10 TRUE       consis… NA
+#> 1 A2: p = 2(…    0.001           -Inf          0.001           1.28e-10           1.31e-10 TRUE       consis… NA        
+#> # ℹ 1 more variable: significance <chr>
 ```
 
 #### A3. CI from $`b`$, SE, and df
@@ -227,11 +231,12 @@ reflects rounding on $`R^2`$, $`N`$, and $`k`$.
 
 recalc_p_from_f(f = 665.4, df1 = 2, df2 = 1920, p = 0.001, p_op = "lt",
                 f_digits = 1)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 B2: p_mode…    0.001           -Inf          0.001          2.79e-220          2.96e-220 TRUE       consis… NA
+#> 1 B2: p_mode…    0.001           -Inf          0.001          2.79e-220          2.96e-220 TRUE       consis… NA        
+#> # ℹ 1 more variable: significance <chr>
 ```
 
 #### B3. Adjusted $`R^2`$
@@ -474,11 +479,12 @@ recalc_se_from_ci(ci = c(-6.49, -4.20), df = 30, ci_digits = 2)
 
 recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2,
                  p = 0.001, p_op = "lt", r2_digits = 2)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 F: p from …    0.001           -Inf          0.001          2.95e-224          3.44e-217 TRUE       consis… NA
+#> 1 F: p from …    0.001           -Inf          0.001          2.95e-224          3.44e-217 TRUE       consis… NA        
+#> # ℹ 1 more variable: significance <chr>
 ```
 
 ## Misreporting diagnostics
@@ -486,8 +492,8 @@ recalc_p_from_r2(r2 = 0.41, n = 1923, k = 2,
 Some inconsistencies are not arithmetic errors but **label confusions**:
 a column intended as one quantity is reported as another. The checks
 above will flag them, but framing the diagnostic explicitly tells you
-*which* labeling resolves the discrepancy. Two label confusions are
-particularly common in OLS regression reporting.
+under *which* labeling the values would be consistent. Two label
+confusions are particularly common in OLS regression reporting.
 
 ### $`\beta`$ mislabeled as $`b`$ (or vice versa)
 
@@ -504,10 +510,11 @@ reported $`R^2`$.
   $`\beta_\text{implied} = b \cdot \text{SD}_X / \text{SD}_Y`$ (A4),
   then apply B4 with the implied $`\beta`$s.
 
-If A is consistent and B is not, the labeling is correct (and any
-remaining inconsistency is arithmetic). If B is consistent and A is not,
-the column is mislabeled. If neither is consistent, the gap is
-structural — the model that was fit is not the model described.
+If only one is consistent, the reported $`R^2`$ fits that reading and
+not the other. That is a conditional statement (*if* the column were
+$`b`$, it would be consistent), not a detection of mislabeling: values
+that are wrong for another reason can fit a reading too. If neither is
+consistent, a label cannot account for the gap.
 
 ``` r
 
@@ -521,7 +528,7 @@ diagnose_beta_label(
   sd_x_digits = 1, sd_y_digits = 1
 )
 #> # A tibble: 2 × 9
-#> # recalc:   0 of 2 reported values consistent, 2 inconsistent
+#> # recalc:   0 of 2 possible readings of a label fit
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E1 (Interp…     0.41          0.405          0.415              0.483              0.503 FALSE      incons… NA        
@@ -535,11 +542,12 @@ adjusted $`R^2`$ (or vice versa). Diagnostic: invert B3 to back out the
 implied raw $`R^2`$ from a candidate adjusted-$`R^2`$ reading, then test
 against an independent recomputation (B4 from $`\beta`$ and $`r_{Yi}`$).
 
-If $`R^2_\text{reported}`$ matches B4 directly, it is the raw $`R^2`$ as
-labeled. If it does not match B4 but the raw $`R^2`$ implied by
-$`R^2_\text{reported} = R^2_\text{adj}`$ does match B4, the value is
-mislabeled adjusted $`R^2`$. (At large $`N`$ the two are nearly
-identical and the diagnostic has little power — by design.)
+If $`R^2_\text{reported}`$ matches B4 directly, it is consistent with
+being the raw $`R^2`$, as labeled. If it does not match B4 but the raw
+$`R^2`$ implied by $`R^2_\text{reported} = R^2_\text{adj}`$ does, it
+would be consistent if it were adjusted $`R^2`$, which does not show
+that it is. (At large $`N`$ the two are nearly identical and the
+diagnostic has little power — by design.)
 
 ``` r
 
@@ -550,7 +558,7 @@ diagnose_r2_label(
   r2_digits = 2, betas_digits = 2, r_y_digits = 2
 )
 #> # A tibble: 2 × 9
-#> # recalc:   0 of 2 reported values consistent, 2 inconsistent
+#> # recalc:   0 of 2 possible readings of a label fit
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E2 (Interp…     0.41          0.405          0.415              0.483              0.503 FALSE      incons… NA        
@@ -562,7 +570,7 @@ diagnose_r2_label(
 A reported $`p`$ that fails A2 under the default two-tailed assumption
 may be consistent with a one-tailed test. The diagnostic runs A2 under
 both tail conventions and reports both intervals; if exactly one is
-consistent with the reported $`p`$, the tail convention is the issue.
+consistent, the reported $`p`$ fits that convention and not the other.
 
 This matters most for borderline-significant findings. Catches a common
 error in directional-hypothesis reporting.
@@ -570,12 +578,13 @@ error in directional-hypothesis reporting.
 ``` r
 
 diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
-#> # A tibble: 2 × 9
-#> # recalc:   1 of 2 reported values consistent, 1 inconsistent
+#> # A tibble: 2 × 10
+#> # recalc:   1 of 2 possible readings of a label fit
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E3 (Interp…    0.033         0.0325         0.0335             0.0325             0.0333 TRUE       consis… NA        
-#> 2 E3 (Interp…    0.033         0.0325         0.0335             0.0651             0.0665 FALSE      incons… NA
+#> 2 E3 (Interp…    0.033         0.0325         0.0335             0.0651             0.0665 FALSE      incons… NA        
+#> # ℹ 1 more variable: significance <chr>
 ```
 
 ## Wrappers: audit and report
@@ -648,8 +657,9 @@ baldeo <- audit_regression(
 )
 
 baldeo
-#> # A tibble: 13 × 10
-#> # recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no reported value
+#> # A tibble: 13 × 11
+#> # recalc:   1 of 3 reported values consistent, 2 inconsistent; 6 rows with no reported value; 0 of 4 possible readings
+#> #   of a label fit
 #>    check      reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>    <chr>         <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #>  1 A6 bound:…    NA            NA             NA              2.19e+  1          2.26e+  1 NA         NA      NA        
@@ -665,7 +675,7 @@ baldeo
 #> 11 E1 (Inter…     0.41          0.405          0.415          2.48e-  1          3.15e-  1 FALSE      incons… NA        
 #> 12 E2 (Inter…     0.41          0.405          0.415          4.83e-  1          5.03e-  1 FALSE      incons… NA        
 #> 13 E2 (Inter…    NA             0.406          0.416          4.83e-  1          5.03e-  1 FALSE      incons… NA        
-#> # ℹ 1 more variable: predictor <chr>
+#> # ℹ 2 more variables: predictor <chr>, significance <chr>
 ```
 
 The natural-language report:
@@ -678,6 +688,7 @@ summarise_audit(baldeo)
 #> 
 #> Conclusion: REPORTED QUANTITIES ARE NOT MUTUALLY CONSISTENT.
 #> 2 of 3 direct checks fail, and no standard label confusion (beta vs b, R^2 vs adjusted R^2, p tails) resolves the discrepancy.
+#> Checks that share a value fail together, so one wrong number can cause several failures. Do not count them as separate errors.
 #> 
 #> Failed checks:
 #>   B4: R^2 = sum_i beta_i * r_Yi
@@ -713,13 +724,13 @@ summarise_audit(baldeo)
 #>     Labeling verdict: does NOT explain the discrepancy (neither interpretation is consistent).
 ```
 
-The summary states the overall verdict (inconsistent, with no labeling
-correction reconciling the gap), enumerates each failed check with
-reported value, recalculated interval, and minimum interval gap, lists
-passes and reconstructed quantities, and reports a verdict for each
-diagnostic group: both E1 and E2 are flagged “does not explain” because
-neither labeling interpretation is consistent. The reported quantities
-cannot be reconciled under any of the standard labeling errors.
+The summary states the overall verdict (inconsistent, with no other
+labeling under which the values are consistent), enumerates each failed
+check with reported value, recalculated interval, and minimum interval
+gap, lists passes and reconstructed quantities, and reports a verdict
+for each diagnostic group: neither reading of E1 or E2 is consistent.
+The reported quantities cannot be reconciled under any of the standard
+labeling errors.
 
 ## Summary
 

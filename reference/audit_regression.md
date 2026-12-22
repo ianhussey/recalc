@@ -87,7 +87,8 @@ audit_regression(
 
 - p_op:
 
-  Comparison op for per-predictor p.
+  Comparison op for per-predictor p: one for all, or a vector with one
+  per predictor, e.g. `c("eq", "lt")` for `p = .04` and `p < .001`.
 
 - ci_lower, ci_upper:
 
@@ -187,9 +188,9 @@ audit_regression(
   sd_y_digits = 1, sd_x_digits = 1,
   predictor_names = c("AI_reliance", "override_freq")
 )
-#> # A tibble: 13 × 10
-#> # recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no
-#> #   reported value
+#> # A tibble: 13 × 11
+#> # recalc:   1 of 3 reported values consistent, 2 inconsistent; 6 rows with no
+#> #   reported value; 0 of 4 possible readings of a label fit
 #>    check               reported reported_lower reported_upper recalculated_lower
 #>    <chr>                  <dbl>          <dbl>          <dbl>              <dbl>
 #>  1 A6 bound: |t| <= |…    NA            NA             NA              2.19e+  1
@@ -205,6 +206,6 @@ audit_regression(
 #> 11 E1 (Interp B): col…     0.41          0.405          0.415          2.48e-  1
 #> 12 E2 (Interp A): rep…     0.41          0.405          0.415          4.83e-  1
 #> 13 E2 (Interp B): rep…    NA             0.406          0.416          4.83e-  1
-#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>, predictor <chr>
+#> # ℹ 6 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, predictor <chr>, significance <chr>
 ```

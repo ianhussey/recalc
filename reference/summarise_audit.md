@@ -72,6 +72,7 @@ summarise_audit(a)
 #> 
 #> Conclusion: REPORTED QUANTITIES ARE NOT MUTUALLY CONSISTENT.
 #> 2 of 3 direct checks fail, and no standard label confusion (beta vs b, R^2 vs adjusted R^2, p tails) resolves the discrepancy.
+#> Checks that share a value fail together, so one wrong number can cause several failures. Do not count them as separate errors.
 #> 
 #> Failed checks:
 #>   B4: R^2 = sum_i beta_i * r_Yi

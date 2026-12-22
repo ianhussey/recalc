@@ -12,9 +12,10 @@ Alternative hypothesis: &quot;two.sided&quot; (default),
 &quot;less&quot;, or &quot;greater&quot; (alternative). Vectors
 are allowed and iterate the multiverse.
 Direction: M1 - M2, M2 - M1, or both (direction).
-SD vs SE confusion (optional): if
+SDs read as SEs: tried when the
+reported value is inconsistent; with
 include_se_sd_confusion = TRUE, the multiverse also includes
-a branch where sd1/sd2 are reinterpreted as SEs and
+this branch, where sd1/sd2 are reinterpreted as SEs and
 converted via \(SD = SE \sqrt{n}\).
 
 
@@ -34,9 +35,10 @@ Alternative hypothesis: &quot;two.sided&quot; (default),
 &quot;less&quot;, or &quot;greater&quot; (alternative). Vectors
 are allowed and iterate the multiverse.
 Direction: M1 - M2, M2 - M1, or both (direction).
-SD vs SE confusion (optional): if
+SDs read as SEs: tried when the
+reported value is inconsistent; with
 include_se_sd_confusion = TRUE, the multiverse also includes
-a branch where sd1/sd2 are reinterpreted as SEs and
+this branch, where sd1/sd2 are reinterpreted as SEs and
 converted via \(SD = SE \sqrt{n}\).
 
 
@@ -51,7 +53,7 @@ small p-values do not underflow as they do with 1 - pt(abs(t), df)."><meta prope
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,9 +113,10 @@ and <code>rounding</code>. See <code><a href="recalc_rounding.html">recalc_round
 <code>"less"</code>, or <code>"greater"</code> (<code>alternative</code>). Vectors
 are allowed and iterate the multiverse.</p></li>
 <li><p><strong>Direction</strong>: M1 - M2, M2 - M1, or both (<code>direction</code>).</p></li>
-<li><p><strong>SD vs SE confusion (optional)</strong>: if
+<li><p><strong>SDs read as SEs</strong>: tried when the
+reported value is inconsistent; with
 <code>include_se_sd_confusion = TRUE</code>, the multiverse also includes
-a branch where <code>sd1</code>/<code>sd2</code> are reinterpreted as SEs and
+this branch, where <code>sd1</code>/<code>sd2</code> are reinterpreted as SEs and
 converted via \(SD = SE \sqrt{n}\).</p></li>
 </ul><p>The implementation uses the numerically stable tail form
 <code>pt(-abs(t), df)</code> for two-sided <em>p</em> and the correctly tailed
@@ -139,7 +142,7 @@ small <em>p</em>-values do not underflow as they do with <code>1 - pt(abs(t), df
 <span>  alternative <span class="op">=</span> <span class="st">"two.sided"</span>,</span>
 <span>  direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"m1_minus_m2"</span>, <span class="st">"m2_minus_m1"</span>, <span class="st">"both"</span><span class="op">)</span>,</span>
 <span>  mu <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  include_se_sd_confusion <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  include_se_sd_confusion <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  software <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rounding <span class="op">=</span> <span class="st">"up_or_down"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -211,11 +214,15 @@ null is a margin rather than zero. A single finite number.</p></dd>
 
 
 <dt id="arg-include-se-sd-confusion">include_se_sd_confusion<a class="anchor" aria-label="anchor" href="#arg-include-se-sd-confusion"></a></dt>
-<dd><p>Logical. Default FALSE. If TRUE, a value
-reproduced only by reading the SDs as SEs has the verdict
-<code>"error only"</code> rather than <code>"inconsistent"</code>. <code>consistent</code> is
+<dd><p>Logical, or NULL (default). A value that is
+inconsistent with the SDs as reported, but would be consistent if they were
+SEs, has the verdict <code>"inconsistent, fits if SE"</code> rather than
+<code>"inconsistent"</code>. This does not show that the SDs are SEs: a value that
+is wrong for another reason can fit too. <code>consistent</code> is
 <code>FALSE</code> either way, and the recalculated range leaves this reading
-out. In <code><a href="multiverse.html">multiverse()</a></code> it is included throughout.</p></dd>
+out. By default this reading is tried only when a value is
+inconsistent, and is not part of <code><a href="multiverse.html">multiverse()</a></code>. TRUE also
+adds it to the multiverse; FALSE does not look for it.</p></dd>
 
 
 <dt id="arg-software">software<a class="anchor" aria-label="anchor" href="#arg-software"></a></dt>
@@ -243,7 +250,7 @@ columns <code>check</code>, <code>reported</code>, <code>reported_lower</code>,
 <code>matched_by</code>. <code>consistent</code> is the gap-aware union decision
 described below. <code>verdict</code> qualifies it: <code>"consistent"</code>,
 <code>"niche choice only"</code>, <code>"other software only"</code>,
-<code>"error only"</code> or <code>"inconsistent"</code>, with the choices that
+<code>"inconsistent, fits if SE"</code> or <code>"inconsistent"</code>, with the choices that
 reproduce the value in <code>matched_by</code> (see
 <code><a href="recalc_choices.html">recalc_choices</a></code>).</p>
 <p>The full multiverse is attached
@@ -278,13 +285,13 @@ combination of test variant, alternative, direction, and SD interpretation.</p>
 <span class="r-in"><span>  p <span class="op">=</span> <span class="fl">0.012</span>, p_digits <span class="op">=</span> <span class="fl">3</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 9</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   check     reported reported_lower reported_upper recalculated_lower</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> t-test: p    0.012         0.011<span style="text-decoration: underline;">5</span>         0.012<span style="text-decoration: underline;">5</span>            0.004<span style="text-decoration: underline;">63</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 4 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: recalculated_upper &lt;dbl&gt;, consistent &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   verdict &lt;chr&gt;, matched_by &lt;chr&gt;, significance &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

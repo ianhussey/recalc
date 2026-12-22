@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,16 +101,17 @@
 <span>  d <span class="op">=</span> <span class="fl">0.53</span>, d_ci_lower <span class="op">=</span> <span class="fl">0.20</span>, d_ci_upper <span class="op">=</span> <span class="fl">0.90</span>, d_digits <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">res</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported</span></span></span>
 <span><span class="co"><span style="color: #949494;">#&gt; #   value</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p      <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>                0.008<span style="text-decoration: underline;">71</span>            0.009<span style="text-decoration: underline;">94</span> <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d       0.53          0.525          0.535            0.502              0.572   TRUE       consis… pooled SD…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> t-test: d       0.53          0.525          0.535            0.498              0.572   TRUE       consis… pooled SD…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> t-test: d …     0.2           0.195          0.205            0.094<span style="text-decoration: underline;">3</span>             0.168   FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> t-test: d …    <span style="color: #BB0000;">NA</span>             0.2            0.9             <span style="color: #BB0000;">NA</span>                 <span style="color: #BB0000;">NA</span>       FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 <ul>
 <li><p><code>reported_lower</code> and <code>reported_upper</code> are
 the values the reported number could have been rounded from: a
@@ -127,6 +128,11 @@ the reported value. It is <code>NA</code> when nothing was reported to
 compare.</p></li>
 <li><p><code>verdict</code> and <code>matched_by</code> say how the
 reported value can be reproduced; see the next section.</p></li>
+<li><p><code>significance</code>, on rows that check a <em>p</em>, says
+whether the recalculated <em>p</em> is on the same side of .05 as the
+reported one: “same”, “reversed”, or “depends” when the choices or the
+rounding decide it. An inconsistent <em>p</em> that is also “reversed”
+changes the conclusion of the test.</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -166,10 +172,10 @@ value</td>
 the choices that do</td>
 </tr>
 <tr class="even">
-<td>error only</td>
+<td>inconsistent, fits if SE</td>
 <td><code>FALSE</code></td>
-<td>no correct choice does, but assuming a known misreporting would,
-such as SEs labelled as SDs</td>
+<td>nothing does with the SDs as reported, but it would be consistent if
+they were SEs</td>
 </tr>
 <tr class="odd">
 <td>inconsistent</td>
@@ -205,8 +211,13 @@ choice or not to, the software is not held against the reported
 value.</p>
 <p>“Niche choice only” and “other software only” are questions to put to
 the authors, not findings of error: which test, formula or program was
-used? “Error only” is an inconsistency with a likely cause to
-suggest.</p>
+used?</p>
+<p>“Inconsistent, fits if SE” is a conditional statement, not a
+diagnosis. It says that the value would be consistent if the reported
+SDs were SEs. It does not say that they are: in simulations, about 1 in
+7 inconsistent results that had been copied from another analysis also
+fitted. Look for other evidence, such as SDs that are too small for the
+scale.</p>
 </div>
 <div class="section level2">
 <h2 id="what-consistent-false-means-and-does-not-mean">What <code>consistent = FALSE</code> means, and does not mean<a class="anchor" aria-label="anchor" href="#what-consistent-false-means-and-does-not-mean"></a>
@@ -222,19 +233,31 @@ are:</p>
 or in one of the inputs (a swapped digit, a value from the wrong
 row).</li>
 <li>
-<strong>A different analysis from the one described</strong>, such
-as covariates, a different sample after exclusions, or a paired test
-reported as independent.</li>
+<strong>A typo in what you entered.</strong> Compare your inputs
+with the paper first.</li>
 <li>
-<strong>Mislabelled statistics</strong>: SEs reported as SDs (try
-<code>include_se_sd_confusion = TRUE</code>), unstandardised <em>b</em>
-in a beta column (<code><a href="../reference/diagnose_beta_label.html">diagnose_beta_label()</a></code>), adjusted R²
-reported as R² (<code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>), one-tailed <em>p</em>
+<strong>A different analysis from the one described</strong>, such
+as covariates, weights, a smaller sample after exclusions or missing
+data, multiple imputation, a paired test reported as independent, or a
+contrast that uses the error term of a larger ANOVA.</li>
+<li>
+<strong>A <em>p</em> that is not the test’s own</strong>: corrected
+for multiple tests (Bonferroni, Holm), or from a permutation test or
+bootstrap.</li>
+<li>
+<strong>Mislabelled statistics</strong>: SEs reported as SDs (the
+<em>t</em>-test checks say whether a value would then fit),
+unstandardised <em>b</em> in a beta column
+(<code><a href="../reference/diagnose_beta_label.html">diagnose_beta_label()</a></code>), adjusted R² reported as R²
+(<code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>), one-tailed <em>p</em>
 (<code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code>).</li>
 <li>
 <strong>Truncation instead of rounding</strong>: try
 <code>rounding = "trunc"</code>.</li>
 </ul>
+<p>One wrong value can make several checks inconsistent. If <em>b</em>
+is mistyped, the checks of <em>t</em>, <em>p</em>, the CI and beta that
+use it can all fail, so do not count them as separate errors.</p>
 <p>The useful next step is usually to ask which single change would make
 the row consistent, and whether the paper gives any reason to think it
 happened.</p>
@@ -262,18 +285,20 @@ from .002 to nearly 1, and the same <em>p</em> passes:</p>
 <code class="sourceCode R"><span><span class="va">args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>m1 <span class="op">=</span> <span class="fl">10.3</span>, m2 <span class="op">=</span> <span class="fl">8.7</span>, sd1 <span class="op">=</span> <span class="fl">3.1</span>, sd2 <span class="op">=</span> <span class="fl">2.8</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="fl">48</span>,</span>
 <span>             m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p <span class="op">=</span> <span class="fl">0.0024</span>, p_digits <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_independent_t_p</span>, <span class="va">args</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 1 reported value consistent, 1 inconsistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span>             0.015<span style="text-decoration: underline;">3</span> FALSE      inconsis… <span style="color: #BB0000;">NA</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.004<span style="text-decoration: underline;">63</span>             0.015<span style="text-decoration: underline;">3</span> FALSE      inconsis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_independent_t_p</span>,</span>
 <span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args</span>, alternative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"two.sided"</span>, <span class="st">"less"</span>, <span class="st">"greater"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.002<span style="text-decoration: underline;">31</span>              0.998 TRUE       consiste… Welch's t…</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> t-test: p   0.002<span style="text-decoration: underline;">4</span>        0.002<span style="text-decoration: underline;">35</span>        0.002<span style="text-decoration: underline;">45</span>            0.002<span style="text-decoration: underline;">31</span>              0.998 TRUE       consiste… Welch's t…</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>Use the narrowest settings the paper supports. If it says it ran a
 two-sided Welch test, pass <code>p_methods = "welch_t"</code> and
 <code>alternative = "two.sided"</code>; widen only for a choice the

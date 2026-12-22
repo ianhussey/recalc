@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,52 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="recalc-0100">recalc 0.10.0<a class="anchor" aria-label="anchor" href="#recalc-0100"></a></h2>
+<div class="section level3">
+<h3 id="verdicts-0-10-0">Verdicts<a class="anchor" aria-label="anchor" href="#verdicts-0-10-0"></a></h3>
+<ul><li>When nothing else reproduces a reported p or d, the t-test checks now always ask whether it would be consistent if the reported SDs were SEs. Such a value stays inconsistent. Its verdict is “inconsistent, fits if SE”, which replaces “error only”: a fit does not show that the SDs are SEs, and the output and documentation no longer suggest a cause. The default of <code>include_se_sd_confusion</code> is now <code>NULL</code>; <code>TRUE</code> also adds the reading to the multiverse, and <code>FALSE</code> does not try it. In <code><a href="../reference/recalc_choices.html">recalc_choices()</a></code>, the tier “error” is now “relabelled”.</li>
+<li>Rows that check a p gain a <code>significance</code> column, which says whether the recalculated p is on the same side of .05 as the reported one: “same”, “reversed” or “depends” on the choices made. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> counts and marks the inconsistent values that are “reversed”.</li>
+<li>
+<code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code> and <code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code> return <code>consistent = FALSE</code> when the implied correlation cannot lie between -1 and 1, even if no r was reported.</li>
+<li>The readings compared by <code>diagnose_*()</code> functions are no longer counted as failed checks. Printing and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> list them separately.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="choices-added-0-10-0">Choices added<a class="anchor" aria-label="anchor" href="#choices-added-0-10-0"></a></h3>
+<ul><li>Hedges’ g corrected with the unequal-variance degrees of freedom, as the effectsize package does for a d that does not use the pooled SD (niche).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-changes-0-10-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-10-0"></a></h3>
+<ul><li>
+<code><a href="../reference/audit_regression.html">audit_regression()</a></code> takes one <code>p_op</code> per predictor, for tables that mix “p = .04” and “p &lt; .001”.</li>
+<li>
+<code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code> and <code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> are much faster with many subgroups (12 s to 0.1 s with 8).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-10-0">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-10-0"></a></h3>
+<ul><li>
+<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> compared the missing subgroup’s SD with the largest possible one at the ends of its mean’s range only, although it is larger in between. Correct results could be flagged.</li>
+<li>
+<code><a href="../reference/recalc_independent_t_d.html">recalc_independent_t_d()</a></code> no longer fails when <code>ci_methods</code> leaves some d formulas without a CI, as <code>ci_methods = "nct_unequal"</code> did.</li>
+<li>Fisher’s exact test on tables larger than 2 x 2. When R could not compute the exact p, the method was left out without a message and a correct p was called inconsistent. It is now estimated by simulation. Values that a program’s own simulation can give are also accepted, as a niche choice: about a third of correct ones were flagged in one example.</li>
+<li>
+<code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> returned <code>consistent = FALSE</code> when a mean or SD was missing. A missing input now gives a missing verdict. The SD of a subgroup of one person can be <code>NA</code>, there and in <code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code>.</li>
+<li>Values given as exact (<code>digits = Inf</code>) could be called inconsistent because of floating-point error in the last digits.</li>
+<li>
+<code>recalc_p_from_t_df(alternative = "one.sided")</code> flagged a correct p above .5, from an effect against the predicted direction.</li>
+<li>
+<code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code> flagged about 2% of correct results, those in which one path was very strong and reported as p &lt; .001.</li>
+<li>
+<code><a href="../reference/recalc_ci_from_b_se.html">recalc_ci_from_b_se()</a></code> tries b +/- z x SE when the t distribution does not reproduce the CI, as a niche choice. The usual b +/- 1.96 x SE was called inconsistent.</li>
+<li>The unpooled z-test for two proportions tries the groups as rows and as columns, because entering a table the other way round changes its p.</li>
+<li>Numbers read as text or as factors work in <code><a href="../reference/recalc_batch.html">recalc_batch()</a></code>, and other text gives an error. A p such as “&lt; .05” used to be dropped with a warning. A missing <code>digits</code> value for a reported number is an error in every check.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> prints enough digits to show that an inconsistent value lies outside its range, and names explanations to rule out first.</li>
+<li>
+<code><a href="../reference/plot_multiverse_p.html">plot_multiverse_p()</a></code> and <code><a href="../reference/plot_multiverse_d.html">plot_multiverse_d()</a></code> no longer shade the gaps between methods, and no longer say “95%” for other confidence levels.</li>
+<li>Results no longer depend on <code>options(OutDec = ",")</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="recalc-090">recalc 0.9.0<a class="anchor" aria-label="anchor" href="#recalc-090"></a></h2>
 <p>Results now say what kind of analytic choice was needed to reproduce a reported value.</p>

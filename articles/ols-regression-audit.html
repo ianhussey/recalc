@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -203,18 +203,21 @@ and df<a class="anchor" aria-label="anchor" href="#a2--p-from-t-and-df"></a>
 </h4>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>2</mn><mo>⋅</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><msub><mi>F</mi><mi>t</mi></msub><mo stretchy="false" form="prefix">(</mo><mo stretchy="false" form="prefix">|</mo><msub><mi>t</mi><mi>i</mi></msub><mo stretchy="false" form="prefix">|</mo><mo>;</mo><mspace width="0.167em"></mspace><mtext mathvariant="normal">df</mtext><mo stretchy="false" form="postfix">)</mo><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">p_i = 2 \cdot \left[1 - F_t(|t_i|;\,\text{df})\right]</annotation></semantics></math></p>
 <p>Use <code>p_op = "lt"</code> for reports of the form
-<code>p &lt; .001</code>. Composes with A1 (recover
+<code>p &lt; .001</code>. <code><a href="../reference/audit_regression.html">audit_regression()</a></code> takes one
+<code>p_op</code> per predictor, so a table can mix <code>p = .04</code>
+and <code>p &lt; .001</code>. Composes with A1 (recover
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
 first if only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
 and SE are reported).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_p_from_t_df.html">recalc_p_from_t_df</a></span><span class="op">(</span>t <span class="op">=</span> <span class="op">-</span><span class="fl">9.56</span>, df <span class="op">=</span> <span class="fl">30</span>, p <span class="op">=</span> <span class="fl">0.001</span>, p_op <span class="op">=</span> <span class="st">"lt"</span>, t_digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A2: p = 2(…    0.001           -<span style="color: #BB0000;">Inf</span>          0.001           1.28<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span>           1.31<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span> TRUE       consis… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> A2: p = 2(…    0.001           -<span style="color: #BB0000;">Inf</span>          0.001           1.28<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span>           1.31<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span> TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="a3--ci-from-b-se-and-df">A3. CI from
@@ -370,11 +373,12 @@ and
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_p_from_f.html">recalc_p_from_f</a></span><span class="op">(</span>f <span class="op">=</span> <span class="fl">665.4</span>, df1 <span class="op">=</span> <span class="fl">2</span>, df2 <span class="op">=</span> <span class="fl">1920</span>, p <span class="op">=</span> <span class="fl">0.001</span>, p_op <span class="op">=</span> <span class="st">"lt"</span>,</span>
 <span>                f_digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> B2: p_mode…    0.001           -<span style="color: #BB0000;">Inf</span>          0.001          2.79<span style="color: #949494;">e</span><span style="color: #BB0000;">-220</span>          2.96<span style="color: #949494;">e</span><span style="color: #BB0000;">-220</span> TRUE       consis… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> B2: p_mode…    0.001           -<span style="color: #BB0000;">Inf</span>          0.001          2.79<span style="color: #949494;">e</span><span style="color: #BB0000;">-220</span>          2.96<span style="color: #949494;">e</span><span style="color: #BB0000;">-220</span> TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level4">
 <h4 id="b3--adjusted-r2">B3. Adjusted
@@ -670,11 +674,12 @@ rounding propagates across both stages:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_p_from_r2.html">recalc_p_from_r2</a></span><span class="op">(</span>r2 <span class="op">=</span> <span class="fl">0.41</span>, n <span class="op">=</span> <span class="fl">1923</span>, k <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>                 p <span class="op">=</span> <span class="fl">0.001</span>, p_op <span class="op">=</span> <span class="st">"lt"</span>, r2_digits <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 9</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 10</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 1 reported value consistent</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F: p from …    0.001           -<span style="color: #BB0000;">Inf</span>          0.001          2.95<span style="color: #949494;">e</span><span style="color: #BB0000;">-224</span>          3.44<span style="color: #949494;">e</span><span style="color: #BB0000;">-217</span> TRUE       consis… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> F: p from …    0.001           -<span style="color: #BB0000;">Inf</span>          0.001          2.95<span style="color: #949494;">e</span><span style="color: #BB0000;">-224</span>          3.44<span style="color: #949494;">e</span><span style="color: #BB0000;">-217</span> TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="misreporting-diagnostics">Misreporting diagnostics<a class="anchor" aria-label="anchor" href="#misreporting-diagnostics"></a>
@@ -682,9 +687,9 @@ rounding propagates across both stages:</p>
 <p>Some inconsistencies are not arithmetic errors but <strong>label
 confusions</strong>: a column intended as one quantity is reported as
 another. The checks above will flag them, but framing the diagnostic
-explicitly tells you <em>which</em> labeling resolves the discrepancy.
-Two label confusions are particularly common in OLS regression
-reporting.</p>
+explicitly tells you under <em>which</em> labeling the values would be
+consistent. Two label confusions are particularly common in OLS
+regression reporting.</p>
 <div class="section level3">
 <h3 id="beta-mislabeled-as-b-or-vice-versa">
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
@@ -715,10 +720,14 @@ convert each value via
 (A4), then apply B4 with the implied
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>s.</li>
 </ul>
-<p>If A is consistent and B is not, the labeling is correct (and any
-remaining inconsistency is arithmetic). If B is consistent and A is not,
-the column is mislabeled. If neither is consistent, the gap is
-structural — the model that was fit is not the model described.</p>
+<p>If only one is consistent, the reported
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+fits that reading and not the other. That is a conditional statement
+(<em>if</em> the column were
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+it would be consistent), not a detection of mislabeling: values that are
+wrong for another reason can fit a reading too. If neither is
+consistent, a label cannot account for the gap.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnose_beta_label.html">diagnose_beta_label</a></span><span class="op">(</span></span>
 <span>  coef <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.39</span>, <span class="fl">0.47</span><span class="op">)</span>,</span>
@@ -730,7 +739,7 @@ structural — the model that was fit is not the model described.</p>
 <span>  sd_x_digits <span class="op">=</span> <span class="fl">1</span>, sd_y_digits <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 9</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 2 reported values consistent, 2 inconsistent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 2 possible readings of a label fit</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E1 (Interp…     0.41          0.405          0.415              0.483              0.503 FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
@@ -757,15 +766,15 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>r</mi><mrow><mi>Y</mi><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">r_{Yi}</annotation></semantics></math>).</p>
 <p>If
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>R</mi><mtext mathvariant="normal">reported</mtext><mn>2</mn></msubsup><annotation encoding="application/x-tex">R^2_\text{reported}</annotation></semantics></math>
-matches B4 directly, it is the raw
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
+matches B4 directly, it is consistent with being the raw
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>,
 as labeled. If it does not match B4 but the raw
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 implied by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>R</mi><mtext mathvariant="normal">reported</mtext><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>R</mi><mtext mathvariant="normal">adj</mtext><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">R^2_\text{reported} = R^2_\text{adj}</annotation></semantics></math>
-does match B4, the value is mislabeled adjusted
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>.
-(At large
+does, it would be consistent if it were adjusted
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>,
+which does not show that it is. (At large
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
 the two are nearly identical and the diagnostic has little power — by
 design.)</p>
@@ -777,7 +786,7 @@ design.)</p>
 <span>  r2_digits <span class="op">=</span> <span class="fl">2</span>, betas_digits <span class="op">=</span> <span class="fl">2</span>, r_y_digits <span class="op">=</span> <span class="fl">2</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 9</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 2 reported values consistent, 2 inconsistent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   0 of 2 possible readings of a label fit</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E2 (Interp…     0.41          0.405          0.415              0.483              0.503 FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
@@ -792,20 +801,21 @@ reported as two-tailed (or vice versa)<a class="anchor" aria-label="anchor" href
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 that fails A2 under the default two-tailed assumption may be consistent
 with a one-tailed test. The diagnostic runs A2 under both tail
-conventions and reports both intervals; if exactly one is consistent
-with the reported
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
-the tail convention is the issue.</p>
+conventions and reports both intervals; if exactly one is consistent,
+the reported
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+fits that convention and not the other.</p>
 <p>This matters most for borderline-significant findings. Catches a
 common error in directional-hypothesis reporting.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/diagnose_p_tails.html">diagnose_p_tails</a></span><span class="op">(</span>t <span class="op">=</span> <span class="fl">1.85</span>, df <span class="op">=</span> <span class="fl">200</span>, p <span class="op">=</span> <span class="fl">0.033</span>, t_digits <span class="op">=</span> <span class="fl">2</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 9</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 2 reported values consistent, 1 inconsistent</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 2 possible readings of a label fit</span></span></span>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E3 (Interp…    0.033         0.032<span style="text-decoration: underline;">5</span>         0.033<span style="text-decoration: underline;">5</span>             0.032<span style="text-decoration: underline;">5</span>             0.033<span style="text-decoration: underline;">3</span> TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> E3 (Interp…    0.033         0.032<span style="text-decoration: underline;">5</span>         0.033<span style="text-decoration: underline;">5</span>             0.065<span style="text-decoration: underline;">1</span>             0.066<span style="text-decoration: underline;">5</span> FALSE      incons… <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> E3 (Interp…    0.033         0.032<span style="text-decoration: underline;">5</span>         0.033<span style="text-decoration: underline;">5</span>             0.065<span style="text-decoration: underline;">1</span>             0.066<span style="text-decoration: underline;">5</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -896,8 +906,9 @@ the label-confusion diagnostics (E1, E2):</p>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">baldeo</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 13 × 10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 7 reported values consistent, 6 inconsistent; 6 rows with no reported value</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 13 × 11</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   1 of 3 reported values consistent, 2 inconsistent; 6 rows with no reported value; 0 of 4 possible readings</span></span></span>
+<span><span class="co"><span style="color: #949494;">#&gt; #   of a label fit</span></span></span>
 <span><span class="co">#&gt;    check      reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> A6 bound:…    <span style="color: #BB0000;">NA</span>            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span>              2.19<span style="color: #949494;">e</span>+  1          2.26<span style="color: #949494;">e</span>+  1 <span style="color: #BB0000;">NA</span>         <span style="color: #BB0000;">NA</span>      <span style="color: #BB0000;">NA</span>        </span></span>
@@ -913,7 +924,7 @@ the label-confusion diagnostics (E1, E2):</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> E1 (Inter…     0.41          0.405          0.415          2.48<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span>          3.15<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> E2 (Inter…     0.41          0.405          0.415          4.83<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span>          5.03<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> E2 (Inter…    <span style="color: #BB0000;">NA</span>             0.406          0.416          4.83<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span>          5.03<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: predictor &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: predictor &lt;chr&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 <p>The natural-language report:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summarise_audit.html">summarise_audit</a></span><span class="op">(</span><span class="va">baldeo</span><span class="op">)</span></span>
@@ -922,6 +933,7 @@ the label-confusion diagnostics (E1, E2):</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Conclusion: REPORTED QUANTITIES ARE NOT MUTUALLY CONSISTENT.</span></span>
 <span><span class="co">#&gt; 2 of 3 direct checks fail, and no standard label confusion (beta vs b, R^2 vs adjusted R^2, p tails) resolves the discrepancy.</span></span>
+<span><span class="co">#&gt; Checks that share a value fail together, so one wrong number can cause several failures. Do not count them as separate errors.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Failed checks:</span></span>
 <span><span class="co">#&gt;   B4: R^2 = sum_i beta_i * r_Yi</span></span>
@@ -955,14 +967,13 @@ the label-confusion diagnostics (E1, E2):</p>
 <span><span class="co">#&gt;     - E2 (Interp A): reported is raw R^2: reported [0.405, 0.415], recalculated [0.4835, 0.5034] -&gt; not consistent</span></span>
 <span><span class="co">#&gt;     - E2 (Interp B): reported is adjusted R^2 (back out raw): reported [0.4056, 0.4156], recalculated [0.4835, 0.5034] -&gt; not consistent</span></span>
 <span><span class="co">#&gt;     Labeling verdict: does NOT explain the discrepancy (neither interpretation is consistent).</span></span></code></pre></div>
-<p>The summary states the overall verdict (inconsistent, with no
-labeling correction reconciling the gap), enumerates each failed check
-with reported value, recalculated interval, and minimum interval gap,
-lists passes and reconstructed quantities, and reports a verdict for
-each diagnostic group: both E1 and E2 are flagged “does not explain”
-because neither labeling interpretation is consistent. The reported
-quantities cannot be reconciled under any of the standard labeling
-errors.</p>
+<p>The summary states the overall verdict (inconsistent, with no other
+labeling under which the values are consistent), enumerates each failed
+check with reported value, recalculated interval, and minimum interval
+gap, lists passes and reconstructed quantities, and reports a verdict
+for each diagnostic group: neither reading of E1 or E2 is consistent.
+The reported quantities cannot be reconciled under any of the standard
+labeling errors.</p>
 </div>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>

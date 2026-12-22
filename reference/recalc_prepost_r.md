@@ -51,8 +51,10 @@ recalc_prepost_r(
 
 One-row tibble with the standard columns (see
 [`recalc`](https://ianhussey.github.io/recalc/reference/recalc-package.md)):
-the recalculated `[lower, upper]` interval for the implied \\r\\, and-if
-`r` is supplied-whether it is consistent with that interval.
+the recalculated `[lower, upper]` interval for the implied \\r\\.
+`consistent` says whether a reported `r` lies in that interval or,
+without one, whether the interval reaches \\\[-1, 1\]\\, i.e. whether
+the SDs are possible together.
 
 ## Details
 
@@ -65,9 +67,11 @@ returns values outside \\\[-1, 1\]\\ so impossibility is visible.
 **Possibility.** A real change SD must lie in \\\[\\\|SD\_{pre} -
 SD\_{post}\|,\\ SD\_{pre} + SD\_{post}\\\]\\ (the \\r = +1\\ and \\r =
 -1\\ limits). When the whole recalculated interval falls above \\+1\\ or
-below \\-1\\, the three SDs cannot coexist. Whether a given \\r\\ is
-*plausible* (e.g. negative, or near 1) is a separate, measure- dependent
-judgement left to the caller.
+below \\-1\\, the three SDs cannot coexist, and `consistent` is `FALSE`
+even if no `r` was reported. This assumes that all three SDs describe
+the same participants. Whether a given \\r\\ is *plausible* (e.g.
+negative, or near 1) is a separate, measure- dependent judgement left to
+the caller.
 
 Input rounding/truncation is propagated to the recalculated interval by
 corner enumeration over the per-input preimage intervals (see
@@ -89,7 +93,7 @@ Other pre-post designs:
 recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
 #> # A tibble: 1 × 9
-#> # recalc:   no reported value to check
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied pre-post r …       NA             NA             NA             -0.677
@@ -99,7 +103,7 @@ recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
 recalc_prepost_r(sd_pre = 14.58, sd_post = 7.79, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2, sd_change_digits = 2)
 #> # A tibble: 1 × 9
-#> # recalc:   no reported value to check
+#> # recalc:   1 of 1 reported value consistent
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 implied pre-post r …       NA             NA             NA              0.457

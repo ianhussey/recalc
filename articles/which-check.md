@@ -45,10 +45,14 @@ studies <- data.frame(
 res <- recalc_batch(studies, recalc_independent_t_p,
                     m_digits = 1, sd_digits = 1, p_digits = 3)
 summary(res)
-#> recalc: 2 of 3 reported values consistent, 1 inconsistent
+#> recalc: 2 of 3 reported values consistent, 1 inconsistent (1 on the other side of p = .05)
 #> 
 #> Inconsistent:
-#>   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]
+#>   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]; on the other side of p = .05
+#> 
+#> Before reading these as errors in the paper, check the values you entered, and
+#> whether the paper used a smaller n, covariates, weights, corrected p-values or
+#> another analysis that recalc does not try.
 ```
 
 [`summary()`](https://rdrr.io/r/base/summary.html) lists only the

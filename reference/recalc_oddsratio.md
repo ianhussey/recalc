@@ -98,7 +98,8 @@ recalc_oddsratio(
 
   Logical. If TRUE, Fisher's exact p-values for tables larger than 2x2
   are obtained by Monte-Carlo simulation (`simulate.p.value = TRUE`).
-  Default FALSE.
+  Default FALSE: the exact p is used, or a simulation where R cannot
+  compute it.
 
 - fisher_B:
 
@@ -212,14 +213,14 @@ Other contingency tables:
 counts <- matrix(c(30, 20,
                    15, 35), nrow = 2, byrow = TRUE)
 recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
-#> # A tibble: 4 × 9
+#> # A tibble: 4 × 10
 #> # recalc:   1 of 1 reported value consistent; 3 rows with no reported value
 #>   check                reported reported_lower reported_upper recalculated_lower
 #>   <chr>                   <dbl>          <dbl>          <dbl>              <dbl>
 #> 1 odds ratio: OR            3.5           3.45           3.55            0.286  
 #> 2 odds ratio: CI lower     NA            NA             NA               0.115  
 #> 3 odds ratio: CI upper     NA            NA             NA               0.644  
-#> 4 chi-squared: p           NA            NA             NA               0.00157
-#> # ℹ 4 more variables: recalculated_upper <dbl>, consistent <lgl>,
-#> #   verdict <chr>, matched_by <chr>
+#> 4 chi-squared: p           NA            NA             NA               0.00153
+#> # ℹ 5 more variables: recalculated_upper <dbl>, consistent <lgl>,
+#> #   verdict <chr>, matched_by <chr>, significance <chr>
 ```

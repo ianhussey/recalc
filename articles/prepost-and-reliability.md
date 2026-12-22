@@ -17,7 +17,8 @@ SD_{change}^2 = SD_{pre}^2 + SD_{post}^2 - 2 r \, SD_{pre} SD_{post}
 So a paper that reports all three SDs implies a pre-post correlation,
 which must lie between -1 and 1 and is usually positive. In Gauhar
 (2016), the table’s SDs imply a strongly negative correlation, which is
-implausible for a repeated measure:
+implausible for a repeated measure. A correlation that could not lie
+between -1 and 1 at all would give `consistent = FALSE`:
 
 ``` r
 
@@ -25,10 +26,10 @@ recalc_prepost_r(sd_pre = 6.77, sd_post = 7.45, sd_change = 13.01,
                  sd_pre_digits = 2, sd_post_digits = 2,
                  sd_change_digits = 2)
 #> # A tibble: 1 × 9
-#> # recalc:   no reported value to check
+#> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 implied pr…       NA             NA             NA             -0.677             -0.670 NA         NA      NA
+#> 1 implied pr…       NA             NA             NA             -0.677             -0.670 TRUE       consis… NA
 ```
 
 The inverse,
@@ -66,10 +67,10 @@ recalc_prepost_r_from_f(
   f_digits = 3, m_digits = 2, sd_digits = 3
 )
 #> # A tibble: 1 × 9
-#> # recalc:   no reported value to check
+#> # recalc:   1 of 1 reported value consistent
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
-#> 1 implied co…       NA             NA             NA              0.884              0.886 NA         NA      NA
+#> 1 implied co…       NA             NA             NA              0.884              0.886 TRUE       consis… NA
 ```
 
 [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md)

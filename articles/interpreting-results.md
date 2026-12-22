@@ -17,16 +17,17 @@ res <- recalc_independent_t(
   d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2
 )
 res
-#> # A tibble: 5 × 9
+#> # A tibble: 5 × 10
 #> # recalc:   2 of 4 reported values consistent (1 only with a niche choice), 2 inconsistent; 1 row with no reported
 #> #   value
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 t-test: p      NA            NA             NA                0.00871            0.00994 NA         NA      NA        
-#> 2 t-test: d       0.53          0.525          0.535            0.502              0.572   TRUE       consis… pooled SD…
+#> 2 t-test: d       0.53          0.525          0.535            0.498              0.572   TRUE       consis… pooled SD…
 #> 3 t-test: d …     0.2           0.195          0.205            0.0943             0.168   FALSE      incons… NA        
 #> 4 t-test: d …     0.9           0.895          0.905            0.878              1.00    TRUE       niche … Glass's d…
-#> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA
+#> 5 t-test: d …    NA             0.2            0.9             NA                 NA       FALSE      incons… NA        
+#> # ℹ 1 more variable: significance <chr>
 ```
 
 - `reported_lower` and `reported_upper` are the values the reported
@@ -45,6 +46,12 @@ res
 - `verdict` and `matched_by` say how the reported value can be
   reproduced; see the next section.
 
+- `significance`, on rows that check a *p*, says whether the
+  recalculated *p* is on the same side of .05 as the reported one:
+  “same”, “reversed”, or “depends” when the choices or the rounding
+  decide it. An inconsistent *p* that is also “reversed” changes the
+  conclusion of the test.
+
 ## Which choices were needed: `verdict`
 
 The more analytic choices a check allows, the fewer correct results it
@@ -57,7 +64,7 @@ which kind was needed:
 | consistent | `TRUE` | a choice that common statistics packages make reproduces the value |
 | niche choice only | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
-| error only | `FALSE` | no correct choice does, but assuming a known misreporting would, such as SEs labelled as SDs |
+| inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
 | inconsistent | `FALSE` | nothing considered does |
 
 Here the reported *p* can be reproduced, but only by the N − 1
@@ -96,7 +103,13 @@ not held against the reported value.
 
 “Niche choice only” and “other software only” are questions to put to
 the authors, not findings of error: which test, formula or program was
-used? “Error only” is an inconsistency with a likely cause to suggest.
+used?
+
+“Inconsistent, fits if SE” is a conditional statement, not a diagnosis.
+It says that the value would be consistent if the reported SDs were SEs.
+It does not say that they are: in simulations, about 1 in 7 inconsistent
+results that had been copied from another analysis also fitted. Look for
+other evidence, such as SDs that are too small for the scale.
 
 ## What `consistent = FALSE` means, and does not mean
 
@@ -107,17 +120,27 @@ evidence of misconduct by itself. Common innocent causes are:
 
 - **A typo or transcription error** in the reported value or in one of
   the inputs (a swapped digit, a value from the wrong row).
-- **A different analysis from the one described**, such as covariates, a
-  different sample after exclusions, or a paired test reported as
-  independent.
-- **Mislabelled statistics**: SEs reported as SDs (try
-  `include_se_sd_confusion = TRUE`), unstandardised *b* in a beta column
+- **A typo in what you entered.** Compare your inputs with the paper
+  first.
+- **A different analysis from the one described**, such as covariates,
+  weights, a smaller sample after exclusions or missing data, multiple
+  imputation, a paired test reported as independent, or a contrast that
+  uses the error term of a larger ANOVA.
+- **A *p* that is not the test’s own**: corrected for multiple tests
+  (Bonferroni, Holm), or from a permutation test or bootstrap.
+- **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks
+  say whether a value would then fit), unstandardised *b* in a beta
+  column
   ([`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md)),
   adjusted R² reported as R²
   ([`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md)),
   one-tailed *p*
   ([`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)).
 - **Truncation instead of rounding**: try `rounding = "trunc"`.
+
+One wrong value can make several checks inconsistent. If *b* is
+mistyped, the checks of *t*, *p*, the CI and beta that use it can all
+fail, so do not count them as separate errors.
 
 The useful next step is usually to ask which single change would make
 the row consistent, and whether the paper gives any reason to think it
@@ -145,18 +168,20 @@ from .002 to nearly 1, and the same *p* passes:
 args <- list(m1 = 10.3, m2 = 8.7, sd1 = 3.1, sd2 = 2.8, n1 = 50, n2 = 48,
              m_digits = 1, sd_digits = 1, p = 0.0024, p_digits = 4)
 do.call(recalc_independent_t_p, args)
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   0 of 1 reported value consistent, 1 inconsistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
-#> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE      inconsis… NA
+#> 1 t-test: p   0.0024        0.00235        0.00245            0.00463             0.0153 FALSE      inconsis… NA        
+#> # ℹ 1 more variable: significance <chr>
 do.call(recalc_independent_t_p,
         c(args, alternative = list(c("two.sided", "less", "greater"))))
-#> # A tibble: 1 × 9
+#> # A tibble: 1 × 10
 #> # recalc:   1 of 1 reported value consistent
 #>   check     reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict   matched_by
 #>   <chr>        <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>     <chr>     
 #> 1 t-test: p   0.0024        0.00235        0.00245            0.00231              0.998 TRUE       consiste… Welch's t…
+#> # ℹ 1 more variable: significance <chr>
 ```
 
 Use the narrowest settings the paper supports. If it says it ran a

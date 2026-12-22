@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,7 @@
 <h2 id="the-idea">The idea<a class="anchor" aria-label="anchor" href="#the-idea"></a>
 </h2>
 <p>A reported statistical result is not a single number. It was computed from inputs that are rounded, and via an analysis whose choices a paper rarely states in full. So a reported result is compatible with a <em>range</em> of recalculated values, not one.</p>
-<p><code>recalc</code> recomputes the result across the multiverse of those choices — the rounding of every input and output, Student’s vs Welch’s <em>t</em>, one- vs two-sided tests, SD/SE confusion, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under <em>any</em> defensible choice is thereby distinguished from one that merely depends on an unstated convention.</p>
+<p><code>recalc</code> recomputes the result across the multiverse of those choices — the rounding of every input and output, Student’s vs Welch’s <em>t</em>, one- vs two-sided tests, SDs read as SEs, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under <em>any</em> defensible choice is thereby distinguished from one that merely depends on an unstated convention.</p>
 <p>As a recalculation method it is conceptually related to <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a>. It was inspired by:</p>
 <ul>
 <li>the <code>rpsychi</code> R package (v0.8, no longer on CRAN due to lack of maintenance),</li>
@@ -134,7 +134,7 @@
 <span><span class="fu"><a href="reference/multiverse.html">multiverse</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>         <span class="co"># every combination of choices behind it</span></span>
 <span><span class="fu"><a href="reference/plot_multiverse_p.html">plot_multiverse_p</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>  <span class="co"># every recalculated p against the reported one</span></span>
 <span><span class="fu"><a href="reference/plot_multiverse_d.html">plot_multiverse_d</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></code></pre></div>
-<p>Setting <code>include_se_sd_confusion = TRUE</code> adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible <em>t</em>-tests. A value that only this reproduces is still inconsistent, with the verdict “error only”.</p>
+<p>When nothing else reproduces a value, the check also asks whether it would be consistent if the reported SDs were SEs. Such a value is still inconsistent, with the verdict “inconsistent, fits if SE”. That does not show that the SDs are SEs, because a value that is wrong for another reason can fit too.</p>
 </div>
 <div class="section level3">
 <h3 id="many-results-at-once">Many results at once<a class="anchor" aria-label="anchor" href="#many-results-at-once"></a>

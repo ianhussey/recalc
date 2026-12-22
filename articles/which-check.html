@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -263,10 +263,14 @@ check’s arguments, and use <code><a href="../reference/recalc_batch.html">reca
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/recalc_batch.html">recalc_batch</a></span><span class="op">(</span><span class="va">studies</span>, <span class="va">recalc_independent_t_p</span>,</span>
 <span>                    m_digits <span class="op">=</span> <span class="fl">1</span>, sd_digits <span class="op">=</span> <span class="fl">1</span>, p_digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
-<span><span class="co">#&gt; recalc: 2 of 3 reported values consistent, 1 inconsistent</span></span>
+<span><span class="co">#&gt; recalc: 2 of 3 reported values consistent, 1 inconsistent (1 on the other side of p = .05)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Inconsistent:</span></span>
-<span><span class="co">#&gt;   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]</span></span></code></pre></div>
+<span><span class="co">#&gt;   t-test: p: reported 0.034, recalculated [0.1848, 0.5392]; on the other side of p = .05</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Before reading these as errors in the paper, check the values you entered, and</span></span>
+<span><span class="co">#&gt; whether the paper used a smaller n, covariates, weights, corrected p-values or</span></span>
+<span><span class="co">#&gt; another analysis that recalc does not try.</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists only the reported values that the
 recalculation could not reproduce: here Study 2’s <em>p</em> = .034,
 which its means, SDs and Ns cannot produce under any rounding or choice

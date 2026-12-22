@@ -6,7 +6,7 @@ left unstated, a single reported result is compatible with a range of
 recalculated values rather than a single one. The recalc_*() functions
 recompute p-values and standardised effect sizes across the multiverse of
 defensible choices (input/output rounding, Student's versus Welch's t-tests,
-one- versus two-sided tests, SD/SE confusion, and so on) and report whether
+one- versus two-sided tests, SDs read as SEs, and so on) and report whether
 the reported value falls inside the resulting interval."><meta property="og:description" content="Forensic meta-science tools that recalculate statistical results from the
 summary and test statistics reported in a paper. Because reported numbers are
 rounded and the analysis that produced them involves choices that are often
@@ -14,7 +14,7 @@ left unstated, a single reported result is compatible with a range of
 recalculated values rather than a single one. The recalc_*() functions
 recompute p-values and standardised effect sizes across the multiverse of
 defensible choices (input/output rounding, Student's versus Welch's t-tests,
-one- versus two-sided tests, SD/SE confusion, and so on) and report whether
+one- versus two-sided tests, SDs read as SEs, and so on) and report whether
 the reported value falls inside the resulting interval."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -23,7 +23,7 @@ the reported value falls inside the resulting interval."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,7 +78,7 @@ left unstated, a single reported result is compatible with a range of
 recalculated values rather than a single one. The <code>recalc_*()</code> functions
 recompute p-values and standardised effect sizes across the multiverse of
 defensible choices (input/output rounding, Student's versus Welch's t-tests,
-one- versus two-sided tests, SD/SE confusion, and so on) and report whether
+one- versus two-sided tests, SDs read as SEs, and so on) and report whether
 the reported value falls inside the resulting interval.</p>
     </div>
 
@@ -96,7 +96,10 @@ reported value could have been rounded from), <code>recalculated_lower</code> an
 overlap, <code>NA</code> when nothing was reported to compare). Two more columns
 qualify it: <code>verdict</code> says whether a common analytic choice reproduces the
 value, or only a niche one, or one that the stated <code>software</code> does not
-make, and <code>matched_by</code> names the choice (see <code><a href="recalc_choices.html">recalc_choices()</a></code>). Some checks add
+make, and <code>matched_by</code> names the choice (see <code><a href="recalc_choices.html">recalc_choices()</a></code>). Rows that
+check a p also have <code>significance</code>: whether the recalculated p is on the
+"same" side of .05 as the reported one, "reversed", or "depends" on the
+choices made. Some checks add
 columns after these (e.g. <code>predictor</code>, <code>label</code>). Printing a result shows
 how many reported values were consistent; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists the
 inconsistent ones (see <a href="recalc_summary.html">recalc_summary</a>). Each check takes one reported
