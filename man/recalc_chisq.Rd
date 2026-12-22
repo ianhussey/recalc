@@ -31,6 +31,7 @@ recalc_chisq(
   conf_level = 0.95,
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
+  software = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -67,7 +68,8 @@ is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-"fisher_midp_sas", "wald_z")}. NULL (default) uses all applicable methods.}
+"fisher_midp_sas", "wald_z", "wald_logor")}. NULL (default) uses all
+applicable methods.}
 
 \item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
 larger than 2x2 are obtained by Monte-Carlo simulation
@@ -89,7 +91,8 @@ which case the output is exactly the chi-square p multiverse and no
 \code{or_*} elements are returned. Note that score, likelihood-ratio and
 exact-conditional tests of OR != 1 coincide with the \code{pearson},
 \code{likelihood_ratio} and \code{fisher} p-methods already in the p track,
-so the only new OR-specific p here is the Wald test on log(OR).}
+so the only new OR-specific p here is the Wald test on log(OR), which is
+added to the p methods as \code{"wald_logor"}.}
 
 \item{odds_ratio}{Numeric. Reported odds ratio to check against (optional).}
 
@@ -105,8 +108,9 @@ Required if \code{odds_ratio} or a CI bound is supplied.}
 uses both.}
 
 \item{or_ci_methods}{Character vector. Subset of \code{c("wald_logor",
-"cornfield_exact", "midp_exact", "profile_likelihood")}. NULL (default)
-uses all four. \code{profile_likelihood} is the default CI from
+"cornfield_exact", "midp_exact", "profile_likelihood",
+"baptista_pike")}. NULL (default) uses all five. \code{baptista_pike}
+inverts Fisher's two-sided test, and is the CI GraphPad Prism recommends. \code{profile_likelihood} is the default CI from
 \code{confint()} on a logistic \code{glm} and from SAS
 \code{PROC LOGISTIC CLODDS=PL}.}
 
@@ -125,6 +129,15 @@ is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
 the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.}
 
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.
 Only relevant on the proportion route.}
@@ -136,10 +149,16 @@ Default \code{FALSE}.}
 \value{
 A tibble with the standard columns \code{check}, \code{reported},
 \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
-\code{recalculated_upper} and \code{consistent}: one row
+\code{recalculated_upper}, \code{consistent}, \code{verdict} and
+\code{matched_by}: one row
 (\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
 track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 is the gap-aware union decision described below.
+\code{verdict} qualifies it: \code{"consistent"},
+\code{"niche choice only"}, \code{"other software only"},
+or \code{"inconsistent"}, with the choices that
+reproduce the value in \code{matched_by} (see
+\code{\link{recalc_choices}}).
 
 The full multiverse is attached and returned by
 \code{\link{multiverse}()}, a list with three elements:
@@ -226,6 +245,9 @@ observed one, itself included).
 \item \code{"wald_z"} - unpooled (Wald) two-sample proportion
 \emph{z}-test. (The \emph{pooled} two-proportion \emph{z} is
 already covered: its square equals \code{"pearson"}.)
+\item \code{"wald_logor"} - Wald test of the log odds ratio, as
+from a logistic regression. Considered only when the
+odds-ratio track is on.
 }
 For tables larger than 2x2, \code{"yates"}, \code{"fisher_central"},
 \code{"fisher_midp"}, \code{"fisher_midp_sas"} and \code{"wald_z"} are

@@ -170,7 +170,11 @@ test_that("the OR track is off by default and leaves the p output untouched", {
   expect_false(any(grepl("^or_|odds_ratio", names(multiverse(off)$reproduced))))
 
   on <- recalc_chisq(counts = tab, p = 0.02, p_digits = 2, include_or = TRUE)
-  expect_equal(multiverse(on)$p_results, multiverse(off)$p_results)
+  # the Wald test of log(OR) is one more way to get the reported p
+  on_p <- multiverse(on)$p_results
+  expect_equal(on_p[on_p$method != "wald_logor", ], multiverse(off)$p_results,
+               ignore_attr = "row.names")
+  expect_equal(sum(on_p$method == "wald_logor"), 1)
   expect_true(all(c("or_results", "or_method_intervals") %in% names(multiverse(on))))
 })
 

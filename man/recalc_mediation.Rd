@@ -24,6 +24,7 @@ recalc_mediation(
   df_t = NULL,
   method = NULL,
   label = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
@@ -49,7 +50,7 @@ reported p-value; see \code{recalc_mediation_p()}.}
 whether the reported per-path p-values are two- or one-tailed.}
 
 \item{df_t}{Numeric vector or \code{NULL}. Reference distributions for
-the Sobel rows; see \code{recalc_mediation_p()}.}
+the Sobel p; see \code{recalc_mediation_p()}.}
 
 \item{method}{Character vector of methods to run, any subset of
 \code{c("sobel", "aroian", "goodman")}. \code{NULL} (the default) runs
@@ -57,18 +58,27 @@ all three.}
 
 \item{label}{Optional string included as a \code{label} column.}
 
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
+
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
 }
 \value{
-Tibble: one M1 row plus one M2 row per method \eqn{\times}
-reference distribution.
+A tibble with one M1 row and one M2 row. The multiverse of the
+second is attached; see \code{recalc_mediation_p()}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 }
 \details{
 Convenience wrapper that binds the row from \code{recalc_mediation_ab()}
-(the \eqn{ab = a \cdot b} identity check) with the rows from
+(the \eqn{ab = a \cdot b} identity check) with the row from
 \code{recalc_mediation_p()} (the Sobel p-value check across reference
 distributions and variants). See those functions for the underlying
 identities and caveats.

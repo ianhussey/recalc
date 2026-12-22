@@ -221,7 +221,7 @@ recalc_r2_floor_from_correlations <- function(
   r2_int <- reported_interval(r2, r2_digits, rounding = rounding)
   out <- recalc_result("C4: R^2 >= max_i r_Yi^2", r2, r2_int, recomp)
   if (!is.null(r2)) {
-    out$consistent <- r2_int[2] >= recomp[["lower"]]
+    out <- .set_consistent(out, r2_int[2] >= recomp[["lower"]])
   }
   out
 }

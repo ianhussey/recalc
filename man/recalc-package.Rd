@@ -25,8 +25,11 @@ quantity and the standard columns \code{check} (what was recalculated),
 \code{reported}, \code{reported_lower} and \code{reported_upper} (the interval the
 reported value could have been rounded from), \code{recalculated_lower} and
 \code{recalculated_upper}, and \code{consistent} (\code{TRUE} when the two intervals
-overlap, \code{NA} when nothing was reported to compare). Some checks add
-columns after these (e.g. \code{predictor}, \code{method}). Printing a result shows
+overlap, \code{NA} when nothing was reported to compare). Two more columns
+qualify it: \code{verdict} says whether a common analytic choice reproduces the
+value, or only a niche one, or one that the stated \code{software} does not
+make, and \code{matched_by} names the choice (see \code{\link[=recalc_choices]{recalc_choices()}}). Some checks add
+columns after these (e.g. \code{predictor}, \code{label}). Printing a result shows
 how many reported values were consistent; \code{summary()} lists the
 inconsistent ones (see \link{recalc_summary}). Each check takes one reported
 result; \code{\link[=recalc_batch]{recalc_batch()}} runs a check on every row of a data frame. The multiverse checks

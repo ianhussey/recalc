@@ -35,9 +35,52 @@ res
   combination of rounding and analysis reproduces the reported value. It is
   `NA` when nothing was reported to compare.
 
+- `verdict` and `matched_by` say how the reported value can be reproduced;
+  see the next section.
+
+## Which choices were needed: `verdict`
+
+The more analytic choices a check allows, the fewer correct results it flags,
+and the more wrong ones it lets through. recalc does not ask you to settle
+that beforehand. It always tries every choice, and reports which kind was
+needed:
+
+| `verdict` | `consistent` | meaning |
+|---|---|---|
+| consistent | `TRUE` | a choice that common statistics packages make reproduces the value |
+| niche choice only | `TRUE` | only a choice that few or none of them make does |
+| other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
+| error only | `FALSE` | no correct choice does, but assuming a known misreporting would, such as SEs labelled as SDs |
+| inconsistent | `FALSE` | nothing considered does |
+
+Here the reported *p* can be reproduced, but only by the N − 1 chi-squared:
+
+```{r}
+counts <- matrix(c(3, 9, 8, 4), nrow = 2, byrow = TRUE)
+summary(recalc_chisq(counts, p = 0.045, p_digits = 3))
+```
+
+If the paper names its software, say so. The *p* of this table by
+doubling the one-sided Fisher test is something OpenEpi prints and jamovi
+does not:
+
+```{r}
+counts <- matrix(c(12, 5, 6, 14), nrow = 2, byrow = TRUE)
+summary(recalc_chisq(counts, p = 0.032, p_digits = 3, software = "jamovi"))
+summary(recalc_chisq(counts, p = 0.032, p_digits = 3, software = "OpenEpi"))
+```
+
+`recalc_choices()` lists every choice, its tier, and what is known about each
+program. Where a program is not known to make a choice or not to, the
+software is not held against the reported value.
+
+"Niche choice only" and "other software only" are questions to put to the
+authors, not findings of error: which test, formula or program was used?
+"Error only" is an inconsistency with a likely cause to suggest.
+
 ## What `consistent = FALSE` means, and does not mean
 
-`FALSE` means no combination of the inputs' rounding and the analytic
+`FALSE` means no combination of the inputs' rounding and the correct analytic
 choices recalc considers reproduces the reported value. It is evidence of an
 error somewhere in the chain from data to text. It is not evidence of
 misconduct by itself. Common innocent causes are:
@@ -65,9 +108,8 @@ width of the recalculated range before reading much into a pass.
 
 ## Flexibility trades sensitivity for fewer false alarms
 
-Each option that widens the multiverse (`direction = "both"`,
-`include_se_sd_confusion = TRUE`, several `alternative` values, `rounding =
-"up_or_down"`) makes a pass easier, and so makes a pass mean less. Here a
+Each option that widens the multiverse (`direction = "both"`, several
+`alternative` values, `rounding = "up_or_down"`) makes a pass easier, and so makes a pass mean less. Here a
 reported *p* = .0024 cannot come from a two-sided test of these summary
 statistics, but allowing one-sided tests in either direction stretches the
 recalculated range from .002 to nearly 1, and the same *p* passes:
@@ -90,4 +132,4 @@ and say so when you report the check.
 When you report a recalculation, give the inputs and their reported
 precision, the options you used and why, the recalculated range, and the
 version of recalc (`packageVersion("recalc")`). `summary()` gives a compact
-list of the inconsistent values to quote.
+list of the inconsistent and qualified values to quote.

@@ -22,6 +22,7 @@ recalc_mediation_p(
   df_t = NULL,
   method = NULL,
   label = NULL,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
@@ -45,8 +46,8 @@ is required only when \code{p} is provided.}
 whether the reported per-path p-values are two- or one-tailed.}
 
 \item{df_t}{Numeric vector or \code{NULL}. If \code{NULL}, only the
-z-based row is returned. Otherwise the z row plus one t-based row per
-element of \code{df_t}.}
+normal distribution is used. Otherwise also a t distribution with each of
+these degrees of freedom.}
 
 \item{method}{Character vector of methods to run, any subset of
 \code{c("sobel", "aroian", "goodman")}. \code{NULL} (the default) runs
@@ -54,10 +55,22 @@ all three.}
 
 \item{label}{Optional string included as a \code{label} column.}
 
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
+
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
 }
 \value{
-Tibble, one row per method \eqn{\times} reference distribution.
+A one-row tibble. \code{verdict} says which kind of choice
+reproduces the reported p (see \code{\link{recalc_choices}}). The range
+for each method and reference distribution is in the \code{p_results}
+element returned by \code{\link{multiverse}()}.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
@@ -73,9 +86,9 @@ indirect-effect inference.
 
 Bounds on the recalculated p-value are obtained by corner enumeration of
 the joint rounding intervals of \eqn{a}, \eqn{p_a}, \eqn{b}, \eqn{p_b}
-(via \code{propagate_intervals()}). For each requested reference
-distribution a separate row is returned; the z-based row is always
-included.
+(via \code{propagate_intervals()}). The reported p is checked once,
+against every requested method and reference distribution; the normal
+distribution is always included.
 }
 \examples{
 # Rutherford et al. 2017, HAM-D outcome - all three Sobel variants

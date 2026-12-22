@@ -21,6 +21,7 @@ recalc_independent_t_p(
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   mu = 0,
   include_se_sd_confusion = FALSE,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
@@ -64,7 +65,20 @@ same in both directions. A non-zero value gives
 for non-inferiority / equivalence / TOST-style reports where the disclosed
 null is a margin rather than zero. A single finite number.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE.}
+\item{include_se_sd_confusion}{Logical. Default FALSE. If TRUE, a value
+reproduced only by reading the SDs as SEs has the verdict
+\code{"error only"} rather than \code{"inconsistent"}. \code{consistent} is
+\code{FALSE} either way, and the recalculated range leaves this reading
+out. In \code{\link{multiverse}()} it is included throughout.}
+
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
@@ -73,8 +87,15 @@ null is a margin rather than zero. A single finite number.}
 A tibble with one row (\code{"t-test: p"}) and the standard
 columns \code{check}, \code{reported}, \code{reported_lower},
 \code{reported_upper}, \code{recalculated_lower},
-\code{recalculated_upper} and \code{consistent}. \code{consistent} is the
-gap-aware union decision described below. The full multiverse is attached
+\code{recalculated_upper}, \code{consistent}, \code{verdict} and
+\code{matched_by}. \code{consistent} is the gap-aware union decision
+described below. \code{verdict} qualifies it: \code{"consistent"},
+\code{"niche choice only"}, \code{"other software only"},
+\code{"error only"} or \code{"inconsistent"}, with the choices that
+reproduce the value in \code{matched_by} (see
+\code{\link{recalc_choices}}).
+
+The full multiverse is attached
 and returned by \code{\link{multiverse}()}: a list with elements
 \code{reproduced}, \code{p_results}, and
 \code{method_intervals}. In \code{reproduced}, \code{p_inbounds} is the

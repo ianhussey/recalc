@@ -82,7 +82,7 @@ res <- recalc_independent_t(
   #   "hedges_olkin"  — sqrt((n1+n2)/(n1*n2) + d^2/(2*(n1+n2)))
   #   "cumming"       — sqrt((n1+n2)/(n1*n2) + d^2/(2*(n1+n2-2)))
   #   "uncorrected"   — sqrt((n1+n2)/(n1*n2))   (drops the d^2 bias term)
-  se_formulas       = NULL,         # NULL = all three
+  se_formulas       = NULL,         # NULL = all of them
   conf_level        = 0.95,
 
   # ---- direction and the SE / SD confusion branch ----------------------
@@ -97,7 +97,7 @@ res <- recalc_independent_t(
 res
 ```
 
-The reported *p* and *d* are consistent with the summary statistics, but neither bound of the reported CI is: no combination of *d* formula, Hedges correction, CI method and SE formula produces a lower bound of .20 or an upper bound of .90 from these M, SD and N. The last row asks the stricter question of whether one combination produces both bounds at once.
+The reported *p* and *d* are consistent with the summary statistics, but the reported CI is not: no combination of *d* formula, Hedges correction, CI method and SE formula produces a lower bound of .20 from these M, SD and N. The upper bound of .90 can be reached, but only by a choice that common statistics packages do not make, so its `verdict` is "niche choice only" and `matched_by` names the choice. The last row asks the stricter question of whether one combination produces both bounds at once.
 
 The full multiverse is attached to the result. `multiverse(res)$reproduced` is a one-row summary with the unrounded and rounded bounds, and `multiverse(res)$ci_method_intervals` gives the CI range for each combination of analytic choices:
 
@@ -183,6 +183,6 @@ Each constraint narrows the multiverse and makes any inconsistency easier to det
 The package exposes two further axes that are not enabled by default:
 
 - `direction = "both"` iterates over M1 − M2 and M2 − M1, useful when the report's sign convention is unclear.
-- `include_se_sd_confusion = TRUE` adds a branch where the reported "SDs" are reinterpreted as misreported SEs (`SD = SE × sqrt(n)`). This is a known reporting error in some literatures; enabling the branch lets you check whether the reported numbers become consistent under that interpretation.
+- `include_se_sd_confusion = TRUE` adds a branch where the reported "SDs" are reinterpreted as misreported SEs (`SD = SE × sqrt(n)`). This is a known reporting error in some literatures; enabling the branch shows whether that interpretation would explain the reported numbers. They stay inconsistent, with the verdict "error only".
 
-Both widen the multiverse and should only be enabled when you have specific reason to consider them.
+`direction = "both"` makes more values consistent, so enable it only when you have a specific reason to.

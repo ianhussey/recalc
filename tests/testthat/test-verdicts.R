@@ -38,8 +38,9 @@ test_that("chi-squared and odds ratio: an inequality is judged on the unrounded 
   expect_true(yates(p_op = "gt"))
   wald <- multiverse(recalc_oddsratio(tab))$or_results$p_unrounded[1]
   above <- floor(wald * 1000) / 1000
-  res <- recalc_oddsratio(tab, p = above, p_digits = 3, p_op = "lt")
-  expect_false(res$consistent[res$check == "odds ratio: Wald p"])
+  res <- recalc_oddsratio(tab, p = above, p_digits = 3, p_op = "lt",
+                          p_methods = "wald_logor")
+  expect_false(res$consistent[res$check == "chi-squared: p"])
 })
 
 or_joint <- "odds ratio: CI (both bounds from one combination)"

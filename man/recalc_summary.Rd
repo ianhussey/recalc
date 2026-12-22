@@ -20,8 +20,10 @@
 }
 \value{
 \code{summary()} returns a list of class \code{summary_recalc_tbl} with the
-counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \code{errors}), the
-inconsistent rows (\code{inconsistent_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
+counts (\code{rows}, \code{checked}, \code{consistent}, \code{inconsistent}, \code{errors}, how
+many of the consistent ones are \code{niche} or \code{other_software}, and how many
+of the inconsistent ones are \code{error_only}), the inconsistent rows (\code{inconsistent_rows}), the rows that
+are consistent with a qualification (\code{qualified_rows}) and, for \code{\link[=recalc_batch]{recalc_batch()}}
 results, the rows that failed (\code{failed_rows}). \code{print()} returns its input
 invisibly.
 }
@@ -30,7 +32,9 @@ Every check returns a tibble with one row per reported value (see
 \link{recalc}). When printed, its header says how many reported values were
 consistent with the recalculation. \code{summary()} lists only the
 inconsistent rows, with the reported value next to the range that could
-be recalculated.
+be recalculated and any known misreporting that would explain it, and the
+rows that are consistent only with a niche choice or with other software than
+you stated (see \code{\link[=recalc_choices]{recalc_choices()}}).
 }
 \details{
 The result stays an ordinary tibble: dplyr verbs, \code{$} and \code{[} work as
@@ -51,6 +55,7 @@ Other helpers:
 \code{\link{multiverse}()},
 \code{\link{propagate_intervals}()},
 \code{\link{recalc_batch}()},
+\code{\link{recalc_choices}()},
 \code{\link{recalc_rounding}},
 \code{\link{reported_interval}()}
 }

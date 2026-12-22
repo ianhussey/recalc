@@ -332,7 +332,7 @@ recalc_t_bound_from_beta <- function(
     recomp
   )
   if (!is.null(t)) {
-    out$consistent <- t_int[1] <= recomp[["upper"]]
+    out <- .set_consistent(out, t_int[1] <= recomp[["upper"]])
   }
   out
 }

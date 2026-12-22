@@ -68,7 +68,7 @@ plot_multiverse_p(res)  # every recalculated p against the reported one
 plot_multiverse_d(res)
 ```
 
-Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests.
+Setting `include_se_sd_confusion = TRUE` adds a branch to the multiverse in which the reported SDs are reinterpreted as SEs — a common source of irreproducible *t*-tests. A value that only this reproduces is still inconsistent, with the verdict "error only".
 
 ### Many results at once
 
@@ -133,6 +133,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |
 | `recalc_batch()` | run any check on every row of a data frame |
+| `recalc_choices()` | the analytic choices each check considers, how common each is, and which software makes it |
 | `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
 | `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
 

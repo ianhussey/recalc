@@ -39,6 +39,7 @@ reference:
       - recalc-package
       - recalc_batch
       - recalc_summary
+      - recalc_choices
       - run_app
   - title: Independent-samples t-tests
     desc: >
