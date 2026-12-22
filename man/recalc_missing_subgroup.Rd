@@ -16,6 +16,8 @@ recalc_missing_subgroup(
   n_digits = Inf,
   m_digits = NULL,
   sd_digits = NULL,
+  overall_m_digits = NULL,
+  overall_sd_digits = NULL,
   rounding = "up_or_down"
 )
 }
@@ -44,7 +46,13 @@ Sample sizes are exact counts, so \code{n_digits} defaults to \code{Inf} (a
 zero-width interval). \code{n_digits = 0} treats each n as rounded to the
 nearest integer (+/-0.5), which lets a reported N that differs from the sum of
 the subgroup ns by up to (k + 1)/2 pass as consistent, and doubles the
-number of rounding corners per n.}
+number of rounding corners per n.
+\code{m_digits} and \code{sd_digits} take one number for all subgroups, or one per
+subgroup.}
+
+\item{overall_m_digits, overall_sd_digits}{Integer. Number of decimal places
+\code{overall_m} and \code{overall_sd} were reported to, if it differs from the
+subgroups. By default \code{m_digits} and \code{sd_digits} are used.}
 
 \item{rounding}{See \code{\link{recalc_rounding}} for the accepted values.}
 }
@@ -111,8 +119,8 @@ Bhatia, R., & Davis, C. (2000). A better bound on the variance.
 \emph{American Mathematical Monthly}, 107(4), 353-357.
 }
 \seealso{
-Other subgroups: 
-\code{\link{recalc_sd_concentration}()},
-\code{\link{recalc_total_from_subgroups}()}
+Other subgroups:
+\code{\link[=recalc_sd_concentration]{recalc_sd_concentration()}},
+\code{\link[=recalc_total_from_subgroups]{recalc_total_from_subgroups()}}
 }
 \concept{subgroups}

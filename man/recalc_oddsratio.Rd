@@ -31,6 +31,8 @@ recalc_oddsratio(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   software = NULL,
+  chi2 = NULL,
+  chi2_digits = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -128,6 +130,13 @@ this program is known not to produce, but others do, is marked
 \code{"other software only"}. Several can be given. \code{NULL} (default)
 means not stated. See \code{\link{recalc_choices}}.}
 
+\item{chi2}{Numeric. Reported chi-squared statistic (optional). It is
+compared with the statistics of the \code{"pearson"}, \code{"yates"},
+\code{"likelihood_ratio"} and \code{"n1_chisq"} methods.}
+
+\item{chi2_digits}{Integer. Number of decimal places \code{chi2} was
+reported to. Required if \code{chi2} is supplied.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.
 Only relevant on the proportion route.}
@@ -159,7 +168,7 @@ counts <- matrix(c(30, 20,
 recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1)
 }
 \seealso{
-Other contingency tables: 
-\code{\link{recalc_chisq}()}
+Other contingency tables:
+\code{\link[=recalc_chisq]{recalc_chisq()}}
 }
 \concept{contingency tables}

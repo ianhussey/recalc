@@ -87,7 +87,9 @@ res <- recalc_independent_t(
   conf_level        = 0.95,
 
   # ---- direction and the SDs read as SEs -------------------------------
-  direction               = "m1_minus_m2",   # or "m2_minus_m1", "both"
+  # NULL = M1 - M2, or the opposite sign if only that fits;
+  # "m1_minus_m2", "m2_minus_m1" or "both" to set it yourself
+  direction               = NULL,
   include_se_sd_confusion = NULL   # NULL = only when nothing else fits
 )
 ```
@@ -183,7 +185,7 @@ Each constraint narrows the multiverse and makes any inconsistency easier to det
 
 Two further axes do not widen the default multiverse:
 
-- `direction = "both"` iterates over M1 − M2 and M2 − M1, useful when the report's sign convention is unclear.
+- `direction` is M1 − M2 by default. If a reported *d*, its CI or *t* does not fit, M2 − M1 is tried too, and `matched_by` says when the opposite sign was needed. Set `"m1_minus_m2"` or `"m2_minus_m1"` to allow only that order. `"both"` puts both in the multiverse and its plots.
 - `include_se_sd_confusion` controls whether the reported "SDs" are read as SEs (`SD = SE × sqrt(n)`). By default this is tried only for a value that nothing else reproduces. If the value then fits, it stays inconsistent, with the verdict "inconsistent, fits if SE". This says what would follow if the SDs were SEs, not that they are. `TRUE` also adds the reading to the multiverse and its plots; `FALSE` leaves it out altogether.
 
-`direction = "both"` makes more values consistent, so enable it only when you have a specific reason to.
+`direction = "both"` also widens one-sided *p*-values, so enable it only when you have a specific reason to.

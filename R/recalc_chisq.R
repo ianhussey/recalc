@@ -157,6 +157,11 @@
 #'   this program is known not to produce, but others do, is marked
 #'   \code{"other software only"}. Several can be given. \code{NULL} (default)
 #'   means not stated. See \code{\link{recalc_choices}}.
+#' @param chi2 Numeric. Reported chi-squared statistic (optional). It is
+#'   compared with the statistics of the \code{"pearson"}, \code{"yates"},
+#'   \code{"likelihood_ratio"} and \code{"n1_chisq"} methods.
+#' @param chi2_digits Integer. Number of decimal places \code{chi2} was
+#'   reported to. Required if \code{chi2} is supplied.
 #' @param quiet Logical. If \code{TRUE}, suppress the messages that say a
 #'   2x2-only method or the odds-ratio track was skipped for a larger table.
 #'   Default \code{FALSE}.
@@ -166,7 +171,8 @@
 #'   \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
 #'   \code{recalculated_upper}, \code{consistent}, \code{verdict} and
 #'   \code{matched_by}: one row
-#'   (\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
+#'   (\code{"chi-squared: p"}), \code{"chi-squared: statistic"} when
+#'   \code{chi2} is reported, plus the odds-ratio rows when the odds-ratio
 #'   track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 #'   is the gap-aware union decision described below.
 #'   \code{verdict} qualifies it: \code{"consistent"},
@@ -256,6 +262,8 @@ recalc_chisq <- function(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   software = NULL,
+  chi2 = NULL,
+  chi2_digits = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 ) {
@@ -271,6 +279,7 @@ recalc_chisq <- function(
   or_orientation <- match.arg(or_orientation)
   or_cc_apply <- match.arg(or_cc_apply)
   software <- .match_software(software)
+  .need_digits(list(chi2), list(chi2_digits = chi2_digits))
 
   # The OR track is opt-in: switched on explicitly, or implicitly whenever a
   # reported OR / OR-CI bound is supplied to be checked.
@@ -505,7 +514,35 @@ recalc_chisq <- function(
     or_digits = or_digits,
     rounding = rounding
   )
+  if (!is.null(chi2)) {
+    rows <- dplyr::bind_rows(
+      .chisq_statistic_row(p_results, chi2, chi2_digits, software, rounding),
+      rows
+    )
+  }
   .attach_multiverse(rows, out)
+}
+
+# The row for a reported chi-squared statistic, from the tests that have one.
+#' @noRd
+.chisq_statistic_row <- function(p_results, chi2, chi2_digits, software,
+                                 rounding) {
+  tests <- c("pearson", "yates", "likelihood_ratio", "n1_chisq")
+  results <- p_results[p_results$method %in% tests, , drop = FALSE]
+  now <- .method_intervals(results, "statistic", "method", chi2_digits, rounding)
+  target <- reported_interval(chi2, chi2_digits, rounding = rounding)
+  if (is.null(now)) {
+    return(.standard_row("chi-squared: statistic", chi2, target, NA_real_,
+                         NA_real_, NA))
+  }
+  union <- .union_summary(now, chi2, "equals", chi2_digits)$inbounds_union
+  .with_verdict(
+    .standard_row("chi-squared: statistic", chi2, target, min(now$v_min),
+                  max(now$v_max), union),
+    .judge(now$method, "method", "chi-squared p",
+           .methods_reached(now, chi2, "equals", chi2_digits, "v"), union,
+           software)
+  )
 }
 
 #' @noRd
@@ -643,6 +680,8 @@ recalc_oddsratio <- function(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   software = NULL,
+  chi2 = NULL,
+  chi2_digits = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 ) {
@@ -657,7 +696,8 @@ recalc_oddsratio <- function(
     or_digits = or_digits, or_estimators = or_estimators,
     or_ci_methods = or_ci_methods, or_orientation = or_orientation,
     conf_level = conf_level, or_cc = or_cc, or_cc_apply = or_cc_apply,
-    software = software, rounding = rounding, quiet = quiet
+    software = software, chi2 = chi2, chi2_digits = chi2_digits,
+    rounding = rounding, quiet = quiet
   )
   detail <- multiverse(res)
 

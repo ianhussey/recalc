@@ -280,11 +280,11 @@ recalc_r2_from_betas_corrs <- function(
   k <- length(betas)
   inputs <- c(
     setNames(
-      lapply(betas, interval_from_digits, betas_digits, rounding = rounding),
+      .intervals(betas, betas_digits, rounding = rounding),
       paste0("b", seq_len(k))
     ),
     setNames(
-      lapply(r_y, interval_from_digits, r_y_digits, rounding = rounding),
+      .intervals(r_y, r_y_digits, rounding = rounding),
       paste0("r", seq_len(k))
     )
   )
@@ -342,12 +342,7 @@ recalc_r2_from_blocks <- function(
   )
   k <- length(delta_r2)
   inputs <- setNames(
-    lapply(
-      delta_r2,
-      interval_from_digits,
-      delta_r2_digits,
-      rounding = rounding
-    ),
+    .intervals(delta_r2, delta_r2_digits, rounding = rounding),
     paste0("d", seq_len(k))
   )
   fn <- function(...) sum(unlist(list(...)))

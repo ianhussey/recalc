@@ -37,6 +37,12 @@ recalc_se_from_ci <- function(
     )
   )
   .validate_conf_level(conf_level)
+  if (length(ci) != 2L) {
+    stop("`ci` must have two values, c(lower, upper).", call. = FALSE)
+  }
+  if (isTRUE(ci[1] > ci[2])) {
+    stop("The lower limit in `ci` is larger than the upper limit.", call. = FALSE)
+  }
   alpha <- 1 - conf_level
   recomp <- .propagate(
     fn = function(lo, hi, df) (hi - lo) / (2 * stats::qt(1 - alpha / 2, df)),

@@ -49,12 +49,15 @@ choice made by the software you named in \code{software}.}
 reproduces the value is one that this software is known not to offer.}
 \item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
 reported. If the reported SDs were SEs, it would be consistent.}
+\item{inconsistent, fits if one-tailed}{Nothing reproduces a \emph{p} as
+two-sided. If the \emph{t}-test were one-tailed, it would be consistent. Tried
+by the \emph{t}-test checks before the SDs are read as SEs.}
 \item{inconsistent}{No choice considered reproduces it.}
 }
-\code{consistent} is \code{TRUE} for the first three and \code{FALSE} for the last two.
+\code{consistent} is \code{TRUE} for the first three and \code{FALSE} for the others.
 "Inconsistent, fits if SE" does not show that SEs were reported as SDs. It
 says what would follow if they had been, and a value that is wrong for
-another reason can fit too. \code{matched_by} names the choices that reproduce the value, with
+another reason can fit too. The same holds for "fits if one-tailed". \code{matched_by} names the choices that reproduce the value, with
 the software known to make them.
 }
 
@@ -74,13 +77,13 @@ packages effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
 recalc_choices("odds ratio CI")
 }
 \seealso{
-Other helpers: 
-\code{\link{interval_from_digits}()},
-\code{\link{multiverse}()},
-\code{\link{propagate_intervals}()},
-\code{\link{recalc_batch}()},
+Other helpers:
+\code{\link[=interval_from_digits]{interval_from_digits()}},
+\code{\link[=multiverse]{multiverse()}},
+\code{\link[=propagate_intervals]{propagate_intervals()}},
+\code{\link[=recalc_batch]{recalc_batch()}},
 \code{\link{recalc_rounding}},
 \code{\link{recalc_summary}},
-\code{\link{reported_interval}()}
+\code{\link[=reported_interval]{reported_interval()}}
 }
 \concept{helpers}

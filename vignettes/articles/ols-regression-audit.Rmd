@@ -171,7 +171,7 @@ recalc_r12_from_betas_corrs(beta1 = -0.39, beta2 = 0.47,
 
 $$\beta_1 = \frac{r_{Y1} - r_{12} r_{Y2}}{1 - r_{12}^2}, \qquad \beta_2 = \frac{r_{Y2} - r_{12} r_{Y1}}{1 - r_{12}^2}$$
 
-Hard cross-check between Table 1 (correlation matrix) and Table 2 (regression) for any $k = 2$ paper. When both Table 1 and Table 2 are reported, this is independent of B4.
+Hard cross-check between Table 1 (correlation matrix) and Table 2 (regression) for any $k = 2$ paper. When both Table 1 and Table 2 are reported, this is independent of B4. The third row checks that the three correlations can occur in one sample: given $r_{Y1}$ and $r_{Y2}$, $r_{12}$ lies within $r_{Y1} r_{Y2} \pm \sqrt{(1 - r_{Y1}^2)(1 - r_{Y2}^2)}$. Correlations computed with pairwise deletion can break this limit without an error in the paper.
 
 ```{r}
 recalc_betas_from_corrs_k2(r_y1 = -0.53, r_y2 = 0.61, r_12 = -0.45,

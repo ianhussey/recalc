@@ -33,12 +33,22 @@
     niche = sum(verdict %in% "niche choice only"),
     other_software = sum(verdict %in% "other software only"),
     fits_if_se = sum(verdict %in% .fits_if_se),
+    fits_if_one_tailed = sum(verdict %in% .fits_if_one_tailed),
+    opposite_sign = sum(.is_opposite_sign(consistent, x[["matched_by"]][!reading])),
     reversed = sum(
       consistent %in% FALSE & significance %in% "reversed"
     ),
     readings = readings,
     readings_fit = readings_fit
   )
+}
+
+# Internal: consistent values of d or t that needed the other sign.
+.is_opposite_sign <- function(consistent, matched_by) {
+  if (is.null(matched_by)) {
+    return(rep(FALSE, length(consistent)))
+  }
+  consistent %in% TRUE & startsWith(matched_by, .opposite_sign) %in% TRUE
 }
 
 # Internal: rows of a label diagnostic (diagnose_*()), which come one per
@@ -52,7 +62,8 @@
   part <- function(count, text) if (count > 0) paste(count, text) else NULL
   parts <- c(
     part(n[["niche"]], "only with a niche choice"),
-    part(n[["other_software"]], "only with other software")
+    part(n[["other_software"]], "only with other software"),
+    part(n[["opposite_sign"]], "with the opposite sign")
   )
   if (length(parts) == 0L) "" else paste0(" (", paste(parts, collapse = ", "), ")")
 }
@@ -105,6 +116,10 @@
     if (n[["fits_if_se"]] > 0) {
       paste(n[["fits_if_se"]], "would be consistent if the SDs were SEs")
     },
+    if (n[["fits_if_one_tailed"]] > 0) {
+      paste(n[["fits_if_one_tailed"]],
+            "would be consistent if the test were one-tailed")
+    },
     if (n[["reversed"]] > 0) {
       paste(n[["reversed"]], "on the other side of p = .05")
     }
@@ -132,8 +147,9 @@
 #' @param ... Ignored.
 #' @return `summary()` returns a list of class `summary_recalc_tbl` with the
 #'   counts (`rows`, `checked`, `consistent`, `inconsistent`, `errors`, how
-#'   many of the consistent ones are `niche` or `other_software`, and how many
-#'   of the inconsistent ones are `fits_if_se`: consistent if the SDs were SEs, or
+#'   many of the consistent ones are `niche`, `other_software` or
+#'   `opposite_sign`, and how many of the inconsistent ones are `fits_if_se`:
+#'   consistent if the SDs were SEs, `fits_if_one_tailed`, or
 #'   `reversed`: on the other side of p = .05), the readings compared by a `diagnose_*()` function, which
 #'   are not counted as checks (`readings`), the inconsistent rows (`inconsistent_rows`), the rows that
 #'   are consistent with a qualification (`qualified_rows`) and, for [recalc_batch()]
@@ -160,7 +176,9 @@ summary.recalc_tbl <- function(object, ...) {
   bad <- object[object[["consistent"]] %in% FALSE & !reading, , drop = FALSE]
   qualified <- object[
     object[["consistent"]] %in% TRUE & !reading &
-      !object[["verdict"]] %in% c("consistent", NA), , drop = FALSE
+      (!object[["verdict"]] %in% c("consistent", NA) |
+         .is_opposite_sign(object[["consistent"]], object[["matched_by"]])), ,
+    drop = FALSE
   ]
   failed <- if (!"error" %in% names(object)) {
     NULL
@@ -198,7 +216,7 @@ print.summary_recalc_tbl <- function(x, ...) {
       )
     )
     if_se <- ifelse(
-      bad$verdict %in% .fits_if_se,
+      bad$verdict %in% c(.fits_if_se, .fits_if_one_tailed),
       paste0("; would be consistent with ", bad$matched_by), ""
     )
     reversed <- if ("significance" %in% names(bad)) {
@@ -207,9 +225,15 @@ print.summary_recalc_tbl <- function(x, ...) {
     } else {
       ""
     }
-    cat(paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, reversed,
-               if_se, "\n"),
-        sep = "")
+    cat(
+      ifelse(
+        bad$check %in% .one_set_check,
+        paste0("  ", label, ": each is possible, but not all together\n"),
+        paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, reversed,
+               if_se, "\n")
+      ),
+      sep = ""
+    )
   }
   if (nrow(bad) > 0) {
     cat(

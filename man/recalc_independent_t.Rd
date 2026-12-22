@@ -28,9 +28,14 @@ recalc_independent_t(
   ci_methods = NULL,
   se_formulas = NULL,
   conf_level = 0.95,
-  direction = c("m1_minus_m2", "m2_minus_m1", "both"),
+  direction = NULL,
   include_se_sd_confusion = NULL,
   software = NULL,
+  d_ci_digits = NULL,
+  t = NULL,
+  t_digits = NULL,
+  df = NULL,
+  df_digits = NULL,
   rounding = "up_or_down"
 )
 }
@@ -42,7 +47,8 @@ recalc_independent_t(
 \item{n1, n2}{Numeric. Group sample sizes.}
 
 \item{m_digits, sd_digits}{Integer. Number of decimal places to which the
-means / SDs were reported. Required.}
+means / SDs were reported. One number for both groups, or one per group,
+e.g. \code{sd_digits = c(1, 2)}. Required.}
 
 \item{p}{Numeric. Reported p-value to compare against (optional).}
 
@@ -98,8 +104,14 @@ them. Only used by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
-\item{direction}{Character. One of \code{"m1_minus_m2"} (default),
-\code{"m2_minus_m1"}, \code{"both"}.}
+\item{direction}{Character. \code{NULL} (default) computes M1 - M2. Papers
+often report the size of d or t without its sign, or subtract the other way
+round, so if a reported d, its CI or t is inconsistent, M2 - M1 is tried too.
+A value that then fits is consistent, and \code{matched_by} begins with
+\code{"opposite sign (M2 - M1)"}. \code{"m1_minus_m2"} and
+\code{"m2_minus_m1"} allow only that direction, so use them when the paper
+states which it is. \code{"both"} puts both in the multiverse. One-sided
+p-values always refer to the direction given, M1 - M2 for \code{NULL}.}
 
 \item{include_se_sd_confusion}{Logical, or NULL (default). A value that is
 inconsistent with the SDs as reported, but would be consistent if they were
@@ -120,12 +132,35 @@ this program is known not to produce, but others do, is marked
 \code{"other software only"}. Several can be given. \code{NULL} (default)
 means not stated. See \code{\link{recalc_choices}}.}
 
+\item{d_ci_digits}{Integer. Number of decimal places the CI of d uses, if it
+differs from \code{d_digits}.}
+
+\item{t}{Numeric. Reported t statistic (optional).}
+
+\item{t_digits, df_digits}{Integer. Number of decimal places \code{t} and
+\code{df} were reported to. Required if they are supplied. If p or d does
+not fit the means and SDs but is what the reported t gives as rounded, it is
+consistent, and \code{matched_by} says so.}
+
+\item{df}{Numeric. Reported degrees of freedom of the t-test (optional). A
+whole number may be Welch's df, rounded or cut off.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}
 }
 \value{
 A tibble with the rows of \code{\link{recalc_independent_t_p}} and
-\code{\link{recalc_independent_t_d}} and the standard columns. The full
+\code{\link{recalc_independent_t_d}} and the standard columns.
+
+If at least two of p, t and d are reported and each is consistent on its
+own, a further row, \code{"t-test: p, t and d from one set of means and
+  SDs"}, says whether they are possible together. Each value alone may fit
+through different unrounded means and SDs, although no single set gives all
+of them. The row also allows for a d that the authors computed from the
+rounded means and SDs or from the rounded t, and for a p looked up from the
+rounded t. The CI of d and the df are not part of it.
+
+The full
 multiverse returned by \code{\link{multiverse}()} is a list with elements
 \code{reproduced} (one row, combining the d and
 p summaries, where \code{d_inbounds} / \code{p_inbounds} are the default
@@ -150,10 +185,10 @@ res <- recalc_independent_t(
 res
 }
 \seealso{
-Other t-tests: 
-\code{\link{plot_multiverse_d}()},
-\code{\link{plot_multiverse_p}()},
-\code{\link{recalc_independent_t_d}()},
-\code{\link{recalc_independent_t_p}()}
+Other t-tests:
+\code{\link[=plot_multiverse_d]{plot_multiverse_d()}},
+\code{\link[=plot_multiverse_p]{plot_multiverse_p()}},
+\code{\link[=recalc_independent_t_d]{recalc_independent_t_d()}},
+\code{\link[=recalc_independent_t_p]{recalc_independent_t_p()}}
 }
 \concept{t-tests}

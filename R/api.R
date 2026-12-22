@@ -152,10 +152,11 @@ multiverse <- function(x) {
 .need_digits <- function(values, digits) {
   missing <- character(0)
   for (i in seq_along(digits)) {
-    if (
-      !is.null(values[[i]]) && !all(is.na(values[[i]])) &&
-        (is.null(digits[[i]]) || anyNA(digits[[i]]))
-    ) {
+    known <- !is.na(values[[i]])
+    if (is.null(values[[i]]) || !any(known)) next
+    each <- .digits_each(digits[[i]], length(known), names(digits)[i])
+    # a value that was not reported needs no digits
+    if (is.null(each) || anyNA(each[known])) {
       missing <- c(missing, names(digits)[i])
     }
   }

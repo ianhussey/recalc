@@ -32,6 +32,8 @@ recalc_chisq(
   or_cc = 0.5,
   or_cc_apply = c("on_zero", "always", "never"),
   software = NULL,
+  chi2 = NULL,
+  chi2_digits = NULL,
   rounding = "up_or_down",
   quiet = FALSE
 )
@@ -139,6 +141,13 @@ this program is known not to produce, but others do, is marked
 \code{"other software only"}. Several can be given. \code{NULL} (default)
 means not stated. See \code{\link{recalc_choices}}.}
 
+\item{chi2}{Numeric. Reported chi-squared statistic (optional). It is
+compared with the statistics of the \code{"pearson"}, \code{"yates"},
+\code{"likelihood_ratio"} and \code{"n1_chisq"} methods.}
+
+\item{chi2_digits}{Integer. Number of decimal places \code{chi2} was
+reported to. Required if \code{chi2} is supplied.}
+
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.
 Only relevant on the proportion route.}
@@ -152,7 +161,8 @@ A tibble with the standard columns \code{check}, \code{reported},
 \code{reported_lower}, \code{reported_upper}, \code{recalculated_lower},
 \code{recalculated_upper}, \code{consistent}, \code{verdict} and
 \code{matched_by}: one row
-(\code{"chi-squared: p"}), plus the odds-ratio rows when the odds-ratio
+(\code{"chi-squared: p"}), \code{"chi-squared: statistic"} when
+\code{chi2} is reported, plus the odds-ratio rows when the odds-ratio
 track is active (see \code{\link{recalc_oddsratio}}). \code{consistent}
 is the gap-aware union decision described below.
 \code{verdict} qualifies it: \code{"consistent"},
@@ -285,7 +295,7 @@ recalc_chisq(prop1 = 0.60, prop2 = 0.30, n1 = 50, n2 = 50,
              prop_digits = 2, p = 0.003, p_digits = 3)
 }
 \seealso{
-Other contingency tables: 
-\code{\link{recalc_oddsratio}()}
+Other contingency tables:
+\code{\link[=recalc_oddsratio]{recalc_oddsratio()}}
 }
 \concept{contingency tables}

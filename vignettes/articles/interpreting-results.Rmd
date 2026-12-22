@@ -55,6 +55,7 @@ needed:
 | niche choice only | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
+| inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
 | inconsistent | `FALSE` | nothing considered does |
 
 Here the reported *p* can be reproduced, but only by the N − 1 chi-squared:
@@ -87,6 +88,18 @@ that they are: in simulations, about 1 in 7 inconsistent results that had been
 copied from another analysis also fitted. Look for other evidence, such as SDs
 that are too small for the scale.
 
+The same goes for "inconsistent, fits if one-tailed". Look for a one-tailed test
+in the paper, and pass `alternative = "less"` or `"greater"` if it reports one.
+
+A *d* or *t* that fits only with the opposite sign is consistent. The sign says
+which mean was subtracted from which, and papers often leave it out.
+`matched_by` says when this was needed, so you can check that the paper's
+direction of effect agrees with its means.
+
+The *t*-test row "p, t and d from one set of means and SDs" can be inconsistent
+when every other row is consistent. Each value is then possible for some
+unrounded means and SDs, but no single set gives all of them.
+
 ## What `consistent = FALSE` means, and does not mean
 
 `FALSE` means no combination of the inputs' rounding and the correct analytic
@@ -106,7 +119,8 @@ misconduct by itself. Common innocent causes are:
 - **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks say
   whether a value would then fit), unstandardised *b* in a beta column
   (`diagnose_beta_label()`), adjusted R² reported as R²
-  (`diagnose_r2_label()`), one-tailed *p* (`diagnose_p_tails()`).
+  (`diagnose_r2_label()`), one-tailed *p* (the *t*-test checks, and
+  `diagnose_p_tails()` for regression).
 - **Truncation instead of rounding**: try `rounding = "trunc"`.
 
 One wrong value can make several checks inconsistent. If *b* is mistyped, the

@@ -54,7 +54,6 @@ knitr::opts_chunk$set(
 
 library(recalc)
 library(knitr)
-library(kableExtra)
 ```
 
 ## Analysis overview
@@ -88,8 +87,7 @@ inputs <- data.frame(
   stringsAsFactors = FALSE
 )
 
-kbl(inputs, caption = "Inputs used in this analysis") |>
-  kable_styling(full_width = FALSE)
+kable(inputs, caption = "Inputs used in this analysis")
 ```
 
 ## Recalculation and multiverse
@@ -115,7 +113,7 @@ res <- recalc::recalc_independent_t(
   d = params$d,
   d_ci_lower = params$d_ci_lower,
   d_ci_upper = params$d_ci_upper,
-  direction = params$direction,
+  direction = if (identical(params$direction, "NULL")) NULL else params$direction,
 
   rounding = if (is.null(params$rounding)) "up_or_down" else params$rounding,
   d_digits = params$d_digits,
@@ -128,9 +126,7 @@ res <- recalc::recalc_independent_t(
 ## Results
 
 ```{r}
-res |>
-  kbl(caption = "Reported values and the range the multiverse can produce") |>
-  kable_styling(full_width = FALSE)
+kable(res, caption = "Reported values and the range the multiverse can produce")
 ```
 
 ## Multiverse of p-values
