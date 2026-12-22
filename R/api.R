@@ -71,7 +71,8 @@ multiverse <- function(x) {
     stop(
       "`x` has no multiverse attached. multiverse() works on results of ",
       "recalc_independent_t(), recalc_independent_t_p(), ",
-      "recalc_independent_t_d(), recalc_chisq() and recalc_oddsratio(). ",
+      "recalc_independent_t_d(), recalc_chisq(), recalc_oddsratio() and ",
+      "recalc_mediation_p(). ",
       "dplyr verbs drop the attachment, so call it on the result itself.",
       call. = FALSE
     )
@@ -106,6 +107,13 @@ multiverse <- function(x) {
 }
 
 #' @noRd
+# Replace the decision on a one-row result whose rule is not plain overlap.
+.set_consistent <- function(row, consistent) {
+  row$consistent <- consistent
+  row$verdict <- NA_character_
+  .new_recalc_tbl(row)
+}
+
 .attach_multiverse <- function(result, detail) {
   result <- .new_recalc_tbl(result)
   attr(result, "multiverse") <- detail
@@ -264,6 +272,18 @@ multiverse <- function(x) {
 .new_recalc_tbl <- function(x) {
   if (!inherits(x, "recalc_tbl")) {
     class(x) <- c("recalc_tbl", class(x))
+  }
+  # Every result has a verdict. Checks with no analytic choice to make have no
+  # tier, so theirs follows from `consistent` alone.
+  if ("consistent" %in% names(x)) {
+    if (!"verdict" %in% names(x)) {
+      x$verdict <- rep(NA_character_, nrow(x))
+      x$matched_by <- rep(NA_character_, nrow(x))
+    }
+    plain <- is.na(x$verdict) & !is.na(x$consistent)
+    x$verdict[plain] <- ifelse(
+      x$consistent[plain], "consistent", "inconsistent"
+    )
   }
   x
 }

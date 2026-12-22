@@ -1,0 +1,410 @@
+# Tiers of analytic choices, and which software makes each one -------------------
+#
+# One table holds every analytic choice recalc varies. `tier` is about the
+# choice itself; the software columns say which programs can produce it. Both
+# feed the verdict in `.judge()`.
+#
+# standard: at least two of the seven common packages (SPSS, SAS, Stata, R,
+#   jamovi, JASP, Prism) report it under the name a paper would use, or it is
+#   the default of one of them.
+# niche: a correct calculation that does not meet that rule.
+# error: a known misreporting, considered only when the user asks for it.
+#
+# Software entries come from the program's documentation or source, or from
+# outputs recorded in ianhussey/recalc-verification. A program in neither `yes`
+# nor `no` is unknown, and an unknown never counts against a reported value.
+
+.software_names <- c(
+  "SPSS", "SAS", "Stata", "R", "jamovi", "JASP", "Prism",
+  "NCSS", "MedCalc", "Python", "MATLAB", "OpenEpi", "web calculator"
+)
+
+.tier_names <- c("standard", "niche", "error")
+
+.choice <- function(quantity, argument, choice, tier, description,
+                    yes = character(), no = character(),
+                    other_name = character()) {
+  stopifnot(
+    all(c(yes, no, other_name) %in% .software_names),
+    !anyDuplicated(c(yes, no, other_name)),
+    tier %in% .tier_names
+  )
+  status <- rep("unknown", length(.software_names))
+  names(status) <- .software_names
+  status[yes] <- "yes"
+  status[no] <- "no"
+  status[other_name] <- "other name"
+  c(
+    list(quantity = quantity, argument = argument, choice = choice,
+         tier = tier, description = description),
+    as.list(status)
+  )
+}
+
+.build_choices <- function() {
+  point_click <- c("SPSS", "jamovi", "JASP")
+  d <- "Cohen's d"
+  d_ci <- "Cohen's d CI"
+  p22 <- "chi-squared p"
+  or <- "odds ratio"
+  or_ci <- "odds ratio CI"
+  med <- "indirect effect p"
+  rows <- list(
+    # t-test p
+    .choice("t-test p", "p_methods", "student_t", "standard",
+            "Student's t (equal variances)", .software_names[1:7]),
+    .choice("t-test p", "p_methods", "welch_t", "standard",
+            "Welch's t (unequal variances)", .software_names[1:6]),
+
+    # d: denominator
+    .choice(d, "d_formulas", "pooled_df", "standard", "pooled SD",
+            c(point_click, "Stata", "R", "web calculator")),
+    .choice(d, "d_formulas", "simple_avg", "standard",
+            "root mean of the two variances",
+            c("R", "jamovi", "JASP"), "SPSS"),
+    .choice(d, "d_formulas", "pooled_n", "niche", "SD pooled with N weights",
+            no = point_click),
+    .choice(d, "d_formulas", "n_divisor", "niche",
+            "pooled SD with N, not N - 2, as divisor", "R", point_click),
+    .choice(d, "d_formulas", "glass_sd1", "niche",
+            "Glass's delta, SD of group 1", other_name = c("Stata", "R"),
+            no = c("SPSS", "jamovi")),
+    .choice(d, "d_formulas", "glass_sd2", "niche",
+            "Glass's delta, SD of group 2",
+            other_name = c("SPSS", "Stata", "R"), no = "jamovi"),
+    .choice(d, "d_formulas", "from_t", "niche", "2t / sqrt(df)",
+            no = c(point_click, "Stata")),
+    # d: small-sample correction
+    .choice(d, "hedges_correction", "none", "standard", "no correction",
+            c(setdiff(.software_names[1:7], "SAS"), "web calculator")),
+    .choice(d, "hedges_correction", "approx", "standard",
+            "Hedges' correction (approximate)", "R", "Stata"),
+    .choice(d, "hedges_correction", "exact", "standard",
+            "Hedges' correction (exact)", c("Stata", "R")),
+    # d: CI
+    .choice(d_ci, "ci_methods", "nct", "standard", "noncentral t CI",
+            c("Stata", "R", "jamovi", "JASP")),
+    .choice(d_ci, "ci_methods", "nct_unequal", "niche",
+            "noncentral t CI with unequal variances", "R", "jamovi"),
+    .choice(d_ci, "ci_methods", "wald_t", "niche", "d +/- t * SE",
+            "R", c("Stata", "jamovi", "JASP")),
+    .choice(d_ci, "ci_methods", "wald_z", "niche", "d +/- z * SE",
+            no = c("Stata", "jamovi", "JASP")),
+    .choice(d_ci, "ci_methods", "welch_t", "niche",
+            "d +/- t * SE with Welch's df", no = c("Stata", "jamovi", "JASP")),
+    .choice(d_ci, "se_formulas", "hedges_olkin", "standard",
+            "Hedges-Olkin SE", c("R", "web calculator")),
+    .choice(d_ci, "se_formulas", "cumming", "niche", "SE with df, not N"),
+    .choice(d_ci, "se_formulas", "uncorrected", "niche",
+            "SE without the d term"),
+    .choice(d_ci, "se_formulas", "hedges_olkin_j", "niche",
+            "Hedges-Olkin SE times Hedges' correction", "R"),
+
+    # 2x2 p
+    .choice(p22, "p_methods", "pearson", "standard", "Pearson chi-squared",
+            setdiff(.software_names, "MedCalc")),
+    .choice(p22, "p_methods", "yates", "standard",
+            "chi-squared with Yates' correction",
+            setdiff(.software_names, c("Stata", "MedCalc", "MATLAB")),
+            "Stata"),
+    .choice(p22, "p_methods", "likelihood_ratio", "standard",
+            "likelihood-ratio chi-squared",
+            c("SPSS", "SAS", "Stata", "R", "jamovi", "JASP", "NCSS", "Python"),
+            c("Prism", "OpenEpi")),
+    .choice(p22, "p_methods", "n1_chisq", "niche",
+            "N - 1 (Mantel-Haenszel) chi-squared",
+            c("MedCalc", "web calculator"), "Prism",
+            other_name = c("SPSS", "SAS", "NCSS", "OpenEpi")),
+    .choice(p22, "p_methods", "fisher", "standard",
+            "Fisher's exact (sum of small p-values)",
+            c("SAS", "Stata", "R", "jamovi", "JASP", "Prism", "NCSS",
+              "MedCalc", "Python", "MATLAB", "web calculator"),
+            "OpenEpi"),
+    .choice(p22, "p_methods", "fisher_central", "niche",
+            "Fisher's exact (doubled one-sided p)",
+            c("R", "OpenEpi", "web calculator"),
+            c("SAS", "Stata", "jamovi", "JASP", "Prism", "NCSS", "Python",
+              "MATLAB")),
+    .choice(p22, "p_methods", "fisher_midp", "niche",
+            "Fisher's mid-p (doubled one-sided)",
+            c("R", "OpenEpi"),
+            c("SAS", "jamovi", "JASP", "Prism", "Python", "MATLAB")),
+    .choice(p22, "p_methods", "fisher_midp_sas", "niche",
+            "Fisher's mid-p (SAS definition)",
+            "SAS",
+            c("jamovi", "JASP", "Prism", "Python", "MATLAB", "OpenEpi")),
+    .choice(p22, "p_methods", "wald_z", "niche",
+            "z-test with unpooled SE", no = c("jamovi", "NCSS")),
+    .choice(p22, "p_methods", "wald_logor", "standard",
+            "Wald test of the log odds ratio (logistic regression)",
+            "R"),
+
+    # odds ratio
+    .choice(or, "or_estimators", "uncond_mle", "standard",
+            "cross-product odds ratio",
+            c("SPSS", "SAS", "Stata", "R", "jamovi", "JASP")),
+    .choice(or, "or_estimators", "cond_mle", "standard",
+            "conditional maximum-likelihood odds ratio",
+            c("R", "JASP"), c("Stata", "jamovi")),
+    .choice(or_ci, "or_ci_methods", "wald_logor", "standard",
+            "Wald (Woolf) CI",
+            c("SAS", "Stata", "R", "jamovi", "JASP", "Prism")),
+    .choice(or_ci, "or_ci_methods", "cornfield_exact", "standard",
+            "exact conditional CI", c("SAS", "Stata", "R", "JASP"),
+            c("jamovi", "Prism")),
+    .choice(or_ci, "or_ci_methods", "profile_likelihood", "standard",
+            "profile-likelihood CI", c("SAS", "R"), "Prism"),
+    .choice(or_ci, "or_ci_methods", "baptista_pike", "standard",
+            "Baptista-Pike exact CI", c("Prism", "R"),
+            c("SAS", "Stata", "jamovi", "JASP")),
+    .choice(or_ci, "or_ci_methods", "midp_exact", "niche", "mid-p exact CI",
+            c("SAS", "R"), c("Stata", "jamovi", "Prism")),
+
+    # indirect effect
+    .choice(med, "method", "sobel", "standard", "Sobel",
+            c("R", "web calculator")),
+    .choice(med, "method", "aroian", "niche", "Aroian", "web calculator"),
+    .choice(med, "method", "goodman", "niche", "Goodman", "web calculator"),
+    .choice(med, "df_t", "z", "standard", "normal distribution",
+            c("R", "web calculator")),
+    .choice(med, "df_t", "t", "niche", "t distribution",
+            no = "web calculator"),
+
+    # misreporting
+    .choice("t-test p", "include_se_sd_confusion", "se_converted", "error",
+            "SEs reported as SDs", .software_names),
+    .choice(d, "include_se_sd_confusion", "se_converted", "error",
+            "SEs reported as SDs", .software_names)
+  )
+  out <- .rows_to_df(rows)
+  names(out) <- names(rows[[1L]])
+  tibble::as_tibble(out)
+}
+
+# The table, built on first use.
+.choices_cache <- new.env(parent = emptyenv())
+.choices_table <- function() {
+  if (is.null(.choices_cache$table)) {
+    .choices_cache$table <- .build_choices()
+  }
+  .choices_cache$table
+}
+
+#' The analytic choices recalc considers, their tiers, and who makes them
+#'
+#' A reported result can be reproduced by a choice that every statistics
+#' package makes, or only by one that hardly any does. recalc always runs all
+#' of them, and says in the `verdict` column which kind was needed. This table
+#' lists the choices, the tier each is in, and which software is known to make
+#' it.
+#'
+#' @section Tiers:
+#' \describe{
+#'   \item{standard}{At least two of SPSS, SAS, Stata, R, jamovi, JASP and
+#'     Prism report the quantity this way under the name a paper would use, or
+#'     it is the default of one of them.}
+#'   \item{niche}{A correct calculation that does not meet that rule: for
+#'     example, one offered only by a web calculator, or printed by the common
+#'     packages under a different name (Glass's delta reported as Cohen's d).}
+#'   \item{error}{A known way of misreporting a result, such as SEs labelled
+#'     as SDs. Considered only when you ask for it.}
+#' }
+#' A result that needs several choices has the tier of the least common one.
+#'
+#' @section Verdicts:
+#' The `verdict` column of every result is one of:
+#' \describe{
+#'   \item{consistent}{A standard choice reproduces the reported value, or a
+#'     choice made by the software you named in `software`.}
+#'   \item{niche choice only}{Only a niche choice reproduces it.}
+#'   \item{other software only}{You named the software, and every choice that
+#'     reproduces the value is one that this software is known not to offer.}
+#'   \item{error only}{It is reproduced only by assuming a misreporting.}
+#'   \item{inconsistent}{No choice considered reproduces it.}
+#' }
+#' `consistent` is `TRUE` for all but the last. `matched_by` names the choices
+#' that reproduce the value, with the software known to make them.
+#'
+#' @section Software:
+#' Each software column is `"yes"`, `"no"`, `"unknown"`, or `"other name"` where
+#' the program prints the value under another name (SPSS prints the N - 1
+#' chi-squared as "Linear-by-Linear Association"). An entry is filled
+#' in only from the program's documentation or source code, or from output
+#' recorded in the package's validation. Programs differ between versions, and
+#' `"no"` means "not in the versions looked at". `"R"` covers base R and the
+#' packages effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
+#' `"unknown"` never counts against a reported value.
+#'
+#' @param quantity Optional character vector: return only these quantities, for
+#'   example `"Cohen's d"`.
+#' @return A tibble with one row per choice: `quantity`, `argument` (of the
+#'   check that varies it), `choice`, `tier`, `description`, and one column per
+#'   program.
+#' @family helpers
+#' @examples
+#' recalc_choices("odds ratio CI")
+#' @export
+recalc_choices <- function(quantity = NULL) {
+  out <- .choices_table()
+  if (is.null(quantity)) {
+    return(out)
+  }
+  bad <- setdiff(quantity, out$quantity)
+  if (length(bad) > 0L) {
+    stop(
+      "Unknown quantity: ", paste(bad, collapse = ", "), ". Choose from: ",
+      paste(unique(out$quantity), collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+  out[out$quantity %in% quantity, ]
+}
+
+# The software the paper says it used, as a name in `.software_names`.
+.match_software <- function(software) {
+  if (is.null(software) || all(is.na(software))) {
+    return(NULL)
+  }
+  if (!is.character(software)) {
+    stop("`software` must be a character string.", call. = FALSE)
+  }
+  i <- match(tolower(trimws(software)), tolower(.software_names))
+  if (anyNA(i)) {
+    stop(
+      "`software` must be one of: ", paste(.software_names, collapse = ", "),
+      ". Leave it out for any other program.",
+      call. = FALSE
+    )
+  }
+  .software_names[i]
+}
+
+# Internal: which discrete choices of a results frame are in the table.
+# Others (direction, orientation, continuity correction) are settled by the
+# user or are not a difference between programs, and have no tier.
+.choice_columns <- c(
+  p_method = "p_methods", method = "p_methods", d_formula = "d_formulas",
+  hedges_correction = "hedges_correction", ci_method = "ci_methods",
+  se_formula = "se_formulas", sd_interpretation = "include_se_sd_confusion",
+  estimator = "or_estimators", mediation = "method", reference = "df_t"
+)
+
+# What a program can be said to do with a choice. A combination of choices has
+# the status that comes first here; the best of several combinations is the one
+# that comes last in the second order.
+.status_and <- c("no", "unknown", "other name", "yes")
+.status_or <- c("no", "other name", "unknown", "yes")
+
+# Internal: verdict on one reported value.
+#
+# `methods` are the combinations of choices (pasted with "|", in the order of
+# `cols`) and `reached` says which of them reproduce the reported value.
+# `consistent` is the decision already made; this only qualifies it.
+.judge <- function(methods, cols, quantity, reached, consistent,
+                   software = NULL) {
+  out <- list(verdict = NA_character_, matched_by = NA_character_)
+  if (length(consistent) != 1L || is.na(consistent)) {
+    return(out)
+  }
+  if (!consistent) {
+    out$verdict <- "inconsistent"
+    return(out)
+  }
+  out$verdict <- "consistent"
+  reached <- which(reached %in% TRUE)
+  if (length(reached) == 0L) {
+    return(out)
+  }
+  parts <- .method_choices(methods[reached], cols)
+  table <- .choices_table()
+  table <- table[table$quantity %in% quantity, ]
+  key <- paste(table$argument, table$choice)
+  n <- length(reached)
+  tier <- rep(1L, n)
+  status <- matrix("yes", n, length(.software_names),
+                   dimnames = list(NULL, .software_names))
+  text <- rep("", n)
+  for (col in intersect(cols, names(.choice_columns))) {
+    argument <- .choice_columns[[col]]
+    if (identical(quantity, "odds ratio CI")) argument <- "or_ci_methods"
+    row <- match(paste(argument, parts[[col]]), key)
+    known <- !is.na(row)
+    tier[known] <- pmax(tier[known], match(table$tier[row[known]], .tier_names))
+    for (s in .software_names) {
+      now <- rep("yes", n)
+      now[known] <- table[[s]][row[known]]
+      status[, s] <- .status_and[
+        pmin(match(status[, s], .status_and), match(now, .status_and))
+      ]
+    }
+    show <- known & !parts[[col]] %in% c("none", "z")
+    text[show] <- paste0(
+      text[show], ifelse(text[show] == "", "", ", "),
+      table$description[row[show]]
+    )
+  }
+  best <- tier == min(tier)
+  if (min(tier) < 3L && !is.null(software)) {
+    # the stated software settles the question where it is known; an error in
+    # reporting is not a feature of any program, so it is left out
+    usable <- tier < 3L
+    by <- apply(status[, software, drop = FALSE], 1L, function(s) {
+      .status_or[max(match(s, .status_or))]
+    })
+    if (any(by[usable] == "yes")) {
+      best <- usable & by == "yes"
+      out$verdict <- "consistent"
+    } else if (any(by[usable] == "unknown")) {
+      best <- usable & by == "unknown"
+      best <- best & tier == min(tier[best])
+      out$verdict <- c("consistent", "niche choice only")[min(tier[best])]
+    } else if (any(by[usable] == "other name")) {
+      best <- usable & by == "other name"
+      out$verdict <- "niche choice only"
+    } else {
+      out$verdict <- "other software only"
+    }
+  } else {
+    out$verdict <- c("consistent", "niche choice only", "error only")[min(tier)]
+  }
+  pick <- which(best)
+  pick <- pick[order(tier[pick], nchar(text[pick]))]
+  label <- vapply(pick, function(i) {
+    programs <- .software_names[status[i, ] %in% c("yes", "other name")]
+    if (tier[i] == 3L || length(programs) == 0L) {
+      text[i]
+    } else {
+      paste0(text[i], " [", paste(programs, collapse = ", "), "]")
+    }
+  }, character(1))
+  label <- unique(label[label != ""])
+  if (length(label) > 0L) {
+    more <- length(label) - 3L
+    out$matched_by <- paste0(
+      paste(utils::head(label, 3L), collapse = "; "),
+      if (more > 0L) paste0("; and ", more, " more") else ""
+    )
+  }
+  out
+}
+
+# Internal: which methods' rounded intervals contain a reported value (or, for
+# an inequality, can satisfy it). `prefix` names the interval's columns.
+.methods_reached <- function(intervals, value, operator, digits, prefix) {
+  if (is.null(intervals) || is.na(value)) {
+    return(logical(0))
+  }
+  col <- function(side) intervals[[paste0(prefix, "_", side)]]
+  if (operator != "equals") {
+    return(.meets_threshold(col("min"), col("max"), value, operator))
+  }
+  tol <- 10^(-digits) * 1e-6
+  value >= col("min_rounded") - tol & value <= col("max_rounded") + tol
+}
+
+# Internal: put a judgement on a standard row.
+.with_verdict <- function(row, judged) {
+  row$verdict <- judged$verdict
+  row$matched_by <- judged$matched_by
+  row
+}

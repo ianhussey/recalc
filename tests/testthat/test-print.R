@@ -1,7 +1,7 @@
 res <- recalc_independent_t(
   m1 = 10.30, m2 = 8.71, sd1 = 3.12, sd2 = 2.80, n1 = 50, n2 = 48,
   m_digits = 2, sd_digits = 2,
-  d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.90, d_digits = 2
+  d = 0.53, d_ci_lower = 0.20, d_ci_upper = 0.85, d_digits = 2
 )
 
 test_that("results are recalc tibbles that keep their class through dplyr", {
@@ -35,4 +35,17 @@ test_that("summary() lists only the inconsistent rows", {
   expect_equal(nrow(s$inconsistent_rows), 3)
   expect_output(print(s), "t-test: d CI lower: reported 0.2")
   expect_output(print(s), "not reproducible by any single combination")
+})
+
+test_that("results that need a qualification are counted and listed", {
+  tab <- matrix(c(3, 9, 8, 4), 2, byrow = TRUE) # N - 1 chi-squared p = .04494
+  niche <- recalc_chisq(tab, p = 0.045, p_digits = 3)
+  expect_output(
+    print(niche),
+    "1 of 1 reported value consistent \\(1 only with a niche choice\\)"
+  )
+  s <- summary(niche)
+  expect_equal(nrow(s$inconsistent_rows), 0)
+  expect_equal(nrow(s$qualified_rows), 1)
+  expect_output(print(s), "niche choice only: N - 1")
 })

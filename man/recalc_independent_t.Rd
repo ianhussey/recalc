@@ -30,6 +30,7 @@ recalc_independent_t(
   conf_level = 0.95,
   direction = c("m1_minus_m2", "m2_minus_m1", "both"),
   include_se_sd_confusion = FALSE,
+  software = NULL,
   rounding = "up_or_down"
 )
 }
@@ -78,7 +79,8 @@ null is a margin rather than zero. A single finite number.}
 Required if \code{d} is non-NULL.}
 
 \item{d_formulas}{Character vector. Subset of \code{c("pooled_df",
-"pooled_n", "simple_avg")}. NULL (default) uses all three.}
+"pooled_n", "simple_avg", "n_divisor", "glass_sd1", "glass_sd2",
+"from_t")}. NULL (default) uses all of them.}
 
 \item{hedges_correction}{Character vector. Subset of \code{c("none",
 "approx", "exact")}. NULL (default) uses all three. Logical
@@ -87,18 +89,28 @@ Required if \code{d} is non-NULL.}
 \code{"none"}).}
 
 \item{ci_methods}{Character vector. Subset of \code{c("wald_t", "wald_z",
-"welch_t", "nct")}. NULL (default) uses all four.}
+"welch_t", "nct", "nct_unequal")}. NULL (default) uses all of them.}
 
 \item{se_formulas}{Character vector. Subset of \code{c("hedges_olkin",
-"cumming", "uncorrected")}. NULL (default) uses all three. Only used
-by the Wald CI methods.}
+"cumming", "uncorrected", "hedges_olkin_j")}. NULL (default) uses all of
+them. Only used by the Wald CI methods.}
 
 \item{conf_level}{Numeric. Confidence level of the CI. Default 0.95.}
 
 \item{direction}{Character. One of \code{"m1_minus_m2"} (default),
 \code{"m2_minus_m1"}, \code{"both"}.}
 
-\item{include_se_sd_confusion}{Logical. Default FALSE.}
+\item{include_se_sd_confusion}{Logical. Default FALSE. A value reproduced
+only by reading the SDs as SEs has the verdict \code{"error only"}.}
+
+\item{software}{Character. The program the paper says it used, one of
+\code{"SPSS"}, \code{"SAS"}, \code{"Stata"}, \code{"R"},
+\code{"jamovi"}, \code{"JASP"}, \code{"Prism"}, \code{"NCSS"},
+\code{"MedCalc"}, \code{"Python"}, \code{"MATLAB"}, \code{"OpenEpi"} or
+\code{"web calculator"}. It changes only the \code{verdict}: a value that
+this program is known not to produce, but others do, is marked
+\code{"other software only"}. Several can be given. \code{NULL} (default)
+means not stated. See \code{\link{recalc_choices}}.}
 
 \item{rounding}{How the reported values were rounded; see
 \code{\link{recalc_rounding}}.}

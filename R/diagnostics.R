@@ -220,7 +220,7 @@ diagnose_r2_label <- function(
       (recomp_br[["lower"]] <= raw_int[["upper"]])
   )
 
-  dplyr::bind_rows(res_A, res_B)
+  .new_recalc_tbl(dplyr::bind_rows(res_A, res_B))
 }
 
 #' Compare one-tailed and two-tailed p interpretations for a reported p

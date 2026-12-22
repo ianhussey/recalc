@@ -294,6 +294,87 @@
 }
 
 
+#' Baptista-Pike exact odds-ratio CI.
+#'
+#' Inverts Fisher's two-sided exact test itself, with the p-value summed over
+#' tables no more likely than the observed one, instead of two one-sided tests.
+#' The limits are the smallest and largest odds ratios that test does not
+#' reject. It is the CI that GraphPad Prism recommends.
+#' @noRd
+.or_ci_baptista_pike <- function(tab, alpha) {
+  r1 <- sum(tab[1, ])
+  r2 <- sum(tab[2, ])
+  k <- sum(tab[, 1])
+  a <- tab[1, 1]
+  lo <- max(0, k - r2)
+  hi <- min(k, r1)
+  if (r1 == 0 || r2 == 0 || k == 0 || (r1 + r2 - k) == 0) {
+    return(c(NA_real_, NA_real_))
+  }
+  x <- lo:hi
+  base <- lchoose(r1, x) + lchoose(r2, k - x)
+  p_at <- function(log_or) {
+    lw <- base + x * log_or
+    w <- exp(lw - max(lw))
+    w <- w / sum(w)
+    sum(w[w <= w[x == a] * (1 + 1e-7)])
+  }
+  # p jumps as tables enter or leave the sum, so step in from outside the
+  # equal-tailed limits and then bisect the first step that is not rejected.
+  outer <- log(.or_ci_fisher_raw(tab, alpha))
+  limit <- function(from, to) {
+    steps <- seq(from, to, length.out = 400L)
+    kept <- which(vapply(steps, p_at, numeric(1)) > alpha)[1]
+    if (is.na(kept)) return(NA_real_)
+    if (kept == 1L) return(exp(from))
+    out <- steps[kept - 1L]
+    inside <- steps[kept]
+    for (i in seq_len(40L)) {
+      mid <- (out + inside) / 2
+      if (p_at(mid) > alpha) inside <- mid else out <- mid
+    }
+    exp(inside)
+  }
+  # the MLE is never rejected, and is finite unless a is at an end
+  mle <- if (a == lo || a == hi) NULL else log(.or_cond(tab))
+  margin <- 0.5
+  lower <- if (a == lo) {
+    0
+  } else {
+    limit(outer[1] - margin, if (is.null(mle)) outer[1] + 20 else mle)
+  }
+  upper <- if (a == hi) {
+    NA_real_
+  } else {
+    limit(outer[2] + margin, if (is.null(mle)) outer[2] - 20 else mle)
+  }
+  c(.finite_or_na(lower), .finite_or_na(upper))
+}
+
+# The exact CI from fisher.test(), keeping an infinite limit.
+.or_ci_fisher_raw <- function(tab, alpha) {
+  as.numeric(suppressWarnings(
+    fisher.test(tab, conf.level = 1 - alpha)$conf.int
+  ))
+}
+
+# Rows for the chi-squared p results: the Wald test of log(OR) on each table.
+.or_wald_p_results <- function(grid, or_cc, or_cc_apply) {
+  p <- vapply(grid$tables, function(tab) {
+    .or_wald_p(.or_apply_cc(tab, or_cc, or_cc_apply)$tab)
+  }, numeric(1))
+  out <- data.frame(
+    source = "counts",
+    method = "wald_logor",
+    input_adj_counts = grid$labels,
+    statistic = NA_real_,
+    df = NA_real_,
+    p_unrounded = p,
+    stringsAsFactors = FALSE
+  )
+  out[!is.na(out$p_unrounded), , drop = FALSE]
+}
+
 # --- multiverse assembly ------------------------------------------------------
 
 #' Build the odds-ratio multiverse results frame over the candidate-table grid.
@@ -336,7 +417,8 @@
       wald_logor = .or_ci_wald(tab_cc, or_alpha),
       cornfield_exact = .or_ci_fisher(tab, or_alpha),
       midp_exact = .or_ci_midp(tab, or_alpha),
-      profile_likelihood = .or_ci_profile(tab, or_alpha)
+      profile_likelihood = .or_ci_profile(tab, or_alpha),
+      baptista_pike = .or_ci_baptista_pike(tab, or_alpha)
     )
     p_wald <- .or_wald_p(tab_cc)
 
@@ -393,6 +475,9 @@
   out[order(out$or_unrounded), , drop = FALSE]
 }
 
+
+.or_choices <- c("estimator", "orientation", "cc_label")
+.or_ci_choices <- c("ci_method", "orientation", "cc_label")
 
 # --- reproduced summary -------------------------------------------------------
 
@@ -497,7 +582,7 @@
   # policy; the estimator does not move the CI.
   ci_out <- .ci_consistency(
     or_results,
-    c("ci_method", "orientation", "cc_label"),
+    .or_ci_choices,
     or_ci_lower_num,
     or_ci_upper_num,
     or_digits,
@@ -516,7 +601,7 @@
   est_intervals <- .method_intervals(
     or_results,
     "or_unrounded",
-    c("estimator", "orientation", "cc_label"),
+    .or_choices,
     or_digits,
     rounding
   )

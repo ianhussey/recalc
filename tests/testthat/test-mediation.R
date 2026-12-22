@@ -39,5 +39,9 @@ test_that("recalc_mediation reproduces the Rutherford et al. example", {
                           label = "HAM-D")
   expect_s3_class(res, "tbl_df")
   expect_true(res$consistent[grepl("^M1", res$check)])
-  expect_true(all(c("method", "reference") %in% names(res)))
+  # one reported p, one row, with the methods in the multiverse
+  expect_equal(res$check, c("M1: ab = a * b", "M2: Sobel p"))
+  by_method <- multiverse(res)$p_results
+  expect_equal(nrow(by_method), 9)
+  expect_true(all(c("method", "reference") %in% names(by_method)))
 })
