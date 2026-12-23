@@ -49,7 +49,7 @@
   if (is.null(matched_by)) {
     return(rep(FALSE, length(consistent)))
   }
-  consistent %in% TRUE & grepl(.opposite_sign, matched_by, fixed = TRUE)
+  consistent %in% TRUE & grepl("opposite sign (", matched_by, fixed = TRUE)
 }
 
 # Internal: rows of a label diagnostic (diagnose_*()), which come one per

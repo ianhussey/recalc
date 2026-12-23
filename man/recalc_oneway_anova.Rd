@@ -98,6 +98,7 @@ approach. \emph{Biometrika}, 38(3/4), 330-336.
 \seealso{
 Other t-tests and ANOVA: 
 \code{\link{recalc_estimate_ci_p}()},
+\code{\link{recalc_one_sample_t}()},
 \code{\link{recalc_paired_t}()},
 \code{\link{recalc_twoway_anova}()}
 }

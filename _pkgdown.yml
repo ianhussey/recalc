@@ -57,6 +57,7 @@ reference:
   - title: Other t-tests, ANOVA and confidence intervals
     contents:
       - recalc_paired_t
+      - recalc_one_sample_t
       - recalc_oneway_anova
       - recalc_twoway_anova
       - recalc_estimate_ci_p
