@@ -65,7 +65,8 @@ Papers rarely say which formula or program they used, so recalc tries them all.
   is the default of one of them. Ordinary rounding is first tier.
 - **Second tier (niche):** correct, but it does not meet that rule. Truncation,
   which cuts a number off instead of rounding it, is second tier. It is a form of
-  rounding, but common reporting guidelines do not recommend it.
+  rounding, but common reporting guidelines do not recommend it. A number needed to treat
+  is an exception: guidelines advise rounding it up, so that is first tier.
 - **Readings of an input as something else:** SDs as SEs, or a two-tailed test as
   one-tailed. These never make a value consistent. See rule 7.
 
@@ -134,6 +135,12 @@ could come from a method the paper does not mention: `recalc_d_from_t()` with un
 `recalc_v_from_chisq()` with a 2x2 table (Yates' correction) and `recalc_p_from_r()` with Spearman's rho
 (an exact *p*).
 
+The checks from counts also say if an inconsistent value would fit another number: another
+denominator (`recalc_percentage()`), or another result from the same table, such as the odds
+ratio in place of the risk ratio (`recalc_risks()`, `recalc_diagnostic_accuracy()`). These do not
+clear a value either. `recalc_kappa()` and `recalc_risks()` give "not judged" if the result does not
+exist for the counts.
+
 ### 8. Harmless differences in reporting are not errors
 
 - **Sign.** A *t* or *d* that fits with the opposite sign is consistent, because
@@ -141,13 +148,18 @@ could come from a method the paper does not mention: `recalc_d_from_t()` with un
   `direction` allows one order only.
 - **Values calculated from a printed *t* or *F*.** A *p*, *d* or eta-squared that is
   exactly what the reported, rounded statistic gives is consistent.
+- **Values calculated from printed percentages.** The same holds for a risk ratio, risk difference or
+  number needed to treat that follows from the percentages the user gives, or from percentages with the
+  decimals in `percent_digits`. If the user gives only counts, recalc does not know how
+  the percentages were printed, and such a value is a niche choice.
 
 ### 9. Values must also fit together
 
 Each of *p*, *t* and *d* can be possible while no single set of means and SDs gives
 all of them. `recalc_independent_t()` checks this in a row of its own. So do
 `recalc_one_sample_t()`, for one mean and SD, `recalc_oneway_anova()`, for one *F*, `recalc_twoway_anova()`, for one type of sums of squares, and `recalc_paired_t()`, for one correlation. The two
-limits of a confidence interval must also come from the same method.
+limits of a confidence interval must also come from the same method. `recalc_risks()` asks whether one
+table of counts gives all its values, if percentages allow several.
 
 ### 10. Say how far off, not only that it is off
 
@@ -222,6 +234,8 @@ itself.
 | Odds ratio | all odds ratios | One estimator |
 | Sums of squares | main effects of two-way ANOVAs with unequal cells | One type (I with one order of the factors, II or III) |
 | Cramér's V | all values of V | With or without bias correction |
+| Rounding of the NNT | all numbers needed to treat without decimals | Rounded up, or to the nearest number |
+| Kind of kappa | all kappas | Unweighted, one kind of weights, or Fleiss' kappa |
 | Eta-squared | all values of eta-squared from two-way ANOVAs | One definition |
 
 - **Different kinds of value may be rounded differently.** An author may cut off *d* by
@@ -230,6 +244,8 @@ itself.
 - **A niche choice for all rows does not replace standard ones.** If each value fits a
   standard choice, but only a niche one fits them all, the source is mixed, and a note
   names the niche choice.
+- **Risks calculated from rounded percentages** are not compared. Authors can calculate the risk
+  ratio with a program and the number needed to treat by hand from the same table.
 - **Tables larger than 2x2** have no Yates' correction. A plain chi-squared there does
   not clash with Yates' correction in the 2x2 tables.
 - **Inconsistent values are left out,** because they fit no choice. So are choices that

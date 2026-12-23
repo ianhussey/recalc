@@ -25,7 +25,7 @@ keywords:
   - recalculation
   - effect sizes
   - R
-version: 0.19.0
+version: 0.21.0
 date-released: "2026-12-23"
 doi: 10.5281/zenodo.21439896
 license: MIT

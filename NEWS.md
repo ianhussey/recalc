@@ -1,3 +1,22 @@
+# recalc 0.21.0
+
+Four new checks for results that follow from counts:
+
+* `recalc_percentage()` checks a percentage against its count and denominator. If it does not
+  fit, the output names the denominators that would, because tables often leave out that
+  some people did not answer.
+* `recalc_risks()` checks a risk ratio, risk difference and number needed to treat (NNT), from
+  the events in two groups or from percentages and group sizes. A whole NNT may be rounded up
+  or to the nearest number. Results that authors calculated from their rounded percentages
+  are a niche choice, or "consistent" if you give the decimals of those percentages.
+* `recalc_diagnostic_accuracy()` checks sensitivity, specificity and the predictive values.
+* `recalc_kappa()` checks Cohen's kappa. Weighted kappa and Fleiss' kappa are niche choices unless
+  they are named in `weights`.
+
+An inconsistent value that would fit another result from the same counts, such as an odds ratio
+reported as a risk ratio, stays inconsistent, and `matched_by` says so. Confidence intervals are not
+checked from the counts; they are left for a later version.
+
 # recalc 0.19.0
 
 * The mediation checks `recalc_mediation()`, `recalc_mediation_ab()` and
