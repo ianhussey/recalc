@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,7 +113,7 @@ any value fits.</li>
 <h2 id="what-recalc-can-check">What recalc can check<a class="anchor" aria-label="anchor" href="#what-recalc-can-check"></a>
 </h2>
 <div class="section level3">
-<h3 id="comparing-groups">Comparing groups<a class="anchor" aria-label="anchor" href="#comparing-groups"></a>
+<h3 id="comparing-groups-or-one-group-with-a-fixed-value">Comparing groups, or one group with a fixed value<a class="anchor" aria-label="anchor" href="#comparing-groups-or-one-group-with-a-fixed-value"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -130,26 +130,35 @@ any value fits.</li>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td>One-sample <em>t</em>-test</td>
+<td>
+<em>t</em>, <em>p</em>, Cohen’s <em>d</em>
+</td>
+<td>denominators and small-sample corrections of <em>d</em>; the CI of
+<em>d</em> is not checked yet</td>
+<td><code><a href="../reference/recalc_one_sample_t.html">recalc_one_sample_t()</a></code></td>
+</tr>
+<tr class="even">
 <td>Independent-samples <em>t</em>-test</td>
 <td>
 <em>p</em>, <em>t</em>, df</td>
 <td>Student’s, Welch’s</td>
 <td><code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Cohen’s <em>d</em>, Hedges’ <em>g</em>, Glass’s delta</td>
 <td>estimate, CI</td>
 <td>several denominators, small-sample corrections and CI methods</td>
 <td><code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>One-way between-groups ANOVA</td>
 <td>
 <em>F</em>, <em>p</em>, error df, eta-squared</td>
 <td>Fisher’s, Welch’s</td>
 <td><code><a href="../reference/recalc_oneway_anova.html">recalc_oneway_anova()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Two-way between-groups ANOVA</td>
 <td>
 <em>F</em>, <em>p</em>, error df, eta-squared, for each main effect
@@ -187,29 +196,19 @@ is not required</td>
 <td><code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code></td>
 </tr>
 <tr class="even">
-<td>One-sample <em>t</em>-test</td>
-<td>
-<em>t</em>, <em>p</em>
-</td>
-<td>give the mean minus the test value as <code>m_diff</code>, and the
-SD as <code>sd_diff</code>
-</td>
-<td><code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code></td>
-</tr>
-<tr class="odd">
 <td>Pre-post correlation</td>
 <td>whether it is possible, and a reported <em>r</em>
 </td>
 <td>SDs of pre, post and change</td>
 <td><code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Group × time interaction, two groups and two times</td>
 <td>the correlation that <em>F</em> implies</td>
 <td>M and SD at each time, and N, per group</td>
 <td><code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>SD of a change score</td>
 <td>reported SD</td>
 <td>SDs of pre and post, and <em>r</em>

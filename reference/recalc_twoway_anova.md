@@ -155,6 +155,7 @@ Okumura, Y. *rpsychi: Statistics for psychiatric research* (version
 
 Other t-tests and ANOVA:
 [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md),
+[`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md),
 [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
 

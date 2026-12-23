@@ -20,10 +20,11 @@ Most of the gaps below come from the first point.
 
 ## What recalc can check
 
-### Comparing groups
+### Comparing groups, or one group with a fixed value
 
 | Test or quantity | Values checked | Variants considered | Function |
 |----|----|----|----|
+| One-sample *t*-test | *t*, *p*, Cohen’s *d* | denominators and small-sample corrections of *d*; the CI of *d* is not checked yet | [`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md) |
 | Independent-samples *t*-test | *p*, *t*, df | Student’s, Welch’s | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) |
 | Cohen’s *d*, Hedges’ *g*, Glass’s delta | estimate, CI | several denominators, small-sample corrections and CI methods | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) |
 | One-way between-groups ANOVA | *F*, *p*, error df, eta-squared | Fisher’s, Welch’s | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) |
@@ -34,7 +35,6 @@ Most of the gaps below come from the first point.
 | Test or quantity | Values checked | What it needs | Function |
 |----|----|----|----|
 | Paired *t*-test | *t*, *p*, mean and SD of the change | M and SD at each time, or of the change; the correlation helps but is not required | [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md) |
-| One-sample *t*-test | *t*, *p* | give the mean minus the test value as `m_diff`, and the SD as `sd_diff` | [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md) |
 | Pre-post correlation | whether it is possible, and a reported *r* | SDs of pre, post and change | [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md) |
 | Group × time interaction, two groups and two times | the correlation that *F* implies | M and SD at each time, and N, per group | [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md) |
 | SD of a change score | reported SD | SDs of pre and post, and *r* | [`recalc_change_sd_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_change_sd_from_r.md) |

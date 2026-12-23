@@ -41,6 +41,8 @@ multiverse of rounding and analytic choices.
 
 - [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
   : Recalculate a paired t-test from the mean, SD and n at each time
+- [`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md)
+  : Recalculate a one-sample t-test from the mean, SD and n
 - [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md)
   : Recalculate a one-way between-groups ANOVA from group means, SDs and
   Ns

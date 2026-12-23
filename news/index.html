@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,10 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.17.0" id="recalc-0170">recalc 0.17.0<a class="anchor" aria-label="anchor" href="#recalc-0170"></a></h2>
+<ul><li>New <code><a href="../reference/recalc_one_sample_t.html">recalc_one_sample_t()</a></code> recalculates <em>t</em>, <em>p</em> and Cohen’s <em>d</em> of a one-sample <em>t</em>-test from the mean, SD, n and test value. It calculates <em>t</em> and <em>p</em> with <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code>, because a paired test is a one-sample test of the change scores. <em>d</em> is checked separately, with the SD of the scores as its denominator, and with or without Hedges’ correction. The CI of <em>d</em> is not checked yet.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.16.0" id="recalc-0160">recalc 0.16.0<a class="anchor" aria-label="anchor" href="#recalc-0160"></a></h2>
 <ul><li>New <code><a href="../reference/recalc_twoway_anova.html">recalc_twoway_anova()</a></code> recalculates F, <em>p</em> and eta-squared of both main effects and the interaction from the mean, SD and n of each cell. If the cells differ in size, it tries types I, II and III sums of squares, and asks whether one type gives all values. <code><a href="../reference/recalc_batch.html">recalc_batch()</a></code> compares the type across rows from one source.</li>

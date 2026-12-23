@@ -117,6 +117,7 @@ interval, set `ci_method = "other"`; only the first check is then made.
 ## See also
 
 Other t-tests and ANOVA:
+[`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md),
 [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
 [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)

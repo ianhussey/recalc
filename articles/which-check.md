@@ -9,6 +9,7 @@ not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md).
 
 | The paper reports | Check | Minimum inputs |
 |----|----|----|
+| One mean, SD and N, tested against a fixed value such as a scale midpoint | [`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md) | `m`, `sd`, `n`, `mu`, plus `t`, `p` or `d` |
 | Two group means, SDs and Ns, with a *p* and/or Cohen’s *d* | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) (or `_p()`, `_d()`) | `m1`, `m2`, `sd1`, `sd2`, `n1`, `n2`, plus `p` or `d` |
 | Means, SDs and Ns of three or more groups, with a one-way ANOVA | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | `m`, `sd`, `n`, plus `f`, `p` or `eta2` |
 | Mean, SD and N of every cell of a two-way design, with a between-groups ANOVA | [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md) | `m`, `sd`, `n` as matrices, plus `f`, `p` or `eta2` |

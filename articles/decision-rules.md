@@ -157,6 +157,8 @@ Each of *p*, *t* and *d* can be possible while no single set of means
 and SDs gives all of them.
 [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
 checks this in a row of its own. So do
+[`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md),
+for one mean and SD,
 [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
 for one *F*,
 [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md),
