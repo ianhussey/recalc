@@ -66,7 +66,8 @@ recalc_t_from_b_se <- function(
 #' @param p_op One of \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"},
 #'   \code{"ge"}.
 #' @param alternative \code{"two.sided"} (default) or \code{"one.sided"}
-#'   (p from |t| in one tail).
+#'   (p from |t| in one tail). A two-sided p that would fit only a one-tailed
+#'   test is inconsistent, and its \code{verdict} says so.
 #' @param t_digits,df_digits,p_digits Integer. Number of decimal places each value
 #'   was reported to. Required for every value supplied (no defaults).
 #'   \code{df_digits} defaults to \code{Inf}: counts are exact.
@@ -104,31 +105,20 @@ recalc_p_from_t_df <- function(
       p_digits = p_digits
     )
   )
-  fn <- function(t, df) {
-    factor <- if (two_sided) 2 else 1
-    factor * stats::pt(abs(t), df = df, lower.tail = FALSE)
-  }
   inputs <- list(
     t = .with_zero(interval_from_digits(t, t_digits, rounding = rounding)),
     df = interval_from_digits(df, df_digits, rounding = rounding)
   )
+  p_int <- reported_interval(p, p_digits, op = p_op, rounding = rounding)
   result <- function(fn) {
-    .with_significance(recalc_result(
-      "A2: p = 2(1 - F_t(|t|, df))",
-      p,
-      reported_interval(p, p_digits, op = p_op, rounding = rounding),
-      .propagate(fn, inputs)
-    ))
+    recalc_result("A2: p = 2(1 - F_t(|t|, df))", p, p_int, .propagate(fn, inputs))
   }
-  out <- result(fn)
-  if (!two_sided && out$consistent %in% FALSE) {
-    # an effect against the predicted direction has a one-tailed p above .5
-    against <- result(function(t, df) stats::pt(abs(t), df = df))
-    if (against$consistent %in% TRUE) {
-      return(against)
-    }
-  }
-  out
+  .with_significance(.p_by_tails(
+    result,
+    upper = function(t, df) stats::pt(abs(t), df = df, lower.tail = FALSE),
+    lower = function(t, df) stats::pt(abs(t), df = df),
+    two_sided = two_sided
+  ))
 }
 
 #' Recalculate a Wald CI from b, SE, and df

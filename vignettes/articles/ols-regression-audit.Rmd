@@ -287,7 +287,7 @@ diagnose_r2_label(
 
 ## One-tailed $p$ reported as two-tailed (or vice versa)
 
-A reported $p$ that fails A2 under the default two-tailed assumption may be consistent with a one-tailed test. The diagnostic runs A2 under both tail conventions and reports both intervals; if exactly one is consistent, the reported $p$ fits that convention and not the other.
+A reported $p$ that fails A2 under the default two-tailed assumption may be consistent with a one-tailed test. A2 then has the verdict "inconsistent, fits if one-tailed". The diagnostic runs A2 under both tail conventions and reports both intervals; if exactly one is consistent, the reported $p$ fits that convention and not the other.
 
 This matters most for borderline-significant findings. Catches a common error in directional-hypothesis reporting.
 
