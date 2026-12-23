@@ -84,7 +84,7 @@ analyses that recalc cannot recalculate in full.
 | Cramér’s V or phi from chi-squared and N | tables whose counts are not printed | [`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md) |
 | Partial eta-squared from *F* and its df | any effect in an ANOVA | [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md) |
 
-### Descriptive statistics, reliability and mediation
+### Descriptive statistics and reliability
 
 | Quantity | Values checked | Function |
 |----|----|----|
@@ -92,7 +92,6 @@ analyses that recalc cannot recalculate in full.
 | Whole sample against its subgroups | overall N, mean and SD | [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md) |
 | A subgroup that was not reported | whether its N, mean and SD are possible | [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md) |
 | Cronbach’s alpha | alpha, from item correlations and SDs | [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md) |
-| Indirect effect in a simple mediation (experimental) | *a* × *b*, and *p* from a Sobel, Aroian or Goodman test | [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md) |
 
 ### Several results from one article
 
@@ -121,7 +120,7 @@ above do cover.
 | Mann-Whitney, Wilcoxon and Kruskal-Wallis tests | the ranks: medians or means do not determine them | *p* from a printed *z* or chi-squared, unless the *p* is exact |
 | McNemar’s test | how many people changed in each direction, if only the two percentages are printed | *p* from a printed chi-squared |
 | Cluster-randomised trials | the intraclass correlation, or the cluster sizes | estimate, CI and *p* |
-| Factor analysis and structural equation models | the full covariance matrix, for the loadings and paths | *p* of the model fit from its chi-squared; *a* × *b* of an indirect effect |
+| Factor analysis and structural equation models | the full covariance matrix, for the loadings and paths | *p* of the model fit from its chi-squared |
 
 **Why repeated measures are so hard.** The test depends on how much
 people’s *changes* vary, and not on how much people vary at each time.
@@ -149,7 +148,8 @@ reliability](https://ianhussey.github.io/recalc/articles/prepost-and-reliability
 
 | Analysis | Why not |
 |----|----|
-| Bootstrapped and permutation *p*-values and CIs | They are calculated by resampling the individual data. This includes most current mediation analyses, so a mismatch in [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md) is a question about the method, not an error |
+| Bootstrapped and permutation *p*-values and CIs | They are calculated by resampling the individual data |
+| Indirect effects in mediation analyses | Most are now tested by bootstrapping. The estimate, CI and *p* of each separate path can still be checked |
 | Bayesian estimates and credible intervals | They depend on the prior and the full model, and often on simulation |
 | Results after multiple imputation | They combine several filled-in datasets that the article does not show |
 | Weighted survey estimates | They depend on each person’s weight |

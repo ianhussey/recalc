@@ -25,5 +25,3 @@
   ratios](https://ianhussey.github.io/recalc/articles/contingency-tables.md):
 - [Pre-post designs and
   reliability](https://ianhussey.github.io/recalc/articles/prepost-and-reliability.md):
-- [Mediation
-  (experimental)](https://ianhussey.github.io/recalc/articles/mediation.md):

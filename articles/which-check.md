@@ -35,7 +35,6 @@ not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md).
 | Overall statistics and all but one subgroup | [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md) | `n`, `m`, `overall_n`, `overall_m` |
 | Pre, post and change-score SDs | [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md) | `sd_pre`, `sd_post`, `sd_change` |
 | Pre and post M, SD, N per group, with a group × time *F* | [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md) | `f`, the pre/post M and SD per group, `n1`, `n2` |
-| Mediation paths *a*, *b* and the indirect effect (experimental) | [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md) | `a`, `b`, `ab` and/or their *p*-values |
 
 ## Checking many results at once
 

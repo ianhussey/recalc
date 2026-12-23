@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,6 @@
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
     <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
-    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation (experimental)</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -226,9 +225,6 @@ default <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a><
 gives the reported correlation (<code>r</code>) or a range
 (<code>r_range</code>), a value that fits inside it is “consistent”, and
 one that needs another correlation is inconsistent.</p>
-<p>One argument is an exception: <code>df_t</code> in
-<code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code> adds a <em>t</em> distribution to the
-usual <em>z</em>, and does not replace it.</p>
 </div>
 <div class="section level3">
 <h3 id="the-weakest-choice-decides-and-niche-choices-can-be-combined">5. The weakest choice decides, and niche choices can be
@@ -465,7 +461,7 @@ sign</td>
 <td>Test</td>
 <td>all values</td>
 <td>Student’s or Welch’s <em>t</em>; one of the tests for a table of
-counts; one method for an indirect effect</td>
+counts</td>
 </tr>
 <tr class="even">
 <td>Formula for <em>d</em> and its correction</td>

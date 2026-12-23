@@ -193,8 +193,6 @@ same report-an-interval-and-check pattern:
 - [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md)
   refits an OLS regression from a reported correlation matrix and
   recomputes coefficients, CIs, and *p*-values.
-- [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
-  recalculates indirect-effect estimates and *p*-values (experimental).
 - [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
   checks whole-sample against subgroup descriptives.
 

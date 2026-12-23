@@ -69,14 +69,6 @@ is the confidence level of a CI (default 0.95). Method selectors such as
 [recalc_rounding](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)).
 `quiet = TRUE` silences messages.
 
-**Lifecycle.** Checks whose behaviour or interpretation is still being
-validated carry an *Experimental* badge on their help page: currently
-the mediation checks
-([`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md),
-[`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md),
-[`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)).
-Their arguments and results may change without a deprecation period.
-
 **Renamed in 0.7.0.** The 0.6 argument and function names were removed
 in 0.8.0; `NEWS.md` lists each old name with its replacement.
 
@@ -99,9 +91,7 @@ Useful entry points:
 [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md)
 and
 [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md)
-(regression),
-[`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
-(mediation), and
+(regression), and
 [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md)
 (whole-vs-subgroup checks).
 

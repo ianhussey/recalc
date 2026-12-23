@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,6 @@
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
     <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
-    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation (experimental)</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -55,6 +54,10 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.19.0" id="recalc-0190">recalc 0.19.0<a class="anchor" aria-label="anchor" href="#recalc-0190"></a></h2>
+<ul><li>The mediation checks <code>recalc_mediation()</code>, <code>recalc_mediation_ab()</code> and <code>recalc_mediation_p()</code> are removed. They were marked experimental. Most mediation analyses are now bootstrapped, and a bootstrapped <em>p</em> cannot be recalculated from the paths. The checks are still being worked on in the <code>dev-mediation</code> branch on GitHub.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.18.0" id="recalc-0180">recalc 0.18.0<a class="anchor" aria-label="anchor" href="#recalc-0180"></a></h2>
 <p>Five new checks for values that papers often print without the full statistics:</p>
@@ -205,7 +208,7 @@
 <li>
 <code>recalc_p_from_t_df(alternative = "one.sided")</code> flagged a correct p above .5, from an effect against the predicted direction.</li>
 <li>
-<code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code> flagged about 2% of correct results, those in which one path was very strong and reported as p &lt; .001.</li>
+<code>recalc_mediation_p()</code> flagged about 2% of correct results, those in which one path was very strong and reported as p &lt; .001.</li>
 <li>
 <code><a href="../reference/recalc_ci_from_b_se.html">recalc_ci_from_b_se()</a></code> tries b +/- z x SE when the t distribution does not reproduce the CI, as a niche choice. The usual b +/- 1.96 x SE was called inconsistent.</li>
 <li>The unpooled z-test for two proportions tries the groups as rows and as columns, because entering a table the other way round changes its p.</li>
@@ -239,7 +242,7 @@
 <h3 id="changes-to-rows-0-9-0">Changes to rows<a class="anchor" aria-label="anchor" href="#changes-to-rows-0-9-0"></a></h3>
 <ul><li>With a reported odds ratio, a reported p was judged twice, and one of the two rows usually called a correct p inconsistent. The “odds ratio: Wald p” row is gone; the Wald test is now one of the methods behind “chi-squared: p”.</li>
 <li>
-<code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code> and <code><a href="../reference/recalc_mediation.html">recalc_mediation()</a></code> return one row for the reported p instead of one per method and distribution, most of which called a correct p inconsistent. The rows per method are in <code><a href="../reference/multiverse.html">multiverse()</a></code>.</li>
+<code>recalc_mediation_p()</code> and <code>recalc_mediation()</code> return one row for the reported p instead of one per method and distribution, most of which called a correct p inconsistent. The rows per method are in <code><a href="../reference/multiverse.html">multiverse()</a></code>.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -399,7 +402,7 @@
 <ul><li>
 <code>p_operator</code> (<code>"equals"</code>, <code>"less_than"</code>, …) is now <code>p_op</code> (<code>"eq"</code>, <code>"lt"</code>, <code>"le"</code>, <code>"gt"</code>, <code>"ge"</code>) in the t-test and contingency-table checks, as in the other checks.</li>
 <li>
-<code>two_tailed</code> is now <code>alternative</code> (<code>"two.sided"</code> or <code>"one.sided"</code>) in <code><a href="../reference/recalc_p_from_t_df.html">recalc_p_from_t_df()</a></code>, <code><a href="../reference/recalc_mediation.html">recalc_mediation()</a></code> and <code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code>.</li>
+<code>two_tailed</code> is now <code>alternative</code> (<code>"two.sided"</code> or <code>"one.sided"</code>) in <code><a href="../reference/recalc_p_from_t_df.html">recalc_p_from_t_df()</a></code>, <code>recalc_mediation()</code> and <code>recalc_mediation_p()</code>.</li>
 <li>The CI level is now <code>conf_level</code> (default 0.95) everywhere: it replaces <code>level</code> (<code><a href="../reference/recalc_ci_from_b_se.html">recalc_ci_from_b_se()</a></code>, <code><a href="../reference/recalc_se_from_ci.html">recalc_se_from_ci()</a></code>, <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code>, <code><a href="../reference/audit_regression.html">audit_regression()</a></code>), <code>alpha</code> (<code><a href="../reference/recalc_independent_t_d.html">recalc_independent_t_d()</a></code>, <code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code>) and <code>or_alpha</code> (<code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code>).</li>
 <li>Means, SDs and sample sizes are <code>m</code>, <code>sd</code> and <code>n</code>: <code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code>, <code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> and <code>recalc_sd_concentration()</code> take <code>n</code>, <code>m</code>, <code>sd</code>, <code>overall_m</code> and <code>m_digits</code> (were <code>subgroup_ns</code>/<code>reported_ns</code>, <code>subgroup_means</code>/<code>reported_means</code>, <code>subgroup_sds</code>/<code>reported_sds</code>, <code>overall_mean</code>, <code>mean_digits</code>); <code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code> takes <code>m_pre1</code>, <code>sd_pre1</code>, <code>m_post1</code>, <code>sd_post1</code> and the same for group 2 (were <code>m1b</code>, <code>sd1b</code>, <code>m1p</code>, <code>sd1p</code>, …); <code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code> takes <code>sd</code> and <code>sd_digits</code> (were <code>sd_vector</code>, <code>sd_vector_digits</code>).</li>
 <li>Reported values use the bare name of the quantity: <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code> takes <code>betas</code>, <code>b</code> and <code>sd</code> (were <code>reported_betas</code>, <code>reported_b</code>, <code>sd_vector</code>), <code><a href="../reference/diagnose_beta_label.html">diagnose_beta_label()</a></code> takes <code>coef</code> (was <code>coef_reported</code>) and <code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code> takes <code>r2</code> (was <code>r2_reported</code>).</li>
@@ -523,7 +526,7 @@
 <ul><li>Independent-samples <em>t</em>-test recalculation: <code><a href="../reference/recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="../reference/recalc_independent_t_p.html">recalc_independent_t_p()</a></code>, and <code><a href="../reference/recalc_independent_t_d.html">recalc_independent_t_d()</a></code> return the multiverse of <em>p</em>-values and Cohen’s <em>d</em> / Hedges’ <em>g</em> (with CIs) compatible with reported means, SDs, and <em>N</em>s, taking input/output rounding, Student’s vs Welch’s <em>t</em>, one- vs two-sided tests, and SD/SE confusion into account.</li>
 <li>Contingency-table recalculation: <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> / <code>recalc_chisq_p()</code> across Pearson, Yates, likelihood-ratio, Fisher, and related test variants.</li>
 <li>Regression checks: <code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code>, <code><a href="../reference/audit_regression.html">audit_regression()</a></code>, <code><a href="../reference/summarise_audit.html">summarise_audit()</a></code>, and a family of coefficient-, effect-size-, and model-level recalculations (<code><a href="../reference/recalc_r2_from_f.html">recalc_r2_from_f()</a></code>, <code><a href="../reference/recalc_beta_from_b.html">recalc_beta_from_b()</a></code>, <code><a href="../reference/recalc_semipartial_r2_from_t.html">recalc_semipartial_r2_from_t()</a></code>, and others), plus label-confusion diagnostics (<code><a href="../reference/diagnose_beta_label.html">diagnose_beta_label()</a></code>, <code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>, <code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code>).</li>
-<li>Mediation: <code><a href="../reference/recalc_mediation.html">recalc_mediation()</a></code>, <code><a href="../reference/recalc_mediation_ab.html">recalc_mediation_ab()</a></code>, <code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code>.</li>
+<li>Mediation: <code>recalc_mediation()</code>, <code>recalc_mediation_ab()</code>, <code>recalc_mediation_p()</code>.</li>
 <li>Reliability: <code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code>.</li>
 <li>Within-person / pre-post: <code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code>, <code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code>, <code><a href="../reference/recalc_change_sd_from_r.html">recalc_change_sd_from_r()</a></code>.</li>
 <li>Subgroup consistency: <code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code>, <code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code>, and the exploratory <code>recalc_sd_concentration()</code>.</li>

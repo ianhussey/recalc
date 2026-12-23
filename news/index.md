@@ -1,5 +1,13 @@
 # Changelog
 
+## recalc 0.19.0
+
+- The mediation checks `recalc_mediation()`, `recalc_mediation_ab()` and
+  `recalc_mediation_p()` are removed. They were marked experimental.
+  Most mediation analyses are now bootstrapped, and a bootstrapped *p*
+  cannot be recalculated from the paths. The checks are still being
+  worked on in the `dev-mediation` branch on GitHub.
+
 ## recalc 0.18.0
 
 Five new checks for values that papers often print without the full
@@ -313,9 +321,8 @@ recalc decides”, and the checks follow them more closely.
   because of floating-point error in the last digits.
 - `recalc_p_from_t_df(alternative = "one.sided")` flagged a correct p
   above .5, from an effect against the predicted direction.
-- [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
-  flagged about 2% of correct results, those in which one path was very
-  strong and reported as p \< .001.
+- `recalc_mediation_p()` flagged about 2% of correct results, those in
+  which one path was very strong and reported as p \< .001.
 - [`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md)
   tries b +/- z x SE when the t distribution does not reproduce the CI,
   as a niche choice. The usual b +/- 1.96 x SE was called inconsistent.
@@ -378,12 +385,9 @@ reported value.
   the two rows usually called a correct p inconsistent. The “odds ratio:
   Wald p” row is gone; the Wald test is now one of the methods behind
   “chi-squared: p”.
-- [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
-  and
-  [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
-  return one row for the reported p instead of one per method and
-  distribution, most of which called a correct p inconsistent. The rows
-  per method are in
+- `recalc_mediation_p()` and `recalc_mediation()` return one row for the
+  reported p instead of one per method and distribution, most of which
+  called a correct p inconsistent. The rows per method are in
   [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md).
 
 ## recalc 0.8.10
@@ -731,9 +735,7 @@ summarises the conventions.
   checks, as in the other checks.
 - `two_tailed` is now `alternative` (`"two.sided"` or `"one.sided"`) in
   [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md),
-  [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
-  and
-  [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md).
+  `recalc_mediation()` and `recalc_mediation_p()`.
 - The CI level is now `conf_level` (default 0.95) everywhere: it
   replaces `level`
   ([`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md),
@@ -1017,10 +1019,8 @@ First public release, prepared for CRAN submission.
   ([`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md),
   [`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md),
   [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)).
-- Mediation:
-  [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md),
-  [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md),
-  [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md).
+- Mediation: `recalc_mediation()`, `recalc_mediation_ab()`,
+  `recalc_mediation_p()`.
 - Reliability:
   [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md).
 - Within-person / pre-post:

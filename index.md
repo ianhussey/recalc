@@ -245,8 +245,6 @@ and a result tibble with a `consistent` column); see
 | [`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md), [`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md), [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md) | flag mislabeled coefficients / R² / tail conventions |
 | **Cross-equation regression** |  |
 | [`recalc_r12_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.md), [`recalc_betas_from_corrs_k2()`](https://ianhussey.github.io/recalc/reference/recalc_betas_from_corrs_k2.md), [`recalc_f_from_betas_corrs()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.md), [`recalc_delta_f()`](https://ianhussey.github.io/recalc/reference/recalc_delta_f.md) | cross-equation checks |
-| **Mediation** (experimental) |  |
-| [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md), [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md), [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md) | recalculate an indirect effect and its Sobel-family *p*-value |
 | **Reliability** |  |
 | [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md) | recalculate Cronbach’s alpha from a correlation matrix and SDs |
 | **Within-person / pre-post** |  |

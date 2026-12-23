@@ -6,7 +6,6 @@ articles:
   articles/decision-rules: decision-rules.html
   articles/independent-t-test: independent-t-test.html
   articles/interpreting-results: interpreting-results.html
-  articles/mediation: mediation.html
   articles/ols-regression-audit: ols-regression-audit.html
   articles/prepost-and-reliability: prepost-and-reliability.html
   recalc: recalc.html
@@ -14,7 +13,7 @@ articles:
   articles/subgroup-descriptive-checks: subgroup-descriptive-checks.html
   articles/what-recalc-covers: what-recalc-covers.html
   articles/which-check: which-check.html
-last_built: 2026-12-23T22:42Z
+last_built: 2026-12-23T22:55Z
 urls:
   reference: https://ianhussey.github.io/recalc/reference
   article: https://ianhussey.github.io/recalc/articles

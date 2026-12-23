@@ -23,7 +23,7 @@ the reported value falls inside the resulting interval."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,6 @@ the reported value falls inside the resulting interval."><meta property="og:imag
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
     <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
-    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation (experimental)</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -127,11 +126,6 @@ where the direction matters, as in <code><a href="https://rdrr.io/r/stats/t.test
 confidence level of a CI (default 0.95). Method selectors such as
 <code>p_methods</code> or <code>ci_methods</code> default to <code>NULL</code>, meaning every method.
 <code>rounding</code> says how values were rounded (see <a href="recalc_rounding.html">recalc_rounding</a>). <code>quiet = TRUE</code> silences messages.</p>
-<p><strong>Lifecycle.</strong> Checks whose behaviour or interpretation is still being
-validated carry an <em>Experimental</em> badge on their help page: currently the
-mediation checks (<code><a href="recalc_mediation.html">recalc_mediation()</a></code>, <code><a href="recalc_mediation_ab.html">recalc_mediation_ab()</a></code>,
-<code><a href="recalc_mediation_p.html">recalc_mediation_p()</a></code>). Their arguments and results may change without a
-deprecation period.</p>
 <p><strong>Renamed in 0.7.0.</strong> The 0.6 argument and function names were removed in
 0.8.0; <code>NEWS.md</code> lists each old name with its replacement.</p>
     </div>
@@ -149,7 +143,7 @@ It used the rpsychi package by Yasuyuki Okumura, which is no longer on CRAN.</p>
     <div class="dont-index"><p>Useful entry points:
 <code><a href="recalc_independent_t.html">recalc_independent_t()</a></code> (independent-samples t-test), <code><a href="recalc_chisq.html">recalc_chisq()</a></code>
 (contingency tables), <code><a href="recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code> and
-<code><a href="audit_regression.html">audit_regression()</a></code> (regression), <code><a href="recalc_mediation.html">recalc_mediation()</a></code> (mediation), and
+<code><a href="audit_regression.html">audit_regression()</a></code> (regression), and
 <code><a href="recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code> (whole-vs-subgroup checks).</p></div>
     </div>
     <div class="section level2">

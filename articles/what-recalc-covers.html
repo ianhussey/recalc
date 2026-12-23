@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,6 @@
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
     <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
-    <li><a class="dropdown-item" href="../articles/mediation.html">Mediation (experimental)</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -420,7 +419,7 @@ this automatically</td>
 </table>
 </div>
 <div class="section level3">
-<h3 id="descriptive-statistics-reliability-and-mediation">Descriptive statistics, reliability and mediation<a class="anchor" aria-label="anchor" href="#descriptive-statistics-reliability-and-mediation"></a>
+<h3 id="descriptive-statistics-and-reliability">Descriptive statistics and reliability<a class="anchor" aria-label="anchor" href="#descriptive-statistics-and-reliability"></a>
 </h3>
 <table class="table">
 <colgroup>
@@ -453,13 +452,6 @@ this automatically</td>
 <td>Cronbach’s alpha</td>
 <td>alpha, from item correlations and SDs</td>
 <td><code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code></td>
-</tr>
-<tr class="odd">
-<td>Indirect effect in a simple mediation (experimental)</td>
-<td>
-<em>a</em> × <em>b</em>, and <em>p</em> from a Sobel, Aroian or
-Goodman test</td>
-<td><code><a href="../reference/recalc_mediation.html">recalc_mediation()</a></code></td>
 </tr>
 </tbody>
 </table>
@@ -562,8 +554,7 @@ percentages are printed</td>
 <td>Factor analysis and structural equation models</td>
 <td>the full covariance matrix, for the loadings and paths</td>
 <td>
-<em>p</em> of the model fit from its chi-squared; <em>a</em> ×
-<em>b</em> of an indirect effect</td>
+<em>p</em> of the model fit from its chi-squared</td>
 </tr>
 </tbody>
 </table>
@@ -600,26 +591,28 @@ and reliability</a>.</p>
 <tbody>
 <tr class="odd">
 <td>Bootstrapped and permutation <em>p</em>-values and CIs</td>
-<td>They are calculated by resampling the individual data. This includes
-most current mediation analyses, so a mismatch in
-<code><a href="../reference/recalc_mediation_p.html">recalc_mediation_p()</a></code> is a question about the method, not an
-error</td>
+<td>They are calculated by resampling the individual data</td>
 </tr>
 <tr class="even">
+<td>Indirect effects in mediation analyses</td>
+<td>Most are now tested by bootstrapping. The estimate, CI and
+<em>p</em> of each separate path can still be checked</td>
+</tr>
+<tr class="odd">
 <td>Bayesian estimates and credible intervals</td>
 <td>They depend on the prior and the full model, and often on
 simulation</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Results after multiple imputation</td>
 <td>They combine several filled-in datasets that the article does not
 show</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Weighted survey estimates</td>
 <td>They depend on each person’s weight</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Machine-learning results</td>
 <td>They depend on the data, the tuning and random splits</td>
 </tr>

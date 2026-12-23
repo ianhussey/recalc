@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Recalculation Checks for Reported Statistical Results">
-<meta name="description" content="Forensic meta-science tools that recalculate statistical results from the summary and test statistics reported in a paper. Reported numbers are rounded, and the analysis that produced them involves choices that are often left unstated, so a single reported result is compatible with a range of recalculated values rather than a single one. Given reported group means, standard deviations, and sample sizes -- or test statistics, correlation matrices, and regression coefficients -- the package recomputes p-values and standardised effect sizes (such as Cohens d) across the multiverse of defensible choices: the rounding of each input and output, Students versus Welch's t-tests, one- versus two-sided tests, and whether reported standard errors may have been reported as standard deviations. It returns the interval of recalculated values and whether the reported result falls inside it, so a result that cannot be reproduced under any defensible choice is distinguished from one that merely depends on an unstated convention. Related checks cover chi-squared tests, regression recovered from a correlation matrix, mediation analysis, coefficient alpha, and whole-versus-subgroup descriptive consistency. The approach is related to recalculation checks of reported p-values (Nuijten et al., 2016) &lt;doi:10.3758/s13428-015-0664-2&gt; and to granularity checks of reported means (Brown and Heathers, 2017) &lt;doi:10.1177/1948550616673876&gt;.">
-<meta property="og:description" content="Forensic meta-science tools that recalculate statistical results from the summary and test statistics reported in a paper. Reported numbers are rounded, and the analysis that produced them involves choices that are often left unstated, so a single reported result is compatible with a range of recalculated values rather than a single one. Given reported group means, standard deviations, and sample sizes -- or test statistics, correlation matrices, and regression coefficients -- the package recomputes p-values and standardised effect sizes (such as Cohens d) across the multiverse of defensible choices: the rounding of each input and output, Students versus Welch's t-tests, one- versus two-sided tests, and whether reported standard errors may have been reported as standard deviations. It returns the interval of recalculated values and whether the reported result falls inside it, so a result that cannot be reproduced under any defensible choice is distinguished from one that merely depends on an unstated convention. Related checks cover chi-squared tests, regression recovered from a correlation matrix, mediation analysis, coefficient alpha, and whole-versus-subgroup descriptive consistency. The approach is related to recalculation checks of reported p-values (Nuijten et al., 2016) &lt;doi:10.3758/s13428-015-0664-2&gt; and to granularity checks of reported means (Brown and Heathers, 2017) &lt;doi:10.1177/1948550616673876&gt;.">
+<meta name="description" content="Forensic meta-science tools that recalculate statistical results from the summary and test statistics reported in a paper. Reported numbers are rounded, and the analysis that produced them involves choices that are often left unstated, so a single reported result is compatible with a range of recalculated values rather than a single one. Given reported group means, standard deviations, and sample sizes -- or test statistics, correlation matrices, and regression coefficients -- the package recomputes p-values and standardised effect sizes (such as Cohens d) across the multiverse of defensible choices: the rounding of each input and output, Students versus Welch's t-tests, one- versus two-sided tests, and whether reported standard errors may have been reported as standard deviations. It returns the interval of recalculated values and whether the reported result falls inside it, so a result that cannot be reproduced under any defensible choice is distinguished from one that merely depends on an unstated convention. Related checks cover chi-squared tests, regression recovered from a correlation matrix, coefficient alpha, and whole-versus-subgroup descriptive consistency. The approach is related to recalculation checks of reported p-values (Nuijten et al., 2016) &lt;doi:10.3758/s13428-015-0664-2&gt; and to granularity checks of reported means (Brown and Heathers, 2017) &lt;doi:10.1177/1948550616673876&gt;.">
+<meta property="og:description" content="Forensic meta-science tools that recalculate statistical results from the summary and test statistics reported in a paper. Reported numbers are rounded, and the analysis that produced them involves choices that are often left unstated, so a single reported result is compatible with a range of recalculated values rather than a single one. Given reported group means, standard deviations, and sample sizes -- or test statistics, correlation matrices, and regression coefficients -- the package recomputes p-values and standardised effect sizes (such as Cohens d) across the multiverse of defensible choices: the rounding of each input and output, Students versus Welch's t-tests, one- versus two-sided tests, and whether reported standard errors may have been reported as standard deviations. It returns the interval of recalculated values and whether the reported result falls inside it, so a result that cannot be reproduced under any defensible choice is distinguished from one that merely depends on an unstated convention. Related checks cover chi-squared tests, regression recovered from a correlation matrix, coefficient alpha, and whole-versus-subgroup descriptive consistency. The approach is related to recalculation checks of reported p-values (Nuijten et al., 2016) &lt;doi:10.3758/s13428-015-0664-2&gt; and to granularity checks of reported means (Brown and Heathers, 2017) &lt;doi:10.1177/1948550616673876&gt;.">
 <meta property="og:image" content="https://ianhussey.github.io/recalc/logo.png">
 </head>
 <body>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,6 @@
     <li><a class="dropdown-item" href="articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
     <li><a class="dropdown-item" href="articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
     <li><a class="dropdown-item" href="articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
-    <li><a class="dropdown-item" href="articles/mediation.html">Mediation (experimental)</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -362,17 +361,6 @@
 <code><a href="reference/recalc_r12_from_betas_corrs.html">recalc_r12_from_betas_corrs()</a></code>, <code><a href="reference/recalc_betas_from_corrs_k2.html">recalc_betas_from_corrs_k2()</a></code>, <code><a href="reference/recalc_f_from_betas_corrs.html">recalc_f_from_betas_corrs()</a></code>, <code><a href="reference/recalc_delta_f.html">recalc_delta_f()</a></code>
 </td>
 <td>cross-equation checks</td>
-</tr>
-<tr>
-<td>
-<strong>Mediation</strong> (experimental)</td>
-<td></td>
-</tr>
-<tr>
-<td>
-<code><a href="reference/recalc_mediation.html">recalc_mediation()</a></code>, <code><a href="reference/recalc_mediation_ab.html">recalc_mediation_ab()</a></code>, <code><a href="reference/recalc_mediation_p.html">recalc_mediation_p()</a></code>
-</td>
-<td>recalculate an indirect effect and its Sobel-family <em>p</em>-value</td>
 </tr>
 <tr>
 <td><strong>Reliability</strong></td>

@@ -184,18 +184,6 @@ summarise the verdict.
 - [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md)
   : Recalculate Cronbach's alpha from a correlation matrix and SD vector
 
-## Mediation (experimental)
-
-- [`recalc_mediation()`](https://ianhussey.github.io/recalc/reference/recalc_mediation.md)
-  **\[experimental\]** : Recalculate a mediation indirect effect and its
-  Sobel-family p-value
-- [`recalc_mediation_ab()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_ab.md)
-  **\[experimental\]** : Verify a reported indirect effect against the
-  product of path coefficients
-- [`recalc_mediation_p()`](https://ianhussey.github.io/recalc/reference/recalc_mediation_p.md)
-  **\[experimental\]** : Recalculate the Sobel-family p-value for an
-  indirect effect
-
 ## Rounding helpers
 
 - [`recalc_rounding`](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)
