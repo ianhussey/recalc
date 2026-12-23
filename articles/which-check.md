@@ -3,7 +3,9 @@
 Start from what the paper reports. Each row below names the check that
 uses those numbers and the smallest set of inputs it needs. Every check
 also needs the number of decimals each value was reported to
-(`*_digits`); counts such as N are treated as exact.
+(`*_digits`); counts such as N are treated as exact. If a result fits no
+row, see [What recalc covers, and what it does
+not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md).
 
 | The paper reports | Check | Minimum inputs |
 |----|----|----|

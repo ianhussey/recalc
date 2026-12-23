@@ -4,6 +4,8 @@
 
 - [Which check do I
   need?](https://ianhussey.github.io/recalc/articles/which-check.md):
+- [What recalc covers, and what it does
+  not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md):
 - [Interpreting recalc
   results](https://ianhussey.github.io/recalc/articles/interpreting-results.md):
 - [How recalc decides: the rules behind the

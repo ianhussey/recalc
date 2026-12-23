@@ -58,7 +58,9 @@ See
 [`vignette("recalc")`](https://ianhussey.github.io/recalc/articles/recalc.md)
 for a worked introduction, and [Which check do I
 need?](https://ianhussey.github.io/recalc/articles/which-check.html) to
-find the check that fits what a paper reports. The documentation
+find the check that fits what a paper reports, and [What recalc
+covers](https://ianhussey.github.io/recalc/articles/what-recalc-covers.html)
+for the tests it can and cannot check, and why. The documentation
 website, <https://ianhussey.github.io/recalc/>, has the full function
 reference and worked examples for the t-test, regression,
 correlation-matrix and subgroup checks.
@@ -488,6 +490,8 @@ summarise the verdict.
 
 - [Which check do I
   need?](https://ianhussey.github.io/recalc/articles/which-check.md):
+- [What recalc covers, and what it does
+  not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md):
 - [Interpreting recalc
   results](https://ianhussey.github.io/recalc/articles/interpreting-results.md):
 - [How recalc decides: the rules behind the
