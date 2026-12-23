@@ -1,3 +1,10 @@
+# recalc 0.19.0
+
+* The mediation checks `recalc_mediation()`, `recalc_mediation_ab()` and
+  `recalc_mediation_p()` are removed. They were marked experimental. Most mediation
+  analyses are now bootstrapped, and a bootstrapped *p* cannot be recalculated from
+  the paths. The checks are still being worked on in the `dev-mediation` branch on GitHub.
+
 # recalc 0.18.0
 
 Five new checks for values that papers often print without the full statistics:
