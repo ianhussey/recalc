@@ -228,7 +228,8 @@ print.summary_recalc_tbl <- function(x, ...) {
     )
     if_se <- ifelse(
       bad$verdict %in% c(.fits_if_se, .fits_if_one_tailed),
-      paste0("; would be consistent with ", bad$matched_by), ""
+      sub("with if ", "if ", paste0("; would be consistent with ", bad$matched_by),
+          fixed = TRUE), ""
     )
     steps <- if (is.null(bad[["last_digits_off"]])) NA else bad$last_digits_off
     off <- ifelse(is.na(steps), "", paste0(

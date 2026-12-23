@@ -222,7 +222,8 @@ diagnose_r2_label <- function(
 #' Compare one-tailed and two-tailed p interpretations for a reported p
 #'
 #' A reported p that fails A2 under the default two-tailed assumption may be
-#' consistent with a one-tailed test. Runs A2 under both tail conventions and
+#' consistent with a one-tailed test; the verdict of
+#' \code{\link{recalc_p_from_t_df}()} then says so. Runs A2 under both tail conventions and
 #' reports both intervals; if exactly one is consistent, the tail convention
 #' is the issue.
 #'

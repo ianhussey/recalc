@@ -1,3 +1,12 @@
+# recalc 0.20.0
+
+* `recalc_p_from_t_df()` now says when an inconsistent two-sided *p* would fit a one-tailed
+  test, with the verdict "inconsistent, fits if one-tailed". The *t*-test checks and the
+  checks of *p* from *z* and *r* already did this. `consistent` stays `FALSE`. The new verdict
+  also appears in `audit_regression()`, and `summarise_audit()` mentions it when the audit was
+  run without the diagnostics.
+* The printed summary no longer says "would be consistent with if the test were one-tailed".
+
 # recalc 0.19.0
 
 * The mediation checks `recalc_mediation()`, `recalc_mediation_ab()` and

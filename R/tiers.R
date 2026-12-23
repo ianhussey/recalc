@@ -300,8 +300,8 @@
 #'     reported. If the reported SDs were SEs, it would be consistent.}
 #'   \item{inconsistent, fits if one-tailed}{Nothing reproduces a *p* as
 #'     two-sided. If the test were one-tailed, it would be consistent. Tried by the
-#'     *t*-test checks before the SDs are read as SEs, and by [recalc_p_from_z()] and
-#'     [recalc_estimate_ci_p()].}
+#'     *t*-test checks before the SDs are read as SEs, and by [recalc_p_from_t_df()],
+#'     [recalc_p_from_z()], [recalc_p_from_r()] and [recalc_estimate_ci_p()].}
 #'   \item{inconsistent}{No choice considered reproduces it.}
 #'   \item{not judged}{The value does not fit, but could if the paper used a method it does
 #'     not mention, such as a ratio with a CI that is not a Wald interval; see

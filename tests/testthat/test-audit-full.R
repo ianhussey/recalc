@@ -43,6 +43,16 @@ test_that("summarise_audit names a labeling error that explains a failure", {
   expect_true(any(grepl("explain", out)))
 })
 
+test_that("summarise_audit names a one-tailed p, with and without diagnostics", {
+  for (diagnostics in c(TRUE, FALSE)) {
+    res <- audit_regression(n = 203, k = 2, t = 1.85, p = 0.033, t_digits = 2,
+                            p_digits = 3, diagnostics = diagnostics)
+    s <- summarise_audit(res, quiet = TRUE)
+    expect_match(s, "would be consistent under another labeling", fixed = TRUE)
+    expect_match(s, "one-tailed")
+  }
+})
+
 test_that("summarise_audit says when no direct check could run", {
   res <- audit_regression(n = 100, k = 2, r2 = 0.30, r2_digits = 2,
                           diagnostics = FALSE)

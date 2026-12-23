@@ -189,3 +189,41 @@ test_that("impossible chi-squared input stops with a message", {
                             chi2_digits = 0), "0 or more")
   expect_error(recalc_p_from_z(z = 2, z_digits = 0, p = 0.05, p_op = "<"))
 })
+
+test_that("a two-sided p from t that fits one tail is named, never cleared", {
+  check <- function(p, ...) {
+    recalc_p_from_t_df(t = 1.85, df = 200, t_digits = 2, p = p, ...)
+  }
+  res <- check(.033, p_digits = 3)
+  expect_false(res$consistent)
+  expect_equal(res$verdict, "inconsistent, fits if one-tailed")
+  expect_equal(res$matched_by, "if the test were one-tailed")
+  expect_equal(res$significance, "reversed")
+  # the range is that of the two-sided p
+  expect_equal(res$recalculated_lower, 2 * stats::pt(-1.855, 200))
+  expect_equal(check(.05, p_op = "lt")$verdict, "inconsistent, fits if one-tailed")
+  expect_equal(check(.25, p_digits = 2)$verdict, "inconsistent")
+  expect_equal(check(.066, p_digits = 3)$verdict, "consistent")
+  expect_equal(check(.033, p_digits = 3, alternative = "one.sided")$verdict,
+               "consistent")
+  out <- capture.output(print(summary(res)))
+  expect_true(any(grepl("would be consistent if the test were one-tailed", out)))
+  expect_false(any(grepl("with if", out)))
+})
+
+test_that("p from t, z and r agree on one-tailed p", {
+  r <- 0.31; df <- 48
+  t <- r * sqrt(df / (1 - r^2))
+  for (p in c(2, 1, 0.3) * stats::pt(-t, df)) {
+    expect_equal(
+      recalc_p_from_t_df(t, df, p, t_digits = Inf, p_digits = Inf)$verdict,
+      recalc_p_from_r(r, df = df, p = p, r_digits = Inf, p_digits = Inf)$verdict
+    )
+  }
+  for (p in c(.036, .018, .25)) {
+    expect_equal(
+      recalc_p_from_t_df(2.10, Inf, p, t_digits = 2, p_digits = 3)$verdict,
+      recalc_p_from_z(2.10, p, z_digits = 2, p_digits = 3)$verdict
+    )
+  }
+})

@@ -605,6 +605,9 @@ summarise_audit <- function(audit, quiet = FALSE) {
     function(d) !is.na(d$resolved_by),
     logical(1)
   ))
+  # without the diagnostics, the p check itself says that one tail would fit
+  one_tail <- !any(startsWith(diag$check, "E3")) &&
+    any(fails$verdict %in% .fits_if_one_tailed)
 
   L <- character()
   L <- c(L, "Regression report audit", strrep("=", 25), "")
@@ -627,7 +630,7 @@ summarise_audit <- function(audit, quiet = FALSE) {
       "Conclusion: NO DIRECT CHECKS RUN.",
       "Insufficient inputs were supplied to compare any reported value against a recalculated quantity. See reconstructed quantities below."
     )
-  } else if (any_resolved) {
+  } else if (any_resolved || one_tail) {
     resolved_by <- vapply(
       diag_groups,
       function(d) {
@@ -639,7 +642,8 @@ summarise_audit <- function(audit, quiet = FALSE) {
       },
       character(1)
     )
-    resolved_by <- resolved_by[resolved_by != ""]
+    resolved_by <- c(resolved_by[resolved_by != ""],
+                     if (one_tail) "A2 (if the test were one-tailed)")
     L <- c(
       L,
       "Conclusion: INCONSISTENT AS REPORTED, but would be consistent under another labeling.",
