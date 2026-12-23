@@ -19,11 +19,16 @@ analytic choices and rounding corner.
 \item \code{method_intervals}, \code{p_method_intervals}, \code{d_method_intervals},
 \code{ci_method_intervals}, \code{or_method_intervals}: one row per combination
 of discrete analytic choices, with its recalculated interval.
+\item \code{strategies}: for a meta-analysis, one row per full set of choices, with the
+software known to make it, the range of each value and whether each fits.
+\item \code{other_tau2}: for a meta-analysis that no strategy fits, the range of
+variances between studies that would explain every value, or \code{NULL}.
 }
 }
 \description{
 The multiverse checks (\code{\link[=recalc_independent_t]{recalc_independent_t()}}, \code{\link[=recalc_independent_t_p]{recalc_independent_t_p()}},
-\code{\link[=recalc_independent_t_d]{recalc_independent_t_d()}}, \code{\link[=recalc_chisq]{recalc_chisq()}} and \code{\link[=recalc_oddsratio]{recalc_oddsratio()}})
+\code{\link[=recalc_independent_t_d]{recalc_independent_t_d()}}, \code{\link[=recalc_chisq]{recalc_chisq()}}, \code{\link[=recalc_oddsratio]{recalc_oddsratio()}} and
+\code{\link[=recalc_meta_smd]{recalc_meta_smd()}})
 return the same standard tibble as every other check, with one row per
 reported quantity. The full multiverse behind it (every combination of
 analytic choices and its recalculated value) is attached to that tibble,

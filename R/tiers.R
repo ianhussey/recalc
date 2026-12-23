@@ -61,6 +61,7 @@
   d_ci <- "Cohen's d CI"
   pd <- "paired Cohen's d"
   p22 <- "chi-squared p"
+  ma <- "meta-analysis"
   or <- "odds ratio"
   or_ci <- "odds ratio CI"
   rows <- list(
@@ -244,6 +245,45 @@
     .choice(or_ci, "or_ci_methods", "midp_exact", "niche", "mid-p exact CI",
             c("SAS", "R"), c("Stata", "jamovi", "Prism")),
 
+    # meta-analysis. `recalc_meta_software()` has the single packages. Most programs
+    # offer every estimator, so here first tier means the default of a program: an
+    # author who picks another one usually says so.
+    .choice(ma, "tau2_methods", "common", "standard", "common-effect model",
+            c("Stata", "R")),
+    .choice(ma, "tau2_methods", "DL", "standard", "DerSimonian-Laird",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "REML", "standard", "REML",
+            c("SPSS", "Stata", "R", "JASP")),
+    .choice(ma, "tau2_methods", "ML", "niche", "maximum likelihood",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "PM", "niche", "Paule-Mandel (empirical Bayes)",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "HE", "niche", "Hedges", c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "HS", "niche", "Hunter-Schmidt",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "SJ", "niche", "Sidik-Jonkman",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "ci_methods", "wald", "standard", "Wald CI", c("Stata", "R")),
+    .choice(ma, "ci_methods", "hk", "standard", "Hartung-Knapp CI",
+            c("SPSS", "Stata", "R", "JASP")),
+    .choice(ma, "ci_methods", "hk_trunc", "niche", "truncated Hartung-Knapp CI",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "ci_methods", "t", "niche", "t-based CI without Hartung-Knapp",
+            c("Stata", "R")),
+    .choice(ma, "i2_methods", "q", "standard", "I-squared from Q", c("Stata", "R")),
+    .choice(ma, "i2_methods", "tau2", "standard", "I-squared from tau-squared",
+            c("Stata", "R", "JASP")),
+    .choice(ma, "prediction_methods", "normal", "standard",
+            "prediction interval, normal distribution", "R"),
+    .choice(ma, "prediction_methods", "t_k1", "standard",
+            "prediction interval, k - 1 df", "R"),
+    .choice(ma, "prediction_methods", "t_k2", "standard",
+            "prediction interval, k - 2 df", c("Stata", "R")),
+    .choice(ma, "prediction_methods", "t_k1_hk", "standard",
+            "prediction interval, k - 1 df, Hartung-Knapp SE", c("R", "JASP")),
+    .choice(ma, "prediction_methods", "t_k2_hk", "niche",
+            "prediction interval, k - 2 df, Hartung-Knapp SE", "R"),
+
     # inputs read as another quantity
     .choice("t-test p", "include_se_sd_confusion", "se_converted", "relabelled",
             "if the SDs were SEs", .software_names),
@@ -322,8 +362,8 @@
 #' in only from the program's documentation or source code, or from output
 #' recorded in the package's validation. Programs differ between versions, and
 #' `"no"` means "not in the versions looked at". `"R"` covers base R and the
-#' packages car, effectsize, effsize, epitools, exact2x2, lavaan, metafor, MOTE, psych,
-#' TOSTER and vcd. An
+#' packages car, effectsize, effsize, epitools, exact2x2, lavaan, meta, metafor, MOTE,
+#' psych, TOSTER and vcd. [recalc_meta_software()] has single programs for meta-analysis. An
 #' `"unknown"` never counts against a reported value.
 #'
 #' @param quantity Optional character vector: return only these quantities, for

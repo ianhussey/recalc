@@ -30,7 +30,8 @@
 #' how many reported values were consistent; `summary()` lists the
 #' inconsistent ones (see [recalc_summary]). Each check takes one reported
 #' result; [recalc_batch()] runs a check on every row of a data frame. The multiverse checks
-#' ([recalc_independent_t()], [recalc_chisq()], [recalc_oddsratio()]) attach
+#' ([recalc_independent_t()], [recalc_chisq()], [recalc_oddsratio()],
+#' [recalc_meta_smd()]) attach
 #' their full multiverse, which [multiverse()] returns.
 #'
 #' **Digits.** Each value has a matching `<name>_digits` argument: the number

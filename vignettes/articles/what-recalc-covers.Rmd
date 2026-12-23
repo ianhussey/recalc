@@ -52,6 +52,17 @@ Most of the gaps below come from the first point.
 
 Both also accept two proportions and their Ns instead of a 2x2 table of counts.
 
+### Meta-analysis
+
+| Test or quantity | Values checked | Variants considered | Function |
+|---|---|---|---|
+| Pooled *d* or *g*, from the effect size of each study and its SE, variance or CI | estimate, CI, *p*, Q and its *p*, I², τ², τ, prediction interval, study weights | common-effect model and seven estimators of τ²; four kinds of CI, two of I², five of prediction interval | `recalc_meta_smd()` |
+
+One combination of variants has to give all the values. `recalc_meta_smd()` names the
+combinations that do, and the software known to make them. The effect sizes of the studies are taken
+as given. Multilevel and Bayesian models, robust variance estimation, meta-regression and
+corrections for publication bias are not covered.
+
 ### Linear regression
 
 | Test or quantity | Values checked | Function |
@@ -161,7 +172,7 @@ planned.
 | Conversions between types of effect size, such as an odds ratio to *d* | They need assumptions that the article does not test. The [guide by Jané et al.](https://matthewbjane.quarto.pub/) and the effectsize and metaConvert packages cover them |
 | Risk ratio, risk difference and number needed to treat, from counts | Several CI methods. An estimate, its CI and its *p* can be checked against each other |
 | Sensitivity, specificity and Cohen's kappa | None in particular |
-| Meta-analysis: pooled effect, Q and I² | Several estimators of the variance between studies |
+| Meta-analysis of odds ratios, risk ratios and correlations | Mantel-Haenszel and Peto methods need the counts, and results are pooled on a transformed scale. `recalc_meta_smd()` fits only effect sizes with a symmetric interval |
 
 ### Other kinds of check
 

@@ -228,7 +228,8 @@ print.summary_recalc_tbl <- function(x, ...) {
     )
     if_se <- ifelse(
       bad$verdict %in% c(.fits_if_se, .fits_if_one_tailed),
-      paste0("; would be consistent with ", bad$matched_by), ""
+      paste0("; would be consistent with ", bad$matched_by),
+      ifelse(is.na(bad$matched_by), "", paste0("; ", bad$matched_by))
     )
     steps <- if (is.null(bad[["last_digits_off"]])) NA else bad$last_digits_off
     off <- ifelse(is.na(steps), "", paste0(
@@ -243,7 +244,9 @@ print.summary_recalc_tbl <- function(x, ...) {
     cat(
       ifelse(
         bad$check %in% .one_set_check,
-        paste0("  ", label, ": each is possible, but not all together\n"),
+        paste0("  ", label, ": each is possible, but not all together",
+               ifelse(is.na(bad$matched_by), "", paste0(" (", bad$matched_by, ")")),
+               "\n"),
         paste0("  ", label, ": reported ", rep_txt, ", ", recalc_txt, off, reversed,
                if_se, "\n")
       ),

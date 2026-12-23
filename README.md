@@ -178,6 +178,9 @@ result tibble with a `consistent` column); see `?recalc`.
 | **Contingency tables** | |
 | `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |
+| **Meta-analysis** | |
+| `recalc_meta_smd()` | pooled effect, CI, *p*, heterogeneity and prediction interval of a meta-analysis of *d* or *g*, and which method and software give all of them |
+| `recalc_meta_software()` | which methods each meta-analysis program offers |
 | **Regression** | |
 | `recalc_regression_from_cor_mat()` | refit a linear regression from a reported correlation matrix |
 | `audit_regression()`, `summarise_audit()` | run every applicable regression check and summarise it |
@@ -201,7 +204,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_batch()` | run any check on every row of a data frame |
 | `recalc_sources()` | ask whether the rows from one article or table share their rounding, test and formula |
 | `recalc_choices()` | the analytic choices each check considers, how common each is, and which software makes it |
-| `multiverse()` | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
+| `multiverse()` | the full multiverse behind a *t*-test, chi-squared, odds-ratio or meta-analysis result |
 | `interval_from_digits()`, `reported_interval()`, `propagate_intervals()` | rounding-interval building blocks for your own checks |
 
 ## Shiny apps
