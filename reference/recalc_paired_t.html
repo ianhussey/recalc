@@ -13,7 +13,7 @@ values imply."><meta property="og:image" content="https://ianhussey.github.io/re
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,12 +113,12 @@ values imply.</p>
 <dd><p>Decimal places: one number, or one for each time.</p></dd>
 
 
-<dt id="arg-m-diff-sd-diff">m_diff, sd_diff<a class="anchor" aria-label="anchor" href="#arg-m-diff-sd-diff"></a></dt>
-<dd><p>Reported mean and SD of the change scores (optional).</p></dd>
-
-
 <dt id="arg-t-p">t, p<a class="anchor" aria-label="anchor" href="#arg-t-p"></a></dt>
 <dd><p>Reported <em>t</em> and <em>p</em> (optional).</p></dd>
+
+
+<dt id="arg-p-op">p_op<a class="anchor" aria-label="anchor" href="#arg-p-op"></a></dt>
+<dd><p>How <em>p</em> was reported: <code>"eq"</code>, <code>"lt"</code>, <code>"le"</code>, <code>"gt"</code> or <code>"ge"</code>.</p></dd>
 
 
 <dt id="arg-r">r<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
@@ -130,13 +130,13 @@ values imply.</p>
 <code>NULL</code> (default) allows -1 to 1.</p></dd>
 
 
+<dt id="arg-m-diff-sd-diff">m_diff, sd_diff<a class="anchor" aria-label="anchor" href="#arg-m-diff-sd-diff"></a></dt>
+<dd><p>Reported mean and SD of the change scores (optional).</p></dd>
+
+
 <dt id="arg-m-diff-digits-sd-diff-digits-t-digits-p-digits-r-digits">m_diff_digits, sd_diff_digits, t_digits, p_digits, r_digits<a class="anchor" aria-label="anchor" href="#arg-m-diff-digits-sd-diff-digits-t-digits-p-digits-r-digits"></a></dt>
 <dd><p>Decimal places of each.
 Required for each value given, except a <em>p</em> reported as an inequality.</p></dd>
-
-
-<dt id="arg-p-op">p_op<a class="anchor" aria-label="anchor" href="#arg-p-op"></a></dt>
-<dd><p>How <em>p</em> was reported: <code>"eq"</code>, <code>"lt"</code>, <code>"le"</code>, <code>"gt"</code> or <code>"ge"</code>.</p></dd>
 
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
@@ -162,8 +162,7 @@ implied correlation.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>$$t = \frac{M_1 - M_2}{SD_{diff} / \sqrt{n}}, \quad
 SD_{diff}^2 = SD_1^2 + SD_2^2 - 2 r\, SD_1 SD_2$$</p>
-<p><strong>Which correlations are allowed.</strong></p>
-<ul><li><p>By default, any from -1 to 1. Then "inconsistent" means that no correlation gives
+<p><strong>Which correlations are allowed.</strong></p><ul><li><p>By default, any from -1 to 1. Then "inconsistent" means that no correlation gives
 the reported value. This flags no correct result, but it also misses many errors.</p></li>
 <li><p>With <code>r</code>, only the reported correlation, within its rounding.</p></li>
 <li><p>With <code>r_range</code>, only the correlations in that range. A value that needs one outside
@@ -200,6 +199,7 @@ outcomes</em>. Agency for Healthcare Research and Quality.</p>
 <code><a href="recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code>,
 <code><a href="recalc_one_sample_t.html">recalc_one_sample_t()</a></code>,
 <code><a href="recalc_oneway_anova.html">recalc_oneway_anova()</a></code>,
+<code><a href="recalc_paired_d.html">recalc_paired_d()</a></code>,
 <code><a href="recalc_twoway_anova.html">recalc_twoway_anova()</a></code></p></div>
     </div>
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,21 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.18.0" id="recalc-0180">recalc 0.18.0<a class="anchor" aria-label="anchor" href="#recalc-0180"></a></h2>
+<p>Five new checks for values that papers often print without the full statistics:</p>
+<ul><li>
+<code><a href="../reference/recalc_paired_d.html">recalc_paired_d()</a></code> checks Cohen’s <em>d</em> of a paired <em>t</em>-test. It tries d_z, d_av, d_rm and <em>d</em> divided by one SD, with and without Hedges’ correction, and names the ones that fit.</li>
+<li>
+<code><a href="../reference/recalc_d_from_t.html">recalc_d_from_t()</a></code> checks <em>d</em> from an independent <em>t</em> and the group sizes. With unequal groups, a <em>d</em> that could fit if the SDs differ is “not judged”.</li>
+<li>
+<code><a href="../reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code> checks Cramér’s V or phi from chi-squared and N. In a 2x2 table, a V that could fit if the chi-squared has Yates’ correction is “not judged”.</li>
+<li>
+<code><a href="../reference/recalc_p_from_r.html">recalc_p_from_r()</a></code> checks <em>p</em> from a correlation and N.</li>
+<li>
+<code><a href="../reference/recalc_se_from_sd.html">recalc_se_from_sd()</a></code> checks the SE of a mean from its SD and N.</li>
+</ul><p>They do not check confidence intervals. There are many ways to calculate those, and they are left for a later version.</p>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.17.0" id="recalc-0170">recalc 0.17.0<a class="anchor" aria-label="anchor" href="#recalc-0170"></a></h2>
 <ul><li>New <code><a href="../reference/recalc_one_sample_t.html">recalc_one_sample_t()</a></code> recalculates <em>t</em>, <em>p</em> and Cohen’s <em>d</em> of a one-sample <em>t</em>-test from the mean, SD, n and test value. It calculates <em>t</em> and <em>p</em> with <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code>, because a paired test is a one-sample test of the change scores. <em>d</em> is checked separately, with the SD of the scores as its denominator, and with or without Hedges’ correction. The CI of <em>d</em> is not checked yet.</li>

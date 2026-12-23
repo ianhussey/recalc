@@ -140,7 +140,14 @@ recalc cannot rebuild from the printed numbers (profile likelihood,
 exact). If the estimate or *p* does not fit a Wald interval,
 [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md)
 gives “not judged”, unless the user says that the interval is a Wald
-interval.
+interval. Three other checks also use “not judged” for a value that does
+not fit but could come from a method the paper does not mention:
+[`recalc_d_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_d_from_t.md)
+with unequal groups (Welch’s test),
+[`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
+with a 2x2 table (Yates’ correction) and
+[`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md)
+with Spearman’s rho (an exact *p*).
 
 ### 8. Harmless differences in reporting are not errors
 
@@ -245,6 +252,7 @@ several choices does not make a source mixed by itself.
 | CI method | all intervals | One method, with one formula for the SE |
 | Odds ratio | all odds ratios | One estimator |
 | Sums of squares | main effects of two-way ANOVAs with unequal cells | One type (I with one order of the factors, II or III) |
+| Cramér’s V | all values of V | With or without bias correction |
 | Eta-squared | all values of eta-squared from two-way ANOVAs | One definition |
 
 - **Different kinds of value may be rounded differently.** An author may

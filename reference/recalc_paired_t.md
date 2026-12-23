@@ -48,13 +48,13 @@ recalc_paired_t(
 
   Decimal places: one number, or one for each time.
 
-- m_diff, sd_diff:
-
-  Reported mean and SD of the change scores (optional).
-
 - t, p:
 
   Reported *t* and *p* (optional).
+
+- p_op:
+
+  How *p* was reported: `"eq"`, `"lt"`, `"le"`, `"gt"` or `"ge"`.
 
 - r:
 
@@ -65,14 +65,14 @@ recalc_paired_t(
   `c(lowest, highest)`: correlations to allow when `r` is not reported.
   `NULL` (default) allows -1 to 1.
 
+- m_diff, sd_diff:
+
+  Reported mean and SD of the change scores (optional).
+
 - m_diff_digits, sd_diff_digits, t_digits, p_digits, r_digits:
 
   Decimal places of each. Required for each value given, except a *p*
   reported as an inequality.
-
-- p_op:
-
-  How *p* was reported: `"eq"`, `"lt"`, `"le"`, `"gt"` or `"ge"`.
 
 - alternative:
 
@@ -152,6 +152,7 @@ Other t-tests and ANOVA:
 [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md),
 [`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md),
 [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
+[`recalc_paired_d()`](https://ianhussey.github.io/recalc/reference/recalc_paired_d.md),
 [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)
 
 ## Examples

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -168,6 +168,13 @@
 
         <dt>
 
+          <code><a href="recalc_paired_d.html">recalc_paired_d()</a></code>
+
+        </dt>
+        <dd>Recalculate Cohen's d of a paired t-test</dd>
+
+        <dt>
+
           <code><a href="recalc_one_sample_t.html">recalc_one_sample_t()</a></code>
 
         </dt>
@@ -194,9 +201,9 @@
         </dt>
         <dd>Check that an estimate, its confidence interval and its p-value agree</dd>
       </dl></div><div class="section level2">
-      <h2 id="p-values-from-test-statistics">p-values from test statistics<a class="anchor" aria-label="anchor" href="#p-values-from-test-statistics"></a></h2>
+      <h2 id="p-values-and-effect-sizes-from-test-statistics">p-values and effect sizes from test statistics<a class="anchor" aria-label="anchor" href="#p-values-and-effect-sizes-from-test-statistics"></a></h2>
 
-      <div class="section-desc"><p>Check a reported p against its statistic. For t and F, see the single-coefficient and model-level checks.</p></div>
+      <div class="section-desc"><p>Check a reported p or effect size against its statistic. For p from t and F, see the single-coefficient and model-level checks.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -216,6 +223,27 @@
 
         </dt>
         <dd>Recalculate p from a chi-squared statistic and its df</dd>
+
+        <dt>
+
+          <code><a href="recalc_p_from_r.html">recalc_p_from_r()</a></code>
+
+        </dt>
+        <dd>Recalculate p from a correlation and its sample size</dd>
+
+        <dt>
+
+          <code><a href="recalc_d_from_t.html">recalc_d_from_t()</a></code>
+
+        </dt>
+        <dd>Recalculate Cohen's d from an independent-samples t and the group sizes</dd>
+
+        <dt>
+
+          <code><a href="recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code>
+
+        </dt>
+        <dd>Recalculate Cramer's V, or phi, from a chi-squared statistic</dd>
       </dl></div><div class="section level2">
       <h2 id="contingency-tables">Contingency tables<a class="anchor" aria-label="anchor" href="#contingency-tables"></a></h2>
 
@@ -475,6 +503,22 @@
 
         </dt>
         <dd>Compare one-tailed and two-tailed p interpretations for a reported p</dd>
+      </dl></div><div class="section level2">
+      <h2 id="descriptive-statistics">Descriptive statistics<a class="anchor" aria-label="anchor" href="#descriptive-statistics"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="recalc_se_from_sd.html">recalc_se_from_sd()</a></code>
+
+        </dt>
+        <dd>Recalculate the standard error of a mean from its SD and n</dd>
       </dl></div><div class="section level2">
       <h2 id="whole-sample-versus-subgroups">Whole sample versus subgroups<a class="anchor" aria-label="anchor" href="#whole-sample-versus-subgroups"></a></h2>
 

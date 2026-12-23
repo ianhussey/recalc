@@ -133,6 +133,7 @@ with `df = n - 1`.
 Other t-tests and ANOVA:
 [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md),
 [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
+[`recalc_paired_d()`](https://ianhussey.github.io/recalc/reference/recalc_paired_d.md),
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
 [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)
 

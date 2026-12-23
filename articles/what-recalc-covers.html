@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -196,19 +196,29 @@ is not required</td>
 <td><code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code></td>
 </tr>
 <tr class="even">
+<td>Cohen’s <em>d</em> of a paired <em>t</em>-test</td>
+<td>
+<em>d</em>, as d<sub>z</sub>, d<sub>av</sub>, d<sub>rm</sub> or
+divided by one SD, with or without Hedges’ correction</td>
+<td>
+<em>t</em> and N for d<sub>z</sub>; also the means and SDs for the
+others</td>
+<td><code><a href="../reference/recalc_paired_d.html">recalc_paired_d()</a></code></td>
+</tr>
+<tr class="odd">
 <td>Pre-post correlation</td>
 <td>whether it is possible, and a reported <em>r</em>
 </td>
 <td>SDs of pre, post and change</td>
 <td><code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Group × time interaction, two groups and two times</td>
 <td>the correlation that <em>F</em> implies</td>
 <td>M and SD at each time, and N, per group</td>
 <td><code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>SD of a change score</td>
 <td>reported SD</td>
 <td>SDs of pre and post, and <em>r</em>
@@ -384,6 +394,24 @@ printed</td>
 <td><code><a href="../reference/recalc_p_from_chisq.html">recalc_p_from_chisq()</a></code></td>
 </tr>
 <tr class="even">
+<td>
+<em>p</em> from <em>r</em> and N</td>
+<td>Pearson and partial correlations; Spearman’s if the <em>p</em> is
+not exact. For results written in APA style in the text, <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a> does
+this automatically</td>
+<td><code><a href="../reference/recalc_p_from_r.html">recalc_p_from_r()</a></code></td>
+</tr>
+<tr class="odd">
+<td>Cohen’s <em>d</em> from <em>t</em> and the group sizes</td>
+<td>independent <em>t</em>-tests without means and SDs</td>
+<td><code><a href="../reference/recalc_d_from_t.html">recalc_d_from_t()</a></code></td>
+</tr>
+<tr class="even">
+<td>Cramér’s V or phi from chi-squared and N</td>
+<td>tables whose counts are not printed</td>
+<td><code><a href="../reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code></td>
+</tr>
+<tr class="odd">
 <td>Partial eta-squared from <em>F</em> and its df</td>
 <td>any effect in an ANOVA</td>
 <td><code><a href="../reference/recalc_partial_eta2_from_f.html">recalc_partial_eta2_from_f()</a></code></td>
@@ -407,21 +435,26 @@ printed</td>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td>Standard error of a mean</td>
+<td>SE, from the SD and N</td>
+<td><code><a href="../reference/recalc_se_from_sd.html">recalc_se_from_sd()</a></code></td>
+</tr>
+<tr class="even">
 <td>Whole sample against its subgroups</td>
 <td>overall N, mean and SD</td>
 <td><code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>A subgroup that was not reported</td>
 <td>whether its N, mean and SD are possible</td>
 <td><code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Cronbach’s alpha</td>
 <td>alpha, from item correlations and SDs</td>
 <td><code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Indirect effect in a simple mediation (experimental)</td>
 <td>
 <em>a</em> × <em>b</em>, and <em>p</em> from a Sobel, Aroian or
@@ -620,15 +653,17 @@ corrections for multiple tests. <code><a href="../reference/recalc_independent_t
 covers only separate <em>t</em>-tests</td>
 </tr>
 <tr class="odd">
-<td>Effect sizes for paired designs, such as <em>d</em><sub>z</sub> and
-<em>d</em><sub>av</sub>
-</td>
-<td>Several versions exist under one name</td>
+<td>Confidence intervals of effect sizes for paired designs, of
+<em>d</em> from <em>t</em>, of Cramér’s V and of correlations</td>
+<td>There are many ways to calculate them. This is complicated and left
+for a later version</td>
 </tr>
 <tr class="even">
-<td>Significance of a correlation</td>
-<td>None in particular; <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a> covers
-it</td>
+<td>Conversions between types of effect size, such as an odds ratio to
+<em>d</em>
+</td>
+<td>They need assumptions that the article does not test. The <a href="https://matthewbjane.quarto.pub/" class="external-link">guide by Jané et al.</a> and the
+effectsize and metaConvert packages cover them</td>
 </tr>
 <tr class="odd">
 <td>Risk ratio, risk difference and number needed to treat, from

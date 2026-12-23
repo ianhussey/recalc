@@ -1,5 +1,29 @@
 # Changelog
 
+## recalc 0.18.0
+
+Five new checks for values that papers often print without the full
+statistics:
+
+- [`recalc_paired_d()`](https://ianhussey.github.io/recalc/reference/recalc_paired_d.md)
+  checks Cohen’s *d* of a paired *t*-test. It tries d_z, d_av, d_rm and
+  *d* divided by one SD, with and without Hedges’ correction, and names
+  the ones that fit.
+- [`recalc_d_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_d_from_t.md)
+  checks *d* from an independent *t* and the group sizes. With unequal
+  groups, a *d* that could fit if the SDs differ is “not judged”.
+- [`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
+  checks Cramér’s V or phi from chi-squared and N. In a 2x2 table, a V
+  that could fit if the chi-squared has Yates’ correction is “not
+  judged”.
+- [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md)
+  checks *p* from a correlation and N.
+- [`recalc_se_from_sd()`](https://ianhussey.github.io/recalc/reference/recalc_se_from_sd.md)
+  checks the SE of a mean from its SD and N.
+
+They do not check confidence intervals. There are many ways to calculate
+those, and they are left for a later version.
+
 ## recalc 0.17.0
 
 - New

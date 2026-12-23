@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -271,7 +271,12 @@ been.</p>
 recalc cannot rebuild from the printed numbers (profile likelihood,
 exact). If the estimate or <em>p</em> does not fit a Wald interval,
 <code><a href="../reference/recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code> gives “not judged”, unless the user
-says that the interval is a Wald interval.</p>
+says that the interval is a Wald interval. Three other checks also use
+“not judged” for a value that does not fit but could come from a method
+the paper does not mention: <code><a href="../reference/recalc_d_from_t.html">recalc_d_from_t()</a></code> with unequal
+groups (Welch’s test), <code><a href="../reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code> with a 2x2
+table (Yates’ correction) and <code><a href="../reference/recalc_p_from_r.html">recalc_p_from_r()</a></code> with
+Spearman’s rho (an exact <em>p</em>).</p>
 </div>
 <div class="section level3">
 <h3 id="harmless-differences-in-reporting-are-not-errors">8. Harmless differences in reporting are not errors<a class="anchor" aria-label="anchor" href="#harmless-differences-in-reporting-are-not-errors"></a>
@@ -484,6 +489,11 @@ counts; one method for an indirect effect</td>
 <td>One type (I with one order of the factors, II or III)</td>
 </tr>
 <tr class="even">
+<td>Cramér’s V</td>
+<td>all values of V</td>
+<td>With or without bias correction</td>
+</tr>
+<tr class="odd">
 <td>Eta-squared</td>
 <td>all values of eta-squared from two-way ANOVAs</td>
 <td>One definition</td>

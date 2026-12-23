@@ -45,14 +45,14 @@ recalc_oneway_anova(
 
   Reported F, *p* and eta-squared (all optional).
 
-- df2:
-
-  Reported error (denominator) df (optional).
-
 - f_digits, p_digits, eta2_digits, df2_digits:
 
   Decimal places of each. Required for each value given, except a *p*
   reported as an inequality.
+
+- df2:
+
+  Reported error (denominator) df (optional).
 
 - p_op:
 
@@ -121,6 +121,7 @@ alternative approach. *Biometrika*, 38(3/4), 330-336.
 Other t-tests and ANOVA:
 [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md),
 [`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md),
+[`recalc_paired_d()`](https://ianhussey.github.io/recalc/reference/recalc_paired_d.md),
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
 [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)
 

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -253,6 +253,10 @@
 <td>paired <em>t</em>-test from the mean and SD at each time, and the pre-post correlation it implies</td>
 </tr>
 <tr>
+<td><code><a href="reference/recalc_paired_d.html">recalc_paired_d()</a></code></td>
+<td>Cohen’s <em>d</em> of a paired <em>t</em>-test: d_z, d_av, d_rm and others</td>
+</tr>
+<tr>
 <td><code><a href="reference/recalc_one_sample_t.html">recalc_one_sample_t()</a></code></td>
 <td>
 <em>t</em>, <em>p</em> and Cohen’s <em>d</em> of a one-sample <em>t</em>-test, from the mean, SD, n and test value</td>
@@ -281,6 +285,17 @@
 </td>
 <td>
 <em>p</em>-value from a reported <em>z</em>, or from a χ² and its df (for <em>t</em> and <em>F</em>, see Regression)</td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_p_from_r.html">recalc_p_from_r()</a></code></td>
+<td>
+<em>p</em>-value from a correlation and N</td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/recalc_d_from_t.html">recalc_d_from_t()</a></code>, <code><a href="reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code>
+</td>
+<td>Cohen’s <em>d</em> from an independent <em>t</em> and the group sizes, and Cramér’s V or phi from a χ² and N</td>
 </tr>
 <tr>
 <td><strong>Contingency tables</strong></td>
@@ -383,8 +398,12 @@
 </td>
 </tr>
 <tr>
-<td><strong>Subgroups</strong></td>
+<td><strong>Descriptive statistics and subgroups</strong></td>
 <td></td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_se_from_sd.html">recalc_se_from_sd()</a></code></td>
+<td>standard error of a mean from its SD and N</td>
 </tr>
 <tr>
 <td>

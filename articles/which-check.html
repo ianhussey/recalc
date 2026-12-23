@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -158,6 +158,23 @@ between-groups ANOVA</td>
 </td>
 </tr>
 <tr class="even">
+<td>Cohen’s <em>d</em> with a paired <em>t</em>-test</td>
+<td><code><a href="../reference/recalc_paired_d.html">recalc_paired_d()</a></code></td>
+<td>
+<code>d</code>, <code>n</code>, <code>t</code>; plus
+<code>m1</code>, <code>m2</code>, <code>sd1</code>, <code>sd2</code> if
+known</td>
+</tr>
+<tr class="odd">
+<td>Cohen’s <em>d</em>, an independent <em>t</em> and the group sizes,
+but no means and SDs</td>
+<td><code><a href="../reference/recalc_d_from_t.html">recalc_d_from_t()</a></code></td>
+<td>
+<code>t</code>, <code>n1</code>, <code>n2</code>,
+<code>d</code>
+</td>
+</tr>
+<tr class="even">
 <td>A mean difference, coefficient or ratio with its CI and
 <em>p</em>
 </td>
@@ -208,6 +225,28 @@ from a rank test)</td>
 </td>
 </tr>
 <tr class="even">
+<td>A χ² statistic and N with Cramér’s V or phi, but no table of
+counts</td>
+<td><code><a href="../reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code></td>
+<td>
+<code>chi2</code>, <code>n</code>, <code>v</code> (and
+<code>n_rows</code>, <code>n_cols</code>)</td>
+</tr>
+<tr class="odd">
+<td>A correlation and N with a <em>p</em>, or with stars</td>
+<td><code><a href="../reference/recalc_p_from_r.html">recalc_p_from_r()</a></code></td>
+<td>
+<code>r</code>, <code>n</code>, <code>p</code>
+</td>
+</tr>
+<tr class="even">
+<td>The SD and SE of the same mean, and N</td>
+<td><code><a href="../reference/recalc_se_from_sd.html">recalc_se_from_sd()</a></code></td>
+<td>
+<code>sd</code>, <code>n</code>, <code>se</code>
+</td>
+</tr>
+<tr class="odd">
 <td>A coefficient and its SE (and <em>t</em>, CI)</td>
 <td>
 <code><a href="../reference/recalc_t_from_b_se.html">recalc_t_from_b_se()</a></code>,
@@ -218,7 +257,7 @@ from a rank test)</td>
 <code>ci</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>An unstandardised <em>b</em> and the SDs of X and Y, with a
 beta</td>
 <td><code><a href="../reference/recalc_beta_from_b.html">recalc_beta_from_b()</a></code></td>
@@ -227,7 +266,7 @@ beta</td>
 <code>beta</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>A model R², N and number of predictors, with <em>F</em> or
 <em>p</em>
 </td>
@@ -240,7 +279,7 @@ beta</td>
 or <code>p</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>A whole regression table (any subset of b, SE, t, p, CI, beta, R²,
 F, correlations)</td>
 <td>
@@ -249,14 +288,14 @@ F, correlations)</td>
 </td>
 <td>whatever the table reports</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>A correlation matrix and N, with regression coefficients</td>
 <td><code><a href="../reference/recalc_regression_from_cor_mat.html">recalc_regression_from_cor_mat()</a></code></td>
 <td>
 <code>formula</code>, <code>cor_mat</code>, <code>n</code>, plus
 <code>betas</code> (and <code>sd</code>, <code>b</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>A correlation matrix and SDs of scale items, with Cronbach’s
 alpha</td>
 <td><code><a href="../reference/recalc_alpha_from_cor_sd.html">recalc_alpha_from_cor_sd()</a></code></td>
@@ -264,7 +303,7 @@ alpha</td>
 <code>cor_mat</code>, <code>sd</code>, <code>alpha</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Overall N, M, SD and the same by subgroup</td>
 <td><code><a href="../reference/recalc_total_from_subgroups.html">recalc_total_from_subgroups()</a></code></td>
 <td>
@@ -272,7 +311,7 @@ alpha</td>
 <code>overall_n</code>, <code>overall_m</code> (and
 <code>overall_sd</code>)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Overall statistics and all but one subgroup</td>
 <td><code><a href="../reference/recalc_missing_subgroup.html">recalc_missing_subgroup()</a></code></td>
 <td>
@@ -280,7 +319,7 @@ alpha</td>
 <code>overall_m</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pre, post and change-score SDs</td>
 <td><code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code></td>
 <td>
@@ -288,7 +327,7 @@ alpha</td>
 <code>sd_change</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Pre and post M, SD, N per group, with a group × time <em>F</em>
 </td>
 <td><code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code></td>
@@ -297,7 +336,7 @@ alpha</td>
 <code>n2</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Mediation paths <em>a</em>, <em>b</em> and the indirect effect
 (experimental)</td>
 <td><code><a href="../reference/recalc_mediation.html">recalc_mediation()</a></code></td>

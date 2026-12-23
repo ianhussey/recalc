@@ -77,7 +77,10 @@ and
 for t and F.
 
 Other test statistics:
-[`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md)
+[`recalc_d_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_d_from_t.md),
+[`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md),
+[`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md),
+[`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
 
 ## Examples
 

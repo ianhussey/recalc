@@ -41,6 +41,8 @@ multiverse of rounding and analytic choices.
 
 - [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
   : Recalculate a paired t-test from the mean, SD and n at each time
+- [`recalc_paired_d()`](https://ianhussey.github.io/recalc/reference/recalc_paired_d.md)
+  : Recalculate Cohen's d of a paired t-test
 - [`recalc_one_sample_t()`](https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.md)
   : Recalculate a one-sample t-test from the mean, SD and n
 - [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md)
@@ -53,15 +55,22 @@ multiverse of rounding and analytic choices.
   : Check that an estimate, its confidence interval and its p-value
   agree
 
-## p-values from test statistics
+## p-values and effect sizes from test statistics
 
-Check a reported p against its statistic. For t and F, see the
-single-coefficient and model-level checks.
+Check a reported p or effect size against its statistic. For p from t
+and F, see the single-coefficient and model-level checks.
 
 - [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md)
   : Recalculate p from a z statistic
 - [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md)
   : Recalculate p from a chi-squared statistic and its df
+- [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md)
+  : Recalculate p from a correlation and its sample size
+- [`recalc_d_from_t()`](https://ianhussey.github.io/recalc/reference/recalc_d_from_t.md)
+  : Recalculate Cohen's d from an independent-samples t and the group
+  sizes
+- [`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
+  : Recalculate Cramer's V, or phi, from a chi-squared statistic
 
 ## Contingency tables
 
@@ -144,6 +153,11 @@ summarise the verdict.
   : Diagnose whether a reported "R^2" is actually adjusted R^2
 - [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)
   : Compare one-tailed and two-tailed p interpretations for a reported p
+
+## Descriptive statistics
+
+- [`recalc_se_from_sd()`](https://ianhussey.github.io/recalc/reference/recalc_se_from_sd.md)
+  : Recalculate the standard error of a mean from its SD and n
 
 ## Whole sample versus subgroups
 

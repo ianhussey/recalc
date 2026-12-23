@@ -13,7 +13,7 @@ they are adjusted for covariates. It needs no raw data and no group statistics."
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.18.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -152,8 +152,7 @@ other kind.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>With <code>scale = "linear"</code> the interval is estimate +/- critical value x SE. With
 <code>scale = "log"</code> the same holds for the logarithms, as for a Wald interval of a
-ratio. The checks are:</p>
-<ul><li><p><strong>estimate inside its CI</strong>;</p></li>
+ratio. The checks are:</p><ul><li><p><strong>estimate inside its CI</strong>;</p></li>
 <li><p><strong>estimate at the centre of its CI</strong> (the geometric centre for ratios);</p></li>
 <li><p><strong>p from the estimate and its CI</strong>, or from the CI alone without an estimate.</p></li>
 </ul><p><strong>Ratios.</strong> Profile-likelihood and exact intervals of a ratio are not symmetric on
@@ -171,6 +170,7 @@ comparisons beside uncorrected intervals. For another kind of interval, set
     <div class="dont-index"><p>Other t-tests and ANOVA:
 <code><a href="recalc_one_sample_t.html">recalc_one_sample_t()</a></code>,
 <code><a href="recalc_oneway_anova.html">recalc_oneway_anova()</a></code>,
+<code><a href="recalc_paired_d.html">recalc_paired_d()</a></code>,
 <code><a href="recalc_paired_t.html">recalc_paired_t()</a></code>,
 <code><a href="recalc_twoway_anova.html">recalc_twoway_anova()</a></code></p></div>
     </div>
