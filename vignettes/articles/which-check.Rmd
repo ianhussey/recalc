@@ -20,12 +20,17 @@ N are treated as exact. If a result fits no row, see
 | Means, SDs and Ns of three or more groups, with a one-way ANOVA | `recalc_oneway_anova()` | `m`, `sd`, `n`, plus `f`, `p` or `eta2` |
 | Mean, SD and N of every cell of a two-way design, with a between-groups ANOVA | `recalc_twoway_anova()` | `m`, `sd`, `n` as matrices, plus `f`, `p` or `eta2` |
 | Mean and SD at two times (or of the change) and N, with a paired *t*-test | `recalc_paired_t()` | `m1`, `m2`, `sd1`, `sd2` (or `m_diff`, `sd_diff`), `n`, plus `t` or `p` |
+| Cohen's *d* with a paired *t*-test | `recalc_paired_d()` | `d`, `n`, `t`; plus `m1`, `m2`, `sd1`, `sd2` if known |
+| Cohen's *d*, an independent *t* and the group sizes, but no means and SDs | `recalc_d_from_t()` | `t`, `n1`, `n2`, `d` |
 | A mean difference, coefficient or ratio with its CI and *p* | `recalc_estimate_ci_p()` | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | `recalc_chisq()` | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | `recalc_oddsratio()` | `counts` (or proportions) and `odds_ratio` |
 | A *t* statistic and df with a *p* | `recalc_p_from_t_df()` | `t`, `df`, `p` |
 | A *z* statistic with a *p* (not an exact *p* from a rank test) | `recalc_p_from_z()` | `z`, `p` |
 | A χ² statistic and df with a *p*, but no table of counts | `recalc_p_from_chisq()` | `chi2`, `df`, `p` |
+| A χ² statistic and N with Cramér's V or phi, but no table of counts | `recalc_v_from_chisq()` | `chi2`, `n`, `v` (and `n_rows`, `n_cols`) |
+| A correlation and N with a *p*, or with stars | `recalc_p_from_r()` | `r`, `n`, `p` |
+| The SD and SE of the same mean, and N | `recalc_se_from_sd()` | `sd`, `n`, `se` |
 | A coefficient and its SE (and *t*, CI) | `recalc_t_from_b_se()`, `recalc_ci_from_b_se()` | `b`, `se`, and `t` or `ci` |
 | An unstandardised *b* and the SDs of X and Y, with a beta | `recalc_beta_from_b()` | `b`, `sd_x`, `sd_y`, `beta` |
 | A model R², N and number of predictors, with *F* or *p* | `recalc_f_from_r2()`, `recalc_p_from_r2()` | `r2`, `n`, `k`, plus `f` or `p` |

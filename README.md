@@ -166,12 +166,15 @@ result tibble with a `consistent` column); see `?recalc`.
 | `plot_multiverse_p()`, `plot_multiverse_d()` | plot the *p* / *d* multiverse against the reported value |
 | **Other *t*-tests and ANOVA** | |
 | `recalc_paired_t()` | paired *t*-test from the mean and SD at each time, and the pre-post correlation it implies |
+| `recalc_paired_d()` | Cohen's *d* of a paired *t*-test: d_z, d_av, d_rm and others |
 | `recalc_one_sample_t()` | *t*, *p* and Cohen's *d* of a one-sample *t*-test, from the mean, SD, n and test value |
 | `recalc_oneway_anova()` | *F*, *p* and eta-squared of a one-way ANOVA (Fisher's or Welch's) from group means, SDs and Ns |
 | `recalc_twoway_anova()` | *F*, *p* and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns |
 | `recalc_estimate_ci_p()` | whether an estimate, its confidence interval and its *p* agree |
 | **Test statistics** | |
 | `recalc_p_from_z()`, `recalc_p_from_chisq()` | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
+| `recalc_p_from_r()` | *p*-value from a correlation and N |
+| `recalc_d_from_t()`, `recalc_v_from_chisq()` | Cohen's *d* from an independent *t* and the group sizes, and Cramér's V or phi from a χ² and N |
 | **Contingency tables** | |
 | `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |
@@ -192,7 +195,8 @@ result tibble with a `consistent` column); see `?recalc`.
 | **Within-person / pre-post** | |
 | `recalc_prepost_r()`, `recalc_prepost_r_from_f()`, `recalc_change_sd_from_r()` | implied pre-post correlation / change-score SD |
 | `recalc_partial_eta2_from_f()` | partial eta-squared from *F* |
-| **Subgroups** | |
+| **Descriptive statistics and subgroups** | |
+| `recalc_se_from_sd()` | standard error of a mean from its SD and N |
 | `recalc_total_from_subgroups()`, `recalc_missing_subgroup()` | recover overall or missing-subgroup N / M / SD |
 | **Helpers** | |
 | `triangle_to_cor_matrix()` | expand a correlation triangle to a full symmetric matrix |

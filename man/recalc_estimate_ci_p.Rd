@@ -64,7 +64,6 @@ they are adjusted for covariates. It needs no raw data and no group statistics.
 With \code{scale = "linear"} the interval is estimate +/- critical value x SE. With
 \code{scale = "log"} the same holds for the logarithms, as for a Wald interval of a
 ratio. The checks are:
-
 \itemize{
 \item \strong{estimate inside its CI};
 \item \strong{estimate at the centre of its CI} (the geometric centre for ratios);
@@ -98,6 +97,7 @@ recalc_estimate_ci_p(
 Other t-tests and ANOVA: 
 \code{\link{recalc_one_sample_t}()},
 \code{\link{recalc_oneway_anova}()},
+\code{\link{recalc_paired_d}()},
 \code{\link{recalc_paired_t}()},
 \code{\link{recalc_twoway_anova}()}
 }

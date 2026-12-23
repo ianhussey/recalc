@@ -64,6 +64,9 @@ recalc_p_from_z(z = -4.52, z_digits = 2, p = 0.001, p_op = "lt")
 for t and F.
 
 Other test statistics: 
-\code{\link{recalc_p_from_chisq}()}
+\code{\link{recalc_d_from_t}()},
+\code{\link{recalc_p_from_chisq}()},
+\code{\link{recalc_p_from_r}()},
+\code{\link{recalc_v_from_chisq}()}
 }
 \concept{test statistics}

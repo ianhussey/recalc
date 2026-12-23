@@ -36,19 +36,19 @@ recalc_paired_t(
 
 \item{m_digits, sd_digits}{Decimal places: one number, or one for each time.}
 
-\item{m_diff, sd_diff}{Reported mean and SD of the change scores (optional).}
-
 \item{t, p}{Reported \emph{t} and \emph{p} (optional).}
+
+\item{p_op}{How \emph{p} was reported: \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"} or \code{"ge"}.}
 
 \item{r}{Reported correlation between the two measurements (optional).}
 
 \item{r_range}{\code{c(lowest, highest)}: correlations to allow when \code{r} is not reported.
 \code{NULL} (default) allows -1 to 1.}
 
+\item{m_diff, sd_diff}{Reported mean and SD of the change scores (optional).}
+
 \item{m_diff_digits, sd_diff_digits, t_digits, p_digits, r_digits}{Decimal places of each.
 Required for each value given, except a \emph{p} reported as an inequality.}
-
-\item{p_op}{How \emph{p} was reported: \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"} or \code{"ge"}.}
 
 \item{alternative}{\code{"two.sided"} or \code{"one.sided"}.}
 
@@ -74,7 +74,6 @@ SD_{diff}^2 = SD_1^2 + SD_2^2 - 2 r\, SD_1 SD_2}{t = (M1 - M2) / (SD_diff / sqrt
 SD_diff^2 = SD1^2 + SD2^2 - 2 r SD1 SD2}
 
 \strong{Which correlations are allowed.}
-
 \itemize{
 \item By default, any from -1 to 1. Then "inconsistent" means that no correlation gives
 the reported value. This flags no correct result, but it also misses many errors.
@@ -130,6 +129,7 @@ Other t-tests and ANOVA:
 \code{\link{recalc_estimate_ci_p}()},
 \code{\link{recalc_one_sample_t}()},
 \code{\link{recalc_oneway_anova}()},
+\code{\link{recalc_paired_d}()},
 \code{\link{recalc_twoway_anova}()}
 }
 \concept{t-tests and ANOVA}

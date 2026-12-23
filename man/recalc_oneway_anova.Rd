@@ -33,10 +33,10 @@ number, or one per group. Required.}
 
 \item{f, p, eta2}{Reported F, \emph{p} and eta-squared (all optional).}
 
-\item{df2}{Reported error (denominator) df (optional).}
-
 \item{f_digits, p_digits, eta2_digits, df2_digits}{Decimal places of each. Required
 for each value given, except a \emph{p} reported as an inequality.}
+
+\item{df2}{Reported error (denominator) df (optional).}
 
 \item{p_op}{How \emph{p} was reported: \code{"eq"}, \code{"lt"}, \code{"le"}, \code{"gt"} or \code{"ge"}.}
 
@@ -99,6 +99,7 @@ approach. \emph{Biometrika}, 38(3/4), 330-336.
 Other t-tests and ANOVA: 
 \code{\link{recalc_estimate_ci_p}()},
 \code{\link{recalc_one_sample_t}()},
+\code{\link{recalc_paired_d}()},
 \code{\link{recalc_paired_t}()},
 \code{\link{recalc_twoway_anova}()}
 }

@@ -21,7 +21,8 @@
   "CI method" = c("ci_method", "se_formula"),
   "odds ratio" = "estimator",
   "sums of squares" = "ss_type",
-  "eta-squared" = "eta2_type"
+  "eta-squared" = "eta2_type",
+  "Cramer's V" = "v_formula"
 )
 
 # Internal: the choices that fit one value, as a list with one data frame per kind

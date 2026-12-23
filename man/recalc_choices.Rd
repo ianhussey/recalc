@@ -54,8 +54,10 @@ two-sided. If the test were one-tailed, it would be consistent. Tried by the
 \emph{t}-test checks before the SDs are read as SEs, and by \code{\link[=recalc_p_from_z]{recalc_p_from_z()}} and
 \code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}.}
 \item{inconsistent}{No choice considered reproduces it.}
-\item{not judged}{A ratio that does not fit its CI as a Wald interval, but could
-fit another kind; see \code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}.}
+\item{not judged}{The value does not fit, but could if the paper used a method it does
+not mention, such as a ratio with a CI that is not a Wald interval; see
+\code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}, \code{\link[=recalc_d_from_t]{recalc_d_from_t()}}, \code{\link[=recalc_v_from_chisq]{recalc_v_from_chisq()}} and
+\code{\link[=recalc_p_from_r]{recalc_p_from_r()}}.}
 }
 \code{consistent} is \code{TRUE} for the first three, \code{NA} for "not judged" and \code{FALSE} for the
 others.
@@ -73,7 +75,8 @@ chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions, and
 \code{"no"} means "not in the versions looked at". \code{"R"} covers base R and the
-packages car, effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
+packages car, effectsize, effsize, epitools, exact2x2, lavaan, metafor, MOTE, psych,
+TOSTER and vcd. An
 \code{"unknown"} never counts against a reported value.
 }
 
@@ -81,14 +84,14 @@ packages car, effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
 recalc_choices("odds ratio CI")
 }
 \seealso{
-Other helpers:
-\code{\link[=interval_from_digits]{interval_from_digits()}},
-\code{\link[=multiverse]{multiverse()}},
-\code{\link[=propagate_intervals]{propagate_intervals()}},
-\code{\link[=recalc_batch]{recalc_batch()}},
+Other helpers: 
+\code{\link{interval_from_digits}()},
+\code{\link{multiverse}()},
+\code{\link{propagate_intervals}()},
+\code{\link{recalc_batch}()},
 \code{\link{recalc_rounding}},
-\code{\link[=recalc_sources]{recalc_sources()}},
+\code{\link{recalc_sources}()},
 \code{\link{recalc_summary}},
-\code{\link[=reported_interval]{reported_interval()}}
+\code{\link{reported_interval}()}
 }
 \concept{helpers}
