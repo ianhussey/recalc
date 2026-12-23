@@ -166,6 +166,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | `plot_multiverse_p()`, `plot_multiverse_d()` | plot the *p* / *d* multiverse against the reported value |
 | **Other *t*-tests and ANOVA** | |
 | `recalc_paired_t()` | paired *t*-test from the mean and SD at each time, and the pre-post correlation it implies |
+| `recalc_one_sample_t()` | *t*, *p* and Cohen's *d* of a one-sample *t*-test, from the mean, SD, n and test value |
 | `recalc_oneway_anova()` | *F*, *p* and eta-squared of a one-way ANOVA (Fisher's or Welch's) from group means, SDs and Ns |
 | `recalc_twoway_anova()` | *F*, *p* and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns |
 | `recalc_estimate_ci_p()` | whether an estimate, its confidence interval and its *p* agree |

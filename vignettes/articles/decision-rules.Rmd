@@ -146,7 +146,7 @@ interval is a Wald interval.
 
 Each of *p*, *t* and *d* can be possible while no single set of means and SDs gives
 all of them. `recalc_independent_t()` checks this in a row of its own. So do
-`recalc_oneway_anova()`, for one *F*, `recalc_twoway_anova()`, for one type of sums of squares, and `recalc_paired_t()`, for one correlation. The two
+`recalc_one_sample_t()`, for one mean and SD, `recalc_oneway_anova()`, for one *F*, `recalc_twoway_anova()`, for one type of sums of squares, and `recalc_paired_t()`, for one correlation. The two
 limits of a confidence interval must also come from the same method.
 
 ### 10. Say how far off, not only that it is off
