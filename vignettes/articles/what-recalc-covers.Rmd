@@ -1,0 +1,171 @@
+---
+title: "What recalc covers, and what it does not"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+This page lists the tests and quantities that recalc can check, and the common ones that it
+cannot, with the reason. To find the right check for a particular result, see
+[Which check do I need?](which-check.html).
+
+A recalculation needs three things:
+
+1. **The article prints the numbers that the result depends on.** Group means, SDs and Ns
+   are usually enough for an independent *t*-test, but not for a repeated-measures ANOVA.
+2. **The number of possible methods is small.** recalc tries the choices an article leaves
+   open. If there are too many, almost any value fits.
+3. **The result can be repeated.** A bootstrapped *p* cannot be calculated from
+   summary statistics.
+
+Most of the gaps below come from the first point.
+
+## What recalc can check
+
+### Comparing groups
+
+| Test or quantity | Values checked | Variants considered | Function |
+|---|---|---|---|
+| Independent-samples *t*-test | *p*, *t*, df | Student's, Welch's | `recalc_independent_t()` |
+| Cohen's *d*, Hedges' *g*, Glass's delta | estimate, CI | several denominators, small-sample corrections and CI methods | `recalc_independent_t()` |
+| One-way between-groups ANOVA | *F*, *p*, error df, eta-squared | Fisher's, Welch's | `recalc_oneway_anova()` |
+
+### Repeated measures
+
+| Test or quantity | Values checked | What it needs | Function |
+|---|---|---|---|
+| Paired *t*-test | *t*, *p*, mean and SD of the change | M and SD at each time, or of the change; the correlation helps but is not required | `recalc_paired_t()` |
+| One-sample *t*-test | *t*, *p* | give the mean minus the test value as `m_diff`, and the SD as `sd_diff` | `recalc_paired_t()` |
+| Pre-post correlation | whether it is possible, and a reported *r* | SDs of pre, post and change | `recalc_prepost_r()` |
+| Group × time interaction, two groups and two times | the correlation that *F* implies | M and SD at each time, and N, per group | `recalc_prepost_r_from_f()` |
+| SD of a change score | reported SD | SDs of pre and post, and *r* | `recalc_change_sd_from_r()` |
+
+### Counts and proportions
+
+| Test or quantity | Values checked | Variants considered | Function |
+|---|---|---|---|
+| Test of association in a table of counts | *p*, chi-squared | Pearson, Yates, likelihood ratio, N − 1, Fisher's exact and mid-*p*, unpooled *z*-test | `recalc_chisq()` |
+| Odds ratio of a 2x2 table | estimate, CI, *p* | two estimators, five kinds of CI | `recalc_oddsratio()` |
+
+Both also accept two proportions and their Ns instead of a 2x2 table of counts.
+
+### Linear regression
+
+| Test or quantity | Values checked | Function |
+|---|---|---|
+| One coefficient | *t*, *p*, CI, beta, squared semipartial correlation | `recalc_t_from_b_se()`, `recalc_p_from_t_df()`, `recalc_ci_from_b_se()`, `recalc_beta_from_b()`, `recalc_t_bound_from_beta()`, `recalc_semipartial_r2_from_t()` |
+| The model | R², adjusted R², *F*, *p*, change in *F* between blocks | `recalc_f_from_r2()`, `recalc_r2_from_f()`, `recalc_p_from_f()`, `recalc_p_from_r2()`, `recalc_adj_r2()`, `recalc_r2_from_blocks()`, `recalc_delta_f()` |
+| Coefficients against the correlations | betas, R², *F* and the correlation between two predictors | `recalc_r2_from_betas_corrs()`, `recalc_f_from_betas_corrs()`, `recalc_r2_floor_from_correlations()`, `recalc_betas_from_corrs_k2()`, `recalc_r12_from_betas_corrs()` |
+| Refitting from a correlation matrix | beta and *b*; also calculates their CIs, *t* and *p* | `recalc_regression_from_cor_mat()` |
+| Mislabelled columns | *b* as beta, adjusted R² as R², one-tailed *p* as two-tailed | `diagnose_beta_label()`, `diagnose_r2_label()`, `diagnose_p_tails()` |
+
+`audit_regression()` runs most of these at once on whatever a regression table reports.
+
+The checks against correlations assume that both tables describe the same people. If the
+correlations use all available data and the regression only complete cases, correct
+coefficients can be flagged.
+
+### Checks that work for many tests
+
+These need no group statistics, so they also apply to parts of the analyses that recalc cannot
+recalculate in full.
+
+| Check | Applies to | Function |
+|---|---|---|
+| Estimate, CI and *p* agree | mean differences, coefficients, and odds, risk and hazard ratios, also if adjusted for covariates | `recalc_estimate_ci_p()` |
+| *p* from *t* and its df | any *t*-test; with `df = Inf`, any *z*-test | `recalc_p_from_t_df()` |
+| *p* from *F* and its two df | any *F*-test, including repeated measures and corrected df | `recalc_p_from_f()` |
+| Partial eta-squared from *F* and its df | any effect in an ANOVA | `recalc_partial_eta2_from_f()` |
+
+### Descriptive statistics, reliability and mediation
+
+| Quantity | Values checked | Function |
+|---|---|---|
+| Whole sample against its subgroups | overall N, mean and SD | `recalc_total_from_subgroups()` |
+| A subgroup that was not reported | whether its N, mean and SD are possible | `recalc_missing_subgroup()` |
+| Cronbach's alpha | alpha, from item correlations and SDs | `recalc_alpha_from_cor_sd()` |
+| Indirect effect in a simple mediation (experimental) | *a* × *b*, and *p* from a Sobel, Aroian or Goodman test | `recalc_mediation()` |
+
+### Several results from one article
+
+`recalc_batch()` runs any check on a whole table of results. With its `source` argument it
+also asks whether one form of rounding, one test and one formula explain all the results from
+an article; see [How recalc decides](decision-rules.html).
+
+## What recalc does not check
+
+"Still possible" names the parts of such an analysis that the checks above do cover.
+
+### The article rarely prints enough
+
+| Analysis | What is usually missing | Still possible |
+|---|---|---|
+| Repeated-measures ANOVA with three or more times | the correlations between the times | *p* and partial eta-squared from *F* and its df |
+| Mixed (between-within) ANOVA beyond two groups and two times, and its main effects | the same correlations, in each group | the same |
+| ANCOVA, such as post-test scores adjusted for baseline | the correlation of the covariate with the outcome, and the covariate means if only adjusted means are printed | estimate, CI and *p*; *p* from *F* |
+| Mixed (multilevel) models and GEE | the variance components, the correlation structure and how df were calculated | estimate, CI and *p* |
+| Regression with covariates, without a correlation matrix | the correlations between the predictors | the checks of each coefficient and of R² and *F* |
+| Logistic, Poisson and Cox models with covariates | the individual data, which the model is fitted to | estimate, CI and *p* |
+| Kaplan-Meier curves and log-rank tests | the time of each event and dropout | the CI and *p* of a hazard ratio |
+| Mann-Whitney, Wilcoxon and Kruskal-Wallis tests | the ranks: medians or means do not determine them | *p* from a printed *z* |
+| McNemar's test | how many people changed in each direction, if only the two percentages are printed | nothing |
+| Cluster-randomised trials | the intraclass correlation, or the cluster sizes | estimate, CI and *p* |
+| Factor analysis and structural equation models | the full covariance matrix, for the loadings and paths | *a* × *b* of an indirect effect |
+
+**Why repeated measures are so hard.** The test depends on how much people's *changes*
+vary, and not on how much people vary at each time. The two are linked by the correlation
+between the times:
+
+$$SD_{change}^2 = SD_1^2 + SD_2^2 - 2 r \, SD_1 SD_2$$
+
+Articles usually print the SD at each time, and rarely *r* or the SD of the change. With two
+times only one number is missing, so `recalc_paired_t()` can try every correlation from -1 to
+1 and show the one that the result implies. This avoids flagging correct results, but it
+misses many errors. In one simulation, a *t* that was 10% too large was caught in 1% of cases
+without the correlation and in 52% with it. With three times there are three unknown
+correlations, and with four there are six. A check that allowed every combination would have
+the same weakness.
+
+Assuming a typical correlation is no solution, because published ones vary widely; see
+[Pre-post designs and reliability](prepost-and-reliability.html).
+
+### The result cannot be repeated, or depends on too many choices
+
+| Analysis | Why not |
+|---|---|
+| Bootstrapped and permutation *p*-values and CIs | They are calculated by resampling the individual data. This includes most current mediation analyses, so a mismatch in `recalc_mediation_p()` is a question about the method, not an error |
+| Bayesian estimates and credible intervals | They depend on the prior and the full model, and often on simulation |
+| Results after multiple imputation | They combine several filled-in datasets that the article does not show |
+| Weighted survey estimates | They depend on each person's weight |
+| Machine-learning results | They depend on the data, the tuning and random splits |
+
+### The numbers are often printed, but there is no check yet
+
+These could be recalculated in principle. Being on this list does not mean that a check is
+planned.
+
+| Analysis | Difficulty |
+|---|---|
+| Factorial between-groups ANOVA | With unequal group sizes, the result depends on the type of sums of squares |
+| Contrasts and post hoc tests after an ANOVA | They can use the error term of the whole ANOVA and one of many corrections for multiple tests. `recalc_independent_t()` covers only separate *t*-tests |
+| Effect sizes for paired designs, such as *d*~z~ and *d*~av~ | Several versions exist under one name |
+| Significance of a correlation, and *p* from a printed chi-squared without its table | None in particular; [statcheck](https://CRAN.R-project.org/package=statcheck) covers both |
+| Risk ratio, risk difference and number needed to treat, from counts | Several CI methods. An estimate, its CI and its *p* can be checked against each other |
+| Sensitivity, specificity and Cohen's kappa | None in particular |
+| Meta-analysis: pooled effect, Q and I² | Several estimators of the variance between studies |
+
+### Other kinds of check
+
+recalc asks whether reported results follow from each other. It does not ask whether a mean
+or SD is possible for its N and scale (GRIM, GRIMMER and bounds checks), except for a missing
+subgroup. [strait](https://github.com/ianhussey/strait) does that. Nor does it look at raw data, or judge whether the
+analysis was a good choice.
+
+## A result that is not covered
+
+"Not covered" says nothing about whether a result is right. If the missing number exists, such
+as the SD of the change scores, it may be in a supplement, a table of another article on the
+same data or the shared data, or the authors may provide it. A result of a type that recalc
+covers can also be outside its reach, for example if the test used fewer people than the
+table of means. [Interpreting recalc results](interpreting-results.html) lists such cases.

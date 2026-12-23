@@ -21,6 +21,7 @@ articles:
     navbar: Getting started
     contents:
       - articles/which-check
+      - articles/what-recalc-covers
       - articles/interpreting-results
       - articles/decision-rules
   - title: Worked examples
