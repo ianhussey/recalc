@@ -44,9 +44,22 @@ multiverse of rounding and analytic choices.
 - [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md)
   : Recalculate a one-way between-groups ANOVA from group means, SDs and
   Ns
+- [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)
+  : Recalculate a two-way between-groups ANOVA from cell means, SDs and
+  Ns
 - [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md)
   : Check that an estimate, its confidence interval and its p-value
   agree
+
+## p-values from test statistics
+
+Check a reported p against its statistic. For t and F, see the
+single-coefficient and model-level checks.
+
+- [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md)
+  : Recalculate p from a z statistic
+- [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md)
+  : Recalculate p from a chi-squared statistic and its df
 
 ## Contingency tables
 

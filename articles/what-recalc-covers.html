@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,6 +148,15 @@ any value fits.</li>
 <em>F</em>, <em>p</em>, error df, eta-squared</td>
 <td>Fisher’s, Welch’s</td>
 <td><code><a href="../reference/recalc_oneway_anova.html">recalc_oneway_anova()</a></code></td>
+</tr>
+<tr class="even">
+<td>Two-way between-groups ANOVA</td>
+<td>
+<em>F</em>, <em>p</em>, error df, eta-squared, for each main effect
+and the interaction</td>
+<td>types I, II and III sums of squares; partial or whole
+eta-squared</td>
+<td><code><a href="../reference/recalc_twoway_anova.html">recalc_twoway_anova()</a></code></td>
 </tr>
 </tbody>
 </table>
@@ -349,8 +358,7 @@ also if adjusted for covariates</td>
 <tr class="even">
 <td>
 <em>p</em> from <em>t</em> and its df</td>
-<td>any <em>t</em>-test; with <code>df = Inf</code>, any
-<em>z</em>-test</td>
+<td>any <em>t</em>-test</td>
 <td><code><a href="../reference/recalc_p_from_t_df.html">recalc_p_from_t_df()</a></code></td>
 </tr>
 <tr class="odd">
@@ -359,6 +367,22 @@ also if adjusted for covariates</td>
 <td>any <em>F</em>-test, including repeated measures and corrected
 df</td>
 <td><code><a href="../reference/recalc_p_from_f.html">recalc_p_from_f()</a></code></td>
+</tr>
+<tr class="even">
+<td>
+<em>p</em> from <em>z</em>
+</td>
+<td>any <em>z</em>-test, such as a Wald <em>z</em> or the asymptotic
+<em>p</em> of a rank test</td>
+<td><code><a href="../reference/recalc_p_from_z.html">recalc_p_from_z()</a></code></td>
+</tr>
+<tr class="odd">
+<td>
+<em>p</em> from chi-squared and its df</td>
+<td>likelihood-ratio, Wald, Kruskal-Wallis and Friedman tests, the fit
+of a structural equation model, and tables whose counts are not
+printed</td>
+<td><code><a href="../reference/recalc_p_from_chisq.html">recalc_p_from_chisq()</a></code></td>
 </tr>
 <tr class="even">
 <td>Partial eta-squared from <em>F</em> and its df</td>
@@ -479,20 +503,22 @@ calculated</td>
 <tr class="odd">
 <td>Kaplan-Meier curves and log-rank tests</td>
 <td>the time of each event and dropout</td>
-<td>the CI and <em>p</em> of a hazard ratio</td>
+<td>the CI and <em>p</em> of a hazard ratio; <em>p</em> from the
+chi-squared of a log-rank test</td>
 </tr>
 <tr class="even">
 <td>Mann-Whitney, Wilcoxon and Kruskal-Wallis tests</td>
 <td>the ranks: medians or means do not determine them</td>
 <td>
-<em>p</em> from a printed <em>z</em>
-</td>
+<em>p</em> from a printed <em>z</em> or chi-squared, unless the
+<em>p</em> is exact</td>
 </tr>
 <tr class="odd">
 <td>McNemar’s test</td>
 <td>how many people changed in each direction, if only the two
 percentages are printed</td>
-<td>nothing</td>
+<td>
+<em>p</em> from a printed chi-squared</td>
 </tr>
 <tr class="even">
 <td>Cluster-randomised trials</td>
@@ -504,7 +530,8 @@ percentages are printed</td>
 <td>Factor analysis and structural equation models</td>
 <td>the full covariance matrix, for the loadings and paths</td>
 <td>
-<em>a</em> × <em>b</em> of an indirect effect</td>
+<em>p</em> of the model fit from its chi-squared; <em>a</em> ×
+<em>b</em> of an indirect effect</td>
 </tr>
 </tbody>
 </table>
@@ -583,9 +610,9 @@ mean that a check is planned.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>Factorial between-groups ANOVA</td>
+<td>Between-groups ANOVA with three or more factors</td>
 <td>With unequal group sizes, the result depends on the type of sums of
-squares</td>
+squares, and articles rarely print the statistics of every cell</td>
 </tr>
 <tr class="even">
 <td>Contrasts and post hoc tests after an ANOVA</td>
@@ -600,10 +627,9 @@ covers only separate <em>t</em>-tests</td>
 <td>Several versions exist under one name</td>
 </tr>
 <tr class="even">
-<td>Significance of a correlation, and <em>p</em> from a printed
-chi-squared without its table</td>
+<td>Significance of a correlation</td>
 <td>None in particular; <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a> covers
-both</td>
+it</td>
 </tr>
 <tr class="odd">
 <td>Risk ratio, risk difference and number needed to treat, from

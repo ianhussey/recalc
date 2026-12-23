@@ -27,6 +27,7 @@ Most of the gaps below come from the first point.
 | Independent-samples *t*-test | *p*, *t*, df | Student’s, Welch’s | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) |
 | Cohen’s *d*, Hedges’ *g*, Glass’s delta | estimate, CI | several denominators, small-sample corrections and CI methods | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) |
 | One-way between-groups ANOVA | *F*, *p*, error df, eta-squared | Fisher’s, Welch’s | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) |
+| Two-way between-groups ANOVA | *F*, *p*, error df, eta-squared, for each main effect and the interaction | types I, II and III sums of squares; partial or whole eta-squared | [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md) |
 
 ### Repeated measures
 
@@ -73,8 +74,10 @@ analyses that recalc cannot recalculate in full.
 | Check | Applies to | Function |
 |----|----|----|
 | Estimate, CI and *p* agree | mean differences, coefficients, and odds, risk and hazard ratios, also if adjusted for covariates | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) |
-| *p* from *t* and its df | any *t*-test; with `df = Inf`, any *z*-test | [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) |
+| *p* from *t* and its df | any *t*-test | [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) |
 | *p* from *F* and its two df | any *F*-test, including repeated measures and corrected df | [`recalc_p_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_f.md) |
+| *p* from *z* | any *z*-test, such as a Wald *z* or the asymptotic *p* of a rank test | [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md) |
+| *p* from chi-squared and its df | likelihood-ratio, Wald, Kruskal-Wallis and Friedman tests, the fit of a structural equation model, and tables whose counts are not printed | [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md) |
 | Partial eta-squared from *F* and its df | any effect in an ANOVA | [`recalc_partial_eta2_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.md) |
 
 ### Descriptive statistics, reliability and mediation
@@ -109,11 +112,11 @@ above do cover.
 | Mixed (multilevel) models and GEE | the variance components, the correlation structure and how df were calculated | estimate, CI and *p* |
 | Regression with covariates, without a correlation matrix | the correlations between the predictors | the checks of each coefficient and of R² and *F* |
 | Logistic, Poisson and Cox models with covariates | the individual data, which the model is fitted to | estimate, CI and *p* |
-| Kaplan-Meier curves and log-rank tests | the time of each event and dropout | the CI and *p* of a hazard ratio |
-| Mann-Whitney, Wilcoxon and Kruskal-Wallis tests | the ranks: medians or means do not determine them | *p* from a printed *z* |
-| McNemar’s test | how many people changed in each direction, if only the two percentages are printed | nothing |
+| Kaplan-Meier curves and log-rank tests | the time of each event and dropout | the CI and *p* of a hazard ratio; *p* from the chi-squared of a log-rank test |
+| Mann-Whitney, Wilcoxon and Kruskal-Wallis tests | the ranks: medians or means do not determine them | *p* from a printed *z* or chi-squared, unless the *p* is exact |
+| McNemar’s test | how many people changed in each direction, if only the two percentages are printed | *p* from a printed chi-squared |
 | Cluster-randomised trials | the intraclass correlation, or the cluster sizes | estimate, CI and *p* |
-| Factor analysis and structural equation models | the full covariance matrix, for the loadings and paths | *a* × *b* of an indirect effect |
+| Factor analysis and structural equation models | the full covariance matrix, for the loadings and paths | *p* of the model fit from its chi-squared; *a* × *b* of an indirect effect |
 
 **Why repeated measures are so hard.** The test depends on how much
 people’s *changes* vary, and not on how much people vary at each time.
@@ -154,10 +157,10 @@ mean that a check is planned.
 
 | Analysis | Difficulty |
 |----|----|
-| Factorial between-groups ANOVA | With unequal group sizes, the result depends on the type of sums of squares |
+| Between-groups ANOVA with three or more factors | With unequal group sizes, the result depends on the type of sums of squares, and articles rarely print the statistics of every cell |
 | Contrasts and post hoc tests after an ANOVA | They can use the error term of the whole ANOVA and one of many corrections for multiple tests. [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) covers only separate *t*-tests |
 | Effect sizes for paired designs, such as *d*_(z) and *d*_(av) | Several versions exist under one name |
-| Significance of a correlation, and *p* from a printed chi-squared without its table | None in particular; [statcheck](https://CRAN.R-project.org/package=statcheck) covers both |
+| Significance of a correlation | None in particular; [statcheck](https://CRAN.R-project.org/package=statcheck) covers it |
 | Risk ratio, risk difference and number needed to treat, from counts | Several CI methods. An estimate, its CI and its *p* can be checked against each other |
 | Sensitivity, specificity and Cohen’s kappa | None in particular |
 | Meta-analysis: pooled effect, Q and I² | Several estimators of the variance between studies |

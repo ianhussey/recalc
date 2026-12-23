@@ -72,9 +72,12 @@ The `verdict` column of every result is one of:
 
 - inconsistent, fits if one-tailed:
 
-  Nothing reproduces a *p* as two-sided. If the *t*-test were
-  one-tailed, it would be consistent. Tried by the *t*-test checks
-  before the SDs are read as SEs.
+  Nothing reproduces a *p* as two-sided. If the test were one-tailed, it
+  would be consistent. Tried by the *t*-test checks before the SDs are
+  read as SEs, and by
+  [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md)
+  and
+  [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md).
 
 - inconsistent:
 
@@ -101,8 +104,9 @@ N - 1 chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions,
 and `"no"` means "not in the versions looked at". `"R"` covers base R
-and the packages effectsize, effsize, psych, vcd, epitools, exact2x2 and
-lavaan. An `"unknown"` never counts against a reported value.
+and the packages car, effectsize, effsize, psych, vcd, epitools,
+exact2x2 and lavaan. An `"unknown"` never counts against a reported
+value.
 
 ## See also
 

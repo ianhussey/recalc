@@ -13,7 +13,7 @@ which was used."><meta property="og:image" content="https://ianhussey.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -156,17 +156,24 @@ row asks whether one F gives them all.</p>
 <p>The result does not apply to weighted data, to ANOVAs with covariates or further
 factors, or if the group statistics and the test are from different people, for
 example because of missing data.</p>
+<p>The check follows Nick Brown's (2018) <code>f_range()</code>, which found the possible values of F
+from rounded means and SDs. That function was built on the rpsychi package (Okumura).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Welch, B. L. (1951). On the comparison of several mean values: An alternative
+    <p>Brown, N. J. L. (2018). <em>Some quick and dirty R code for checking between-subjects F (and
+t) statistics</em>. <a href="https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html" class="external-link">https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html</a></p>
+<p>Okumura, Y. <em>rpsychi: Statistics for psychiatric research</em> (version 0.8). R package, no
+longer on CRAN.</p>
+<p>Welch, B. L. (1951). On the comparison of several mean values: An alternative
 approach. <em>Biometrika</em>, 38(3/4), 330-336.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other t-tests and ANOVA:
 <code><a href="recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code>,
-<code><a href="recalc_paired_t.html">recalc_paired_t()</a></code></p></div>
+<code><a href="recalc_paired_t.html">recalc_paired_t()</a></code>,
+<code><a href="recalc_twoway_anova.html">recalc_twoway_anova()</a></code></p></div>
     </div>
 
     <div class="section level2">

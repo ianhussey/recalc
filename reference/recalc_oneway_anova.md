@@ -100,7 +100,18 @@ The result does not apply to weighted data, to ANOVAs with covariates or
 further factors, or if the group statistics and the test are from
 different people, for example because of missing data.
 
+The check follows Nick Brown's (2018) `f_range()`, which found the
+possible values of F from rounded means and SDs. That function was built
+on the rpsychi package (Okumura).
+
 ## References
+
+Brown, N. J. L. (2018). *Some quick and dirty R code for checking
+between-subjects F (and t) statistics*.
+<https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html>
+
+Okumura, Y. *rpsychi: Statistics for psychiatric research* (version
+0.8). R package, no longer on CRAN.
 
 Welch, B. L. (1951). On the comparison of several mean values: An
 alternative approach. *Biometrika*, 38(3/4), 330-336.
@@ -109,7 +120,8 @@ alternative approach. *Biometrika*, 38(3/4), 330-336.
 
 Other t-tests and ANOVA:
 [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md),
-[`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
+[`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
+[`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)
 
 ## Examples
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,16 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.16.0" id="recalc-0160">recalc 0.16.0<a class="anchor" aria-label="anchor" href="#recalc-0160"></a></h2>
+<ul><li>New <code><a href="../reference/recalc_twoway_anova.html">recalc_twoway_anova()</a></code> recalculates F, <em>p</em> and eta-squared of both main effects and the interaction from the mean, SD and n of each cell. If the cells differ in size, it tries types I, II and III sums of squares, and asks whether one type gives all values. <code><a href="../reference/recalc_batch.html">recalc_batch()</a></code> compares the type across rows from one source.</li>
+<li>New <code><a href="../reference/recalc_p_from_z.html">recalc_p_from_z()</a></code> and <code><a href="../reference/recalc_p_from_chisq.html">recalc_p_from_chisq()</a></code> recalculate a <em>p</em> from a reported <em>z</em>, or from a reported chi-squared statistic and its df. They are for papers that do not give the counts, and for statistics that do not come from a table of counts. If the counts are known, <code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> checks more. Contributed by lhdjung (PR 29). As in the other checks, a value that fits only if truncated is “consistent but niche choices”, and a two-sided <em>p</em> from <em>z</em> that would fit a one-tailed test is “inconsistent, fits if one-tailed”.</li>
+<li>
+<code><a href="../reference/recalc_r2_floor_from_correlations.html">recalc_r2_floor_from_correlations()</a></code> finds its limits directly instead of trying every combination of rounding limits, which took very long with many correlations. Also by lhdjung. The results are the same.</li>
+<li>
+<code><a href="../reference/recalc_chisq.html">recalc_chisq()</a></code> and <code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code> stop if <code>chi2</code> is negative.</li>
+<li>The README and the help pages of the package and of <code><a href="../reference/recalc_oneway_anova.html">recalc_oneway_anova()</a></code> credit Nick Brown’s <code>f_range()</code>, on which the idea of recalc is based, and the rpsychi package.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.0" id="recalc-0150">recalc 0.15.0<a class="anchor" aria-label="anchor" href="#recalc-0150"></a></h2>
 <div class="section level3">

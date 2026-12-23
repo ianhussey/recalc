@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,11 +97,13 @@
 </h2>
 <p>A reported statistical result is not a single number. It was computed from inputs that are rounded, and via an analysis whose choices a paper rarely states in full. So a reported result is compatible with a <em>range</em> of recalculated values, not one.</p>
 <p><code>recalc</code> recomputes the result across the multiverse of those choices — the rounding of every input and output, Student’s vs Welch’s <em>t</em>, one- vs two-sided tests, SDs read as SEs, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under <em>any</em> defensible choice is thereby distinguished from one that merely depends on an unstated convention.</p>
-<p>As a recalculation method it is conceptually related to <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a>. It was inspired by:</p>
-<ul>
-<li>the <code>rpsychi</code> R package (v0.8, no longer on CRAN due to lack of maintenance),</li>
-<li>Nick Brown’s <code>f_range()</code> function (<a href="https://steamtraen.blogspot.com/2018/01/" class="external-link uri">https://steamtraen.blogspot.com/2018/01/</a>).</li>
-</ul>
+<p>As a recalculation method it is conceptually related to <a href="https://CRAN.R-project.org/package=statcheck" class="external-link">statcheck</a>.</p>
+<div class="section level3">
+<h3 id="where-it-comes-from">Where it comes from<a class="anchor" aria-label="anchor" href="#where-it-comes-from"></a>
+</h3>
+<p>The intellectual basis of <code>recalc</code> is Nick Brown’s <code>f_range()</code> function, from his 2018 blog post <a href="https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html" class="external-link">Some quick and dirty R code for checking between-subjects F (and t) statistics</a>. It asked which <em>F</em> or <em>t</em> values are possible once the rounding of the reported means and SDs is taken into account. <code>recalc</code> extends that question to more statistics and to unstated analytic choices.</p>
+<p><code>f_range()</code> in turn used the <code>rpsychi</code> R package by Yasuyuki Okumura (v0.8, no longer on CRAN), which calculates <em>t</em>-tests and ANOVAs from published means, SDs and sample sizes.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
@@ -256,8 +258,24 @@
 <em>F</em>, <em>p</em> and eta-squared of a one-way ANOVA (Fisher’s or Welch’s) from group means, SDs and Ns</td>
 </tr>
 <tr>
+<td><code><a href="reference/recalc_twoway_anova.html">recalc_twoway_anova()</a></code></td>
+<td>
+<em>F</em>, <em>p</em> and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns</td>
+</tr>
+<tr>
 <td><code><a href="reference/recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code></td>
 <td>whether an estimate, its confidence interval and its <em>p</em> agree</td>
+</tr>
+<tr>
+<td><strong>Test statistics</strong></td>
+<td></td>
+</tr>
+<tr>
+<td>
+<code><a href="reference/recalc_p_from_z.html">recalc_p_from_z()</a></code>, <code><a href="reference/recalc_p_from_chisq.html">recalc_p_from_chisq()</a></code>
+</td>
+<td>
+<em>p</em>-value from a reported <em>z</em>, or from a χ² and its df (for <em>t</em> and <em>F</em>, see Regression)</td>
 </tr>
 <tr>
 <td><strong>Contingency tables</strong></td>

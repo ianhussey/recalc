@@ -34,13 +34,21 @@ choice is thereby distinguished from one that merely depends on an
 unstated convention.
 
 As a recalculation method it is conceptually related to
-[statcheck](https://CRAN.R-project.org/package=statcheck). It was
-inspired by:
+[statcheck](https://CRAN.R-project.org/package=statcheck).
 
-- the `rpsychi` R package (v0.8, no longer on CRAN due to lack of
-  maintenance),
-- Nick Brown’s `f_range()` function
-  (<https://steamtraen.blogspot.com/2018/01/>).
+### Where it comes from
+
+The intellectual basis of `recalc` is Nick Brown’s `f_range()` function,
+from his 2018 blog post [Some quick and dirty R code for checking
+between-subjects F (and t)
+statistics](https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html).
+It asked which *F* or *t* values are possible once the rounding of the
+reported means and SDs is taken into account. `recalc` extends that
+question to more statistics and to unstated analytic choices.
+
+`f_range()` in turn used the `rpsychi` R package by Yasuyuki Okumura
+(v0.8, no longer on CRAN), which calculates *t*-tests and ANOVAs from
+published means, SDs and sample sizes.
 
 ## Installation
 
@@ -216,7 +224,10 @@ and a result tibble with a `consistent` column); see
 | **Other *t*-tests and ANOVA** |  |
 | [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md) | paired *t*-test from the mean and SD at each time, and the pre-post correlation it implies |
 | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | *F*, *p* and eta-squared of a one-way ANOVA (Fisher’s or Welch’s) from group means, SDs and Ns |
+| [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md) | *F*, *p* and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns |
 | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | whether an estimate, its confidence interval and its *p* agree |
+| **Test statistics** |  |
+| [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md), [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md) | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
 | **Contingency tables** |  |
 | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | multiverse of 2x2 odds ratios, their CIs and *p*-values |
@@ -339,9 +350,22 @@ multiverse of rounding and analytic choices.
 - [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md)
   : Recalculate a one-way between-groups ANOVA from group means, SDs and
   Ns
+- [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md)
+  : Recalculate a two-way between-groups ANOVA from cell means, SDs and
+  Ns
 - [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md)
   : Check that an estimate, its confidence interval and its p-value
   agree
+
+## p-values from test statistics
+
+Check a reported p against its statistic. For t and F, see the
+single-coefficient and model-level checks.
+
+- [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md)
+  : Recalculate p from a z statistic
+- [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md)
+  : Recalculate p from a chi-squared statistic and its df
 
 ## Contingency tables
 

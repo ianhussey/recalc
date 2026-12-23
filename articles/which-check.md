@@ -11,11 +11,14 @@ not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md).
 |----|----|----|
 | Two group means, SDs and Ns, with a *p* and/or Cohen’s *d* | [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md) (or `_p()`, `_d()`) | `m1`, `m2`, `sd1`, `sd2`, `n1`, `n2`, plus `p` or `d` |
 | Means, SDs and Ns of three or more groups, with a one-way ANOVA | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | `m`, `sd`, `n`, plus `f`, `p` or `eta2` |
+| Mean, SD and N of every cell of a two-way design, with a between-groups ANOVA | [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md) | `m`, `sd`, `n` as matrices, plus `f`, `p` or `eta2` |
 | Mean and SD at two times (or of the change) and N, with a paired *t*-test | [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md) | `m1`, `m2`, `sd1`, `sd2` (or `m_diff`, `sd_diff`), `n`, plus `t` or `p` |
 | A mean difference, coefficient or ratio with its CI and *p* | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | `counts` (or proportions) and `odds_ratio` |
 | A *t* statistic and df with a *p* | [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) | `t`, `df`, `p` |
+| A *z* statistic with a *p* (not an exact *p* from a rank test) | [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md) | `z`, `p` |
+| A χ² statistic and df with a *p*, but no table of counts | [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md) | `chi2`, `df`, `p` |
 | A coefficient and its SE (and *t*, CI) | [`recalc_t_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_t_from_b_se.md), [`recalc_ci_from_b_se()`](https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.md) | `b`, `se`, and `t` or `ci` |
 | An unstandardised *b* and the SDs of X and Y, with a beta | [`recalc_beta_from_b()`](https://ianhussey.github.io/recalc/reference/recalc_beta_from_b.md) | `b`, `sd_x`, `sd_y`, `beta` |
 | A model R², N and number of predictors, with *F* or *p* | [`recalc_f_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.md), [`recalc_p_from_r2()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r2.md) | `r2`, `n`, `k`, plus `f` or `p` |

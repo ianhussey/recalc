@@ -158,7 +158,9 @@ and SDs gives all of them.
 [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md)
 checks this in a row of its own. So do
 [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md),
-for one *F*, and
+for one *F*,
+[`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md),
+for one type of sums of squares, and
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
 for one correlation. The two limits of a confidence interval must also
 come from the same method.
@@ -240,6 +242,8 @@ several choices does not make a source mixed by itself.
 | Formula for *d* and its correction | all values of *d* | One formula with one correction |
 | CI method | all intervals | One method, with one formula for the SE |
 | Odds ratio | all odds ratios | One estimator |
+| Sums of squares | main effects of two-way ANOVAs with unequal cells | One type (I with one order of the factors, II or III) |
+| Eta-squared | all values of eta-squared from two-way ANOVAs | One definition |
 
 - **Different kinds of value may be rounded differently.** An author may
   cut off *d* by hand and copy *p* from software. If *p* fits only when
