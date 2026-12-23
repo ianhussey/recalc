@@ -273,14 +273,7 @@ recalc_paired_t <- function(
     # |t| that fits both the reported t and the reported p
     size <- if (known(t)) .size_range(t_int) else c(0, Inf)
     if (known(p) && !p_from_t) {
-      bounds <- pmin(pmax(p_int, 0), 1)
-      q <- if (two_sided) {
-        stats::qt(rev(bounds) / 2, df, lower.tail = FALSE)
-      } else {
-        # either direction: |t| for p, or for 1 - p
-        side <- if (bounds[1] >= 0.5) 1 - bounds else rev(bounds)
-        pmax(stats::qt(side, df, lower.tail = FALSE), 0)
-      }
+      q <- .t_size_from_p(p_int, df, two_sided)
       size <- c(max(size[1], q[1]), min(size[2], q[2]))
     }
     together <- .at_least(size[2], size[1])
@@ -326,6 +319,17 @@ recalc_paired_t <- function(
 
 # Internal: x / y with 0 / 0 as `zero`.
 .divide <- function(x, y, zero = 0) if (x == 0 && y == 0) zero else x / y
+
+# Internal: range of |t| for a p in an interval.
+.t_size_from_p <- function(p_int, df, two_sided) {
+  bounds <- pmin(pmax(p_int, 0), 1)
+  if (two_sided) {
+    return(stats::qt(rev(bounds) / 2, df, lower.tail = FALSE))
+  }
+  # either direction: |t| for p, or for 1 - p
+  side <- if (bounds[1] >= 0.5) 1 - bounds else rev(bounds)
+  pmax(stats::qt(side, df, lower.tail = FALSE), 0)
+}
 
 # Internal: range of |x| for x in an interval.
 .size_range <- function(x) {

@@ -14,6 +14,14 @@ Five new checks for values that papers often print without the full statistics:
 They do not check confidence intervals. There are many ways to calculate those, and they are left for
 a later version.
 
+# recalc 0.17.0
+
+* New `recalc_one_sample_t()` recalculates *t*, *p* and Cohen's *d* of a one-sample
+  *t*-test from the mean, SD, n and test value. It calculates *t* and *p* with
+  `recalc_paired_t()`, because a paired test is a one-sample test of the change scores. *d* is
+  checked separately, with the SD of the scores as its denominator, and with or without
+  Hedges' correction. The CI of *d* is not checked yet.
+
 # recalc 0.16.0
 
 * New `recalc_twoway_anova()` recalculates F, *p* and eta-squared of both main effects and

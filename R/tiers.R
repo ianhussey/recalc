@@ -57,6 +57,7 @@
 .build_choices <- function() {
   point_click <- c("SPSS", "jamovi", "JASP")
   d <- "Cohen's d"
+  d1 <- "one-sample d"
   d_ci <- "Cohen's d CI"
   pd <- "paired Cohen's d"
   p22 <- "chi-squared p"
@@ -124,6 +125,17 @@
     .choice(d, "hedges_correction", "exact_unequal", "niche",
             "Hedges' correction with unequal-variance df", "R",
             c("Stata", "jamovi")),
+    # d of a one-sample t-test
+    .choice(d1, "d_formulas", "sample_sd", "standard", "sample SD",
+            c(point_click, "R")),
+    .choice(d1, "d_formulas", "n_divisor", "niche",
+            "SD with N, not N - 1, as divisor"),
+    .choice(d1, "hedges_correction", "none", "standard", "no correction",
+            c(point_click, "R")),
+    .choice(d1, "hedges_correction", "approx", "standard",
+            "Hedges' correction (approximate)"),
+    .choice(d1, "hedges_correction", "exact", "standard",
+            "Hedges' correction (exact)", "R"),
     # d: CI
     .choice(d_ci, "ci_methods", "nct", "standard", "noncentral t CI",
             c("Stata", "R", "jamovi", "JASP")),
@@ -143,7 +155,7 @@
     .choice(d_ci, "se_formulas", "hedges_olkin_j", "niche",
             "Hedges-Olkin SE times Hedges' correction", "R"),
 
-    # d of a paired or one-sample t-test. SPSS: "standard deviation of the difference",
+    # d of a paired t-test. SPSS: "standard deviation of the difference",
     # "average of variances" and "corrected standard deviation of the difference".
     # R: effectsize, metafor and MOTE (dav_sd).
     .choice(pd, "d_formulas", "dz", "standard", "d_z, SD of the change",
@@ -247,7 +259,9 @@
     .choice("t-test p", "include_se_sd_confusion", "se_converted", "relabelled",
             "if the SDs were SEs", .software_names),
     .choice(d, "include_se_sd_confusion", "se_converted", "relabelled",
-            "if the SDs were SEs", .software_names)
+            "if the SDs were SEs", .software_names),
+    .choice(d1, "include_se_sd_confusion", "se_converted", "relabelled",
+            "if the SD were an SE", .software_names)
   )
   out <- .rows_to_df(rows)
   names(out) <- names(rows[[1L]])

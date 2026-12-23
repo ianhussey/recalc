@@ -4,8 +4,8 @@ Development notes moved out of the README. The CRAN-readiness and API
 plan for 0.6.6 to 0.7.2 is complete; see NEWS.md for what changed.
 
 - **CIs of the new effect sizes and of a mean: complicated, left for later.** `recalc_paired_d()`,
-  `recalc_d_from_t()`, `recalc_v_from_chisq()`, `recalc_p_from_r()` and `recalc_se_from_sd()`
-  check no confidence intervals. There are many ways to calculate them, and packages differ.
+  `recalc_d_from_t()`, `recalc_v_from_chisq()`, `recalc_p_from_r()`, `recalc_se_from_sd()`
+  and `recalc_one_sample_t()` check no confidence intervals. There are many ways to calculate them, and packages differ.
   Ian has work on this elsewhere and will come back to it.
 - Compare recalc with effectcheck; see `validation/README.md`.
 - **Integrate granularity and bounds tests more generally.** GRIM / GRIMMER-style
