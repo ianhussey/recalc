@@ -74,6 +74,9 @@ row asks whether one F gives them all.
 The result does not apply to weighted data, to ANOVAs with covariates or further
 factors, or if the group statistics and the test are from different people, for
 example because of missing data.
+
+The check follows Nick Brown's (2018) \code{f_range()}, which found the possible values of F
+from rounded means and SDs. That function was built on the rpsychi package (Okumura).
 }
 \examples{
 recalc_oneway_anova(
@@ -83,6 +86,12 @@ recalc_oneway_anova(
 )
 }
 \references{
+Brown, N. J. L. (2018). \emph{Some quick and dirty R code for checking between-subjects F (and
+t) statistics}. \url{https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html}
+
+Okumura, Y. \emph{rpsychi: Statistics for psychiatric research} (version 0.8). R package, no
+longer on CRAN.
+
 Welch, B. L. (1951). On the comparison of several mean values: An alternative
 approach. \emph{Biometrika}, 38(3/4), 330-336.
 }

@@ -11,6 +11,8 @@
   combination of rounding limits, which took very long with many correlations. Also
   by lhdjung. The results are the same.
 * `recalc_chisq()` and `recalc_oddsratio()` stop if `chi2` is negative.
+* The README and the help pages of the package and of `recalc_oneway_anova()` credit Nick Brown's
+  `f_range()`, on which the idea of recalc is based, and the rpsychi package.
 
 # recalc 0.15.0
 

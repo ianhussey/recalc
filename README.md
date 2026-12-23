@@ -22,10 +22,17 @@ A reported statistical result is not a single number. It was computed from input
 `recalc` recomputes the result across the multiverse of those choices — the rounding of every input and output, Student's vs Welch's *t*, one- vs two-sided tests, SDs read as SEs, and so on — and reports the resulting interval and whether the value printed in the paper falls inside it. A result that cannot be reproduced under *any* defensible choice is thereby distinguished from one that merely depends on an unstated convention.
 
 As a recalculation method it is conceptually related to
-[statcheck](https://CRAN.R-project.org/package=statcheck). It was inspired by:
+[statcheck](https://CRAN.R-project.org/package=statcheck).
 
-- the `rpsychi` R package (v0.8, no longer on CRAN due to lack of maintenance),
-- Nick Brown's `f_range()` function (<https://steamtraen.blogspot.com/2018/01/>).
+### Where it comes from
+
+The intellectual basis of `recalc` is Nick Brown's `f_range()` function, from his 2018 blog post
+[Some quick and dirty R code for checking between-subjects F (and t) statistics](https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html).
+It asked which *F* or *t* values are possible once the rounding of the reported means and SDs is
+taken into account. `recalc` extends that question to more statistics and to unstated analytic choices.
+
+`f_range()` in turn used the `rpsychi` R package by Yasuyuki Okumura (v0.8, no longer on
+CRAN), which calculates *t*-tests and ANOVAs from published means, SDs and sample sizes.
 
 ## Installation
 
