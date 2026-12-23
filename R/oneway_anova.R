@@ -21,6 +21,9 @@
 #' factors, or if the group statistics and the test are from different people, for
 #' example because of missing data.
 #'
+#' The check follows Nick Brown's (2018) `f_range()`, which found the possible values of F
+#' from rounded means and SDs. That function was built on the rpsychi package (Okumura).
+#'
 #' @param m,sd,n Numeric vectors with one value per group: means, SDs and
 #'   sample sizes. The sizes are exact.
 #' @param m_digits,sd_digits Decimal places the means and SDs were reported to: one
@@ -39,6 +42,12 @@
 #'   for *p*, and rows for `df2` and `eta2` if they were given. Without reported
 #'   values the rows show the recalculated ranges.
 #' @references
+#' Brown, N. J. L. (2018). *Some quick and dirty R code for checking between-subjects F (and
+#' t) statistics*. <https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html>
+#'
+#' Okumura, Y. *rpsychi: Statistics for psychiatric research* (version 0.8). R package, no
+#' longer on CRAN.
+#'
 #' Welch, B. L. (1951). On the comparison of several mean values: An alternative
 #' approach. *Biometrika*, 38(3/4), 330-336.
 #' @family t-tests and ANOVA

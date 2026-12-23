@@ -207,3 +207,74 @@ test_that("audit_regression runs every applicable check", {
   expect_type(report, "character")
   expect_silent(summarise_audit(a, quiet = TRUE))
 })
+
+test_that("a missing t or z gives an NA row, not an error", {
+  expect_true(is.na(recalc_p_from_t_df(t = NA_real_, df = 48, t_digits = 2,
+                                       p = 0.5, p_digits = 2)$consistent))
+  expect_true(is.na(recalc_semipartial_r2_from_t(
+    t = NA_real_, df = 48, r2 = 0.3, t_digits = 2, r2_digits = 1
+  )$recalculated_upper))
+  expect_true(is.na(recalc_p_from_z(z = NA_real_, z_digits = 2,
+                                    p = 0.5, p_digits = 2)$consistent))
+})
+
+test_that("the R^2 floor is 0 when every correlation was rounded to 0", {
+  res <- recalc_r2_floor_from_correlations(r_y = c(0, 0), r2 = 0,
+                                           r_y_digits = 1, r2_digits = 3)
+  expect_equal(res$recalculated_lower, 0)
+  expect_true(res$consistent)
+  # one correlation clearly above 0 still sets the floor
+  expect_false(recalc_r2_floor_from_correlations(
+    r_y = c(0, 0.3), r2 = 0.01, r_y_digits = 1, r2_digits = 2
+  )$consistent)
+})
+
+test_that("the |t| bound is 0 when beta was rounded to 0", {
+  res <- recalc_t_bound_from_beta(beta = 0, r2 = 0.5, n = 60, k = 2,
+                                  beta_digits = 1, r2_digits = 1)
+  expect_equal(res$recalculated_lower, 0)
+})
+
+test_that("the R^2 floor is quick with many correlations, and exact", {
+  expect_lt(system.time(res <- recalc_r2_floor_from_correlations(
+    r_y = rep(0, 20), r_y_digits = 2
+  ))[["elapsed"]], 1)
+  expect_equal(c(res$recalculated_lower, res$recalculated_upper),
+               c(0, 0.005^2))
+  res <- recalc_r2_floor_from_correlations(r_y = c(-0.30, 0.10, 0), r2 = 0.09,
+                                           r_y_digits = 2, r2_digits = 2)
+  expect_equal(c(res$recalculated_lower, res$recalculated_upper),
+               c(0.295^2, 0.305^2))
+  expect_true(res$consistent)
+})
+
+test_that("the R^2 floor takes decimals per correlation, missing values, truncation", {
+  floor_of <- function(...) {
+    recalc_r2_floor_from_correlations(..., r2_digits = 2)
+  }
+  res <- floor_of(r_y = c(0.5, 0.31), r2 = 0.25, r_y_digits = c(1, 2))
+  expect_equal(c(res$recalculated_lower, res$recalculated_upper),
+               c(0.45^2, 0.55^2))
+  expect_true(is.na(floor_of(r_y = c(0.3, NA), r2 = 0.25, r_y_digits = 2)$consistent))
+  expect_error(floor_of(r_y = numeric(0), r2 = 0.25, r_y_digits = 2), "At least 1")
+  # .6249 and .3905, both cut off
+  res <- recalc_r2_floor_from_correlations(r_y = 0.62, r2 = 0.3, r_y_digits = 2,
+                                           r2_digits = 1)
+  expect_equal(res$verdict, "consistent but niche choices")
+})
+
+test_that("the R^2 floor has the limits that every corner gives", {
+  set.seed(8)
+  for (i in 1:40) {
+    d <- sample(1:3, 4, TRUE)
+    r <- round(runif(4, -0.6, 0.6) * sample(0:1, 4, TRUE), d)
+    mode <- sample(c("up_or_down", "trunc"), 1)
+    ends <- Map(function(x, digits) {
+      int <- interval_from_digits(x, digits, rounding = mode)
+      if (int[1] < 0 && int[2] > 0) c(int, 0) else int
+    }, r, d)
+    all <- apply(expand.grid(unname(ends))^2, 1, max)
+    res <- recalc_r2_floor_from_correlations(r_y = r, r_y_digits = d, rounding = mode)
+    expect_equal(c(res$recalculated_lower, res$recalculated_upper), range(all))
+  }
+})

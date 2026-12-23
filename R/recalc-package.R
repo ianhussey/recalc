@@ -64,6 +64,12 @@
 #' **Renamed in 0.7.0.** The 0.6 argument and function names were removed in
 #' 0.8.0; `NEWS.md` lists each old name with its replacement.
 #'
+#' @section Background:
+#' The idea of the package comes from Nick Brown's `f_range()`, which found the F and t
+#' values that are possible given the rounding of reported means and SDs
+#' ([blog post, 2018](https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html)).
+#' It used the rpsychi package by Yasuyuki Okumura, which is no longer on CRAN.
+#'
 #' @seealso Useful entry points:
 #'   [recalc_independent_t()] (independent-samples t-test), [recalc_chisq()]
 #'   (contingency tables), [recalc_regression_from_cor_mat()] and

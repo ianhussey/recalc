@@ -71,6 +71,14 @@ deprecation period.
 0.8.0; \code{NEWS.md} lists each old name with its replacement.
 }
 
+\section{Background}{
+
+The idea of the package comes from Nick Brown's \code{f_range()}, which found the F and t
+values that are possible given the rounding of reported means and SDs
+(\href{https://steamtraen.blogspot.com/2018/01/some-quick-and-dirty-r-code-for.html}{blog post, 2018}).
+It used the rpsychi package by Yasuyuki Okumura, which is no longer on CRAN.
+}
+
 \seealso{
 Useful entry points:
 \code{\link{recalc_independent_t}()} (independent-samples t-test), \code{\link[=recalc_chisq]{recalc_chisq()}}

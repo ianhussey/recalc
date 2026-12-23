@@ -19,7 +19,9 @@
   test = c("p_method", "method", "mediation", "reference"),
   formula = c("d_formula", "hedges_correction"),
   "CI method" = c("ci_method", "se_formula"),
-  "odds ratio" = "estimator"
+  "odds ratio" = "estimator",
+  "sums of squares" = "ss_type",
+  "eta-squared" = "eta2_type"
 )
 
 # Internal: the choices that fit one value, as a list with one data frame per kind
