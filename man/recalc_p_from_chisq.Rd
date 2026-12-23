@@ -71,6 +71,9 @@ recalc_p_from_chisq(chi2 = 31.8, df = 4, chi2_digits = 1,
 for t and F.
 
 Other test statistics: 
-\code{\link{recalc_p_from_z}()}
+\code{\link{recalc_d_from_t}()},
+\code{\link{recalc_p_from_r}()},
+\code{\link{recalc_p_from_z}()},
+\code{\link{recalc_v_from_chisq}()}
 }
 \concept{test statistics}

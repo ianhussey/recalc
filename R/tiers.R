@@ -58,6 +58,7 @@
   point_click <- c("SPSS", "jamovi", "JASP")
   d <- "Cohen's d"
   d_ci <- "Cohen's d CI"
+  pd <- "paired Cohen's d"
   p22 <- "chi-squared p"
   or <- "odds ratio"
   or_ci <- "odds ratio CI"
@@ -141,6 +142,33 @@
             "SE without the d term"),
     .choice(d_ci, "se_formulas", "hedges_olkin_j", "niche",
             "Hedges-Olkin SE times Hedges' correction", "R"),
+
+    # d of a paired or one-sample t-test. SPSS: "standard deviation of the difference",
+    # "average of variances" and "corrected standard deviation of the difference".
+    # R: effectsize, metafor and MOTE (dav_sd).
+    .choice(pd, "d_formulas", "dz", "standard", "d_z, SD of the change",
+            c("SPSS", "R", "jamovi")),
+    .choice(pd, "d_formulas", "dav", "standard",
+            "d_av, root mean of the two variances", c("SPSS", "R")),
+    .choice(pd, "d_formulas", "drm", "standard",
+            "d_rm, SD of the change corrected for the correlation", c("SPSS", "R")),
+    .choice(pd, "d_formulas", "dav_sd", "niche", "d_av, mean of the two SDs", "R"),
+    .choice(pd, "d_formulas", "sd1", "niche", "SD at time 1", other_name = "R"),
+    .choice(pd, "d_formulas", "sd2", "niche", "SD at time 2", other_name = "R"),
+    .choice(pd, "hedges_correction", "none", "standard", "no correction",
+            c("SPSS", "R", "jamovi")),
+    .choice(pd, "hedges_correction", "approx", "standard",
+            "Hedges' correction (approximate)", "R"),
+    .choice(pd, "hedges_correction", "exact", "standard",
+            "Hedges' correction (exact)", "R"),
+    .choice(pd, "hedges_correction", "exact_2n", "niche",
+            "Hedges' correction with 2(n - 1) df", "R"),
+
+    # Cramer's V
+    .choice("Cramer's V", "v_formulas", "plain", "standard", "Cramer's V",
+            c("SPSS", "SAS", "Stata", "R", "jamovi", "JASP")),
+    .choice("Cramer's V", "v_formulas", "bias_corrected", "niche",
+            "Cramer's V with bias correction", "R"),
 
     # 2x2 p
     .choice(p22, "p_methods", "pearson", "standard", "Pearson chi-squared",
@@ -272,8 +300,10 @@
 #'     *t*-test checks before the SDs are read as SEs, and by [recalc_p_from_z()] and
 #'     [recalc_estimate_ci_p()].}
 #'   \item{inconsistent}{No choice considered reproduces it.}
-#'   \item{not judged}{A ratio that does not fit its CI as a Wald interval, but could
-#'     fit another kind; see [recalc_estimate_ci_p()].}
+#'   \item{not judged}{The value does not fit, but could if the paper used a method it does
+#'     not mention, such as a ratio with a CI that is not a Wald interval; see
+#'     [recalc_estimate_ci_p()], [recalc_d_from_t()], [recalc_v_from_chisq()] and
+#'     [recalc_p_from_r()].}
 #' }
 #' `consistent` is `TRUE` for the first three, `NA` for "not judged" and `FALSE` for the
 #' others.
@@ -289,7 +319,8 @@
 #' in only from the program's documentation or source code, or from output
 #' recorded in the package's validation. Programs differ between versions, and
 #' `"no"` means "not in the versions looked at". `"R"` covers base R and the
-#' packages car, effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
+#' packages car, effectsize, effsize, epitools, exact2x2, lavaan, metafor, MOTE, psych,
+#' TOSTER and vcd. An
 #' `"unknown"` never counts against a reported value.
 #'
 #' @param quantity Optional character vector: return only these quantities, for
@@ -344,7 +375,7 @@ recalc_choices <- function(quantity = NULL) {
   hedges_correction = "hedges_correction", ci_method = "ci_methods",
   se_formula = "se_formulas", sd_interpretation = "include_se_sd_confusion",
   estimator = "or_estimators", mediation = "method", reference = "df_t",
-  ss_type = "ss_types", eta2_type = "eta2_types"
+  ss_type = "ss_types", eta2_type = "eta2_types", v_formula = "v_formulas"
 )
 
 # What a program can be said to do with a choice. A combination of choices has

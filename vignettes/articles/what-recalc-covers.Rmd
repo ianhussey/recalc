@@ -37,6 +37,7 @@ Most of the gaps below come from the first point.
 | Test or quantity | Values checked | What it needs | Function |
 |---|---|---|---|
 | Paired *t*-test | *t*, *p*, mean and SD of the change | M and SD at each time, or of the change; the correlation helps but is not required | `recalc_paired_t()` |
+| Cohen's *d* of a paired *t*-test | *d*, as d~z~, d~av~, d~rm~ or divided by one SD, with or without Hedges' correction | *t* and N for d~z~; also the means and SDs for the others | `recalc_paired_d()` |
 | One-sample *t*-test | *t*, *p* | give the mean minus the test value as `m_diff`, and the SD as `sd_diff` | `recalc_paired_t()` |
 | Pre-post correlation | whether it is possible, and a reported *r* | SDs of pre, post and change | `recalc_prepost_r()` |
 | Group × time interaction, two groups and two times | the correlation that *F* implies | M and SD at each time, and N, per group | `recalc_prepost_r_from_f()` |
@@ -79,12 +80,16 @@ recalculate in full.
 | *p* from *F* and its two df | any *F*-test, including repeated measures and corrected df | `recalc_p_from_f()` |
 | *p* from *z* | any *z*-test, such as a Wald *z* or the asymptotic *p* of a rank test | `recalc_p_from_z()` |
 | *p* from chi-squared and its df | likelihood-ratio, Wald, Kruskal-Wallis and Friedman tests, the fit of a structural equation model, and tables whose counts are not printed | `recalc_p_from_chisq()` |
+| *p* from *r* and N | Pearson and partial correlations; Spearman's if the *p* is not exact. For results written in APA style in the text, [statcheck](https://CRAN.R-project.org/package=statcheck) does this automatically | `recalc_p_from_r()` |
+| Cohen's *d* from *t* and the group sizes | independent *t*-tests without means and SDs | `recalc_d_from_t()` |
+| Cramér's V or phi from chi-squared and N | tables whose counts are not printed | `recalc_v_from_chisq()` |
 | Partial eta-squared from *F* and its df | any effect in an ANOVA | `recalc_partial_eta2_from_f()` |
 
 ### Descriptive statistics, reliability and mediation
 
 | Quantity | Values checked | Function |
 |---|---|---|
+| Standard error of a mean | SE, from the SD and N | `recalc_se_from_sd()` |
 | Whole sample against its subgroups | overall N, mean and SD | `recalc_total_from_subgroups()` |
 | A subgroup that was not reported | whether its N, mean and SD are possible | `recalc_missing_subgroup()` |
 | Cronbach's alpha | alpha, from item correlations and SDs | `recalc_alpha_from_cor_sd()` |
@@ -152,8 +157,8 @@ planned.
 |---|---|
 | Between-groups ANOVA with three or more factors | With unequal group sizes, the result depends on the type of sums of squares, and articles rarely print the statistics of every cell |
 | Contrasts and post hoc tests after an ANOVA | They can use the error term of the whole ANOVA and one of many corrections for multiple tests. `recalc_independent_t()` covers only separate *t*-tests |
-| Effect sizes for paired designs, such as *d*~z~ and *d*~av~ | Several versions exist under one name |
-| Significance of a correlation | None in particular; [statcheck](https://CRAN.R-project.org/package=statcheck) covers it |
+| Confidence intervals of effect sizes for paired designs, of *d* from *t*, of Cramér's V and of correlations | There are many ways to calculate them. This is complicated and left for a later version |
+| Conversions between types of effect size, such as an odds ratio to *d* | They need assumptions that the article does not test. The [guide by Jané et al.](https://matthewbjane.quarto.pub/) and the effectsize and metaConvert packages cover them |
 | Risk ratio, risk difference and number needed to treat, from counts | Several CI methods. An estimate, its CI and its *p* can be checked against each other |
 | Sensitivity, specificity and Cohen's kappa | None in particular |
 | Meta-analysis: pooled effect, Q and I² | Several estimators of the variance between studies |

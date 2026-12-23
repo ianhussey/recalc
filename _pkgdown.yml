@@ -57,16 +57,20 @@ reference:
   - title: Other t-tests, ANOVA and confidence intervals
     contents:
       - recalc_paired_t
+      - recalc_paired_d
       - recalc_oneway_anova
       - recalc_twoway_anova
       - recalc_estimate_ci_p
-  - title: p-values from test statistics
+  - title: p-values and effect sizes from test statistics
     desc: >
-      Check a reported p against its statistic. For t and F, see the
+      Check a reported p or effect size against its statistic. For p from t and F, see the
       single-coefficient and model-level checks.
     contents:
       - recalc_p_from_z
       - recalc_p_from_chisq
+      - recalc_p_from_r
+      - recalc_d_from_t
+      - recalc_v_from_chisq
   - title: Contingency tables
     contents:
       - recalc_chisq
@@ -112,6 +116,9 @@ reference:
       - diagnose_beta_label
       - diagnose_r2_label
       - diagnose_p_tails
+  - title: Descriptive statistics
+    contents:
+      - recalc_se_from_sd
   - title: Whole sample versus subgroups
     contents:
       - recalc_total_from_subgroups
