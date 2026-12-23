@@ -64,24 +64,38 @@ recalc_p_from_z <- function(
   result <- function(fn) {
     recalc_result("p from z", p, p_int, .propagate(fn, list(z = z_int)))
   }
+  .with_significance(.p_by_tails(
+    result,
+    upper = function(z) stats::pnorm(abs(z), lower.tail = FALSE),
+    lower = function(z) stats::pnorm(abs(z)),
+    two_sided = two_sided
+  ))
+}
+
+# Internal: the row for a p from a statistic such as z, t or r. `result` makes the
+# row from a function of the statistic, and `upper` and `lower` give the
+# probability above and below its size. A two-sided p that fits only one tail
+# stays inconsistent, and the verdict says that it would fit.
+#' @noRd
+.p_by_tails <- function(result, upper, lower, two_sided) {
   one_sided <- function() {
-    row <- result(function(z) stats::pnorm(abs(z), lower.tail = FALSE))
+    row <- result(upper)
     if (row$consistent %in% FALSE) {
       # an effect against the predicted direction has a one-tailed p above .5
-      against <- result(function(z) stats::pnorm(abs(z)))
+      against <- result(lower)
       if (against$consistent %in% TRUE) row <- against
     }
     row
   }
   if (!two_sided) {
-    return(.with_significance(one_sided()))
+    return(one_sided())
   }
-  row <- result(function(z) 2 * stats::pnorm(abs(z), lower.tail = FALSE))
+  row <- result(function(...) 2 * upper(...))
   if (row$consistent %in% FALSE && one_sided()$consistent %in% TRUE) {
     row$verdict <- .fits_if_one_tailed
     row$matched_by <- "if the test were one-tailed"
   }
-  .with_significance(row)
+  row
 }
 
 #' Recalculate p from a chi-squared statistic and its df
@@ -241,21 +255,12 @@ recalc_p_from_r <- function(
   result <- function(fn) {
     recalc_result("p from r", p, p_int, .propagate(fn, list(r = r_int)))
   }
-  one_sided <- function() {
-    row <- result(tail)
-    if (row$consistent %in% FALSE) {
-      # an effect against the predicted direction has a one-tailed p above .5
-      against <- result(function(r) tail(r, TRUE))
-      if (against$consistent %in% TRUE) row <- against
-    }
-    row
-  }
-  row <- if (two_sided) result(function(r) 2 * tail(r)) else one_sided()
-  if (two_sided && row$consistent %in% FALSE && one_sided()$consistent %in% TRUE) {
-    row$verdict <- .fits_if_one_tailed
-    row$matched_by <- "if the test were one-tailed"
-  }
-  row <- .with_significance(row)
+  row <- .with_significance(.p_by_tails(
+    result,
+    upper = tail,
+    lower = function(r) tail(r, TRUE),
+    two_sided = two_sided
+  ))
   if (type == "spearman" && row$consistent %in% FALSE) {
     row$consistent <- NA
     row$verdict <- .not_judged

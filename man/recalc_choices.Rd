@@ -51,8 +51,8 @@ reproduces the value is one that this software is known not to offer.}
 reported. If the reported SDs were SEs, it would be consistent.}
 \item{inconsistent, fits if one-tailed}{Nothing reproduces a \emph{p} as
 two-sided. If the test were one-tailed, it would be consistent. Tried by the
-\emph{t}-test checks before the SDs are read as SEs, and by \code{\link[=recalc_p_from_z]{recalc_p_from_z()}} and
-\code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}.}
+\emph{t}-test checks before the SDs are read as SEs, and by \code{\link[=recalc_p_from_t_df]{recalc_p_from_t_df()}},
+\code{\link[=recalc_p_from_z]{recalc_p_from_z()}}, \code{\link[=recalc_p_from_r]{recalc_p_from_r()}} and \code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}.}
 \item{inconsistent}{No choice considered reproduces it.}
 \item{not judged}{The value does not fit, but could if the paper used a method it does
 not mention, such as a ratio with a CI that is not a Wald interval; see

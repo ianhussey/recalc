@@ -1,4 +1,4 @@
-# recalc 0.20.0
+# recalc 0.22.0
 
 * New `recalc_meta_smd()` recalculates a meta-analysis of *d* or *g* from the effect size of
   each study and its SE, variance or CI. It checks the pooled effect, its CI and *p*, Q and
@@ -10,6 +10,15 @@
 * New `recalc_meta_software()` lists which methods ten meta-analysis programs offer, their
   defaults, and the source for each. The entries are from documentation and source code.
 * `summary()` now shows `matched_by` for the row that asks whether values fit together.
+
+# recalc 0.20.0
+
+* `recalc_p_from_t_df()` now says when an inconsistent two-sided *p* would fit a one-tailed
+  test, with the verdict "inconsistent, fits if one-tailed". The *t*-test checks and the
+  checks of *p* from *z* and *r* already did this. `consistent` stays `FALSE`. The new verdict
+  also appears in `audit_regression()`, and `summarise_audit()` mentions it when the audit was
+  run without the diagnostics.
+* The printed summary no longer says "would be consistent with if the test were one-tailed".
 
 # recalc 0.19.0
 

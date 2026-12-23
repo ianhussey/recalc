@@ -98,7 +98,8 @@ copied from another analysis also fitted. Look for other evidence, such as SDs
 that are too small for the scale.
 
 The same goes for "inconsistent, fits if one-tailed". Look for a one-tailed test
-in the paper, and pass `alternative = "less"` or `"greater"` if it reports one.
+in the paper, and pass `alternative = "less"` or `"greater"` if it reports one
+(`"one.sided"` in the checks of *p* from *t*, *z* or *r*).
 
 A *d* or *t* that fits only with the opposite sign is consistent. The sign says
 which mean was subtracted from which, and papers often leave it out.
@@ -128,8 +129,9 @@ misconduct by itself. Common innocent causes are:
 - **Mislabelled statistics**: SEs reported as SDs (the *t*-test checks say
   whether a value would then fit), unstandardised *b* in a beta column
   (`diagnose_beta_label()`), adjusted R² reported as R²
-  (`diagnose_r2_label()`), one-tailed *p* (the *t*-test checks, and
-  `diagnose_p_tails()` for regression).
+  (`diagnose_r2_label()`), one-tailed *p* (the *t*-test checks and the
+  checks of *p* from *t*, *z* or *r* say whether it would then fit, and
+  `diagnose_p_tails()` shows both ranges).
 
 One wrong value can make several checks inconsistent. If *b* is mistyped, the
 checks of *t*, *p*, the CI and beta that use it can all fail, so do not count them
