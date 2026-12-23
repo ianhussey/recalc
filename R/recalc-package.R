@@ -55,12 +55,6 @@
 #' `rounding` says how values were rounded (see [recalc_rounding]). `quiet =
 #' TRUE` silences messages.
 #'
-#' **Lifecycle.** Checks whose behaviour or interpretation is still being
-#' validated carry an *Experimental* badge on their help page: currently the
-#' mediation checks ([recalc_mediation()], [recalc_mediation_ab()],
-#' [recalc_mediation_p()]). Their arguments and results may change without a
-#' deprecation period.
-#'
 #' **Renamed in 0.7.0.** The 0.6 argument and function names were removed in
 #' 0.8.0; `NEWS.md` lists each old name with its replacement.
 #'
@@ -73,7 +67,7 @@
 #' @seealso Useful entry points:
 #'   [recalc_independent_t()] (independent-samples t-test), [recalc_chisq()]
 #'   (contingency tables), [recalc_regression_from_cor_mat()] and
-#'   [audit_regression()] (regression), [recalc_mediation()] (mediation), and
+#'   [audit_regression()] (regression), and
 #'   [recalc_missing_subgroup()] (whole-vs-subgroup checks).
 #'
 #' @keywords internal

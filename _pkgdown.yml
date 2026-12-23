@@ -33,7 +33,6 @@ articles:
       - articles/subgroup-descriptive-checks
       - articles/contingency-tables
       - articles/prepost-and-reliability
-      - articles/mediation
 
 reference:
   - title: Package overview and conventions
@@ -133,11 +132,6 @@ reference:
   - title: Reliability
     contents:
       - recalc_alpha_from_cor_sd
-  - title: Mediation (experimental)
-    contents:
-      - recalc_mediation
-      - recalc_mediation_ab
-      - recalc_mediation_p
   - title: Rounding helpers
     contents:
       - recalc_rounding

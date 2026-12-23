@@ -71,8 +71,7 @@ multiverse <- function(x) {
     stop(
       "`x` has no multiverse attached. multiverse() works on results of ",
       "recalc_independent_t(), recalc_independent_t_p(), ",
-      "recalc_independent_t_d(), recalc_chisq(), recalc_oddsratio() and ",
-      "recalc_mediation_p(). ",
+      "recalc_independent_t_d(), recalc_chisq() and recalc_oddsratio(). ",
       "dplyr verbs drop the attachment, so call it on the result itself.",
       call. = FALSE
     )
@@ -178,7 +177,7 @@ multiverse <- function(x) {
 #' @noRd
 .input_rule <- function(nm) {
   if (grepl("_digits$", nm)) return("digits")
-  if (nm %in% c("p", "p_model", "p_a", "p_b")) return("prob")
+  if (nm %in% c("p", "p_model")) return("prob")
   if (nm %in% c("r2", "r2_full", "r2_reduced", "sr2", "delta_r2",
                 "delta_r2_blocks", "partial_eta2", "eta2", "prop1", "prop2")) {
     return("prob")
@@ -188,7 +187,7 @@ multiverse <- function(x) {
                 "fisher_B")) {
     return("positive")
   }
-  if (nm %in% c("df", "df1", "df2", "df_effect", "df_error", "df_t")) {
+  if (nm %in% c("df", "df1", "df2", "df_effect", "df_error")) {
     return("df")
   }
   if (grepl("^(sd|se)(_|[0-9]|$)", nm) || nm %in% c("overall_sd", "chi2")) {
@@ -196,6 +195,23 @@ multiverse <- function(x) {
   }
   if (nm %in% c("counts", "n_rows", "n_cols")) return("count")
   "any"
+}
+
+# Require digit arguments to be supplied explicitly. NULL is the documented
+# default and forces the caller to state the reporting precision rather than
+# silently inheriting a guess.
+require_digits <- function(...) {
+  args <- list(...)
+  missing <- vapply(args, is.null, logical(1))
+  if (any(missing)) {
+    stop(
+      "Missing required digits argument(s): ",
+      paste(names(args)[missing], collapse = ", "),
+      ". Specify the number of decimal places each value was reported to.",
+      call. = FALSE
+    )
+  }
+  invisible(TRUE)
 }
 
 # Check the numeric arguments of the calling function: each must be a single

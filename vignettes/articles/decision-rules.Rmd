@@ -95,9 +95,6 @@ flag correct results. If the user gives the reported correlation (`r`) or a rang
 (`r_range`), a value that fits inside it is "consistent", and one that needs another
 correlation is inconsistent.
 
-One argument is an exception: `df_t` in `recalc_mediation_p()` adds a *t*
-distribution to the usual *z*, and does not replace it.
-
 ### 5. The weakest choice decides, and niche choices can be combined
 
 A result often needs several choices at once: a test, a formula, a correction and
@@ -219,7 +216,7 @@ itself.
 |---|---|---|
 | Rounding | values of one kind, such as *p* with *p* | All rounded, or all truncated |
 | Sign of *t* or *d* | values of one kind | Group 1 minus group 2, group 2 minus group 1, or printed without a sign |
-| Test | all values | Student's or Welch's *t*; one of the tests for a table of counts; one method for an indirect effect |
+| Test | all values | Student's or Welch's *t*; one of the tests for a table of counts |
 | Formula for *d* and its correction | all values of *d* | One formula with one correction |
 | CI method | all intervals | One method, with one formula for the SE |
 | Odds ratio | all odds ratios | One estimator |

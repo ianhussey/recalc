@@ -16,7 +16,7 @@
 # A formula and its correction are one kind: "pooled SD, Hedges' correction" is
 # what a program is set to.
 .choice_kinds <- list(
-  test = c("p_method", "method", "mediation", "reference"),
+  test = c("p_method", "method"),
   formula = c("d_formula", "hedges_correction"),
   "CI method" = c("ci_method", "se_formula"),
   "odds ratio" = "estimator",
@@ -51,7 +51,7 @@
     for (j in seq_along(use)) {
       row <- match(paste(arguments[[j]], choices[[j]]), key)
       known <- !is.na(row)
-      show <- known & !choices[[j]] %in% c("none", "z")
+      show <- known & choices[[j]] != "none"
       label[show] <- paste0(label[show], ifelse(label[show] == "", "", ", "),
                             table$description[row[show]])
       if (arguments[[j]] %in% set) next
