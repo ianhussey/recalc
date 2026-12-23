@@ -97,6 +97,7 @@ recalc_estimate_ci_p(
 \seealso{
 Other t-tests and ANOVA: 
 \code{\link{recalc_oneway_anova}()},
-\code{\link{recalc_paired_t}()}
+\code{\link{recalc_paired_t}()},
+\code{\link{recalc_twoway_anova}()}
 }
 \concept{t-tests and ANOVA}

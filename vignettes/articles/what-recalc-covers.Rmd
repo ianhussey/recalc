@@ -30,6 +30,7 @@ Most of the gaps below come from the first point.
 | Independent-samples *t*-test | *p*, *t*, df | Student's, Welch's | `recalc_independent_t()` |
 | Cohen's *d*, Hedges' *g*, Glass's delta | estimate, CI | several denominators, small-sample corrections and CI methods | `recalc_independent_t()` |
 | One-way between-groups ANOVA | *F*, *p*, error df, eta-squared | Fisher's, Welch's | `recalc_oneway_anova()` |
+| Two-way between-groups ANOVA | *F*, *p*, error df, eta-squared, for each main effect and the interaction | types I, II and III sums of squares; partial or whole eta-squared | `recalc_twoway_anova()` |
 
 ### Repeated measures
 
@@ -149,7 +150,7 @@ planned.
 
 | Analysis | Difficulty |
 |---|---|
-| Factorial between-groups ANOVA | With unequal group sizes, the result depends on the type of sums of squares |
+| Between-groups ANOVA with three or more factors | With unequal group sizes, the result depends on the type of sums of squares, and articles rarely print the statistics of every cell |
 | Contrasts and post hoc tests after an ANOVA | They can use the error term of the whole ANOVA and one of many corrections for multiple tests. `recalc_independent_t()` covers only separate *t*-tests |
 | Effect sizes for paired designs, such as *d*~z~ and *d*~av~ | Several versions exist under one name |
 | Significance of a correlation | None in particular; [statcheck](https://CRAN.R-project.org/package=statcheck) covers it |

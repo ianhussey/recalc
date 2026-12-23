@@ -76,6 +76,25 @@
             "Welch's ANOVA (unequal variances)",
             c("SPSS", "SAS", "R", "jamovi", "JASP", "Prism")),
 
+    # two-way ANOVA. R: aov() for type I, car::Anova() for types II and III.
+    .choice("two-way ANOVA", "ss_types", "type1_rows", "standard",
+            "type I sums of squares, row factor first",
+            .software_names[1:6], "Prism"),
+    .choice("two-way ANOVA", "ss_types", "type1_columns", "standard",
+            "type I sums of squares, column factor first",
+            .software_names[1:6], "Prism"),
+    .choice("two-way ANOVA", "ss_types", "type2", "standard",
+            "type II sums of squares",
+            c("SPSS", "SAS", "R", "jamovi", "JASP"), "Prism"),
+    .choice("two-way ANOVA", "ss_types", "type3", "standard",
+            "type III sums of squares", .software_names[1:7]),
+    .choice("two-way eta-squared", "eta2_types", "partial", "standard",
+            "partial eta-squared", c("SPSS", "SAS", "Stata", "R", "jamovi", "JASP")),
+    .choice("two-way eta-squared", "eta2_types", "listed", "standard",
+            "share of all sums of squares in the table", c("R", "jamovi", "JASP")),
+    .choice("two-way eta-squared", "eta2_types", "total", "niche",
+            "share of the corrected total", other_name = "SAS"),
+
     # d: denominator
     .choice(d, "d_formulas", "pooled_df", "standard", "pooled SD",
             c(point_click, "Stata", "R", "web calculator")),
@@ -270,7 +289,7 @@
 #' in only from the program's documentation or source code, or from output
 #' recorded in the package's validation. Programs differ between versions, and
 #' `"no"` means "not in the versions looked at". `"R"` covers base R and the
-#' packages effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
+#' packages car, effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
 #' `"unknown"` never counts against a reported value.
 #'
 #' @param quantity Optional character vector: return only these quantities, for
@@ -324,7 +343,8 @@ recalc_choices <- function(quantity = NULL) {
   p_method = "p_methods", method = "p_methods", d_formula = "d_formulas",
   hedges_correction = "hedges_correction", ci_method = "ci_methods",
   se_formula = "se_formulas", sd_interpretation = "include_se_sd_confusion",
-  estimator = "or_estimators", mediation = "method", reference = "df_t"
+  estimator = "or_estimators", mediation = "method", reference = "df_t",
+  ss_type = "ss_types", eta2_type = "eta2_types"
 )
 
 # What a program can be said to do with a choice. A combination of choices has

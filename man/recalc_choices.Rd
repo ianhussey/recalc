@@ -73,7 +73,7 @@ chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions, and
 \code{"no"} means "not in the versions looked at". \code{"R"} covers base R and the
-packages effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
+packages car, effectsize, effsize, psych, vcd, epitools, exact2x2 and lavaan. An
 \code{"unknown"} never counts against a reported value.
 }
 

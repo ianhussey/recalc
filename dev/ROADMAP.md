@@ -4,8 +4,6 @@ Development notes moved out of the README. The CRAN-readiness and API
 plan for 0.6.6 to 0.7.2 is complete; see NEWS.md for what changed.
 
 - Add effect sizes to `recalc_paired_t()`: d_z, d_av and d_rm, with their CIs.
-- Expand `recalc_oneway_anova()` to two-way designs, following Nick Brown's original
-  goal. With unequal group sizes the result depends on the type of sums of squares.
 - **Integrate granularity and bounds tests more generally.** GRIM / GRIMMER-style
   granularity checks (does a reported mean / SD have a denominator that a stated
   N can produce?) and physical-bounds checks (is the reported mean within the
