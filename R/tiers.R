@@ -249,8 +249,9 @@
 #'   \item{inconsistent, fits if SE}{Nothing reproduces it from the SDs as
 #'     reported. If the reported SDs were SEs, it would be consistent.}
 #'   \item{inconsistent, fits if one-tailed}{Nothing reproduces a *p* as
-#'     two-sided. If the *t*-test were one-tailed, it would be consistent. Tried
-#'     by the *t*-test checks before the SDs are read as SEs.}
+#'     two-sided. If the test were one-tailed, it would be consistent. Tried by the
+#'     *t*-test checks before the SDs are read as SEs, and by [recalc_p_from_z()] and
+#'     [recalc_estimate_ci_p()].}
 #'   \item{inconsistent}{No choice considered reproduces it.}
 #'   \item{not judged}{A ratio that does not fit its CI as a Wald interval, but could
 #'     fit another kind; see [recalc_estimate_ci_p()].}

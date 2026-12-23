@@ -1,3 +1,17 @@
+# recalc 0.16.0
+
+* New `recalc_p_from_z()` and `recalc_p_from_chisq()` recalculate a *p* from a reported
+  *z*, or from a reported chi-squared statistic and its df. They are for papers that do not
+  give the counts, and for statistics that do not come from a table of counts. If the counts are
+  known, `recalc_chisq()` checks more. Contributed by lhdjung (PR 29). As in
+  the other checks, a value that fits only if truncated is "consistent but niche choices",
+  and a two-sided *p* from *z* that would fit a one-tailed test is "inconsistent, fits if
+  one-tailed".
+* `recalc_r2_floor_from_correlations()` finds its limits directly instead of trying every
+  combination of rounding limits, which took very long with many correlations. Also
+  by lhdjung. The results are the same.
+* `recalc_chisq()` and `recalc_oddsratio()` stop if `chi2` is negative.
+
 # recalc 0.15.0
 
 ## Three new checks

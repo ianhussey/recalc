@@ -159,6 +159,8 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_paired_t()` | paired *t*-test from the mean and SD at each time, and the pre-post correlation it implies |
 | `recalc_oneway_anova()` | *F*, *p* and eta-squared of a one-way ANOVA (Fisher's or Welch's) from group means, SDs and Ns |
 | `recalc_estimate_ci_p()` | whether an estimate, its confidence interval and its *p* agree |
+| **Test statistics** | |
+| `recalc_p_from_z()`, `recalc_p_from_chisq()` | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
 | **Contingency tables** | |
 | `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |

@@ -58,7 +58,7 @@ needed:
 | consistent but niche choices | `TRUE` | only a choice that few or none of them make does |
 | other software only | `TRUE` | you said which software was used, and it is known not to make any of the choices that do |
 | inconsistent, fits if SE | `FALSE` | nothing does with the SDs as reported, but it would be consistent if they were SEs |
-| inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided *t*-test, but the *p* would be consistent if the test were one-tailed |
+| inconsistent, fits if one-tailed | `FALSE` | nothing does with a two-sided test, but the *p* would be consistent if the test were one-tailed |
 | inconsistent | `FALSE` | nothing considered does |
 
 Numbers that were cut off instead of rounded are a niche choice: recalc tries
