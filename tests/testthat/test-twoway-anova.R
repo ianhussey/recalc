@@ -12,7 +12,7 @@ two_way <- function(n, effect = 0.6) {
 # Sums of squares by comparing models, independent of recalc
 model_ss <- function(d) {
   rss <- function(x) sum(lm.fit(x, d$y)$residuals^2)
-  x <- model.matrix(~ a * b, d, contrasts.arg = list(a = "contr.sum", b = "contr.sum"))
+  x <- model.matrix(~ a * b, d[c("a", "b")], contrasts.arg = list(a = "contr.sum", b = "contr.sum"))
   term <- attr(x, "assign")
   of <- function(...) rss(x[, term %in% c(...), drop = FALSE])
   list(
@@ -48,7 +48,7 @@ test_that("recalc_twoway_anova reproduces aov() and every type of sums of square
         expect_equal(row_of(res, "eta")$recalculated_lower[1:3], shares[[kind]])
       }
     }
-    o <- summary(aov(y ~ a * b, d))[[1]]
+    o <- summary(aov(y ~ a * b, d[c("y", "a", "b")]))[[1]]
     res <- recalc_twoway_anova(d$m, d$sd, n, Inf, Inf, ss_types = "type1_rows",
                                df2 = df2, df2_digits = 0)
     expect_equal(row_of(res, ": F")$recalculated_lower, o[["F value"]][1:3])
