@@ -188,6 +188,8 @@ result tibble with a `consistent` column); see `?recalc`.
 | `diagnose_beta_label()`, `diagnose_r2_label()`, `diagnose_p_tails()` | flag mislabeled coefficients / R² / tail conventions |
 | **Cross-equation regression** | |
 | `recalc_r12_from_betas_corrs()`, `recalc_betas_from_corrs_k2()`, `recalc_f_from_betas_corrs()`, `recalc_delta_f()` | cross-equation checks |
+| **Mediation** (experimental) | |
+| `recalc_mediation()`, `recalc_mediation_ab()`, `recalc_mediation_p()` | recalculate an indirect effect and its Sobel-family *p*-value |
 | **Reliability** | |
 | `recalc_alpha_from_cor_sd()` | recalculate Cronbach's alpha from a correlation matrix and SDs |
 | **Within-person / pre-post** | |

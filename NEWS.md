@@ -1,3 +1,8 @@
+# recalc (development version, mediation branch)
+
+* Brings back `recalc_mediation()`, `recalc_mediation_ab()` and `recalc_mediation_p()`,
+  which 0.19.0 removed from the main branch.
+
 # recalc 0.19.0
 
 * The mediation checks `recalc_mediation()`, `recalc_mediation_ab()` and

@@ -137,6 +137,21 @@ test_that("plots do not shade the gaps between methods", {
   expect_false(any(shade$lower < 0.07 & shade$upper > 0.07))
 })
 
+test_that("a strong path reported as p < .001 does not flag the Sobel p", {
+  # path b has z = 14, so the indirect effect's p is almost that of path a
+  a <- 0.4143
+  b <- 0.9691
+  se_a <- a / qnorm(0.02335 / 2, lower.tail = FALSE)
+  se_b <- b / 14
+  p <- 2 * pnorm(-abs(a * b / sqrt(b^2 * se_a^2 + a^2 * se_b^2)))
+  res <- recalc_mediation_p(
+    a = 0.41, p_a = 0.023, b = 0.97, p_b = 0.001, p_b_op = "lt",
+    p = round(p, 3), a_digits = 2, p_a_digits = 3, b_digits = 2,
+    p_b_digits = 3, p_digits = 3
+  )
+  expect_true(res$consistent)
+})
+
 test_that("b +/- 1.96 SE is a niche choice when df are given", {
   args <- list(b = 2.50, se = 0.80, df = 30, b_digits = 2, se_digits = 2,
                ci_digits = 2)

@@ -186,6 +186,24 @@ test_that("a reported p is judged once, whichever test it came from", {
   expect_true(all(res$consistent, na.rm = TRUE))
 })
 
+test_that("mediation: Sobel is standard, Aroian niche", {
+  z <- c(2.4, 2.1)
+  p <- function(sign) {
+    v <- 1 / z[1]^2 + 1 / z[2]^2 + sign / prod(z)^2
+    round(2 * stats::pnorm(-1 / sqrt(v)), 4)
+  }
+  check <- function(p, ...) {
+    recalc_mediation_p(
+      a = .4, b = .3, p_a = round(2 * stats::pnorm(-z[1]), 6),
+      p_b = round(2 * stats::pnorm(-z[2]), 6), p = p, a_digits = 3, b_digits = 3,
+      p_a_digits = 6, p_b_digits = 6, p_digits = 4, ...
+    )$verdict
+  }
+  expect_equal(check(p(0)), "consistent")
+  expect_equal(check(p(1)), "consistent but niche choices")
+  expect_equal(check(p(1), software = "web calculator"), "consistent")
+})
+
 test_that("checks with no analytic choice have a plain verdict", {
   ok <- recalc_t_from_b_se(b = 0.42, se = 0.15, t = 2.8, b_digits = 2,
                            se_digits = 2, t_digits = 1)

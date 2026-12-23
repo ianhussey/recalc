@@ -61,6 +61,12 @@ confidence level of a CI (default 0.95). Method selectors such as
 \code{p_methods} or \code{ci_methods} default to \code{NULL}, meaning every method.
 \code{rounding} says how values were rounded (see \link{recalc_rounding}). \code{quiet = TRUE} silences messages.
 
+\strong{Lifecycle.} Checks whose behaviour or interpretation is still being
+validated carry an \emph{Experimental} badge on their help page: currently the
+mediation checks (\code{\link[=recalc_mediation]{recalc_mediation()}}, \code{\link[=recalc_mediation_ab]{recalc_mediation_ab()}},
+\code{\link{recalc_mediation_p}()}). Their arguments and results may change without a
+deprecation period.
+
 \strong{Renamed in 0.7.0.} The 0.6 argument and function names were removed in
 0.8.0; \code{NEWS.md} lists each old name with its replacement.
 }
@@ -77,7 +83,7 @@ It used the rpsychi package by Yasuyuki Okumura, which is no longer on CRAN.
 Useful entry points:
 \code{\link{recalc_independent_t}()} (independent-samples t-test), \code{\link[=recalc_chisq]{recalc_chisq()}}
 (contingency tables), \code{\link{recalc_regression_from_cor_mat}()} and
-\code{\link{audit_regression}()} (regression), and
+\code{\link{audit_regression}()} (regression), \code{\link[=recalc_mediation]{recalc_mediation()}} (mediation), and
 \code{\link{recalc_missing_subgroup}()} (whole-vs-subgroup checks).
 }
 \author{

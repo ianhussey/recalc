@@ -149,6 +149,8 @@ report-an-interval-and-check pattern:
 
 - `recalc_regression_from_cor_mat()` refits an OLS regression from a reported
   correlation matrix and recomputes coefficients, CIs, and *p*-values.
+- `recalc_mediation()` recalculates indirect-effect estimates and *p*-values
+  (experimental).
 - `recalc_missing_subgroup()` checks whole-sample against subgroup descriptives.
 
 All of them follow the same conventions for argument names, digits, and

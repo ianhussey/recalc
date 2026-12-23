@@ -15,6 +15,7 @@ test_that("every check returns the standard columns first", {
     recalc_chisq(counts = counts, p = 0.002, p_digits = 3),
     recalc_oddsratio(counts = counts, odds_ratio = 3.5, or_digits = 1),
     recalc_t_from_b_se(b = 0.42, se = 0.15, b_digits = 2, se_digits = 2),
+    recalc_mediation_ab(a = 0.3, b = 0.4, a_digits = 1, b_digits = 1),
     recalc_alpha_from_cor_sd(cor_mat = diag(2), sd = c(1, 1),
                              cor_mat_digits = 2, sd_digits = 1),
     recalc_total_from_subgroups(n = c(10, 20), m = c(1.5, 2.5), m_digits = 1),

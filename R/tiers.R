@@ -63,6 +63,7 @@
   p22 <- "chi-squared p"
   or <- "odds ratio"
   or_ci <- "odds ratio CI"
+  med <- "indirect effect p"
   rows <- list(
     # t-test p
     .choice("t-test p", "p_methods", "student_t", "standard",
@@ -244,6 +245,16 @@
     .choice(or_ci, "or_ci_methods", "midp_exact", "niche", "mid-p exact CI",
             c("SAS", "R"), c("Stata", "jamovi", "Prism")),
 
+    # indirect effect
+    .choice(med, "method", "sobel", "standard", "Sobel",
+            c("R", "web calculator")),
+    .choice(med, "method", "aroian", "niche", "Aroian", "web calculator"),
+    .choice(med, "method", "goodman", "niche", "Goodman", "web calculator"),
+    .choice(med, "df_t", "z", "standard", "normal distribution",
+            c("R", "web calculator")),
+    .choice(med, "df_t", "t", "niche", "t distribution",
+            no = "web calculator"),
+
     # inputs read as another quantity
     .choice("t-test p", "include_se_sd_confusion", "se_converted", "relabelled",
             "if the SDs were SEs", .software_names),
@@ -377,7 +388,7 @@ recalc_choices <- function(quantity = NULL) {
   p_method = "p_methods", method = "p_methods", d_formula = "d_formulas",
   hedges_correction = "hedges_correction", ci_method = "ci_methods",
   se_formula = "se_formulas", sd_interpretation = "include_se_sd_confusion",
-  estimator = "or_estimators",
+  estimator = "or_estimators", mediation = "method", reference = "df_t",
   ss_type = "ss_types", eta2_type = "eta2_types", v_formula = "v_formulas"
 )
 

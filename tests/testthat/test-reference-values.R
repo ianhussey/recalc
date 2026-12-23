@@ -31,6 +31,34 @@ test_that("audit_regression() gives lm()'s model p", {
   expect_equal(res$recalculated_lower[res$check == r2_check], p)
 })
 
+test_that("indirect-effect p-values match their formulas", {
+  p_of <- function(method, df = NULL, tails = 2) {
+    q <- function(p) {
+      if (is.null(df)) qnorm(1 - p / tails) else qt(1 - p / tails, df)
+    }
+    sa <- .3 / q(.02)
+    sb <- .4 / q(.03)
+    v <- .4^2 * sa^2 + .3^2 * sb^2 + c(sobel = 0, aroian = 1, goodman = -1)[[method]] *
+      sa^2 * sb^2
+    z <- .12 / sqrt(v)
+    2 * if (is.null(df)) pnorm(-z) else pt(-z, df)
+  }
+  got <- function(...) {
+    res <- recalc_mediation_p(a = .3, p_a = .02, b = .4, p_b = .03,
+                              a_digits = Inf, p_a_digits = Inf, b_digits = Inf,
+                              p_b_digits = Inf, ...)
+    multiverse(res)$p_results
+  }
+  two <- got(df_t = 30)
+  for (method in c("sobel", "aroian", "goodman")) {
+    now <- two[two$method == method, ]
+    expect_equal(sort(now$recalculated_lower),
+                 sort(c(p_of(method), p_of(method, 30))))
+  }
+  one <- got(alternative = "one.sided", method = "goodman")
+  expect_equal(one$recalculated_lower, p_of("goodman", tails = 1))
+})
+
 test_that("both limits of a Wald CI for d match the formula", {
   res <- recalc_independent_t_d(5, 4, 2, 2, 20, 30, m_digits = 0, sd_digits = 0,
                                 hedges_correction = "none",
