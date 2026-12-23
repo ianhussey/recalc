@@ -40,7 +40,9 @@ remotes::install_github("ianhussey/recalc")
 
 See `vignette("recalc")` for a worked introduction, and
 [Which check do I need?](https://ianhussey.github.io/recalc/articles/which-check.html)
-to find the check that fits what a paper reports. The documentation website,
+to find the check that fits what a paper reports, and
+[What recalc covers](https://ianhussey.github.io/recalc/articles/what-recalc-covers.html)
+for the tests it can and cannot check, and why. The documentation website,
 <https://ianhussey.github.io/recalc/>, has the full function reference and
 worked examples for the t-test, regression, correlation-matrix and subgroup
 checks.
