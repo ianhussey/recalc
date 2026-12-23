@@ -1,14 +1,17 @@
+# recalc 0.17.0
+
+* New `recalc_one_sample_t()` recalculates *t*, *p* and Cohen's *d* of a one-sample
+  *t*-test from the mean, SD, n and test value. It calculates *t* and *p* with
+  `recalc_paired_t()`, because a paired test is a one-sample test of the change scores. *d* is
+  checked separately, with the SD of the scores as its denominator, and with or without
+  Hedges' correction. The CI of *d* is not checked yet.
+
 # recalc 0.16.0
 
 * New `recalc_twoway_anova()` recalculates F, *p* and eta-squared of both main effects and
   the interaction from the mean, SD and n of each cell. If the cells differ in size, it
   tries types I, II and III sums of squares, and asks whether one type gives all values.
   `recalc_batch()` compares the type across rows from one source.
-* New `recalc_one_sample_t()` recalculates *t*, *p* and Cohen's *d* of a one-sample
-  *t*-test from the mean, SD, n and test value. It calculates *t* and *p* with
-  `recalc_paired_t()`, because a paired test is a one-sample test of the change scores. *d* is
-  checked separately, with the SD of the scores as its denominator, and with or without
-  Hedges' correction. The CI of *d* is not checked yet.
 * New `recalc_p_from_z()` and `recalc_p_from_chisq()` recalculate a *p* from a reported
   *z*, or from a reported chi-squared statistic and its df. They are for papers that do not
   give the counts, and for statistics that do not come from a table of counts. If the counts are
