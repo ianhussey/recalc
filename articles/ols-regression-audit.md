@@ -592,8 +592,9 @@ diagnose_r2_label(
 ### One-tailed $`p`$ reported as two-tailed (or vice versa)
 
 A reported $`p`$ that fails A2 under the default two-tailed assumption
-may be consistent with a one-tailed test. The diagnostic runs A2 under
-both tail conventions and reports both intervals; if exactly one is
+may be consistent with a one-tailed test. A2 then has the verdict
+“inconsistent, fits if one-tailed”. The diagnostic runs A2 under both
+tail conventions and reports both intervals; if exactly one is
 consistent, the reported $`p`$ fits that convention and not the other.
 
 This matters most for borderline-significant findings. Catches a common
@@ -607,7 +608,7 @@ diagnose_p_tails(t = 1.85, df = 200, p = 0.033, t_digits = 2, p_digits = 3)
 #>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
 #>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
 #> 1 E3 (Interp…    0.033         0.0325         0.0335             0.0325             0.0333 TRUE       consis… NA        
-#> 2 E3 (Interp…    0.033         0.0325         0.0335             0.0651             0.0665 FALSE      incons… NA        
+#> 2 E3 (Interp…    0.033         0.0325         0.0335             0.0651             0.0665 FALSE      incons… if the te…
 #> # ℹ 2 more variables: last_digits_off <dbl>, significance <chr>
 ```
 

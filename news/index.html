@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +54,12 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.20.0" id="recalc-0200">recalc 0.20.0<a class="anchor" aria-label="anchor" href="#recalc-0200"></a></h2>
+<ul><li>
+<code><a href="../reference/recalc_p_from_t_df.html">recalc_p_from_t_df()</a></code> now says when an inconsistent two-sided <em>p</em> would fit a one-tailed test, with the verdict “inconsistent, fits if one-tailed”. The <em>t</em>-test checks and the checks of <em>p</em> from <em>z</em> and <em>r</em> already did this. <code>consistent</code> stays <code>FALSE</code>. The new verdict also appears in <code><a href="../reference/audit_regression.html">audit_regression()</a></code>, and <code><a href="../reference/summarise_audit.html">summarise_audit()</a></code> mentions it when the audit was run without the diagnostics.</li>
+<li>The printed summary no longer says “would be consistent with if the test were one-tailed”.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.19.0" id="recalc-0190">recalc 0.19.0<a class="anchor" aria-label="anchor" href="#recalc-0190"></a></h2>
 <ul><li>The mediation checks <code>recalc_mediation()</code>, <code>recalc_mediation_ab()</code> and <code>recalc_mediation_p()</code> are removed. They were marked experimental. Most mediation analyses are now bootstrapped, and a bootstrapped <em>p</em> cannot be recalculated from the paths. The checks are still being worked on in the <code>dev-mediation</code> branch on GitHub.</li>

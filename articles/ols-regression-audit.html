@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -829,9 +829,9 @@ reported as two-tailed (or vice versa)<a class="anchor" aria-label="anchor" href
 <p>A reported
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 that fails A2 under the default two-tailed assumption may be consistent
-with a one-tailed test. The diagnostic runs A2 under both tail
-conventions and reports both intervals; if exactly one is consistent,
-the reported
+with a one-tailed test. A2 then has the verdict “inconsistent, fits if
+one-tailed”. The diagnostic runs A2 under both tail conventions and
+reports both intervals; if exactly one is consistent, the reported
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 fits that convention and not the other.</p>
 <p>This matters most for borderline-significant findings. Catches a
@@ -843,7 +843,7 @@ common error in directional-hypothesis reporting.</p>
 <span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> E3 (Interp…    0.033         0.032<span style="text-decoration: underline;">5</span>         0.033<span style="text-decoration: underline;">5</span>             0.032<span style="text-decoration: underline;">5</span>             0.033<span style="text-decoration: underline;">3</span> TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> E3 (Interp…    0.033         0.032<span style="text-decoration: underline;">5</span>         0.033<span style="text-decoration: underline;">5</span>             0.065<span style="text-decoration: underline;">1</span>             0.066<span style="text-decoration: underline;">5</span> FALSE      incons… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> E3 (Interp…    0.033         0.032<span style="text-decoration: underline;">5</span>         0.033<span style="text-decoration: underline;">5</span>             0.065<span style="text-decoration: underline;">1</span>             0.066<span style="text-decoration: underline;">5</span> FALSE      incons… if the te…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: last_digits_off &lt;dbl&gt;, significance &lt;chr&gt;</span></span></span></code></pre></div>
 </div>
 </div>

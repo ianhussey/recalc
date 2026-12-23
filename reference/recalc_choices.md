@@ -75,7 +75,9 @@ The `verdict` column of every result is one of:
   Nothing reproduces a *p* as two-sided. If the test were one-tailed, it
   would be consistent. Tried by the *t*-test checks before the SDs are
   read as SEs, and by
-  [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md)
+  [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md),
+  [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md),
+  [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md)
   and
   [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md).
 

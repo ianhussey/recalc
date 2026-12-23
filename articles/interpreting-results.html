@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -237,7 +237,8 @@ fitted. Look for other evidence, such as SDs that are too small for the
 scale.</p>
 <p>The same goes for “inconsistent, fits if one-tailed”. Look for a
 one-tailed test in the paper, and pass <code>alternative = "less"</code>
-or <code>"greater"</code> if it reports one.</p>
+or <code>"greater"</code> if it reports one (<code>"one.sided"</code> in
+the checks of <em>p</em> from <em>t</em>, <em>z</em> or <em>r</em>).</p>
 <p>A <em>d</em> or <em>t</em> that fits only with the opposite sign is
 consistent. The sign says which mean was subtracted from which, and
 papers often leave it out. <code>matched_by</code> says when this was
@@ -279,8 +280,9 @@ bootstrap.</li>
 unstandardised <em>b</em> in a beta column
 (<code><a href="../reference/diagnose_beta_label.html">diagnose_beta_label()</a></code>), adjusted R² reported as R²
 (<code><a href="../reference/diagnose_r2_label.html">diagnose_r2_label()</a></code>), one-tailed <em>p</em> (the
-<em>t</em>-test checks, and <code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code> for
-regression).</li>
+<em>t</em>-test checks and the checks of <em>p</em> from <em>t</em>,
+<em>z</em> or <em>r</em> say whether it would then fit, and
+<code><a href="../reference/diagnose_p_tails.html">diagnose_p_tails()</a></code> shows both ranges).</li>
 </ul>
 <p>One wrong value can make several checks inconsistent. If <em>b</em>
 is mistyped, the checks of <em>t</em>, <em>p</em>, the CI and beta that

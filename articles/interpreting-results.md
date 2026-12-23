@@ -127,7 +127,8 @@ other evidence, such as SDs that are too small for the scale.
 
 The same goes for “inconsistent, fits if one-tailed”. Look for a
 one-tailed test in the paper, and pass `alternative = "less"` or
-`"greater"` if it reports one.
+`"greater"` if it reports one (`"one.sided"` in the checks of *p* from
+*t*, *z* or *r*).
 
 A *d* or *t* that fits only with the opposite sign is consistent. The
 sign says which mean was subtracted from which, and papers often leave
@@ -162,9 +163,10 @@ evidence of misconduct by itself. Common innocent causes are:
   ([`diagnose_beta_label()`](https://ianhussey.github.io/recalc/reference/diagnose_beta_label.md)),
   adjusted R² reported as R²
   ([`diagnose_r2_label()`](https://ianhussey.github.io/recalc/reference/diagnose_r2_label.md)),
-  one-tailed *p* (the *t*-test checks, and
+  one-tailed *p* (the *t*-test checks and the checks of *p* from *t*,
+  *z* or *r* say whether it would then fit, and
   [`diagnose_p_tails()`](https://ianhussey.github.io/recalc/reference/diagnose_p_tails.md)
-  for regression).
+  shows both ranges).
 
 One wrong value can make several checks inconsistent. If *b* is
 mistyped, the checks of *t*, *p*, the CI and beta that use it can all

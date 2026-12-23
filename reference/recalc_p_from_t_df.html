@@ -11,7 +11,7 @@ recalc_t_from_b_se() to recover t first if only b and SE are reported."><meta pr
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.19.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,7 +99,8 @@ recalc_t_from_b_se() to recover t first if only b and SE are reported."><meta pr
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
 <dd><p><code>"two.sided"</code> (default) or <code>"one.sided"</code>
-(p from |t| in one tail).</p></dd>
+(p from |t| in one tail). A two-sided p that would fit only a one-tailed
+test is inconsistent, and its <code>verdict</code> says so.</p></dd>
 
 
 <dt id="arg-t-digits-df-digits-p-digits">t_digits, df_digits, p_digits<a class="anchor" aria-label="anchor" href="#arg-t-digits-df-digits-p-digits"></a></dt>

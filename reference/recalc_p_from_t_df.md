@@ -37,7 +37,9 @@ recalc_p_from_t_df(
 
 - alternative:
 
-  `"two.sided"` (default) or `"one.sided"` (p from \|t\| in one tail).
+  `"two.sided"` (default) or `"one.sided"` (p from \|t\| in one tail). A
+  two-sided p that would fit only a one-tailed test is inconsistent, and
+  its `verdict` says so.
 
 - t_digits, df_digits, p_digits:
 
