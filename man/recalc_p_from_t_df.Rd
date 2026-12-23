@@ -25,7 +25,8 @@ recalc_p_from_t_df(
 \code{"ge"}.}
 
 \item{alternative}{\code{"two.sided"} (default) or \code{"one.sided"}
-(p from |t| in one tail).}
+(p from |t| in one tail). A two-sided p that would fit only a one-tailed
+test is inconsistent, and its \code{verdict} says so.}
 
 \item{t_digits, df_digits, p_digits}{Integer. Number of decimal places each value
 was reported to. Required for every value supplied (no defaults).
