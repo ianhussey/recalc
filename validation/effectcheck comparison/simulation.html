@@ -7748,7 +7748,7 @@ vertical-align: -.125em;
 <section id="discussion" class="level1">
 <h1>Discussion</h1>
 <p><strong>With common choices and common rounding, recalc flagged 0 of 2,460 correct results when it had the descriptives.</strong> effectcheck flagged 13% with the long sentence and 9% with the short one. From the test statistic alone, recalc flagged 6%. Almost all of those are effect sizes that do not follow from the statistic, such as d<sub>av</sub> from a paired <em>t</em>.</p>
-<p><strong>With niche choices and styles, both flagged correct results</strong>: effectcheck 16% and 13%, recalc 18% from the statistic and 11% from the descriptives. For recalc, all but 0 were for choices that its documentation rules out, or forms of rounding that its rules do not allow for.</p>
+<p><strong>With niche choices and styles, both flagged correct results</strong>: effectcheck 16% and 13%, recalc 18% from the statistic and 11% from the descriptives. For recalc, all of these were for choices that its documentation rules out, or forms of rounding that its rules do not allow for.</p>
 <p><strong>Extreme data mattered less than expected.</strong> For neither package was the overall rate higher with extreme data than with common data. The pattern that mattered most was very unequal groups, for effectcheck. No call stopped with an error.</p>
 <section id="what-effectcheck-flags-and-why" class="level2">
 <h2 class="anchored" data-anchor-id="what-effectcheck-flags-and-why">What effectcheck flags, and why</h2>
@@ -9909,7 +9909,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb39-1672"><a href="#cb39-1672" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb39-1673"><a href="#cb39-1673" aria-hidden="true" tabindex="-1"></a>**With niche choices and styles, both flagged correct results**: effectcheck <span class="in">`r pct(of(long, tier == &quot;niche&quot;))`</span> and</span>
 <span id="cb39-1674"><a href="#cb39-1674" aria-hidden="true" tabindex="-1"></a><span class="in">`r pct(of(short, tier == &quot;niche&quot;))`</span>, recalc <span class="in">`r pct(of(stat, tier == &quot;niche&quot;))`</span> from the statistic and</span>
-<span id="cb39-1675"><a href="#cb39-1675" aria-hidden="true" tabindex="-1"></a><span class="in">`r pct(of(desc, tier == &quot;niche&quot;))`</span> from the descriptives. For recalc, all but <span class="in">`r sum(rc_reports$flag_inside)`</span> were for</span>
+<span id="cb39-1675"><a href="#cb39-1675" aria-hidden="true" tabindex="-1"></a><span class="in">`r pct(of(desc, tier == &quot;niche&quot;))`</span> from the descriptives. For recalc, all of these were for</span>
 <span id="cb39-1676"><a href="#cb39-1676" aria-hidden="true" tabindex="-1"></a>choices that its documentation rules out, or forms of rounding that its rules do not allow for.</span>
 <span id="cb39-1677"><a href="#cb39-1677" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb39-1678"><a href="#cb39-1678" aria-hidden="true" tabindex="-1"></a>**Extreme data mattered less than expected.** For neither package was the overall rate higher with extreme data than with</span>

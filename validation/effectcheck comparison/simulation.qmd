@@ -1600,7 +1600,7 @@ d~av~ from a paired *t*.
 
 **With niche choices and styles, both flagged correct results**: effectcheck `r pct(of(long, tier == "niche"))` and
 `r pct(of(short, tier == "niche"))`, recalc `r pct(of(stat, tier == "niche"))` from the statistic and
-`r pct(of(desc, tier == "niche"))` from the descriptives. For recalc, all but `r sum(rc_reports$flag_inside)` were for
+`r pct(of(desc, tier == "niche"))` from the descriptives. For recalc, all of these were for
 choices that its documentation rules out, or forms of rounding that its rules do not allow for.
 
 **Extreme data mattered less than expected.** For neither package was the overall rate higher with extreme data than with
