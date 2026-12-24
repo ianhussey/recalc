@@ -25,3 +25,14 @@ test_that("the apps build", {
     expect_s3_class(obj, "shiny.appobj")
   }
 })
+
+test_that("the apps name the suggested packages that they use through recalc", {
+  # shinyapps.io installs only packages that the files of an app name
+  source_of <- function(app) {
+    readLines(system.file("apps", app, "app.R", package = "recalc"))
+  }
+  expect_true(any(grepl("library(ggplot2)", source_of("t-test"), fixed = TRUE)))
+  expect_true(any(grepl("library(scales)", source_of("t-test"), fixed = TRUE)))
+  expect_true(any(grepl("requireNamespace(\"strait\"",
+                        source_of("whole-vs-subgroups"), fixed = TRUE)))
+})

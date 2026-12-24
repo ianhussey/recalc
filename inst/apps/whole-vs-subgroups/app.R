@@ -19,6 +19,9 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(recalc)
 })
+# Needed only for the scale bounds. recalc only suggests it, so shinyapps.io
+# installs it only if the app names it.
+invisible(requireNamespace("strait", quietly = TRUE))
 
 # ---------------------------------------------------------------------------
 # UI helpers
@@ -583,6 +586,7 @@ ui <- fluidPage(
       "{recalc} GitHub repository",
       target = "_blank"
     ),
+    paste0(" – using recalc ", packageVersion("recalc")),
     style = "text-align: center; padding: 10px 0 5px 0;
              font-size: 0.9em; color: #555;"
   )
