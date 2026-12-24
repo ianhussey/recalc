@@ -15,8 +15,8 @@
 #' }
 #'
 #' The apps need packages that recalc only suggests ('shiny', plus
-#' 'rmarkdown' and 'ggplot2' for the *t*-test app, and 'DT' and 'openxlsx'
-#' for the subgroups app). `run_app()` stops with the install command if any
+#' 'rmarkdown', 'ggplot2' and 'scales' for the *t*-test app, and 'DT' and
+#' 'openxlsx' for the subgroups app). `run_app()` stops with the install command if any
 #' are missing.
 #'
 #' @param app Name of the app to run, one of `list_apps()`.
@@ -35,7 +35,7 @@
 run_app <- function(app = c("t-test", "whole-vs-subgroups"), ...) {
   app <- match.arg(app)
   needed <- c("shiny", switch(app,
-    "t-test" = c("rmarkdown", "ggplot2"),
+    "t-test" = c("rmarkdown", "ggplot2", "scales"),
     "whole-vs-subgroups" = c("DT", "openxlsx")
   ))
   missing <- needed[!vapply(needed, requireNamespace, logical(1),

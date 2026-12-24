@@ -36,8 +36,8 @@ look like. Built on \code{\link[=recalc_total_from_subgroups]{recalc_total_from_
 }
 \details{
 The apps need packages that recalc only suggests ('shiny', plus
-'rmarkdown' and 'ggplot2' for the \emph{t}-test app, and 'DT' and 'openxlsx'
-for the subgroups app). \code{run_app()} stops with the install command if any
+'rmarkdown', 'ggplot2' and 'scales' for the \emph{t}-test app, and 'DT' and
+'openxlsx' for the subgroups app). \code{run_app()} stops with the install command if any
 are missing.
 }
 \examples{

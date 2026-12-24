@@ -1,3 +1,10 @@
+# recalc 0.22.1
+
+* The apps name every package that they need, so that shinyapps.io installs it. The plots of the
+  online *t*-test app, and the scale limits of the online subgroups app, gave an error without
+  'ggplot2', 'scales' and 'strait'.
+* Both apps show which version of recalc they use.
+
 # recalc 0.22.0
 
 * New, and experimental: `recalc_meta_smd()` recalculates a meta-analysis of *d* or *g* from the effect size of
