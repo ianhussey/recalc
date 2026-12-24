@@ -1,0 +1,1673 @@
+---
+title: "Do recalc and effectcheck flag correct results?"
+author: "Ian Hussey"
+date: today
+format:
+  html:
+    embed-resources: true
+    toc: true
+    code-fold: true
+    code-tools: true
+    df-print: kable
+    theme: cosmo
+    html-math-method: mathml
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+options(scipen = 999)
+```
+
+# Introduction
+
+[effectcheck](https://CRAN.R-project.org/package=effectcheck) (Gilad Feldman) and recalc both
+ask whether the numbers in a reported result agree with each other. This simulation asks one
+question of both: **how often do they flag a result that is correct?**
+
+Every result here is calculated from a generated dataset, reported correctly and rounded in a
+way that authors use. So every flag is a false positive. Missed errors are not measured, and a
+low rate here says nothing about how many errors a package finds: a check that never flags
+anything would score perfectly.
+
+The two packages take different input, which limits what can be compared:
+
+| | effectcheck | recalc |
+|---|---|---|
+| Input | text, such as "*t*(58) = 2.31, *p* = .024, *d* = 0.60" | numbers, with the decimals of each |
+| Uses means, SDs and cell counts | no | yes, if given |
+| Allowance for rounding | fixed tolerances (such as 0.02 for *d*), or equal when both are rounded to 2 decimals | the interval each printed number could have come from |
+| Unstated choices | several effect size formulas, the closest one counts | several formulas and tests, in tiers |
+
+recalc is therefore run twice: from the **test statistic** alone, which is what effectcheck sees, and
+from the **descriptives** (means and SDs, or counts) plus the test statistic, which is how it is meant to be used
+when an article has them.
+
+# Design
+
+For each of 11 types of analysis, data are drawn under common and extreme **data patterns**. Each
+dataset is analysed with every **analytic choice**, and each result is printed in one of the
+**reporting styles**, in rotation, so that every choice meets every style.
+
+- *Common* and *niche* choices are my classification. It follows recalc's own tiers where recalc
+  has one.
+- The analyses use base R and the effectsize package, or formulas written out here. They do not use
+  recalc or effectcheck.
+- To avoid a test that recalc must pass by design, there are also choices and styles that recalc's
+  documentation says it cannot check, or does not mention. Examples are bootstrapped CIs, permutation *p*-values,
+  corrections for multiple tests, and rounding some numbers while cutting off others. They are included
+  in the main results, and then shown apart.
+- What a report would say about its method is in the sentence effectcheck reads, for example
+  "one-tailed", "Welch's" or "Bonferroni-corrected". recalc is given only what it has an argument for: a
+  one-tailed test, and the level of a CI. It is never told which test or formula was used.
+
+## What counts as a flag
+
+- **effectcheck:** a `status` of `WARN` or `ERROR`, or `decision_error = TRUE`. `NOTE` is not counted,
+  because its documentation defines it as "could not be fully verified". A CI that it calls `INCONSISTENT` never changes the
+  status by itself, so it is reported separately.
+- **recalc:** any row with `consistent = FALSE`. "Not judged" (`NA`) is not counted.
+
+Results that a package could not read or that stopped with an error are counted separately.
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(purrr)
+library(furrr)
+library(readr)
+library(ggplot2)
+library(knitr)
+library(recalc)
+suppressPackageStartupMessages(library(effectcheck))
+```
+
+# Methods
+
+## Reporting styles
+
+```{r}
+half_up <- function(x, d) sign(x) * floor(abs(x) * 10^d + 0.5 + 1e-9) / 10^d
+half_even <- function(x, d) round(x, d)
+cut_off <- function(x, d) sign(x) * floor(abs(x) * 10^d + 1e-9) / 10^d
+round_up <- function(x, d) ceiling(x * 10^d - 1e-9) / 10^d
+
+# Decimals of descriptives and coefficients (m), test statistics (stat), effect sizes (es)
+# and p; how each is rounded; and how a small p is printed.
+#   p_format: "below" = p < .001 (or < .01 with 2 decimals), "exact" = also .000,
+#             "stars" = p < .05, .01, .001 or p > .05
+#   outside:  recalc's rules say that it does not allow for this
+style <- function(name, tier, m, stat, es, p, round_m = half_up, round_stat = round_m,
+                  round_p = round_stat, p_format = "below", signif = FALSE,
+                  outside = character()) {
+  as.list(environment())
+}
+styles <- list(
+  style("2 decimals, p to 3", "common", 2, 2, 2, 3),
+  style("2 decimals, half to even", "common", 2, 2, 2, 3, half_even),
+  style("M and SD to 1 decimal, p to 2", "common", 1, 2, 2, 2),
+  style("p as thresholds", "common", 2, 2, 2, 3, p_format = "stars"),
+  style("3 decimals, p = .000", "common", 3, 3, 3, 3, p_format = "exact"),
+  style("1 decimal, p to 2", "niche", 1, 1, 1, 2),
+  style("M and SD to whole numbers", "niche", 0, 1, 2, 2),
+  style("3 significant digits", "niche", 3, 3, 3, 3, signif = TRUE),
+  style("all cut off, not rounded", "niche", 2, 2, 2, 3, cut_off),
+  style("only statistics cut off", "niche", 2, 2, 2, 3, half_up, cut_off,
+        outside = "all"),
+  style("p always rounded up", "niche", 2, 2, 2, 3, round_p = round_up, outside = "p")
+)
+
+# One printed number: its value, its decimals and its text.
+print_number <- function(x, kind, s) {
+  digits <- s[[kind]]
+  if (s$signif) {
+    digits <- if (x == 0) 2 else max(0, s[[kind]] - 1 - floor(log10(abs(x))))
+  }
+  f <- if (kind == "m") s$round_m else if (kind == "p") s$round_p else s$round_stat
+  value <- f(x, digits)
+  if (value == 0) value <- 0 # no -0.00
+  list(value = value, digits = digits,
+       text = formatC(value, format = "f", digits = digits, big.mark = ""))
+}
+
+print_p <- function(p, s) {
+  p <- min(p, 1)
+  none <- function(value, op) {
+    list(value = value, digits = NULL, op = op,
+         text = paste("p", c(lt = "<", gt = ">")[[op]], sub("^0", "", format(value))))
+  }
+  if (s$p_format == "stars") {
+    cut <- c(0.001, 0.01, 0.05)
+    return(if (p < 0.05) none(cut[p < cut][1], "lt") else none(0.05, "gt"))
+  }
+  smallest <- 10^-(if (s$signif) 3 else s$p)
+  if (s$p_format == "below" && p < smallest) return(none(smallest, "lt"))
+  out <- print_number(p, "p", s)
+  out$op <- "eq"
+  out$text <- paste("p =", sub("^0\\.", ".", out$text))
+  out
+}
+```
+
+## Running the two packages
+
+```{r}
+# recalc -----------------------------------------------------------------------
+quantity <- function(check) {
+  case_when(
+    grepl("^p from .*CI", check) ~ "p and ci",
+    grepl("CI|inside|centre", check) ~ "ci",
+    grepl(": p$|^p | p from|^p$|p-value", check) ~ "p",
+    grepl("together|from one|one set", check) ~ "joint",
+    .default = "other"
+  )
+}
+
+# Runs one recalc check. `what` names the quantity it is about ("p", "es", "ci"), or is
+# NULL if the check has several rows, which are then told apart by name.
+rc <- function(f, args, what = NULL) {
+  args <- args[!vapply(args, is.null, logical(1))]
+  out <- tryCatch(
+    suppressMessages(suppressWarnings(do.call(f, args))),
+    error = function(e) conditionMessage(e)
+  )
+  if (is.character(out)) {
+    return(tibble(fn = f, check = "error", what = what %||% "other", reported = NA_real_,
+                  lower = NA_real_, upper = NA_real_, consistent = NA, verdict = "error",
+                  note = out))
+  }
+  tibble(fn = f, check = out$check, what = what %||% quantity(out$check),
+         reported = as.numeric(out$reported), lower = out$recalculated_lower,
+         upper = out$recalculated_upper, consistent = out$consistent,
+         verdict = out$verdict, note = as.character(out$matched_by)) |>
+    filter(!is.na(verdict))
+}
+
+# effectcheck ------------------------------------------------------------------
+ec <- function(sentence) {
+  out <- tryCatch(suppressMessages(suppressWarnings(check_text(sentence))),
+                  error = function(e) conditionMessage(e))
+  if (is.character(out)) {
+    return(tibble(status = "error", decision_error = NA, reason = out))
+  }
+  if (nrow(out) == 0) return(tibble(status = "not found", decision_error = NA))
+  as_tibble(unclass(out)[c(
+    "status", "decision_error", "check_type", "test_type", "reported_type", "effect_reported",
+    "matched_variant", "matched_value", "p_reported", "p_computed", "ci_check_status"
+  )]) |>
+    mutate(reason = as.character(out$uncertainty_reasons))
+}
+```
+
+## Reported results
+
+A result is a list of unrounded numbers. `report()` prints it in one style, writes the
+sentence, and runs both packages on what was printed.
+
+```{r}
+# One analysis of one dataset. (.choice and .tier have a dot because R would otherwise take
+# an argument called t for tier.)
+#   outside: which values recalc's documentation says a check cannot handle, as
+#            "<input>:<quantity>", e.g. "statistic:es"
+#   method, note: what the article would say about the method
+result <- function(.choice, .tier, ..., outside = character(), method = "", note = "",
+                   tail = "two", level = 0.95) {
+  c(list(choice = .choice, tier = .tier, outside = outside, method = method, note = note,
+         tail = tail, level = level), list(...))
+}
+
+ci_text <- function(r) {
+  if (is.null(r$lo)) return("")
+  sprintf(", %.0f%% CI [%s, %s]", 100 * r$level, r$lo$text, r$hi$text)
+}
+es_text <- function(r) if (is.null(r$es)) "" else sprintf(", %s = %s", r$name_es, r$es$text)
+one <- function(r) if (r$tail == "one") "one.sided" else "two.sided"
+
+# Kinds of number, by field name. Fields not listed are exact, or are text.
+kinds <- c(
+  m1 = "m", m2 = "m", sd1 = "m", sd2 = "m", m = "m", sd = "m", b = "m", se = "m",
+  b_lo = "m", b_hi = "m", sd_x = "m", sd_y = "m", t = "stat", f = "stat", chi2 = "stat",
+  z = "stat", h = "stat", es = "es", lo = "es", hi = "es", rho = "es", r2 = "es"
+)
+
+report <- function(raw, family, s, least_m = 0) {
+  # Nobody prints a mean of 0.012 or a coefficient of 0.3 as a whole number
+  s$m <- max(s$m, least_m)
+  # a result calculated by hand, from numbers that were already rounded
+  if (is.function(raw$by_hand)) {
+    raw <- modifyList(raw, raw$by_hand(function(x) {
+      vapply(x, function(v) print_number(v, "m", s)$value, numeric(1))
+    }))
+  }
+  r <- raw
+  for (k in intersect(names(kinds), names(raw))) {
+    if (is.null(raw[[k]])) next
+    r[[k]] <- if (length(raw[[k]]) == 1) {
+      print_number(raw[[k]], kinds[[k]], s)
+    } else { # several cells
+      cells <- lapply(raw[[k]], print_number, kinds[[k]], s)
+      list(value = map_dbl(cells, "value"), digits = map_dbl(cells, "digits"))
+    }
+  }
+  r$p <- print_p(raw$p, s)
+  if (!is.null(raw$df_shown)) r$df_shown <- raw$df_shown(s)
+
+  text <- family$sentence(r)
+  from <- function(rows, input) {
+    if (is.null(rows) || nrow(rows) == 0) return(NULL)
+    out <- c(raw$outside, paste0(input, ":", s$outside))
+    # a p that cannot be checked cannot be checked together with t and d either
+    if (paste0(input, ":p") %in% out) out <- c(out, paste0(input, c(":joint", ":p and ci")))
+    if (paste0(input, ":ci") %in% out) out <- c(out, paste0(input, ":p and ci"))
+    mutate(rows, input = input, outside = paste0(input, ":", what) %in% out |
+             paste0(input, ":all") %in% out)
+  }
+  tibble(
+    choice = raw$choice, choice_tier = raw$tier, style = s$name, style_tier = s$tier,
+    long = text$long, short = text$short,
+    ec_long = list(ec(text$long)), ec_short = list(ec(text$short)),
+    recalc = list(bind_rows(
+      from(family$from_statistic(r), "statistic"),
+      from(family$from_descriptives(r), "descriptives")
+    ))
+  )
+}
+```
+
+## Types of analysis
+
+Each family has a function that draws a dataset for a pattern and analyses it in every way, the
+sentence an article would print, and the recalc checks for it. The sentence comes in two versions.
+The *long* one names the test and gives every sample size, which is the most help effectcheck can get.
+The *short* one is only the result, as in "*t*(58) = 2.31, *p* = .024, *d* = 0.60".
+
+### Shared helpers
+
+```{r}
+scale_to <- function(x, m, s) (x - mean(x)) / sd(x) * s + m
+
+# Hedges' exact correction
+hedges <- function(df) exp(lgamma(df / 2) - log(sqrt(df / 2)) - lgamma((df - 1) / 2))
+
+likert <- function(n, p) sample(seq_along(p), n, TRUE, p)
+floor_probs <- c(0.80, 0.13, 0.04, 0.02, 0.01)
+
+flip <- function(r) { # the size of the difference, printed without its sign
+  if (r$t >= 0) return(r)
+  r$t <- -r$t
+  r$es <- -r$es
+  if (!is.null(r$lo)) r[c("lo", "hi")] <- list(-r$hi, -r$lo)
+  r
+}
+ci_or_null <- function(x) if (all(is.finite(x))) x else NULL
+
+shown <- function(df, digits = 2) function(s) {
+  list(value = half_up(df, digits), digits = digits,
+       text = formatC(half_up(df, digits), format = "f", digits = digits))
+}
+whole <- function(df) function(s) list(value = df, digits = Inf, text = format(df))
+```
+
+### Independent *t*-test
+
+```{r}
+independent <- list(
+  patterns = list(
+    "typical" = list("common", \() list(rnorm(30, 5.5, 1.5), rnorm(30, 4.8, 1.5))),
+    "unequal n" = list("common", \() list(rnorm(45, 5.5, 1.5), rnorm(15, 4.8, 1.5))),
+    "8 per group" = list("common", \() list(rnorm(8, 5.5, 1.5), rnorm(8, 4.5, 1.5))),
+    "300 per group" = list("common", \() list(rnorm(300, 5.2, 1.5), rnorm(290, 5, 1.5))),
+    "unequal n and SDs" = list("common", \() list(rnorm(40, 5.5, 1), rnorm(20, 4.8, 2))),
+    "n = 3 and 4" = list("extreme", \() list(rnorm(3, 5.5, 1.5), rnorm(4, 4.5, 1.5))),
+    "5,000 per group" = list("extreme", \() list(rnorm(5000, 5.05, 1.5), rnorm(5000, 5, 1.5))),
+    "n = 200 and 6, SD ratio 1:4" = list("extreme", \() list(rnorm(200, 5.5, 1), rnorm(6, 4.5, 4))),
+    "huge effect" = list("extreme", \() list(rnorm(20, 14, 1.5), rnorm(20, 5, 1.5))),
+    "identical means" = list("extreme", \() {
+      list(scale_to(rnorm(30), 5, 1.4), scale_to(rnorm(25), 5, 1.7))
+    }),
+    "ratings at the floor" = list("extreme", \() {
+      list(likert(40, floor_probs), likert(35, rev(sort(floor_probs + 0.05))))
+    }),
+    "one group constant" = list("extreme", \() list(rnorm(20, 5.5, 1.5), rep(5, 20))),
+    "very small scale" = list("extreme", \() list(rnorm(30, 0.045, 0.014), rnorm(30, 0.037, 0.012))),
+    "very large scale" = list("extreme", \() list(rnorm(30, 1.2e5, 3e4), rnorm(30, 1e5, 2.5e4))),
+    "extreme outlier" = list("extreme", \() list(c(rnorm(29, 5.5, 1.5), 95), rnorm(30, 4.8, 1.5))),
+    "p next to .05" = list("extreme", \() {
+      x <- rnorm(24, 0, 1.5); y <- rnorm(30, 5, 1.5)
+      se <- sqrt((23 * var(x) + 29 * var(y)) / 52 * (1 / 24 + 1 / 30))
+      list(x - mean(x) + mean(y) + se * qt(1 - runif(1, 0.0485, 0.0515) / 2, 52), y)
+    })
+  ),
+  analyse = function(data) {
+    x <- data[[1]]; y <- data[[2]]
+    n1 <- length(x); n2 <- length(y); df <- n1 + n2 - 2
+    base <- list(m1 = mean(x), m2 = mean(y), sd1 = sd(x), sd2 = sd(y), n1 = n1, n2 = n2)
+    student <- function(m1, m2, sd1, sd2) {
+      sp <- sqrt(((n1 - 1) * sd1^2 + (n2 - 1) * sd2^2) / df)
+      d <- (m1 - m2) / sp
+      t <- d / sqrt(1 / n1 + 1 / n2)
+      list(t = t, p = 2 * pt(-abs(t), df), es = d)
+    }
+    s <- student(base$m1, base$m2, base$sd1, base$sd2)
+    w <- t.test(x, y)
+    welch <- list(t = unname(w$statistic), p = w$p.value, df = unname(w$parameter))
+    d <- s$es; J <- hedges(df)
+    es <- function(f, ...) {
+      e <- suppressWarnings(as.data.frame(f(x, y, ...)))
+      list(es = e[[1]], lo = ci_or_null(e$CI_low), hi = ci_or_null(e$CI_high))
+    }
+    ci_d <- es(effectsize::cohens_d)
+    ci_g <- es(effectsize::hedges_g)
+    make <- function(.choice, .tier, ...) {
+      a <- modifyList(list(df_shown = whole(df), name_es = "Cohen's d"), list(...))
+      do.call(result, c(list(.choice, .tier), base, a))
+    }
+    S <- s[c("t", "p")]; W <- welch[c("t", "p")]
+    W$df_shown <- shown(welch$df); W$method <- "Welch's "
+    wald <- sqrt(1 / n1 + 1 / n2 + d^2 / (2 * (n1 + n2)))
+    sd_n <- sqrt((sum((x - mean(x))^2) + sum((y - mean(y))^2)) / (n1 + n2))
+    all <- c(x, y)
+    boot <- replicate(300, {
+      a <- sample(x, n1, TRUE); b <- sample(y, n2, TRUE)
+      (mean(a) - mean(b)) / sqrt(((n1 - 1) * var(a) + (n2 - 1) * var(b)) / df)
+    })
+    permuted <- replicate(499, { a <- sample(all, n1); abs(mean(a) - (sum(all) - sum(a)) / n2) })
+    p_perm <- (1 + sum(permuted >= abs(base$m1 - base$m2) - 1e-12)) / 500
+    f <- function(.choice, .tier, ...) do.call(make, c(list(.choice, .tier), ...))
+    out <- list(
+      f("Student, d, noncentral CI", "common", S, ci_d),
+      f("Student, g, noncentral CI", "common", S, ci_g, list(name_es = "Hedges' g")),
+      f("Student, d, no CI", "common", S, ci_d["es"]),
+      flip(f("Student, d, printed without sign", "common", S, ci_d)),
+      f("Student, one-tailed, d", "common", list(t = s$t, p = s$p / 2, tail = "one"), ci_d["es"]),
+      f("Welch, d from pooled SD", "common", W, ci_d),
+      f("Welch, d from average variance", "common", W, es(effectsize::cohens_d, pooled_sd = FALSE)),
+      f("Welch, df to whole number", "common", W, ci_d["es"],
+        list(df_shown = shown(welch$df, 0))),
+      f("Student, d, Wald CI", "niche", S,
+        list(es = d, lo = d - 1.96 * wald, hi = d + 1.96 * wald)),
+      f("Student, d, 90% CI", "niche", S, es(effectsize::cohens_d, ci = 0.90), list(level = 0.90)),
+      f("Student, d = 2t / sqrt(df)", "niche", S, list(es = 2 * s$t / sqrt(df))),
+      f("Student, d with N as divisor", "niche", S, list(es = (mean(x) - mean(y)) / sd_n)),
+      f("Student, Glass's delta", "niche", S,
+        list(es = (mean(x) - mean(y)) / sd(y), name_es = "Glass's delta", outside = "statistic:es")),
+      f("all calculated from rounded M and SD", "niche", S, list(es = d, by_hand = function(r) {
+        do.call(student, as.list(r(unlist(base[c("m1", "m2", "sd1", "sd2")]))))
+      })),
+      f("Student, d, bootstrap CI", "niche", S,
+        list(es = d, lo = quantile(boot, 0.025, names = FALSE), hi = quantile(boot, 0.975, names = FALSE),
+             note = "with a percentile bootstrap CI", outside = "descriptives:ci")),
+      f("permutation p", "niche", list(t = s$t, p = p_perm, es = d),
+        list(method = "permutation ", outside = c("statistic:p", "descriptives:p"))),
+      f("Bonferroni-corrected p", "niche", list(t = s$t, p = min(1, 3 * s$p), es = d),
+        list(note = "with Bonferroni correction for three tests",
+             outside = c("statistic:p", "descriptives:p")))
+    )
+    keep(out, \(r) all(is.finite(c(r$t, r$p, r$es)))) # no SD, no test
+  },
+  sentence = function(r) {
+    core <- sprintf("t(%s) = %s, %s%s%s", r$df_shown$text, r$t$text, r$p$text, es_text(r), ci_text(r))
+    list(
+      long = sprintf("The %s%sindependent-samples t-test%s compared the two groups, %s, n1 = %d, n2 = %d.",
+                     if (r$tail == "one") "one-tailed " else "", r$method,
+                     if (r$note == "") "" else paste0(" ", r$note), core, r$n1, r$n2),
+      short = sprintf("%s%s%s.", if (r$tail == "one") "One-tailed test: " else if (r$method != "") paste0(trimws(r$method), " t-test: ") else "",
+                      core, if (r$note == "") "" else paste0(" (", r$note, ")"))
+    )
+  },
+  from_statistic = function(r) {
+    bind_rows(
+      rc("recalc_p_from_t_df", list(
+        t = r$t$value, t_digits = r$t$digits, df = r$df_shown$value, df_digits = r$df_shown$digits,
+        p = r$p$value, p_digits = r$p$digits, p_op = r$p$op, alternative = one(r)), "p"),
+      if (!is.null(r$es)) rc("recalc_d_from_t", list(
+        t = r$t$value, t_digits = r$t$digits, n1 = r$n1, n2 = r$n2, d = r$es$value,
+        d_digits = r$es$digits), "es")
+    )
+  },
+  from_descriptives = function(r) {
+    df_digits <- r$df_shown$digits
+    rc("recalc_independent_t", list(
+      m1 = r$m1$value, m2 = r$m2$value, sd1 = r$sd1$value, sd2 = r$sd2$value, n1 = r$n1, n2 = r$n2,
+      m_digits = c(r$m1$digits, r$m2$digits), sd_digits = c(r$sd1$digits, r$sd2$digits),
+      t = r$t$value, t_digits = r$t$digits, df = r$df_shown$value,
+      df_digits = if (is.infinite(df_digits)) 0 else df_digits,
+      p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+      alternative = if (r$tail == "two") "two.sided" else if (r$t$value > 0) "greater" else "less",
+      d = r$es$value, d_digits = r$es$digits, d_ci_lower = r$lo$value, d_ci_upper = r$hi$value,
+      d_ci_digits = if (!is.null(r$lo)) c(r$lo$digits, r$hi$digits), conf_level = r$level))
+  }
+)
+```
+
+### Paired *t*-test
+
+```{r}
+pairs <- function(n, r, change, sd2 = 1.5, m = 5, sd1 = 1.5) {
+  x <- rnorm(n)
+  y <- r * x + sqrt(1 - r^2) * rnorm(n)
+  list(m + change + sd2 * y, m + sd1 * x)
+}
+paired <- list(
+  patterns = list(
+    "typical" = list("common", \() pairs(30, 0.5, 0.6)),
+    "r = .9" = list("common", \() pairs(40, 0.9, 0.3)),
+    "8 pairs" = list("common", \() pairs(8, 0.6, 1)),
+    "500 pairs" = list("common", \() pairs(500, 0.6, 0.15)),
+    "SDs differ" = list("common", \() pairs(35, 0.5, 0.8, sd2 = 2.5)),
+    "n = 3" = list("extreme", \() pairs(3, 0.5, 1)),
+    "5,000 pairs" = list("extreme", \() pairs(5000, 0.7, 0.03)),
+    "r = -.7" = list("extreme", \() pairs(30, -0.7, 1)),
+    "r = .99" = list("extreme", \() pairs(30, 0.99, 0.15)),
+    "SDs 1 and 6" = list("extreme", \() pairs(30, 0.3, 1.5, sd2 = 6, sd1 = 1)),
+    "no change" = list("extreme", \() {
+      p <- pairs(25, 0.5, 0); p[[1]] <- p[[1]] - mean(p[[1]]) + mean(p[[2]]); p
+    }),
+    "huge effect" = list("extreme", \() pairs(20, 0.8, 9)),
+    "ratings at the floor" = list("extreme", \() {
+      x <- likert(40, floor_probs); list(pmin(5, x + rbinom(40, 1, 0.3)), x)
+    }),
+    "very small scale" = list("extreme", \() pairs(30, 0.6, 0.006, 0.013, 0.04, 0.012)),
+    "extreme outlier" = list("extreme", \() { p <- pairs(30, 0.6, 0.6); p[[1]][1] <- 90; p }),
+    "p next to .05" = list("extreme", \() {
+      p <- pairs(28, 0.6, 0); d <- p[[1]] - p[[2]]
+      p[[1]] <- p[[1]] - mean(d) + sd(d) / sqrt(28) * qt(1 - runif(1, 0.0485, 0.0515) / 2, 27); p
+    })
+  ),
+  analyse = function(data) {
+    x <- data[[1]]; y <- data[[2]]; n <- length(x); d <- x - y
+    base <- list(m1 = mean(x), m2 = mean(y), sd1 = sd(x), sd2 = sd(y), n = n)
+    if (sd(d) < 1e-12) return(list())
+    t <- mean(d) / (sd(d) / sqrt(n)); p <- 2 * pt(-abs(t), n - 1)
+    r <- if (sd(x) > 0 && sd(y) > 0) cor(x, y) else 0
+    dz <- mean(d) / sd(d)
+    e <- suppressWarnings(as.data.frame(effectsize::cohens_d(d)))
+    ci <- list(lo = ci_or_null(e$CI_low), hi = ci_or_null(e$CI_high))
+    f <- function(.choice, .tier, ...) {
+      a <- modifyList(list(t = t, p = p, name_es = "Cohen's d", df_shown = whole(n - 1)), list(...))
+      do.call(result, c(list(.choice, .tier), base, a))
+    }
+    no_t <- "statistic:es" # d_av and similar need the SDs
+    out <- list(
+      f("d_z, noncentral CI", "common", es = dz, lo = ci$lo, hi = ci$hi),
+      f("d_z, labelled dz", "common", es = dz, name_es = "dz"),
+      f("d_av (average variance)", "common", es = mean(d) / sqrt((var(x) + var(y)) / 2), outside = no_t),
+      f("d_rm", "common", es = dz * sqrt(2 * (1 - r)), outside = no_t),
+      f("g_z", "common", es = dz * hedges(n - 1), name_es = "Hedges' g"),
+      flip(f("d_z, printed without sign", "common", es = dz, lo = ci$lo, hi = ci$hi)),
+      f("one-tailed, d_z", "common", p = p / 2, tail = "one", es = dz),
+      f("d_av (mean of the SDs)", "niche", es = mean(d) / ((sd(x) + sd(y)) / 2), outside = no_t),
+      f("d with the SD at baseline", "niche", es = if (sd(y) > 0) mean(d) / sd(y) else NaN, outside = no_t),
+      f("Bonferroni-corrected p", "niche", p = min(1, 3 * p), es = dz,
+        note = "with Bonferroni correction for three tests",
+        outside = c("statistic:p", "descriptives:p"))
+    )
+    keep(out, \(r) all(is.finite(c(r$t, r$p, r$es))))
+  },
+  sentence = function(r) {
+    core <- sprintf("t(%s) = %s, %s%s%s", r$df_shown$text, r$t$text, r$p$text, es_text(r), ci_text(r))
+    list(
+      long = sprintf("A %spaired-samples t-test%s compared the two time points, %s, N = %d.",
+                     if (r$tail == "one") "one-tailed " else "",
+                     if (r$note == "") "" else paste0(" ", r$note), core, r$n),
+      short = sprintf("%s%s%s.", if (r$tail == "one") "One-tailed test: " else "", core,
+                      if (r$note == "") "" else paste0(" (", r$note, ")"))
+    )
+  },
+  from_statistic = function(r) {
+    bind_rows(
+      rc("recalc_p_from_t_df", list(
+        t = r$t$value, t_digits = r$t$digits, df = r$df_shown$value,
+        p = r$p$value, p_digits = r$p$digits, p_op = r$p$op, alternative = one(r)), "p"),
+      rc("recalc_paired_d", list(d = r$es$value, d_digits = r$es$digits, n = r$n,
+                                 t = r$t$value, t_digits = r$t$digits), "es")
+    )
+  },
+  from_descriptives = function(r) {
+    summaries <- list(
+      m1 = r$m1$value, m2 = r$m2$value, sd1 = r$sd1$value, sd2 = r$sd2$value, n = r$n,
+      m_digits = c(r$m1$digits, r$m2$digits), sd_digits = c(r$sd1$digits, r$sd2$digits),
+      t = r$t$value, t_digits = r$t$digits)
+    bind_rows(
+      rc("recalc_paired_t", c(summaries, list(
+        p = r$p$value, p_digits = r$p$digits, p_op = r$p$op, alternative = one(r)))),
+      rc("recalc_paired_d", c(summaries, list(d = r$es$value, d_digits = r$es$digits)), "es")
+    )
+  }
+)
+```
+
+### One-sample *t*-test
+
+```{r}
+one_sample <- list(
+  patterns = list(
+    "typical" = list("common", \() list(rnorm(40, 4.5, 1.4), 4)),
+    "n = 10" = list("common", \() list(rnorm(10, 4.9, 1.4), 4)),
+    "n = 400" = list("common", \() list(rnorm(400, 4.1, 1.4), 4)),
+    "n = 3" = list("extreme", \() list(rnorm(3, 4.9, 1.4), 4)),
+    "n = 10,000" = list("extreme", \() list(rnorm(10000, 4.02, 1.4), 4)),
+    "mean at the test value" = list("extreme", \() list(scale_to(rnorm(30), 4, 1.4), 4)),
+    "ratings at the floor" = list("extreme", \() list(likert(40, floor_probs), 3)),
+    "huge effect" = list("extreme", \() list(rnorm(20, 12, 1.4), 4)),
+    "very small scale" = list("extreme", \() list(rnorm(30, 0.006, 0.013), 0)),
+    "p next to .05" = list("extreme", \() {
+      x <- rnorm(25, 0, 1.4)
+      list(x - mean(x) + 4 + sd(x) / 5 * qt(1 - runif(1, 0.0485, 0.0515) / 2, 24), 4)
+    })
+  ),
+  analyse = function(data) {
+    x <- data[[1]]; mu <- data[[2]]; n <- length(x)
+    if (sd(x) == 0) return(list())
+    base <- list(m = mean(x), sd = sd(x), n = n, mu = mu)
+    d <- (mean(x) - mu) / sd(x); t <- d * sqrt(n); p <- 2 * pt(-abs(t), n - 1)
+    e <- suppressWarnings(as.data.frame(effectsize::cohens_d(x, mu = mu)))
+    ci <- list(lo = ci_or_null(e$CI_low), hi = ci_or_null(e$CI_high))
+    f <- function(.choice, .tier, ...) {
+      a <- modifyList(list(t = t, p = p, name_es = "Cohen's d", df_shown = whole(n - 1)), list(...))
+      do.call(result, c(list(.choice, .tier), base, a))
+    }
+    list(
+      f("d, noncentral CI", "common", es = d, lo = ci$lo, hi = ci$hi),
+      f("Hedges' g", "common", es = d * hedges(n - 1), name_es = "Hedges' g"),
+      f("one-tailed, d", "common", p = p / 2, tail = "one", es = d),
+      flip(f("d, printed without sign", "common", es = d, lo = ci$lo, hi = ci$hi)),
+      f("d with N as divisor", "niche", es = d * sqrt(n / (n - 1)), outside = "statistic:es"),
+      f("all calculated from rounded M and SD", "niche", es = d, by_hand = function(r) {
+        s <- r(sd(x))
+        d <- if (s > 0) (r(mean(x)) - mu) / s else (mean(x) - mu) / sd(x)
+        list(es = d, t = d * sqrt(n), p = 2 * pt(-abs(d * sqrt(n)), n - 1))
+      })
+    )
+  },
+  sentence = function(r) {
+    core <- sprintf("t(%s) = %s, %s%s%s", r$df_shown$text, r$t$text, r$p$text, es_text(r), ci_text(r))
+    list(long = sprintf("A %sone-sample t-test compared the mean with %s, %s, N = %d.",
+                        if (r$tail == "one") "one-tailed " else "", format(r$mu), core, r$n),
+         short = sprintf("%s%s.", if (r$tail == "one") "One-tailed test: " else "", core))
+  },
+  from_statistic = paired$from_statistic,
+  from_descriptives = function(r) {
+    rc("recalc_one_sample_t", list(
+      m = r$m$value, sd = r$sd$value, n = r$n, mu = r$mu, m_digits = r$m$digits, sd_digits = r$sd$digits,
+      t = r$t$value, t_digits = r$t$digits, p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+      d = r$es$value, d_digits = r$es$digits, alternative = one(r)))
+  }
+)
+```
+
+### One-way ANOVA
+
+```{r}
+groups <- function(n, m, sd) Map(rnorm, n, m, sd)
+f_text <- function(r) {
+  sprintf("F(%s, %s) = %s, %s%s", r$df1_text, r$df_shown$text, r$f$text, r$p$text, es_text(r))
+}
+oneway <- list(
+  patterns = list(
+    "typical" = list("common", \() groups(rep(30, 3), c(5, 5.4, 5.9), 1.5)),
+    "unequal n" = list("common", \() groups(c(15, 30, 60), c(5, 5.4, 5.9), 1.5)),
+    "4 groups of 8" = list("common", \() groups(rep(8, 4), c(5, 5.4, 6, 6.3), 1.5)),
+    "5 groups of 200" = list("common", \() groups(rep(200, 5), c(5, 5, 5.1, 5.2, 5.3), 1.5)),
+    "3 groups of 3" = list("extreme", \() groups(rep(3, 3), c(5, 6, 7), 1.5)),
+    "2 groups" = list("extreme", \() groups(c(25, 30), c(5, 5.7), 1.5)),
+    "12 groups" = list("extreme", \() groups(rep(12, 12), 5 + (1:12) / 15, 1.5)),
+    "3 groups of 3,000" = list("extreme", \() groups(rep(3000, 3), c(5, 5.03, 5.08), 1.5)),
+    "identical means" = list("extreme", \() lapply(1:3, \(i) scale_to(rnorm(20), 5, 1.2 + i / 5))),
+    "n and SDs very unequal" = list("extreme", \() groups(c(100, 20, 5), c(5, 5.5, 7), c(0.8, 2, 5))),
+    "one group constant" = list("extreme", \() c(groups(c(20, 20), c(5, 5.8), 1.5), list(rep(5, 20)))),
+    "huge effect" = list("extreme", \() groups(rep(20, 3), c(2, 9, 18), 1.2)),
+    "ratings at the floor" = list("extreme", \() {
+      list(likert(30, floor_probs), likert(30, floor_probs), likert(30, c(0.6, 0.2, 0.1, 0.05, 0.05)))
+    }),
+    "very small scale" = list("extreme", \() groups(rep(30, 3), c(0.035, 0.040, 0.045), 0.013)),
+    "very large scale" = list("extreme", \() groups(rep(30, 3), c(1, 1.1, 1.2) * 1e5, 2.5e4))
+  ),
+  analyse = function(data) {
+    n <- lengths(data); k <- length(n); N <- sum(n)
+    m <- map_dbl(data, mean); s <- map_dbl(data, sd); v <- s^2
+    classic <- function(m, s) {
+      ssb <- sum(n * (m - sum(n * m) / N)^2); ssw <- sum((n - 1) * s^2)
+      f <- (ssb / (k - 1)) / (ssw / (N - k))
+      list(f = f, p = pf(f, k - 1, N - k, lower.tail = FALSE), es = ssb / (ssb + ssw))
+    }
+    a <- classic(m, s)
+    ssb <- sum(n * (m - sum(n * m) / N)^2); ssw <- sum((n - 1) * v); mse <- ssw / (N - k)
+    y <- unlist(data); g <- factor(rep(seq_along(data), n))
+    base <- list(m = m, sd = s, n = n, df1 = k - 1, df1_text = format(k - 1), N = N)
+    f <- function(.choice, .tier, ...) {
+      x <- modifyList(list(f = a$f, p = a$p, df_shown = whole(N - k)), list(...))
+      do.call(result, c(list(.choice, .tier), base, x))
+    }
+    out <- list(
+      f("Fisher, eta2", "common", es = a$es, name_es = "eta2"),
+      f("Fisher, partial eta2", "common", es = a$es, name_es = "partial eta2"),
+      f("Fisher, omega2", "common", es = max(0, (ssb - (k - 1) * mse) / (ssb + ssw + mse)), name_es = "omega2"),
+      f("Fisher, no effect size", "common"),
+      f("Fisher, Cohen's f", "niche", es = sqrt(ssb / ssw), name_es = "Cohen's f"),
+      f("all calculated from rounded M and SD", "niche", es = a$es, name_es = "eta2",
+        by_hand = function(r) { h <- classic(r(m), r(s)); if (is.finite(h$f)) h else list() })
+    )
+    if (all(v > 0)) {
+      w <- oneway.test(y ~ g)
+      bf <- sum(n * (m - mean(y))^2) / sum((1 - n / N) * v) # Brown-Forsythe
+      cj <- (1 - n / N) * v / sum((1 - n / N) * v)
+      df_bf <- 1 / sum(cj^2 / (n - 1))
+      out <- c(out, list(
+        f("Welch's ANOVA, eta2", "common", f = unname(w$statistic), p = w$p.value,
+          df_shown = shown(unname(w$parameter[2])), es = a$es, name_es = "eta2",
+          method = "Welch's ", outside = "statistic:es"),
+        f("Brown-Forsythe ANOVA", "niche", f = bf, p = pf(bf, k - 1, df_bf, lower.tail = FALSE),
+          df_shown = shown(df_bf), method = "Brown-Forsythe ", outside = "descriptives:all")
+      ))
+    }
+    out
+  },
+  sentence = function(r) {
+    list(long = sprintf("A one-way between-subjects %sANOVA compared the groups, %s, N = %d.",
+                        r$method, f_text(r), r$N),
+         short = sprintf("%s%s.", if (r$method == "") "" else paste0(r$method, "ANOVA: "), f_text(r)))
+  },
+  from_statistic = function(r) {
+    bind_rows(
+      rc("recalc_p_from_f", list(
+        f = r$f$value, f_digits = r$f$digits, df1 = r$df1, df2 = r$df_shown$value, df2_digits = r$df_shown$digits,
+        p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
+      if (!is.null(r$es) && r$name_es %in% c("eta2", "partial eta2")) {
+        rc("recalc_partial_eta2_from_f", list(
+          f = r$f$value, f_digits = r$f$digits, df_effect = r$df1, df_error = r$df_shown$value,
+          partial_eta2 = r$es$value, partial_eta2_digits = r$es$digits), "es")
+      }
+    )
+  },
+  from_descriptives = function(r) {
+    eta <- !is.null(r$es) && r$name_es %in% c("eta2", "partial eta2")
+    d <- r$df_shown$digits
+    rc("recalc_oneway_anova", list(
+      m = r$m$value, sd = r$sd$value, n = r$n, m_digits = r$m$digits, sd_digits = r$sd$digits,
+      f = r$f$value, f_digits = r$f$digits, df2 = r$df_shown$value, df2_digits = if (is.infinite(d)) 0 else d,
+      p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+      eta2 = if (eta) r$es$value, eta2_digits = if (eta) r$es$digits))
+  }
+)
+```
+
+### Repeated-measures ANOVA
+
+recalc has no check from the means and SDs of a repeated-measures ANOVA, so only the test statistic is used.
+
+```{r}
+repeated <- function(n, k, rho, effect, sd = 1.5, drift = 0) {
+  person <- rnorm(n, 0, sqrt(rho))
+  sapply(seq_len(k), \(j) 5 + effect * j + sd * (1 + drift * j) * (person + rnorm(n, 0, sqrt(1 - rho))))
+}
+within_anova <- list(
+  patterns = list(
+    "typical" = list("common", \() repeated(30, 3, 0.5, 0.3)),
+    "4 conditions" = list("common", \() repeated(40, 4, 0.6, 0.12)),
+    "n = 10" = list("common", \() repeated(10, 3, 0.5, 0.5)),
+    "n = 300" = list("common", \() repeated(300, 3, 0.5, 0.08)),
+    "n = 4" = list("extreme", \() repeated(4, 3, 0.5, 0.8)),
+    "strong non-sphericity" = list("extreme", \() {
+      t(apply(matrix(rnorm(25 * 8), 25), 1, cumsum)) + rep(1:8, each = 25) * 0.15
+    }),
+    "SDs grow over time" = list("extreme", \() repeated(30, 5, 0.7, 0.2, drift = 0.8)),
+    "no effect" = list("extreme", \() { y <- repeated(25, 3, 0.5, 0); sweep(y, 2, colMeans(y)) + 5 }),
+    "huge effect" = list("extreme", \() repeated(20, 3, 0.8, 6)),
+    "ratings at the floor" = list("extreme", \() matrix(likert(120, floor_probs), 40))
+  ),
+  analyse = function(y) {
+    n <- nrow(y); k <- ncol(y)
+    effect <- n * sum((colMeans(y) - mean(y))^2)
+    person <- k * sum((rowMeans(y) - mean(y))^2)
+    error <- sum((y - mean(y))^2) - effect - person
+    df1 <- k - 1; df2 <- (n - 1) * (k - 1)
+    f <- (effect / df1) / (error / df2)
+    S <- cov(y); C <- diag(k) - 1 / k; L <- C %*% S %*% C
+    gg <- sum(diag(L))^2 / (df1 * sum(L^2))
+    hf <- min(1, (n * df1 * gg - 2) / (df1 * (n - 1 - df1 * gg)))
+    p_eps <- function(e) pf(f, df1 * e, df2 * e, lower.tail = FALSE)
+    partial <- effect / (effect + error)
+    g <- function(.choice, .tier, eps = 1, p = p_eps(eps), ...) {
+      a <- modifyList(list(
+        f = f, p = p, N = n, es = partial, name_es = "partial eta2",
+        df1 = half_up(df1 * eps, 2), df1_digits = if (eps == 1) Inf else 2,
+        df1_text = if (eps == 1) format(df1) else formatC(half_up(df1 * eps, 2), format = "f", digits = 2),
+        df_shown = if (eps == 1) whole(df2) else shown(df2 * eps)), list(...))
+      do.call(result, c(list(.choice, .tier), a))
+    }
+    gg_note <- "with Greenhouse-Geisser correction"
+    out <- list(
+      g("no correction, partial eta2", "common"),
+      g("Greenhouse-Geisser, df to 2 decimals", "common", gg, note = gg_note),
+      g("Huynh-Feldt, df to 2 decimals", "common", hf, note = "with Huynh-Feldt correction"),
+      g("Greenhouse-Geisser p, uncorrected df", "common", p = p_eps(gg), note = gg_note, outside = "statistic:p"),
+      g("generalised eta2", "niche", es = effect / (effect + person + error), name_es = "generalized eta2")
+    )
+    keep(out, \(r) is.finite(r$f) && r$df1 > 0)
+  },
+  sentence = function(r) {
+    list(long = sprintf("A one-way repeated-measures ANOVA%s showed the effect of time, %s, N = %d.",
+                        if (r$note == "") "" else paste0(" ", r$note), f_text(r), r$N),
+         short = sprintf("%s%s.", f_text(r), if (r$note == "") "" else paste0(" (", r$note, ")")))
+  },
+  from_statistic = function(r) {
+    bind_rows(
+      rc("recalc_p_from_f", list(
+        f = r$f$value, f_digits = r$f$digits, df1 = r$df1, df1_digits = r$df1_digits,
+        df2 = r$df_shown$value, df2_digits = r$df_shown$digits,
+        p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
+      if (r$name_es == "partial eta2") rc("recalc_partial_eta2_from_f", list(
+        f = r$f$value, f_digits = r$f$digits, df_effect = r$df1, df_error = r$df_shown$value,
+        partial_eta2 = r$es$value, partial_eta2_digits = r$es$digits), "es")
+    )
+  },
+  from_descriptives = function(r) NULL
+)
+```
+
+### Two-way ANOVA
+
+```{r}
+cells <- function(n, m, sd) {
+  n <- as.vector(n); m <- as.vector(m)
+  list(y = Map(rnorm, n, m, sd), dims = c(2, length(n) / 2))
+}
+twoway <- list(
+  patterns = list(
+    "typical, 2 x 2" = list("common", \() cells(rep(20, 4), c(5, 5.5, 5.2, 6.4), 1.5)),
+    "unequal n" = list("common", \() cells(c(12, 25, 31, 18), c(5, 5.5, 5.2, 6.4), 1.5)),
+    "2 x 3" = list("common", \() cells(c(20, 22, 19, 25, 20, 21), c(5, 5.5, 5.2, 6.4, 5.8, 6), 1.5)),
+    "150 per cell" = list("common", \() cells(c(150, 160, 145, 150), c(5, 5.1, 5.1, 5.4), 1.5)),
+    "2 or 3 per cell" = list("extreme", \() cells(c(2, 3, 3, 2), c(5, 6, 5, 8), 1.5)),
+    "very unequal n" = list("extreme", \() cells(c(3, 60, 45, 5), c(5, 5.5, 5.2, 7), 1.5)),
+    "n and SDs very unequal" = list("extreme", \() cells(c(6, 40, 25, 10), c(5, 5.5, 5.2, 7), c(4, 1, 0.5, 2))),
+    "no interaction at all" = list("extreme", \() {
+      m <- c(5, 5.5, 5.7, 6.2); list(y = lapply(1:4, \(i) scale_to(rnorm(15), m[i], 1.5)), dims = c(2, 2))
+    }),
+    "huge effect" = list("extreme", \() cells(rep(15, 4), c(2, 9, 7, 30), 1.2)),
+    "ratings at the floor" = list("extreme", \() {
+      list(y = lapply(c(25, 30, 22, 28), likert, p = floor_probs), dims = c(2, 2))
+    })
+  ),
+  analyse = function(data) {
+    n <- lengths(data$y); y <- unlist(data$y); id <- rep(seq_along(n), n)
+    a <- factor(row(matrix(0, data$dims[1], data$dims[2]))[id])
+    b <- factor(col(matrix(0, data$dims[1], data$dims[2]))[id])
+    contrasts(a) <- "contr.sum"; contrasts(b) <- "contr.sum"
+    X <- model.matrix(~ a * b); term <- attr(X, "assign")
+    rss <- function(terms) sum(lm.fit(X[, term %in% c(0, terms), drop = FALSE], y)$residuals^2)
+    full <- rss(1:3); df2 <- length(y) - length(n); mse <- full / df2
+    if (full < 1e-12) return(list())
+    ss <- list( # rows (a), columns (b), interaction
+      type3 = c(rss(c(2, 3)), rss(c(1, 3)), rss(1:2)) - full,
+      type2 = c(rss(2) - rss(1:2), rss(1) - rss(1:2), rss(1:2) - full),
+      type1 = c(rss(NULL) - rss(1), rss(1) - rss(1:2), rss(1:2) - full)
+    )
+    total <- sum((y - mean(y))^2)
+    which <- sample(3, 1)
+    grid <- function(x) matrix(x, data$dims[1])
+    base <- list(m = map_dbl(data$y, mean), sd = map_dbl(data$y, sd), n = grid(n), which = which, N = length(y),
+                 effect = c("main effect of the first factor", "main effect of the second factor", "interaction")[which])
+    g <- function(.choice, .tier, type, es = "partial", ...) {
+      s <- pmax(ss[[type]], 0); d1 <- table(term)[as.character(which)][[1]]
+      f <- s[which] / d1 / mse
+      do.call(result, c(list(.choice, .tier), base, list(
+        f = f, p = pf(f, d1, df2, lower.tail = FALSE), df1 = d1, df1_text = format(d1), df_shown = whole(df2),
+        es = switch(es, partial = s[which] / (s[which] + full), total = s[which] / total,
+                    listed = s[which] / (sum(s) + full)),
+        name_es = if (es == "partial") "partial eta2" else "eta2"), list(...)))
+    }
+    list(
+      g("type III, partial eta2", "common", "type3"),
+      g("type II, partial eta2", "common", "type2"),
+      g("type I, partial eta2", "common", "type1"),
+      g("type I, eta2", "common", "type1", "total"),
+      g("type III, eta2 of the listed effects", "common", "type3", "listed"),
+      g("type III, eta2 of the corrected total", "niche", "type3", "total")
+    )
+  },
+  sentence = function(r) {
+    list(long = sprintf("A two-way between-subjects ANOVA showed the %s, %s, N = %d.", r$effect, f_text(r), r$N),
+         short = sprintf("%s.", f_text(r)))
+  },
+  from_statistic = function(r) {
+    if (r$name_es == "eta2") r$es <- NULL # in a two-way design this does not follow from F
+    oneway$from_statistic(r)
+  },
+  from_descriptives = function(r) {
+    at <- function(x) replace(rep(NA_real_, 3), r$which, x %||% NA_real_)
+    grid <- function(x) matrix(x, nrow(r$n))
+    rc("recalc_twoway_anova", list(
+      m = grid(r$m$value), sd = grid(r$sd$value), n = r$n, m_digits = grid(r$m$digits), sd_digits = grid(r$sd$digits),
+      f = at(r$f$value), f_digits = r$f$digits, df2 = r$df_shown$value, df2_digits = 0,
+      p = at(r$p$value), p_digits = r$p$digits, p_op = r$p$op, eta2 = at(r$es$value), eta2_digits = r$es$digits))
+  }
+)
+```
+
+### Correlation
+
+```{r}
+xy <- function(n, r) { x <- rnorm(n); list(x, r * x + sqrt(1 - r^2) * rnorm(n)) }
+exactly <- function(d, r) { # two variables with exactly this sample correlation
+  x <- scale(d[[1]])[, 1]; e <- scale(resid(lm(d[[2]] ~ x)))[, 1]
+  list(x, r * x + sqrt(1 - r^2) * e)
+}
+correlation <- list(
+  patterns = list(
+    "typical" = list("common", \() xy(50, 0.35)),
+    "n = 15" = list("common", \() xy(15, 0.5)),
+    "n = 200" = list("common", \() xy(200, -0.15)),
+    "rating scales" = list("common", \() lapply(xy(80, 0.4), \(x) pmin(5, pmax(1, round(x + 3))))),
+    "n = 5" = list("extreme", \() xy(5, 0.6)),
+    "n = 20,000" = list("extreme", \() xy(20000, 0.02)),
+    "r close to 1" = list("extreme", \() xy(30, 0.998)),
+    "r = 0" = list("extreme", \() exactly(xy(40, 0), 0)),
+    "two binary variables" = list("extreme", \() lapply(xy(60, 0.4), \(x) as.numeric(x > 1))),
+    "extreme outlier" = list("extreme", \() { d <- xy(30, 0); d[[1]][1] <- d[[2]][1] <- 40; d }),
+    "p next to .05" = list("extreme", \() {
+      t <- qt(1 - runif(1, 0.0485, 0.0515) / 2, 43); exactly(xy(45, 0), t / sqrt(43 + t^2))
+    })
+  ),
+  analyse = function(data) {
+    x <- data[[1]]; y <- data[[2]]; n <- length(x)
+    if (sd(x) == 0 || sd(y) == 0) return(list())
+    p_r <- function(r, df) 2 * pt(-abs(r) * sqrt(df / (1 - r^2)), df)
+    r <- cor(x, y); rs <- cor(x, y, method = "spearman")
+    z <- atanh(r) + c(-1, 1) * qnorm(0.975) / sqrt(n - 3)
+    w <- rnorm(n) + x / 2; partial <- cor(resid(lm(x ~ w)), resid(lm(y ~ w)))
+    boot <- replicate(300, { i <- sample(n, n, TRUE); suppressWarnings(cor(x[i], y[i])) })
+    f <- function(.choice, .tier, r, p, df = n - 2, type = "Pearson", ...) {
+      result(.choice, .tier, rho = r, p = p, df = df, n = n, type = type, ...)
+    }
+    out <- list(
+      f("Pearson, Fisher CI", "common", r, p_r(r, n - 2), lo = tanh(z[1]), hi = tanh(z[2])),
+      f("Pearson, no CI", "common", r, p_r(r, n - 2)),
+      f("Pearson, one-tailed", "common", r, p_r(r, n - 2) / 2, tail = "one"),
+      f("Spearman, p from t", "common", rs, p_r(rs, n - 2), type = "Spearman"),
+      f("partial correlation", "niche", partial, p_r(partial, n - 3), df = n - 3, type = "partial"),
+      f("Pearson, bootstrap CI", "niche", r, p_r(r, n - 2), lo = quantile(boot, 0.025, names = FALSE, na.rm = TRUE),
+        hi = quantile(boot, 0.975, names = FALSE, na.rm = TRUE), note = "with a percentile bootstrap CI"),
+      f("Bonferroni-corrected p", "niche", r, min(1, 3 * p_r(r, n - 2)),
+        note = "with Bonferroni correction for three tests", outside = "statistic:p")
+    )
+    if (n <= 50 && !anyDuplicated(x) && !anyDuplicated(y)) {
+      out <- c(out, list(f("Spearman, exact p", "niche", rs, type = "Spearman",
+                           cor.test(x, y, method = "spearman", exact = TRUE)$p.value)))
+    }
+    keep(out, \(r) is.finite(r$p) && is.finite(r$rho))
+  },
+  sentence = function(r) {
+    core <- sprintf("%s(%d) = %s, %s%s", if (r$type == "Spearman") "rho" else "r", as.integer(r$df),
+                    sub("0\\.", ".", r$rho$text), r$p$text, ci_text(r))
+    list(long = sprintf("A %s%s correlation%s related the two variables, %s, N = %d.",
+                        if (r$tail == "one") "one-tailed test of a " else "", r$type,
+                        if (r$note == "") "" else paste0(" ", r$note), core, r$n),
+         short = sprintf("%s%s%s.", if (r$tail == "one") "One-tailed test: " else "", core,
+                         if (r$note == "") "" else paste0(" (", r$note, ")")))
+  },
+  from_statistic = function(r) {
+    rc("recalc_p_from_r", list(
+      r = r$rho$value, r_digits = r$rho$digits, df = r$df, p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+      type = if (r$type == "Spearman") "spearman" else "pearson", alternative = one(r)), "p")
+  },
+  from_descriptives = function(r) NULL
+)
+```
+
+### Contingency table
+
+```{r}
+table_of <- function(n, p) { # one row of probabilities per group
+  p <- if (is.matrix(p)) p else cbind(p, 1 - p)
+  repeat {
+    x <- t(sapply(seq_along(n), \(i) rmultinom(1, n[i], p[i, ])))
+    if (all(colSums(x) > 0)) return(x)
+  }
+}
+near_05 <- function() repeat {
+  x <- table_of(c(60, 70), c(0.35, 0.52))
+  if (abs(suppressWarnings(chisq.test(x, correct = FALSE))$p.value - 0.05) < 0.003) return(x)
+}
+two_by_two <- list(
+  "typical, 2 x 2" = list("common", \() table_of(c(50, 50), c(0.35, 0.55))),
+  "unequal n" = list("common", \() table_of(c(30, 120), c(0.35, 0.55))),
+  "N = 24" = list("common", \() table_of(c(12, 12), c(0.3, 0.6))),
+  "N = 1,000" = list("common", \() table_of(c(480, 520), c(0.35, 0.42))),
+  "N = 9" = list("extreme", \() table_of(c(4, 5), c(0.3, 0.7))),
+  "rare outcome" = list("extreme", \() table_of(c(150, 160), c(0.01, 0.04))),
+  "a zero cell" = list("extreme", \() { x <- table_of(c(20, 25), c(0.3, 0.5)); x[1, ] <- c(0, 20); x }),
+  "N = 50,000" = list("extreme", \() table_of(c(25000, 25000), c(0.35, 0.358))),
+  "no association at all" = list("extreme", \() rbind(c(12, 18), c(24, 36))),
+  "huge effect" = list("extreme", \() table_of(c(40, 40), c(0.05, 0.95))),
+  "p next to .05" = list("extreme", near_05)
+)
+contingency <- list(
+  patterns = c(two_by_two, list(
+    "3 x 4" = list("common", \() table_of(c(80, 80, 80), rbind(c(.3, .3, .2, .2), c(.2, .3, .3, .2), c(.2, .2, .2, .4)))),
+    "6 x 5, N = 60" = list("extreme", \() table_of(rep(10, 6), matrix(0.2, 6, 5)))
+  )),
+  analyse = function(x) {
+    N <- sum(x); k <- min(dim(x)) - 1; small <- all(dim(x) == 2)
+    e <- outer(rowSums(x), colSums(x)) / N
+    pearson <- sum((x - e)^2 / e); df <- prod(dim(x) - 1)
+    p_of <- function(chi2) pchisq(chi2, df, lower.tail = FALSE)
+    v <- sqrt(pearson / (N * k))
+    name <- if (small) "phi" else "Cramer's V"
+    g2 <- 2 * sum(ifelse(x > 0, x * log(x / e), 0))
+    f <- function(.choice, .tier, chi2, es = NULL, p = p_of(chi2), name_es = name, ...) {
+      result(.choice, .tier, chi2 = chi2, p = p, es = es, name_es = name_es, counts = x, N = N, df = df, ...)
+    }
+    fisher <- tryCatch(fisher.test(x, workspace = 2e6)$p.value,
+                       error = \(e) fisher.test(x, simulate.p.value = TRUE)$p.value)
+    r <- nrow(x); c <- ncol(x) # bias-corrected V, Bergsma (2013)
+    phi2 <- max(0, pearson / N - (r - 1) * (c - 1) / (N - 1))
+    v_adj <- sqrt(phi2 / min(r - (r - 1)^2 / (N - 1) - 1, c - (c - 1)^2 / (N - 1) - 1))
+    out <- list(
+      f("Pearson, phi or V", "common", pearson, v),
+      f("Pearson, no effect size", "common", pearson),
+      f("likelihood ratio, phi or V from Pearson", "niche", g2, v, method = "likelihood-ratio ", outside = "statistic:es"),
+      f("N - 1 chi-squared, phi or V from Pearson", "niche", pearson * (N - 1) / N, v, outside = "statistic:es"),
+      f("Pearson statistic, Fisher's exact p", "niche", pearson, v, p = fisher, note = "with Fisher's exact p",
+        outside = "statistic:p"),
+      f("Pearson statistic, Monte Carlo p", "niche", pearson, v,
+        p = suppressWarnings(chisq.test(x, simulate.p.value = TRUE, B = 2000))$p.value,
+        note = "with a Monte Carlo p-value", outside = c("statistic:p", "descriptives:p")),
+      f("Pearson, bias-corrected V", "niche", pearson, v_adj, name_es = "Cramer's V")
+    )
+    if (small) {
+      yates <- unname(suppressWarnings(chisq.test(x))$statistic)
+      note <- "with Yates' continuity correction"
+      out <- c(out, list(
+        f("Yates, phi from Pearson", "common", yates, v, note = note),
+        f("Yates, phi from Yates", "common", yates, sqrt(yates / N), note = note)
+      ))
+    }
+    out
+  },
+  sentence = function(r) {
+    core <- sprintf("chi2(%d, N = %d) = %s, %s%s", as.integer(r$df), as.integer(r$N), r$chi2$text, r$p$text, es_text(r))
+    list(long = sprintf("A %schi-square test of independence%s related the two variables, %s.", r$method,
+                        if (r$note == "") "" else paste0(" ", r$note), core),
+         short = sprintf("%s%s.", core, if (r$note == "") "" else paste0(" (", r$note, ")")))
+  },
+  from_statistic = function(r) {
+    bind_rows(
+      rc("recalc_p_from_chisq", list(
+        chi2 = r$chi2$value, chi2_digits = r$chi2$digits, df = r$df,
+        p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
+      if (!is.null(r$es)) rc("recalc_v_from_chisq", list(
+        chi2 = r$chi2$value, chi2_digits = r$chi2$digits, n = r$N, n_rows = nrow(r$counts), n_cols = ncol(r$counts),
+        v = r$es$value, v_digits = r$es$digits), "es")
+    )
+  },
+  from_descriptives = function(r) {
+    rc("recalc_chisq", list(counts = r$counts, p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+                            chi2 = r$chi2$value, chi2_digits = r$chi2$digits, fisher_seed = 1))
+  }
+)
+```
+
+### Linear regression
+
+```{r}
+predictors <- function(n, b, r = 0.3, noise = 1.5, sx = 1.2, k = 2) {
+  x <- rnorm(n); z <- replicate(k - 1, r * x + sqrt(1 - r^2) * rnorm(n))
+  data.frame(y = 3 + b * sx * x + 0.4 * z[, 1] + rnorm(n, 0, noise), x = sx * x, z = z)
+}
+regression <- list(
+  patterns = list(
+    "typical" = list("common", \() predictors(100, 0.3)),
+    "n = 20" = list("common", \() predictors(20, 0.6)),
+    "n = 1,000, 6 predictors" = list("common", \() predictors(1000, 0.08, k = 6)),
+    "one predictor" = list("common", \() predictors(80, 0.3)[1:2]),
+    "n = 5" = list("extreme", \() predictors(5, 0.8)),
+    "n = 50,000" = list("extreme", \() predictors(50000, 0.012)),
+    "predictors correlated .98" = list("extreme", \() predictors(100, 0.8, 0.98)),
+    "b close to 0 (predictor in thousands)" = list("extreme", \() predictors(100, 0.0004, sx = 1200)),
+    "b in the thousands" = list("extreme", \() { d <- predictors(100, 0.3); d$y <- d$y * 1e4; d }),
+    "almost perfect fit" = list("extreme", \() predictors(30, 2, noise = 0.05)),
+    "extreme outlier" = list("extreme", \() { d <- predictors(60, 0.3); d$x[1] <- 60; d })
+  ),
+  analyse = function(d) {
+    m <- lm(y ~ ., d); s <- summary(m); n <- nrow(d); df <- m$df.residual; k <- ncol(d) - 1
+    b <- coef(s)["x", ]; est <- b[[1]]; se <- b[[2]]; t <- b[[3]]; p <- b[[4]]
+    X <- model.matrix(m); bread <- solve(crossprod(X)); h <- rowSums((X %*% bread) * X)
+    hc3 <- sqrt((bread %*% crossprod(X * resid(m) / (1 - h)) %*% bread)["x", "x"])
+    rows <- replicate(200, sample(n, min(n, 5000), TRUE), simplify = FALSE)
+    boot <- if (n > 5) map_dbl(rows, \(i) lm.fit(X[i, , drop = FALSE], d$y[i])$coefficients[["x"]])
+    f <- function(.choice, .tier, se., level = 0.95, q = qt(1 - (1 - level) / 2, df), ...) {
+      t <- est / se.
+      a <- modifyList(list(b = est, se = se., t = t, p = 2 * pt(-abs(t), df), b_lo = est - q * se., b_hi = est + q * se.),
+                      list(...))
+      do.call(result, c(list(.choice, .tier, level = level, df = df, n = n, k = k, model = FALSE), a))
+    }
+    beta <- est * sd(d$x) / sd(d$y)
+    fit <- s$fstatistic
+    list(
+      f("OLS, CI", "common", se),
+      f("OLS, beta", "common", se, es = beta, name_es = "beta", sd_x = sd(d$x), sd_y = sd(d$y)),
+      f("robust SE (HC3)", "common", hc3, note = "with robust standard errors"),
+      f("90% CI", "niche", se, 0.90),
+      f("CI with 1.96", "niche", se, q = 1.96),
+      if (n > 5) f("bootstrap CI", "niche", se, b_lo = quantile(boot, 0.025, names = FALSE),
+                   b_hi = quantile(boot, 0.975, names = FALSE), note = "with a percentile bootstrap CI",
+                   outside = "statistic:ci"),
+      f("Bonferroni-corrected p", "niche", se, p = min(1, 3 * p), note = "with Bonferroni correction for three tests",
+        outside = "statistic:p"),
+      result("model fit, R2", "common", f = fit[[1]], p = pf(fit[[1]], k, df, lower.tail = FALSE), r2 = s$r.squared,
+             df = df, n = n, k = k, model = TRUE)
+    ) |> compact()
+  },
+  sentence = function(r) {
+    if (r$model) {
+      core <- sprintf("R2 = %s, F(%d, %d) = %s, %s", r$r2$text, as.integer(r$k), as.integer(r$df), r$f$text, r$p$text)
+      return(list(long = sprintf("The linear regression model was tested, %s, N = %d.", core, r$n), short = paste0(core, ".")))
+    }
+    core <- sprintf("b = %s, SE = %s%s, t(%d) = %s, %s%s", r$b$text, r$se$text, es_text(r), as.integer(r$df), r$t$text,
+                    r$p$text, if (is.null(r$es)) sprintf(", %.0f%% CI [%s, %s]", 100 * r$level, r$b_lo$text, r$b_hi$text) else "")
+    list(long = sprintf("In a linear regression%s, the predictor was tested, %s, N = %d.",
+                        if (r$note == "") "" else paste0(" ", r$note), core, r$n),
+         short = sprintf("%s%s.", core, if (r$note == "") "" else paste0(" (", r$note, ")")))
+  },
+  from_statistic = function(r) {
+    if (r$model) {
+      return(bind_rows(
+        rc("recalc_p_from_f", list(f = r$f$value, f_digits = r$f$digits, df1 = r$k, df2 = r$df,
+                                   p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
+        rc("recalc_r2_from_f", list(f = r$f$value, f_digits = r$f$digits, n = r$n, k = r$k,
+                                    r2 = r$r2$value, r2_digits = r$r2$digits), "es")))
+    }
+    ci <- is.null(r$es)
+    bind_rows(
+      rc("recalc_t_from_b_se", list(b = r$b$value, b_digits = r$b$digits, se = r$se$value, se_digits = r$se$digits,
+                                    t = r$t$value, t_digits = r$t$digits), "other"),
+      rc("recalc_p_from_t_df", list(t = r$t$value, t_digits = r$t$digits, df = r$df,
+                                    p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
+      if (ci) rc("recalc_ci_from_b_se", list(
+        b = r$b$value, b_digits = r$b$digits, se = r$se$value, se_digits = r$se$digits, df = r$df, conf_level = r$level,
+        ci = c(r$b_lo$value, r$b_hi$value), ci_digits = c(r$b_lo$digits, r$b_hi$digits)), "ci"),
+      if (ci) rc("recalc_estimate_ci_p", list(
+        estimate = r$b$value, estimate_digits = r$b$digits, ci = c(r$b_lo$value, r$b_hi$value),
+        ci_digits = c(r$b_lo$digits, r$b_hi$digits), p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+        scale = "linear", df = r$df, conf_level = r$level))
+    )
+  },
+  from_descriptives = function(r) {
+    if (is.null(r$sd_x)) return(NULL)
+    rc("recalc_beta_from_b", list(b = r$b$value, b_digits = r$b$digits, sd_x = r$sd_x$value, sd_x_digits = r$sd_x$digits,
+                                  sd_y = r$sd_y$value, sd_y_digits = r$sd_y$digits, beta = r$es$value, beta_digits = r$es$digits), "es")
+  }
+)
+```
+
+### Odds ratio
+
+```{r}
+odds_ratio <- list(
+  patterns = two_by_two,
+  analyse = function(x) {
+    zero <- any(x == 0); N <- sum(x)
+    wald <- function(x, level = 0.95) {
+      l <- log(x[1, 1] * x[2, 2] / (x[1, 2] * x[2, 1])); se <- sqrt(sum(1 / x)); q <- qnorm(1 - (1 - level) / 2)
+      list(es = exp(l), lo = exp(l - q * se), hi = exp(l + q * se), z = l / se, p = 2 * pnorm(-abs(l / se)))
+    }
+    f <- function(.choice, .tier, a, ...) {
+      if (!all(is.finite(unlist(a))) || a$es == 0) return(NULL)
+      do.call(result, c(list(.choice, .tier), a, list(counts = x, N = N, ...)))
+    }
+    ft <- fisher.test(x)
+    fisher <- list(es = unname(ft$estimate), lo = ft$conf.int[1], hi = ft$conf.int[2], p = ft$p.value)
+    out <- list(
+      f("Fisher's exact test, conditional OR and CI", "common", fisher, method = "Fisher's exact test gave "),
+      f("Wald, 0.5 added to each cell", if (zero) "common" else "niche", wald(x + 0.5))
+    )
+    if (!zero) {
+      g <- factor(c(1, 1, 2, 2), 2:1); y <- c(1, 0, 1, 0); w <- as.vector(t(x))
+      m <- glm(y ~ g, binomial, weights = w)
+      ci <- tryCatch(suppressMessages(exp(confint(m)[2, ])), error = \(e) c(NA, NA))
+      W <- wald(x)
+      # adjusted for a covariate, so the OR no longer follows from the counts
+      long <- data.frame(y = rep(y, w), g = rep(g, w)); long$z <- rnorm(N) + long$y * 0.5
+      a <- suppressWarnings(coef(summary(glm(y ~ g + z, binomial, long))))
+      adj <- if ("g1" %in% rownames(a)) {
+        list(es = exp(a["g1", 1]), lo = exp(a["g1", 1] - qnorm(.975) * a["g1", 2]),
+             hi = exp(a["g1", 1] + qnorm(.975) * a["g1", 2]), z = a["g1", 3], p = a["g1", 4])
+      }
+      lr <- pchisq(m$null.deviance - m$deviance, 1, lower.tail = FALSE)
+      out <- c(out, list(
+        f("Wald", "common", W),
+        f("profile-likelihood CI, Wald p", "common", modifyList(W, list(lo = ci[[1]], hi = ci[[2]]))),
+        f("profile-likelihood CI, likelihood-ratio p", "niche", modifyList(W, list(lo = ci[[1]], hi = ci[[2]], p = lr, z = NULL))),
+        f("Wald, 90% CI", "niche", wald(x, 0.90), level = 0.90),
+        if (!is.null(adj) && adj$hi < 1e4) f("Wald, adjusted for a covariate", "common", adj, adjusted = TRUE)
+      ))
+    }
+    compact(out)
+  },
+  sentence = function(r) {
+    # effectcheck reads an odds ratio only if a test statistic is printed with it
+    core <- if (is.null(r$z)) sprintf("OR = %s%s, %s", r$es$text, ci_text(r), r$p$text) else {
+      sprintf("z = %s, %s, OR = %s%s", r$z$text, r$p$text, r$es$text, ci_text(r))
+    }
+    list(long = sprintf("%s%s, N = %d.", if (r$method == "") "A logistic regression gave " else r$method, core, as.integer(r$N)),
+         short = paste0(core, "."))
+  },
+  from_statistic = function(r) {
+    p <- if (!is.null(r$z)) rc("recalc_p_from_z", list(
+      z = r$z$value, z_digits = r$z$digits, p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p")
+    if (r$lo$value <= 0 || r$es$value <= 0) return(p) # no logarithm
+    bind_rows(p, rc("recalc_estimate_ci_p", list(
+      estimate = r$es$value, estimate_digits = r$es$digits, ci = c(r$lo$value, r$hi$value),
+      ci_digits = c(r$lo$digits, r$hi$digits), p = r$p$value, p_digits = r$p$digits, p_op = r$p$op,
+      scale = "log", conf_level = r$level)))
+  },
+  from_descriptives = function(r) {
+    if (isTRUE(r$adjusted)) return(NULL)
+    rc("recalc_oddsratio", list(
+      counts = r$counts, odds_ratio = r$es$value, or_digits = r$es$digits, or_ci_lower = r$lo$value,
+      or_ci_upper = r$hi$value, or_ci_digits = c(r$lo$digits, r$hi$digits), p = r$p$value, p_digits = r$p$digits,
+      p_op = r$p$op, conf_level = r$level))
+  }
+)
+```
+
+### Rank tests
+
+recalc has no check for the effect sizes of rank tests, nor for ranks or medians. Only *p* is checked.
+
+```{r}
+ranks <- list(
+  patterns = list(
+    "typical" = list("common", \() groups(rep(25, 3), c(5, 5.5, 6.2), 1.5)),
+    "8 per group" = list("common", \() groups(rep(8, 3), c(5, 6, 7), 1.5)),
+    "rating scales" = list("common", \() lapply(c(0, 0.4, 0.8), \(m) pmin(7, pmax(1, round(rnorm(40, 3.5 + m, 1.4)))))),
+    "n = 3" = list("extreme", \() groups(rep(3, 3), c(5, 6.5, 8), 1.5)),
+    "2,000 per group" = list("extreme", \() groups(rep(2000, 3), c(5, 5.05, 5.1), 1.5)),
+    "ratings at the floor" = list("extreme", \() lapply(1:3, \(i) likert(30, floor_probs))),
+    "no overlap" = list("extreme", \() groups(rep(15, 3), c(2, 20, 40), 1)),
+    "very unequal n" = list("extreme", \() groups(c(90, 20, 5), c(5, 5.5, 6.5), 1.5))
+  ),
+  analyse = function(data) {
+    y <- unlist(data); g <- rep(1:3, lengths(data)); N <- length(y)
+    if (length(unique(c(data[[1]], data[[3]]))) == 1) return(list())
+    h <- unname(kruskal.test(y, g)$statistic); p_h <- pchisq(h, 2, lower.tail = FALSE)
+    a <- data[[1]]; b <- data[[3]]; n1 <- length(a); n2 <- length(b); n <- n1 + n2
+    rk <- rank(c(a, b)); u <- sum(rk[seq_len(n1)]) - n1 * (n1 + 1) / 2
+    ties <- table(rk)
+    s <- sqrt(n1 * n2 / 12 * (n + 1 - sum(ties^3 - ties) / (n * (n - 1))))
+    z0 <- (u - n1 * n2 / 2) / s; z1 <- sign(z0) * max(0, abs(u - n1 * n2 / 2) - 0.5) / s
+    p_z <- function(z) 2 * pnorm(-abs(z))
+    kw <- function(.choice, .tier, ...) result(.choice, .tier, h = h, p = p_h, N = N, test = "H", ...)
+    mw <- function(.choice, .tier, z, p = p_z(z), ...) {
+      result(.choice, .tier, z = z, p = p, u = u, n1 = n1, n2 = n2, test = "U", es = abs(z) / sqrt(n), name_es = "r", ...)
+    }
+    list(
+      kw("Kruskal-Wallis, epsilon2 = H / (N - 1)", "common", es = h / (N - 1), name_es = "epsilon2"),
+      kw("Kruskal-Wallis, eta2", "niche", es = max(0, (h - 2) / (N - 3)), name_es = "eta2"),
+      kw("Kruskal-Wallis, no effect size", "common"),
+      mw("Mann-Whitney, r = z / sqrt(N)", "common", z0),
+      mw("Mann-Whitney, continuity correction", "common", z1),
+      mw("Mann-Whitney, exact p", "niche", z0, suppressWarnings(wilcox.test(a, b, exact = n < 100)$p.value),
+         note = "with an exact p-value", outside = "statistic:p")
+    )
+  },
+  sentence = function(r) {
+    if (r$test == "H") {
+      core <- sprintf("H(2) = %s, %s%s", r$h$text, r$p$text, es_text(r))
+      return(list(long = sprintf("A Kruskal-Wallis test compared the groups, %s, N = %d.", core, r$N), short = paste0(core, ".")))
+    }
+    core <- sprintf("U = %s, z = %s, %s%s", format(r$u), r$z$text, r$p$text, es_text(r))
+    list(long = sprintf("A Mann-Whitney U test%s compared the groups, %s, n1 = %d, n2 = %d.",
+                        if (r$note == "") "" else paste0(" ", r$note), core, r$n1, r$n2),
+         short = sprintf("%s%s.", core, if (r$note == "") "" else paste0(" (", r$note, ")")))
+  },
+  from_statistic = function(r) {
+    p <- list(p = r$p$value, p_digits = r$p$digits, p_op = r$p$op)
+    if (r$test == "H") return(rc("recalc_p_from_chisq", c(list(chi2 = r$h$value, chi2_digits = r$h$digits, df = 2), p), "p"))
+    rc("recalc_p_from_z", c(list(z = r$z$value, z_digits = r$z$digits), p), "p")
+  },
+  from_descriptives = function(r) NULL
+)
+```
+
+## Run
+
+```{r}
+families <- list(
+  "independent t-test" = independent, "paired t-test" = paired, "one-sample t-test" = one_sample,
+  "one-way ANOVA" = oneway, "repeated-measures ANOVA" = within_anova, "two-way ANOVA" = twoway,
+  "correlation" = correlation, "contingency table" = contingency, "linear regression" = regression,
+  "odds ratio" = odds_ratio, "rank tests" = ranks
+)
+
+# With as many datasets as styles, every choice meets every style once per pattern.
+n_datasets <- as.integer(Sys.getenv("N_DATASETS", length(styles)))
+conditions <- imap(families, \(f, name) tibble(family = name, pattern = names(f$patterns))) |>
+  list_rbind() |>
+  mutate(condition = row_number())
+
+# Each condition has its own seed, and is saved when it finishes, so a run that is stopped
+# continues where it was.
+run_condition <- function(family, pattern, condition) {
+  file <- file.path("partial", paste0(condition, ".rds"))
+  if (file.exists(file)) return(read_rds(file))
+  set.seed(20261224 + condition)
+  f <- families[[family]]
+  tier <- f$patterns[[pattern]][[1]]
+  least_m <- if (grepl("small scale", pattern)) 2 else if (family == "linear regression") 1 else 0
+  out <- map(seq_len(n_datasets), function(i) {
+    results <- f$analyse(f$patterns[[pattern]][[2]]())
+    imap(results, function(raw, j) {
+      report(raw, f, styles[[(i + j) %% length(styles) + 1]], least_m)
+    }) |> list_rbind() |> mutate(dataset = i)
+  }) |>
+    list_rbind() |>
+    mutate(family = family, pattern = pattern, pattern_tier = tier)
+  if (dir.exists("partial")) write_rds(out, file)
+  out
+}
+```
+
+Delete the .rds file to run the simulation again.
+
+```{r}
+if (file.exists("simulation.rds")) {
+  simulation <- read_rds("simulation.rds")
+} else {
+  dir.create("partial", showWarnings = FALSE)
+  plan(multisession, workers = future::availableCores())
+  # A random order, so that slow conditions do not end up together
+  simulation <- conditions |>
+    slice_sample(prop = 1) |>
+    future_pmap(run_condition, .options = furrr_options(
+      globals = ls(), seed = TRUE, scheduling = Inf, packages = c("dplyr", "purrr", "readr", "recalc", "effectcheck")
+    )) |>
+    list_rbind()
+  attr(simulation, "versions") <- map_chr(c("recalc", "effectcheck", "roundwork"), \(p) as.character(packageVersion(p)))
+  attr(simulation, "mbess") <- requireNamespace("MBESS", quietly = TRUE)
+  write_rds(simulation, "simulation.rds", compress = "xz")
+  unlink("partial", recursive = TRUE)
+}
+```
+
+```{r}
+#| include: false
+pct <- function(x) sprintf("%.0f%%", 100 * mean(x))
+pct1 <- function(x) sprintf("%.1f%%", 100 * mean(x))
+versions <- attr(simulation, "versions")
+simulation <- simulation |>
+  mutate(
+    id = row_number(),
+    family = factor(family, names(families)),
+    tier = factor(if_else(choice_tier == "niche" | style_tier == "niche", "niche", "common"), c("common", "niche"))
+  )
+info <- simulation |>
+  select(id, family, pattern, pattern_tier, choice, choice_tier, style, style_tier, tier)
+
+ec_rows <- simulation |>
+  select(id, long = ec_long, short = ec_short) |>
+  pivot_longer(-id, names_to = "wording", values_to = "out") |>
+  unnest(out)
+ec_reports <- ec_rows |>
+  summarise(
+    .by = c(id, wording),
+    status = case_when(
+      any(status %in% "error") ~ "stopped with an error", any(status %in% "not found") ~ "not found",
+      any(status %in% "ERROR") ~ "ERROR", any(status %in% "WARN") ~ "WARN",
+      any(status %in% "NOTE") ~ "NOTE", any(status %in% c("PASS", "OK")) ~ "PASS or OK", .default = "SKIP"),
+    decision = any(decision_error %in% TRUE),
+    ci = any(ci_check_status %in% "INCONSISTENT")
+  ) |>
+  mutate(read = !status %in% c("stopped with an error", "not found"),
+         flag = status %in% c("ERROR", "WARN") | decision)
+
+rc_rows <- simulation |> select(id, recalc) |> unnest(recalc)
+rc_reports <- rc_rows |>
+  summarise(
+    .by = c(id, input), flag = any(consistent %in% FALSE), flag_inside = any(consistent %in% FALSE & !outside),
+    outside = any(outside), niche = any(verdict %in% "consistent but niche choices"),
+    not_judged = any(verdict %in% "not judged"), error = any(verdict %in% "error")
+  )
+
+all <- bind_rows(
+  ec_reports |> filter(read) |> transmute(id, run = paste0("effectcheck, ", wording, " sentence"), flag),
+  rc_reports |> filter(!error) |> transmute(id, run = paste0("recalc, ", input), flag)
+) |>
+  left_join(info, "id") |>
+  mutate(run = factor(run, c("effectcheck, long sentence", "effectcheck, short sentence", "recalc, statistic",
+                             "recalc, descriptives")))
+
+share <- function(x) sprintf("%.1f%% (%s of %s)", 100 * mean(x), format(sum(x), big.mark = ","), format(length(x), big.mark = ","))
+wide <- function(d, ...) {
+  d |>
+    summarise(.by = c(..., run), flagged = share(flag)) |>
+    arrange(..., run) |>
+    pivot_wider(names_from = run, values_from = flagged, values_fill = "") |>
+    relocate(any_of(levels(all$run)), .after = last_col())
+}
+```
+
+# Results
+
+`r format(nrow(simulation), big.mark = ",")` correct results were reported, from
+`r nrow(distinct(simulation, family, pattern))` combinations of analysis and data pattern, with
+`r n_distinct(simulation$dataset)` datasets each. The versions were recalc `r versions[1]`, effectcheck
+`r versions[2]` and roundwork `r versions[3]`, `r if (isTRUE(attr(simulation, "mbess"))) "with" else "without"` MBESS, which
+effectcheck uses for exact CIs if it is installed.
+
+## Correct results flagged
+
+A result is *niche* if its analytic choice or its reporting style is. Not every result can be checked from
+descriptives, so the columns do not have the same denominators; the second table is limited to results that all
+four could check.
+
+```{r}
+all |> wide(tier) |> kable()
+all |> mutate(tier = "all") |> filter(.by = id, n() == 4) |> wide(tier) |> kable()
+```
+
+### By data pattern
+
+```{r}
+all |> wide(pattern_tier, tier) |> kable()
+```
+
+### By type of analysis
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6.5
+#| fig-alt: "Share of correct results flagged, by type of analysis, for the four runs. The same numbers are in the table below."
+all |>
+  summarise(.by = c(family, tier, run), k = sum(flag), n = n()) |>
+  mutate(rate = k / n, lower = qbeta(0.025, k, n - k + 1), upper = qbeta(0.975, k + 1, n - k),
+         family = factor(family, rev(names(families))), tier = paste(tier, "choices and styles")) |>
+  ggplot(aes(rate, family, colour = run)) +
+  geom_linerange(aes(xmin = lower, xmax = upper), position = position_dodge(width = 0.7)) +
+  geom_point(size = 2, position = position_dodge(width = 0.7)) +
+  facet_wrap(~ tier) +
+  scale_x_continuous("Correct results flagged (95% interval)", labels = scales::percent, limits = c(0, NA)) +
+  scale_colour_manual(NULL, values = c("#b45309", "#f0a35e", "#1d4ed8", "#7ba6f5"),
+                      guide = guide_legend(nrow = 2)) +
+  labs(y = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom", panel.spacing = unit(1.2, "lines"))
+```
+
+```{r}
+all |> wide(family) |> kable()
+```
+
+### By reporting style
+
+```{r}
+all |>
+  mutate(style = factor(style, map_chr(styles, "name"))) |>
+  wide(style, style_tier) |>
+  kable()
+```
+
+The table mixes two causes, because a style also meets niche choices. This one has only the plainest choice for each
+type of analysis, which both packages have the formula for, so what is left is the effect of the style and of the data:
+
+```{r}
+plain <- c("Student, d, noncentral CI", "d_z, noncentral CI", "d, noncentral CI", "Fisher, eta2",
+           "no correction, partial eta2", "type III, partial eta2", "Pearson, Fisher CI", "Pearson, phi or V",
+           "OLS, CI", "Kruskal-Wallis, no effect size")
+all |>
+  filter(choice %in% plain) |>
+  mutate(style = factor(style, map_chr(styles, "name"))) |>
+  wide(style, style_tier) |>
+  kable()
+```
+
+### By analytic choice
+
+```{r}
+all |>
+  arrange(family, choice_tier) |>
+  summarise(.by = c(family, choice, choice_tier, run), flagged = sprintf("%.0f%%", 100 * mean(flag))) |>
+  pivot_wider(names_from = run, values_from = flagged, values_fill = "") |>
+  relocate(any_of(levels(all$run)), .after = last_col()) |>
+  kable()
+```
+
+### By data pattern, in full
+
+```{r}
+all |>
+  arrange(family, pattern_tier) |>
+  summarise(.by = c(family, pattern, pattern_tier, run), flagged = sprintf("%.0f%%", 100 * mean(flag))) |>
+  pivot_wider(names_from = run, values_from = flagged, values_fill = "") |>
+  relocate(any_of(levels(all$run)), .after = last_col()) |>
+  kable()
+```
+
+## Why recalc flagged correct results
+
+Some choices and styles were included because recalc's documentation says that a check cannot handle them, or
+because its rules do not allow for them. This table splits its flags accordingly.
+
+```{r}
+rc_flags <- rc_rows |>
+  filter(consistent %in% FALSE) |>
+  left_join(info, "id")
+rc_reports |>
+  filter(!error) |>
+  summarise(
+    .by = input, `Results checked` = n(), `Flagged` = share(flag),
+    `Flagged for a value that recalc should be able to check` = share(flag_inside)
+  ) |>
+  kable()
+```
+
+The same comparison as in the first table, limited to results with no such choice or style, so everything
+in them is something that recalc says it can check from the input it was given:
+
+```{r}
+in_scope <- rc_reports |> filter(!outside) |> transmute(id, input)
+all |>
+  filter(id %in% in_scope$id[in_scope$input == "statistic"], run != "recalc, descriptives") |>
+  wide(tier) |>
+  kable()
+all |>
+  filter(id %in% in_scope$id[in_scope$input == "descriptives"], run != "recalc, statistic") |>
+  wide(tier) |>
+  kable()
+```
+
+The flags outside its scope, by cause:
+
+```{r}
+rc_flags |>
+  filter(outside) |>
+  mutate(cause = if_else(what %in% c("p", "joint", "p and ci") & style == "p always rounded up" & !grepl("p$|p,", choice),
+                         paste("style:", style),
+                         if_else(style == "only statistics cut off", paste("style:", style), paste("choice:", choice)))) |>
+  distinct(id, input, cause) |>
+  count(cause, input) |>
+  pivot_wider(names_from = input, values_from = n, values_fill = 0) |>
+  arrange(desc(statistic)) |>
+  kable()
+```
+
+The flags for values that it should be able to check:
+
+```{r}
+rc_flags |>
+  filter(!outside) |>
+  mutate(fn = paste0("`", fn, "()`")) |>
+  summarise(
+    .by = c(family, choice, fn), Results = n_distinct(id), Patterns = n_distinct(pattern),
+    Styles = n_distinct(style), Values = paste(unique(check), collapse = "; ")
+  ) |>
+  arrange(family, desc(Results)) |>
+  kable()
+```
+
+## Why effectcheck flagged correct results
+
+```{r}
+ec_reports |>
+  filter(wording == "long") |>
+  mutate(status = factor(status, c("PASS or OK", "NOTE", "WARN", "ERROR", "SKIP", "not found", "stopped with an error"))) |>
+  count(status, decision) |>
+  mutate(decision = if_else(decision, "decision error", "no decision error")) |>
+  pivot_wider(names_from = decision, values_from = n, values_fill = 0) |>
+  kable()
+```
+
+What each of its flags was about, for the long sentence:
+
+```{r}
+ec_rows |>
+  filter(wording == "long", status %in% c("WARN", "ERROR") | decision_error %in% TRUE) |>
+  left_join(info, "id") |>
+  mutate(cause = case_when(
+    decision_error ~ "p-value: the recomputed p is on the other side of .05",
+    reported_type %in% "OR" ~ "odds ratio: WARN although nothing was compared",
+    !is.na(matched_value) ~ "effect size: further from the closest formula than the tolerance",
+    test_type == "U" & grepl("not an integer", reason) ~ "Mann-Whitney U ending in .5, from ties, called impossible",
+    grepl("comparison skipped", reason) ~ "beta: WARN although the comparison was skipped",
+    p_reported == 0.05 ~ "p-value: \"p < .05\" read as p = .05",
+    .default = "other"
+  )) |>
+  summarise(.by = c(cause, tier), n = n_distinct(id)) |>
+  pivot_wider(names_from = tier, values_from = n, values_fill = 0) |>
+  relocate(any_of(c("common", "niche")), .after = cause) |>
+  arrange(desc(common)) |>
+  kable()
+```
+
+### Confidence intervals
+
+effectcheck grades a CI apart from the status. This is how often it called a correct CI `INCONSISTENT`, in the long
+sentence, against how often recalc flagged one:
+
+```{r}
+bind_rows(
+  ec_rows |> filter(wording == "long", ci_check_status %in% c("MATCH", "PLAUSIBLE", "INCONSISTENT")) |>
+    transmute(id, run = "effectcheck", flag = ci_check_status == "INCONSISTENT"),
+  rc_rows |> filter(what == "ci", !is.na(consistent)) |>
+    summarise(.by = c(id, input), flag = any(!consistent)) |>
+    transmute(id, run = paste0("recalc, ", input), flag)
+) |>
+  left_join(info, "id") |>
+  arrange(family) |>
+  wide(family, tier) |>
+  relocate(effectcheck, .after = tier) |>
+  kable()
+```
+
+## Results without a verdict
+
+A package can also avoid false positives by not judging. This table shows how often that happened, and how
+often recalc needed a niche choice to pass a result.
+
+```{r}
+bind_rows(
+  ec_reports |>
+    summarise(.by = wording, `Not read` = share(!read), `No verdict` = share(status %in% c("NOTE", "SKIP") & !decision)) |>
+    transmute(run = paste0("effectcheck, ", wording, " sentence"), `Not read`, `No verdict (NOTE, SKIP or not judged)` = `No verdict`,
+              `Passed, but only with a niche choice` = ""),
+  rc_reports |>
+    summarise(.by = input, `Not read` = share(error), n = share(not_judged & !flag), k = share(niche & !flag & !not_judged)) |>
+    transmute(run = paste0("recalc, ", input), `Not read`, `No verdict (NOTE, SKIP or not judged)` = n,
+              `Passed, but only with a niche choice` = k)
+) |>
+  kable()
+```
+
+# Discussion
+
+```{r}
+#| include: false
+of <- function(r, ...) all |> filter(run == r, ...) |> pull(flag)
+long <- "effectcheck, long sentence"; short <- "effectcheck, short sentence"
+stat <- "recalc, statistic"; desc <- "recalc, descriptives"
+inside <- function(i) rc_reports$flag_inside[rc_reports$input == i & !rc_reports$error]
+```
+
+**With common choices and common rounding, recalc flagged `r sum(of(desc, tier == "common"))` of
+`r format(length(of(desc, tier == "common")), big.mark = ",")` correct results when it had the descriptives.**
+effectcheck flagged `r pct(of(long, tier == "common"))` with the long sentence and
+`r pct(of(short, tier == "common"))` with the short one. From the test statistic alone, recalc flagged
+`r pct(of(stat, tier == "common"))`. Almost all of those are effect sizes that do not follow from the statistic, such as
+d~av~ from a paired *t*.
+
+**With niche choices and styles, both flagged correct results**: effectcheck `r pct(of(long, tier == "niche"))` and
+`r pct(of(short, tier == "niche"))`, recalc `r pct(of(stat, tier == "niche"))` from the statistic and
+`r pct(of(desc, tier == "niche"))` from the descriptives. For recalc nearly all were choices that its documentation
+rules out. Of the values it should be able to check, it flagged something in `r pct1(inside("statistic"))` and
+`r pct1(inside("descriptives"))` of results.
+
+**Extreme data mattered less than expected.** For neither package was the overall rate higher with extreme data than with
+common data. The pattern that mattered most was very unequal groups, for effectcheck. No call stopped with an error.
+
+## What effectcheck flags, and why
+
+- **Coarse rounding.** When everything was printed to 1 decimal, it flagged
+  `r pct(of(long, choice %in% plain, style == "1 decimal, p to 2"))` of results that used the plainest choice. The
+  tolerance is fixed (0.02 for *d*, 0.01 for eta-squared), so it is smaller than the rounding error of such numbers.
+  With 2 decimals the rate for those choices was close to 0.
+- **"*p* < .05" without an effect size.** `t(58) = 2.31, p < .05` gets `WARN`. The threshold itself is compared with
+  alpha, and .05 is not below .05. This is common in older articles.
+- **"*p* = .05" from a *p* just below .05** (or the reverse) is a decision error, although the rounding explains it.
+- **Effect sizes that it does not calculate from the statistic.** Examples are phi beside Yates' chi-squared
+  (`r pct(of(long, choice == "Yates, phi from Pearson"))`), d~av~ (`r pct(of(long, choice == "d_av (average variance)"))`),
+  eta-squared beside Welch's ANOVA (`r pct(of(long, choice == "Welch's ANOVA, eta2"))`) and non-partial eta-squared
+  in a two-way design. For the Kruskal-Wallis test it compares epsilon-squared with a different
+  formula, (*H* - *k* + 1) / (*N* - *k*), not with *H* / (*N* - 1)
+  (`r pct(of(long, choice == "Kruskal-Wallis, epsilon2 = H / (N - 1)"))` flagged).
+- **Odds ratios.** With *z* and *N* in the sentence it gives `WARN` to every one, without having compared anything. Without
+  *N* it gives `NOTE`. Of its
+  `r sum(of(long, tier == "common"))` flags in common choices and styles with the long sentence, `r sum(of(long, tier == "common", family == "odds ratio"))` are odds ratios. In the
+  short sentence it is `r sum(of(short, tier == "common", family == "odds ratio"))` of `r sum(of(short, tier == "common"))`.
+- ***U* ending in .5** is called impossible. It is what tied ranks give.
+- **Unequal groups.** Without the group sizes it assumes that they are equal. The short sentence
+  therefore did worse for Student's *t*, but better for Welch's.
+
+What it does better: it reads what the article says about the method. It gave no verdict on a *p* described as from a
+permutation test, and does not count a stated Bonferroni correction as an error. In recalc the user has to
+know not to run the check, and both were flagged often here.
+
+## What recalc flags, and why
+
+The false positives in values that it should be able to check have these causes. None is fixed yet.
+
+1. **Odds ratio with 0.5 added to every cell, when no cell is 0.** By default 0.5 is added only if
+   there is a 0. `or_cc_apply = "always"` covers it, but it is not tried as a niche choice.
+2. **Interaction in an unbalanced two-way ANOVA, with eta-squared as the share of all effects in the table.** *F* of the interaction is the
+   same for all types of sums of squares, so only the first type is used. This eta-squared does depend on
+   the type, and type III is the default in jamovi and JASP.
+3. **Partial eta-squared with Greenhouse-Geisser or Huynh-Feldt df.** `recalc_partial_eta2_from_f()` treats the df as exact and has no
+   argument for their decimals.
+4. **CI of a coefficient made with 1.96.** `recalc_estimate_ci_p()` reads the interval as a *t* interval if `df` is given, and does not
+   try *z*. `recalc_ci_from_b_se()` does, but with 1.95996, which differs from 1.96 if the coefficient
+   is printed with many digits.
+5. **Yates' chi-squared and phi, both cut off.** The value would be "not judged" as a cut-off number, but only a cut-off
+   number that is *consistent* replaces the first verdict.
+6. **One Welch ANOVA with every number cut off**, where *F*, *p* and eta-squared each fit but not together.
+
+The flags outside its scope are not errors in the calculations, but a user who does not read the help page would
+see "inconsistent" for a correct result. The most common are corrected *p*-values, and d~av~ or d~rm~ checked from
+*t* alone. A *p* that is always rounded up, or a mix of cutting off and rounding, is flagged as well.
+
+## Limitations
+
+- **The rates are not rates for published articles.** They depend on the mix of choices, styles and data here, which is
+  deliberately harder than the literature. Compare the two packages within a row, not the totals.
+- **This says nothing about errors that are missed.** recalc allows many choices, and with only 1 decimal its intervals
+  are wide. For how many errors it catches, see `error detection/`. effectcheck's miss rate has not been measured.
+- **The comparison was designed for recalc's validation**, and the split into common and niche follows recalc's tiers.
+- effectcheck is made to find and screen results in the text of whole articles. Here it got one clean sentence at a time, so
+  reading errors are not part of these results. In every result that it read, *p* was as printed.
+  It did not read Glass's delta, or odds ratios printed without a test statistic.
+- `WARN` is a softer verdict than recalc's "inconsistent". Its documentation calls it "a reason to look, not a finding of misconduct".
+
+# Session info
+
+```{r}
+sessionInfo()
+```
