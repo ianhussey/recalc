@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,6 +54,13 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.22.0" id="recalc-0220">recalc 0.22.0<a class="anchor" aria-label="anchor" href="#recalc-0220"></a></h2>
+<ul><li>New, and experimental: <code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code> recalculates a meta-analysis of <em>d</em> or <em>g</em> from the effect size of each study and its SE, variance or CI. It checks the pooled effect, its CI and <em>p</em>, Q and its <em>p</em>, I-squared, tau-squared, tau, the prediction interval and the study weights. Unlike the other checks, it does not mix choices: one strategy (the model or estimator, the CI, the definition of I-squared and the prediction interval) must give every value. The result names the strategies that do, and the software known to make them. <code>software</code> and <code>tau2_methods</code> narrow the search, for example to R with any package, or to DL with any software.</li>
+<li>New, and experimental: <code><a href="../reference/recalc_meta_software.html">recalc_meta_software()</a></code> lists which methods ten meta-analysis programs offer, their defaults, and the source for each. The entries are from documentation and source code.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> now shows <code>matched_by</code> for the row that asks whether values fit together.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.21.0" id="recalc-0210">recalc 0.21.0<a class="anchor" aria-label="anchor" href="#recalc-0210"></a></h2>
 <p>Four new checks for results that follow from counts:</p>

@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -197,6 +197,9 @@ exception: guidelines advise rounding it up, so that is first tier.</li>
 or a two-tailed test as one-tailed. These never make a value consistent.
 See rule 7.</li>
 </ul>
+<p>The seven programs above do not all pool studies. For a
+meta-analysis, a choice is first tier if it is the default of one of the
+programs in <code><a href="../reference/recalc_meta_software.html">recalc_meta_software()</a></code>.</p>
 <p><code><a href="../reference/recalc_choices.html">recalc_choices()</a></code> lists every choice of method, its tier
 and which software makes it.</p>
 </div>
@@ -219,7 +222,9 @@ of them is first tier.</p>
 <p><code>software</code> works differently, because it names a program
 and not a choice. A choice that the program is known to make is first
 tier. If only choices that it does not offer fit, the verdict is “other
-software only”.</p>
+software only”. For a meta-analysis, <code>software</code> can also name
+a group of programs: <code>"R"</code> keeps both metafor and meta
+open.</p>
 <p>The correlation between two measurements works like this too. By
 default <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code> allows any correlation from -1 to
 1, because a narrower range would flag correct results. If the user
@@ -245,9 +250,9 @@ in one calculation, such as the means, the SDs and the <em>p</em> from
 them, then share one form of rounding. Two values from the same check
 can still need different forms: <em>p</em> only rounded, and <em>d</em>
 only truncated. Each keeps its own verdict, and <code>matched_by</code>
-says that the other value fits only if rounded. <code>matched_by</code>
-names the choices that were needed, including truncation or the opposite
-sign.</p>
+says that the other value fits only if rounded. A meta-analysis is
+stricter: see rule 9. <code>matched_by</code> names the choices that
+were needed, including truncation or the opposite sign.</p>
 <p>Truncation has a price. A <em>p</em> that is .001 too low often looks
 exactly like one that was cut off: a true .0327 is printed as .033 when
 rounded and as .032 when cut off. No check can tell a slip from
@@ -273,7 +278,10 @@ says that the interval is a Wald interval. Three other checks also use
 the paper does not mention: <code><a href="../reference/recalc_d_from_t.html">recalc_d_from_t()</a></code> with unequal
 groups (Welch’s test), <code><a href="../reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code> with a 2x2
 table (Yates’ correction) and <code><a href="../reference/recalc_p_from_r.html">recalc_p_from_r()</a></code> with
-Spearman’s rho (an exact <em>p</em>).</p>
+Spearman’s rho (an exact <em>p</em>). <code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code>
+also uses it, if no method that it tries gives the results but some
+other estimate of the variance between studies would explain them
+all.</p>
 <p>The checks from counts also say if an inconsistent value would fit
 another number: another denominator (<code><a href="../reference/recalc_percentage.html">recalc_percentage()</a></code>),
 or another result from the same table, such as the odds ratio in place
@@ -290,7 +298,9 @@ either. <code><a href="../reference/recalc_kappa.html">recalc_kappa()</a></code>
 <strong>Sign.</strong> A <em>t</em> or <em>d</em> that fits with the
 opposite sign is consistent, because papers often leave out which mean
 was subtracted. <code>matched_by</code> says so. Setting
-<code>direction</code> allows one order only.</li>
+<code>direction</code> allows one order only. A pooled effect must have
+the sign that its studies give, because both are in the same table or
+plot.</li>
 <li>
 <strong>Values calculated from a printed <em>t</em> or
 <em>F</em>.</strong> A <em>p</em>, <em>d</em> or eta-squared that is
@@ -317,6 +327,16 @@ do <code><a href="../reference/recalc_one_sample_t.html">recalc_one_sample_t()</
 confidence interval must also come from the same method.
 <code><a href="../reference/recalc_risks.html">recalc_risks()</a></code> asks whether one table of counts gives all
 its values, if percentages allow several.</p>
+<p><strong>A meta-analysis has to come from one strategy.</strong> It is
+one model fitted to one set of studies, and all its results are printed
+by one program. <code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code> therefore does not let
+each value choose its own method. One set of choices (the estimator of
+the variance between studies, the CI, the definition of I² and the
+prediction interval) must give every value, and all values must be
+rounded or all truncated. If any strategy does, every value has the
+verdict of the best of those strategies, and <code>matched_by</code> in
+the last row names them. If each value is possible but no strategy gives
+all, the last row is inconsistent and names the nearest miss.</p>
 </div>
 <div class="section level3">
 <h3 id="say-how-far-off-not-only-that-it-is-off">10. Say how far off, not only that it is off<a class="anchor" aria-label="anchor" href="#say-how-far-off-not-only-that-it-is-off"></a>
@@ -633,6 +653,11 @@ only if they were rounded, and the third only if it was truncated:</p>
 <h2 id="for-developers">For developers<a class="anchor" aria-label="anchor" href="#for-developers"></a>
 </h2>
 <ul>
+<li>A program is listed in <code>R/meta_software.R</code> as offering a
+method only with a source. <code>complete</code> names the kinds of
+choice for which its list is known to be complete. Anything else that is
+missing counts as unknown, and unknown never counts against a
+value.</li>
 <li>Tiers of methods are in one table, in <code>R/tiers.R</code>. A new
 choice needs a source for each entry about software: documentation,
 source code or saved output.</li>

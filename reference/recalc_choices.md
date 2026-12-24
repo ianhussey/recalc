@@ -114,8 +114,10 @@ in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions,
 and `"no"` means "not in the versions looked at". `"R"` covers base R
 and the packages car, effectsize, effsize, epitools, exact2x2, irr,
-lavaan, metafor, MOTE, psych, TOSTER and vcd. An `"unknown"` never
-counts against a reported value.
+lavaan, meta, metafor, MOTE, psych, TOSTER and vcd.
+[`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md)
+has single programs for meta-analysis. An `"unknown"` never counts
+against a reported value.
 
 ## See also
 

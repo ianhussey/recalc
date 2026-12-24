@@ -4,9 +4,10 @@ The multiverse checks
 ([`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
 [`recalc_independent_t_p()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.md),
 [`recalc_independent_t_d()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.md),
-[`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)
+[`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
+[`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
 and
-[`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md))
+[`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md))
 return the same standard tibble as every other check, with one row per
 reported quantity. The full multiverse behind it (every combination of
 analytic choices and its recalculated value) is attached to that tibble,
@@ -37,6 +38,13 @@ A list. Its elements depend on the check:
 - `method_intervals`, `p_method_intervals`, `d_method_intervals`,
   `ci_method_intervals`, `or_method_intervals`: one row per combination
   of discrete analytic choices, with its recalculated interval.
+
+- `strategies`: for a meta-analysis, one row per full set of choices,
+  with the software known to make it, the range of each value and
+  whether each fits.
+
+- `other_tau2`: for a meta-analysis that no strategy fits, the range of
+  variances between studies that would explain every value, or `NULL`.
 
 ## See also
 

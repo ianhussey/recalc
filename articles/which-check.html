@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -351,6 +351,17 @@ alpha</td>
 </td>
 </tr>
 <tr class="odd">
+<td>A forest plot or table with <em>d</em> or <em>g</em> of each study,
+and its SE, variance or CI, with the pooled result (experimental)</td>
+<td><code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code></td>
+<td>
+<code>d</code>, one of <code>se</code>, <code>variance</code> or
+<code>d_ci_lower</code> and <code>d_ci_upper</code>, plus any of
+<code>estimate</code>, <code>ci</code>, <code>p</code>, <code>q</code>,
+<code>i2</code>, <code>tau2</code>, <code>prediction</code>
+</td>
+</tr>
+<tr class="even">
 <td>Pre, post and change-score SDs</td>
 <td><code><a href="../reference/recalc_prepost_r.html">recalc_prepost_r()</a></code></td>
 <td>
@@ -358,7 +369,7 @@ alpha</td>
 <code>sd_change</code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Pre and post M, SD, N per group, with a group × time <em>F</em>
 </td>
 <td><code><a href="../reference/recalc_prepost_r_from_f.html">recalc_prepost_r_from_f()</a></code></td>

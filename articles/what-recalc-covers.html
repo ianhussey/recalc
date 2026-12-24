@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,6 +289,42 @@ value</td>
 </table>
 <p>The tests of association, the odds ratio and the risks can also be
 checked from two proportions and their Ns.</p>
+</div>
+<div class="section level3">
+<h3 id="meta-analysis">Meta-analysis<a class="anchor" aria-label="anchor" href="#meta-analysis"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Test or quantity</th>
+<th>Values checked</th>
+<th>Variants considered</th>
+<th>Function</th>
+</tr></thead>
+<tbody><tr class="odd">
+<td>Pooled <em>d</em> or <em>g</em>, from the effect size of each study
+and its SE, variance or CI (experimental)</td>
+<td>estimate, CI, <em>p</em>, Q and its <em>p</em>, I², τ², τ,
+prediction interval, study weights</td>
+<td>common-effect model and seven estimators of τ²; four kinds of CI,
+two of I², five of prediction interval</td>
+<td><code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code></td>
+</tr></tbody>
+</table>
+<p>One combination of variants has to give all the values.
+<code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code> names the combinations that do, and the
+software known to make them. The effect sizes of the studies are taken
+as given. Multilevel and Bayesian models, robust variance estimation,
+meta-regression and corrections for publication bias are not
+covered.</p>
+<p>This check is experimental: it was tested on simulated meta-analyses,
+but not yet on published ones, and its arguments and results may
+change.</p>
 </div>
 <div class="section level3">
 <h3 id="linear-regression">Linear regression<a class="anchor" aria-label="anchor" href="#linear-regression"></a>
@@ -686,8 +722,10 @@ for a later version</td>
 effectsize and metaConvert packages cover them</td>
 </tr>
 <tr class="odd">
-<td>Meta-analysis: pooled effect, Q and I²</td>
-<td>Several estimators of the variance between studies</td>
+<td>Meta-analysis of odds ratios, risk ratios and correlations</td>
+<td>Mantel-Haenszel and Peto methods need the counts, and results are
+pooled on a transformed scale. <code><a href="../reference/recalc_meta_smd.html">recalc_meta_smd()</a></code> fits only
+effect sizes with a symmetric interval</td>
 </tr>
 </tbody>
 </table>

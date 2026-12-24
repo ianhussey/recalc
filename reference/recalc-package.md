@@ -40,7 +40,8 @@ Each check takes one reported result;
 runs a check on every row of a data frame. The multiverse checks
 ([`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md),
 [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md),
-[`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md))
+[`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md),
+[`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md))
 attach their full multiverse, which
 [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md)
 returns.
@@ -68,6 +69,14 @@ is the confidence level of a CI (default 0.95). Method selectors such as
 `rounding` says how values were rounded (see
 [recalc_rounding](https://ianhussey.github.io/recalc/reference/recalc_rounding.md)).
 `quiet = TRUE` silences messages.
+
+**Lifecycle.** Checks whose behaviour or interpretation is still being
+validated carry an *Experimental* badge on their help page: currently
+the meta-analysis check
+([`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md),
+with
+[`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md)).
+Its arguments and results may change without a deprecation period.
 
 **Renamed in 0.7.0.** The 0.6 argument and function names were removed
 in 0.8.0; `NEWS.md` lists each old name with its replacement.

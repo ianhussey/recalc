@@ -240,6 +240,9 @@ and a result tibble with a `consistent` column); see
 | **Contingency tables** |  |
 | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | multiverse of 2x2 odds ratios, their CIs and *p*-values |
+| **Meta-analysis** (experimental) |  |
+| [`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md) | pooled effect, CI, *p*, heterogeneity and prediction interval of a meta-analysis of *d* or *g*, and which method and software give all of them |
+| [`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md) | which methods each meta-analysis program offers |
 | **Regression** |  |
 | [`recalc_regression_from_cor_mat()`](https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.md) | refit a linear regression from a reported correlation matrix |
 | [`audit_regression()`](https://ianhussey.github.io/recalc/reference/audit_regression.md), [`summarise_audit()`](https://ianhussey.github.io/recalc/reference/summarise_audit.md) | run every applicable regression check and summarise it |
@@ -263,7 +266,7 @@ and a result tibble with a `consistent` column); see
 | [`recalc_batch()`](https://ianhussey.github.io/recalc/reference/recalc_batch.md) | run any check on every row of a data frame |
 | [`recalc_sources()`](https://ianhussey.github.io/recalc/reference/recalc_sources.md) | ask whether the rows from one article or table share their rounding, test and formula |
 | [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md) | the analytic choices each check considers, how common each is, and which software makes it |
-| [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared or odds-ratio result |
+| [`multiverse()`](https://ianhussey.github.io/recalc/reference/multiverse.md) | the full multiverse behind a *t*-test, chi-squared, odds-ratio or meta-analysis result |
 | [`interval_from_digits()`](https://ianhussey.github.io/recalc/reference/interval_from_digits.md), [`reported_interval()`](https://ianhussey.github.io/recalc/reference/reported_interval.md), [`propagate_intervals()`](https://ianhussey.github.io/recalc/reference/propagate_intervals.md) | rounding-interval building blocks for your own checks |
 
 ## Shiny apps
@@ -406,6 +409,18 @@ raters.
   : Multiverse of chi-square / contingency-table p-values
 - [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
   : Multiverse of 2x2 odds-ratio estimates, CIs and p-values
+
+## Meta-analysis (experimental)
+
+Pool the reported effect sizes again, and find the method and software
+that give all the reported results.
+
+- [`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md)
+  **\[experimental\]** : Recalculate a meta-analysis of standardised
+  mean differences
+- [`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md)
+  **\[experimental\]** : Which software can make which kind of
+  meta-analysis
 
 ## Regression audit
 

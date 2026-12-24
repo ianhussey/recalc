@@ -68,6 +68,10 @@ them all.
   two-tailed test as one-tailed. These never make a value consistent.
   See rule 7.
 
+The seven programs above do not all pool studies. For a meta-analysis, a
+choice is first tier if it is the default of one of the programs in
+[`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md).
+
 [`recalc_choices()`](https://ianhussey.github.io/recalc/reference/recalc_choices.md)
 lists every choice of method, its tier and which software makes it.
 
@@ -89,7 +93,8 @@ example two formulas, each of them is first tier.
 `software` works differently, because it names a program and not a
 choice. A choice that the program is known to make is first tier. If
 only choices that it does not offer fit, the verdict is “other software
-only”.
+only”. For a meta-analysis, `software` can also name a group of
+programs: `"R"` keeps both metafor and meta open.
 
 The correlation between two measurements works like this too. By default
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md)
@@ -113,8 +118,9 @@ one calculation, such as the means, the SDs and the *p* from them, then
 share one form of rounding. Two values from the same check can still
 need different forms: *p* only rounded, and *d* only truncated. Each
 keeps its own verdict, and `matched_by` says that the other value fits
-only if rounded. `matched_by` names the choices that were needed,
-including truncation or the opposite sign.
+only if rounded. A meta-analysis is stricter: see rule 9. `matched_by`
+names the choices that were needed, including truncation or the opposite
+sign.
 
 Truncation has a price. A *p* that is .001 too low often looks exactly
 like one that was cut off: a true .0327 is printed as .033 when rounded
@@ -145,6 +151,9 @@ with unequal groups (Welch’s test),
 with a 2x2 table (Yates’ correction) and
 [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md)
 with Spearman’s rho (an exact *p*).
+[`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md)
+also uses it, if no method that it tries gives the results but some
+other estimate of the variance between studies would explain them all.
 
 The checks from counts also say if an inconsistent value would fit
 another number: another denominator
@@ -163,7 +172,9 @@ give “not judged” if the result does not exist for the counts.
 
 - **Sign.** A *t* or *d* that fits with the opposite sign is consistent,
   because papers often leave out which mean was subtracted. `matched_by`
-  says so. Setting `direction` allows one order only.
+  says so. Setting `direction` allows one order only. A pooled effect
+  must have the sign that its studies give, because both are in the same
+  table or plot.
 - **Values calculated from a printed *t* or *F*.** A *p*, *d* or
   eta-squared that is exactly what the reported, rounded statistic gives
   is consistent.
@@ -192,6 +203,18 @@ come from the same method.
 [`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md)
 asks whether one table of counts gives all its values, if percentages
 allow several.
+
+**A meta-analysis has to come from one strategy.** It is one model
+fitted to one set of studies, and all its results are printed by one
+program.
+[`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md)
+therefore does not let each value choose its own method. One set of
+choices (the estimator of the variance between studies, the CI, the
+definition of I² and the prediction interval) must give every value, and
+all values must be rounded or all truncated. If any strategy does, every
+value has the verdict of the best of those strategies, and `matched_by`
+in the last row names them. If each value is possible but no strategy
+gives all, the last row is inconsistent and names the nearest miss.
 
 ### 10. Say how far off, not only that it is off
 
@@ -378,6 +401,10 @@ recalc_batch(coefficients, recalc_t_from_b_se, source = "table") |> summary()
 
 ## For developers
 
+- A program is listed in `R/meta_software.R` as offering a method only
+  with a source. `complete` names the kinds of choice for which its list
+  is known to be complete. Anything else that is missing counts as
+  unknown, and unknown never counts against a value.
 - Tiers of methods are in one table, in `R/tiers.R`. A new choice needs
   a source for each entry about software: documentation, source code or
   saved output.

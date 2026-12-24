@@ -1,5 +1,26 @@
 # Changelog
 
+## recalc 0.22.0
+
+- New, and experimental:
+  [`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md)
+  recalculates a meta-analysis of *d* or *g* from the effect size of
+  each study and its SE, variance or CI. It checks the pooled effect,
+  its CI and *p*, Q and its *p*, I-squared, tau-squared, tau, the
+  prediction interval and the study weights. Unlike the other checks, it
+  does not mix choices: one strategy (the model or estimator, the CI,
+  the definition of I-squared and the prediction interval) must give
+  every value. The result names the strategies that do, and the software
+  known to make them. `software` and `tau2_methods` narrow the search,
+  for example to R with any package, or to DL with any software.
+- New, and experimental:
+  [`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md)
+  lists which methods ten meta-analysis programs offer, their defaults,
+  and the source for each. The entries are from documentation and source
+  code.
+- [`summary()`](https://rdrr.io/r/base/summary.html) now shows
+  `matched_by` for the row that asks whether values fit together.
+
 ## recalc 0.21.0
 
 Four new checks for results that follow from counts:

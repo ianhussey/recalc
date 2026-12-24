@@ -37,6 +37,7 @@ not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md).
 | A correlation matrix and SDs of scale items, with Cronbach’s alpha | [`recalc_alpha_from_cor_sd()`](https://ianhussey.github.io/recalc/reference/recalc_alpha_from_cor_sd.md) | `cor_mat`, `sd`, `alpha` |
 | Overall N, M, SD and the same by subgroup | [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md) | `n`, `m` (and `sd`), `overall_n`, `overall_m` (and `overall_sd`) |
 | Overall statistics and all but one subgroup | [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md) | `n`, `m`, `overall_n`, `overall_m` |
+| A forest plot or table with *d* or *g* of each study, and its SE, variance or CI, with the pooled result (experimental) | [`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md) | `d`, one of `se`, `variance` or `d_ci_lower` and `d_ci_upper`, plus any of `estimate`, `ci`, `p`, `q`, `i2`, `tau2`, `prediction` |
 | Pre, post and change-score SDs | [`recalc_prepost_r()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r.md) | `sd_pre`, `sd_post`, `sd_change` |
 | Pre and post M, SD, N per group, with a group × time *F* | [`recalc_prepost_r_from_f()`](https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.md) | `f`, the pre/post M and SD per group, `n1`, `n2` |
 

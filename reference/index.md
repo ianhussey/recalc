@@ -93,6 +93,18 @@ raters.
 - [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md)
   : Multiverse of 2x2 odds-ratio estimates, CIs and p-values
 
+## Meta-analysis (experimental)
+
+Pool the reported effect sizes again, and find the method and software
+that give all the reported results.
+
+- [`recalc_meta_smd()`](https://ianhussey.github.io/recalc/reference/recalc_meta_smd.md)
+  **\[experimental\]** : Recalculate a meta-analysis of standardised
+  mean differences
+- [`recalc_meta_software()`](https://ianhussey.github.io/recalc/reference/recalc_meta_software.md)
+  **\[experimental\]** : Which software can make which kind of
+  meta-analysis
+
 ## Regression audit
 
 Run every check that a paper’s reported regression quantities allow, and

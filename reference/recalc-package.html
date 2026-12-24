@@ -23,7 +23,7 @@ the reported value falls inside the resulting interval."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,7 +106,8 @@ checks add columns after these (e.g. <code>predictor</code>, <code>label</code>)
 how many reported values were consistent; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists the
 inconsistent ones (see <a href="recalc_summary.html">recalc_summary</a>). Each check takes one reported
 result; <code><a href="recalc_batch.html">recalc_batch()</a></code> runs a check on every row of a data frame. The multiverse checks
-(<code><a href="recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="recalc_chisq.html">recalc_chisq()</a></code>, <code><a href="recalc_oddsratio.html">recalc_oddsratio()</a></code>) attach
+(<code><a href="recalc_independent_t.html">recalc_independent_t()</a></code>, <code><a href="recalc_chisq.html">recalc_chisq()</a></code>, <code><a href="recalc_oddsratio.html">recalc_oddsratio()</a></code>,
+<code><a href="recalc_meta_smd.html">recalc_meta_smd()</a></code>) attach
 their full multiverse, which <code><a href="multiverse.html">multiverse()</a></code> returns.</p>
 <p><strong>Digits.</strong> Each value has a matching <code>&lt;name&gt;_digits</code> argument: the number
 of decimal places it was reported to. Digits have no defaults and are
@@ -126,6 +127,10 @@ where the direction matters, as in <code><a href="https://rdrr.io/r/stats/t.test
 confidence level of a CI (default 0.95). Method selectors such as
 <code>p_methods</code> or <code>ci_methods</code> default to <code>NULL</code>, meaning every method.
 <code>rounding</code> says how values were rounded (see <a href="recalc_rounding.html">recalc_rounding</a>). <code>quiet = TRUE</code> silences messages.</p>
+<p><strong>Lifecycle.</strong> Checks whose behaviour or interpretation is still being
+validated carry an <em>Experimental</em> badge on their help page: currently the
+meta-analysis check (<code><a href="recalc_meta_smd.html">recalc_meta_smd()</a></code>, with <code><a href="recalc_meta_software.html">recalc_meta_software()</a></code>). Its
+arguments and results may change without a deprecation period.</p>
 <p><strong>Renamed in 0.7.0.</strong> The 0.6 argument and function names were removed in
 0.8.0; <code>NEWS.md</code> lists each old name with its replacement.</p>
     </div>
