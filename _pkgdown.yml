@@ -71,6 +71,14 @@ reference:
       - recalc_p_from_r
       - recalc_d_from_t
       - recalc_v_from_chisq
+  - title: Results from counts
+    desc: >
+      Percentages, risks, diagnostic accuracy and agreement between two raters.
+    contents:
+      - recalc_percentage
+      - recalc_risks
+      - recalc_diagnostic_accuracy
+      - recalc_kappa
   - title: Contingency tables
     contents:
       - recalc_chisq

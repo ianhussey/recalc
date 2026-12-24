@@ -1,5 +1,5 @@
 ---
-title: "Contingency tables: chi-squared and odds ratios"
+title: "Contingency tables: chi-squared, odds ratios and risks"
 ---
 
 ```{r, include = FALSE}
@@ -54,6 +54,37 @@ recalc_oddsratio(counts = counts, odds_ratio = 3.5,
 
 If the paper says which way round the ratio is, set
 `or_orientation = "as_is"` for a sharper check.
+
+## Percentages, risks and the number needed to treat
+
+`recalc_percentage()` checks one percentage. If it does not fit, `matched_by` names the denominators
+that would, here because two people did not answer:
+
+```{r}
+recalc_percentage(count = 23, n = 51, percent = 46.9, percent_digits = 1) |> as.data.frame()
+```
+
+`recalc_risks()` checks a risk ratio, risk difference and number needed to treat:
+
+```{r}
+recalc_risks(events1 = 15, n1 = 112, events2 = 29, n2 = 108,
+             rr = 0.50, rr_digits = 2, rd = -13.5, rd_digits = 1, unit = "percent",
+             nnt = 8, nnt_digits = 0)
+```
+
+Authors often calculate these from the percentages they print. Here 13.4% minus 8.6% is 4.8
+points, but the paper says 4, which is 13% minus 9%. That is a niche choice, unless you say that the paper prints whole percentages:
+
+```{r}
+args <- list(events1 = 15, n1 = 112, events2 = 9, n2 = 105,
+             rd = 4, rd_digits = 0, unit = "percent")
+do.call(recalc_risks, args)$verdict
+do.call(recalc_risks, c(args, percent_digits = 0))$verdict
+```
+
+Most errors in a number needed to treat cannot be seen, because it is printed as a small whole
+number. In a simulation, a number that was 10% too large was inconsistent in 29% of cases,
+against 74% for the risk difference and 88% for the risk ratio.
 
 ## Larger tables and simulated Fisher p-values
 

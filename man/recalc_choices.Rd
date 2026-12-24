@@ -57,7 +57,8 @@ two-sided. If the test were one-tailed, it would be consistent. Tried by the
 \item{not judged}{The value does not fit, but could if the paper used a method it does
 not mention, such as a ratio with a CI that is not a Wald interval; see
 \code{\link[=recalc_estimate_ci_p]{recalc_estimate_ci_p()}}, \code{\link[=recalc_d_from_t]{recalc_d_from_t()}}, \code{\link[=recalc_v_from_chisq]{recalc_v_from_chisq()}} and
-\code{\link[=recalc_p_from_r]{recalc_p_from_r()}}.}
+\code{\link[=recalc_p_from_r]{recalc_p_from_r()}}. Also used for a risk ratio or kappa that does not exist for the
+counts.}
 }
 \code{consistent} is \code{TRUE} for the first three, \code{NA} for "not judged" and \code{FALSE} for the
 others.
@@ -75,7 +76,7 @@ chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions, and
 \code{"no"} means "not in the versions looked at". \code{"R"} covers base R and the
-packages car, effectsize, effsize, epitools, exact2x2, lavaan, metafor, MOTE, psych,
+packages car, effectsize, effsize, epitools, exact2x2, irr, lavaan, metafor, MOTE, psych,
 TOSTER and vcd. An
 \code{"unknown"} never counts against a reported value.
 }
