@@ -288,8 +288,10 @@ reported_interval <- function(
     return(truncated)
   }
   at <- match(.value_key(rows), .value_key(truncated))
+  # an inconsistent value is also not judged if truncated numbers leave that open
+  open <- rows$consistent %in% FALSE & truncated$verdict[at] %in% .not_judged
   fits <- (rows$consistent %in% FALSE | rows$verdict %in% .not_judged) &
-    truncated$consistent[at] %in% TRUE
+    truncated$consistent[at] %in% TRUE | open
   if (!any(fits)) {
     return(rows)
   }
@@ -297,7 +299,8 @@ reported_interval <- function(
   new <- truncated[at[fits], ]
   new$verdict[new$verdict %in% "consistent"] <- .niche_verdict
   new$matched_by <- ifelse(
-    is.na(new$matched_by), .truncated, paste0(.truncated, ", ", new$matched_by)
+    is.na(new$matched_by), .truncated,
+    paste0(.truncated, ifelse(new$verdict %in% .not_judged, "; ", ", "), new$matched_by)
   )
   # A value elsewhere in the same check can rule truncation out for itself. That
   # does not change either verdict, but one form of rounding then does not explain

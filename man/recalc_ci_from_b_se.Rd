@@ -35,8 +35,8 @@ was reported to. Required for every value supplied (no defaults).
 }
 \value{
 Two-row tibble, one row per bound. If the t distribution does not
-reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE})
-gives both bounds, the rows show that range and their \code{verdict} is
+reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE}, with
+\eqn{z} in full or rounded to 2 or 3 decimals) gives both bounds, the rows show that range and their \code{verdict} is
 \code{"consistent but niche choices"}. For a CI that is known to use z, give
 \code{df = Inf}.
 }

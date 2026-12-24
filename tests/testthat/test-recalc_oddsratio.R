@@ -2,12 +2,13 @@ helper_tab <- function() {
   matrix(c(20, 30, 10, 40), nrow = 2, byrow = TRUE) # a=20,b=30,c=10,d=40
 }
 
-or_row <- function(res, estimator, ci_method, orientation = "as_is") {
+or_row <- function(res, estimator, ci_method, orientation = "as_is", cc = "cc:none") {
   d <- multiverse(res)$or_results
   d[
     d$estimator == estimator &
       d$ci_method == ci_method &
-      d$orientation == orientation,
+      d$orientation == orientation &
+      d$cc_label == cc,
     ,
     drop = FALSE
   ]
@@ -142,7 +143,8 @@ test_that("continuity correction follows the on_zero/always/never policy", {
     include_or = TRUE,
     or_estimators = "uncond_mle",
     or_ci_methods = "wald_logor",
-    or_orientation = "as_is"
+    or_orientation = "as_is",
+    or_cc_apply = "on_zero"
   )
   expect_true(all(multiverse(nz)$or_results$cc_label == "cc:none"))
 
@@ -172,9 +174,9 @@ test_that("the OR track is off by default and leaves the p output untouched", {
   on <- recalc_chisq(counts = tab, p = 0.02, p_digits = 2, include_or = TRUE)
   # the Wald test of log(OR) is one more way to get the reported p
   on_p <- multiverse(on)$p_results
-  expect_equal(on_p[on_p$method != "wald_logor", ], multiverse(off)$p_results,
-               ignore_attr = "row.names")
-  expect_equal(sum(on_p$method == "wald_logor"), 1)
+  wald <- on_p$method %in% c("wald_logor", "wald_logor_cc")
+  expect_equal(on_p[!wald, ], multiverse(off)$p_results, ignore_attr = "row.names")
+  expect_equal(sum(wald), 2)
   expect_true(all(c("or_results", "or_method_intervals") %in% names(multiverse(on))))
 })
 

@@ -56,6 +56,9 @@
 #'           \item \code{"wald_logor"} - Wald test of the log odds ratio, as
 #'                 from a logistic regression. Considered only when the
 #'                 odds-ratio track is on.
+#'           \item \code{"wald_logor_cc"} - the same with \code{or_cc} added to
+#'                 every cell, also if none is 0. Considered only if
+#'                 \code{or_cc_apply} is not set.
 #'         }
 #'         For tables larger than 2x2, \code{"yates"}, \code{"fisher_central"},
 #'         \code{"fisher_midp"}, \code{"fisher_midp_sas"} and \code{"wald_z"} are
@@ -101,7 +104,7 @@
 #'   is not consistent with "p < .05".
 #' @param p_methods Character vector. Subset of \code{c("pearson", "yates",
 #'   "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-#'   "fisher_midp_sas", "wald_z", "wald_logor")}. NULL (default) uses all
+#'   "fisher_midp_sas", "wald_z", "wald_logor", "wald_logor_cc")}. NULL (default) uses all
 #'   applicable methods.
 #' @param fisher_simulate Logical. If TRUE, Fisher's exact p-values for tables
 #'   larger than 2x2 are obtained by Monte-Carlo simulation
@@ -149,8 +152,10 @@
 #'   0.95.
 #' @param or_cc Numeric. Continuity-correction constant added to each cell
 #'   (set to 1 for the less-common +1 variant). Default 0.5.
-#' @param or_cc_apply One of \code{"on_zero"} (default; correct only when a cell
-#'   is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
+#' @param or_cc_apply One of \code{"on_zero"} (correct only when a cell
+#'   is 0), \code{"always"} (force correction), or \code{"never"}. \code{NULL}
+#'   (default) is \code{"on_zero"}, with the correction of a table without a 0 as a
+#'   niche choice. Affects only
 #'   the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 #'   mid-p) CIs are computed on the raw integer table.
 #' @param software Character. The program the paper says it used, one of
@@ -264,7 +269,7 @@ recalc_chisq <- function(
   or_orientation = c("both", "as_is"),
   conf_level = 0.95,
   or_cc = 0.5,
-  or_cc_apply = c("on_zero", "always", "never"),
+  or_cc_apply = NULL,
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
@@ -288,7 +293,9 @@ recalc_chisq <- function(
   or_alpha <- 1 - conf_level
   rounding <- .rw_mode(rounding)
   or_orientation <- match.arg(or_orientation)
-  or_cc_apply <- match.arg(or_cc_apply)
+  # by default a table without a 0 is also tried with the correction
+  or_cc_too <- is.null(or_cc_apply) && or_cc > 0
+  or_cc_apply <- match.arg(or_cc_apply, c("on_zero", "always", "never"))
   software <- .match_software(software)
   .need_digits(list(chi2), list(chi2_digits = chi2_digits))
 
@@ -353,7 +360,8 @@ recalc_chisq <- function(
     "fisher_midp_sas",
     "wald_z",
     if (!is.null(p_methods) || !grid$is_2x2) "fisher_monte_carlo",
-    if (include_or) "wald_logor"
+    if (include_or) "wald_logor",
+    if (include_or && or_cc_too) "wald_logor_cc"
   )
   p_methods <- .validate_methods(p_methods, all_methods, "p_methods")
 
@@ -365,10 +373,12 @@ recalc_chisq <- function(
       "fisher_midp",
       "fisher_midp_sas",
       "wald_z",
-      "wald_logor"
+      "wald_logor",
+      "wald_logor_cc"
     )
     keep <- setdiff(p_methods, twobytwo_only)
-    dropped <- setdiff(intersect(p_methods, twobytwo_only), "wald_logor")
+    dropped <- setdiff(intersect(p_methods, twobytwo_only),
+                       c("wald_logor", "wald_logor_cc"))
     if (length(dropped) > 0 && !quiet) {
       message(
         "Dropping 2x2-only method(s) for a larger table: ",
@@ -392,17 +402,18 @@ recalc_chisq <- function(
 
   p_results <- .multiverse_chisq_p_results(
     grid,
-    setdiff(p_methods, "wald_logor"),
+    setdiff(p_methods, c("wald_logor", "wald_logor_cc")),
     fisher_simulate,
     fisher_B
   )
-  if ("wald_logor" %in% p_methods) {
+  wald_p <- intersect(c("wald_logor", "wald_logor_cc"), p_methods)
+  if (length(wald_p) > 0L) {
     # A paper that reports an odds ratio may have taken its p from there. It is
     # one more way to get the same reported p, not a second value to check.
-    p_results <- rbind(
-      p_results,
-      .or_wald_p_results(grid, or_cc, or_cc_apply)
-    )
+    p_results <- do.call(rbind, c(list(p_results), lapply(wald_p, function(m) {
+      apply <- if (m == "wald_logor") or_cc_apply else "always"
+      .or_wald_p_results(grid, or_cc, apply, method = m)
+    })))
     p_results <- p_results[order(p_results$p_unrounded), ]
   }
 
@@ -469,6 +480,7 @@ recalc_chisq <- function(
         or_alpha = or_alpha,
         or_cc = or_cc,
         or_cc_apply = or_cc_apply,
+        or_cc_too = or_cc_too,
         p_num = p_num,
         p_operator = p_operator,
         p_digits = p_digits,
@@ -715,7 +727,7 @@ recalc_oddsratio <- function(
   or_orientation = c("both", "as_is"),
   conf_level = 0.95,
   or_cc = 0.5,
-  or_cc_apply = c("on_zero", "always", "never"),
+  or_cc_apply = NULL,
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,

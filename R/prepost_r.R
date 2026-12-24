@@ -321,11 +321,14 @@ recalc_prepost_r_from_f <- function(
 #' sample size.
 #'
 #' @param f Numeric. Reported F.
-#' @param df_effect,df_error Numeric. Effect and error degrees of freedom
-#'   (treated as exact).
+#' @param df_effect,df_error Numeric. Effect and error degrees of freedom.
 #' @param f_digits Integer. Decimal places F was reported to. Required.
 #' @param partial_eta2,partial_eta2_digits Optional reported partial
 #'   eta-squared to check, and its decimal places.
+#' @param df_effect_digits,df_error_digits Integer. Decimal places the df were
+#'   reported to. The default, \code{Inf}, means that they are exact. Give the decimals if
+#'   the df are not whole numbers, for example after a Greenhouse-Geisser or
+#'   Huynh-Feldt correction.
 #' @param rounding See \code{\link{recalc_rounding}}.
 #' @return One-row tibble with the standard columns (see
 #'   \code{\link{recalc}}).
@@ -333,6 +336,11 @@ recalc_prepost_r_from_f <- function(
 #' recalc_partial_eta2_from_f(f = 117.055, df_effect = 1, df_error = 76,
 #'                            partial_eta2 = 0.606,
 #'                            f_digits = 3, partial_eta2_digits = 3)
+#' # with a Greenhouse-Geisser correction the df are rounded too
+#' recalc_partial_eta2_from_f(f = 2.35, df_effect = 1.83, df_error = 53.18,
+#'                            partial_eta2 = 0.08,
+#'                            f_digits = 2, partial_eta2_digits = 2,
+#'                            df_effect_digits = 2, df_error_digits = 2)
 #' @family pre-post designs
 #' @export
 recalc_partial_eta2_from_f <- function(
@@ -342,6 +350,8 @@ recalc_partial_eta2_from_f <- function(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
+  df_effect_digits = Inf,
+  df_error_digits = Inf,
   rounding = NULL
 ) {
   if (is.null(rounding)) return(.or_truncated("recalc_partial_eta2_from_f"))
@@ -353,9 +363,13 @@ recalc_partial_eta2_from_f <- function(
   }
 
   inputs <- list(
-    f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding)
+    f = interval_from_digits(f, f_digits, lo = 0, rounding = rounding),
+    df_effect = interval_from_digits(df_effect, df_effect_digits, lo = 0,
+                                     rounding = rounding),
+    df_error = interval_from_digits(df_error, df_error_digits, lo = 0,
+                                    rounding = rounding)
   )
-  fn <- function(f) (f * df_effect) / (f * df_effect + df_error)
+  fn <- function(f, df_effect, df_error) (f * df_effect) / (f * df_effect + df_error)
   recomp <- .propagate(fn, inputs)
   recalc_result(
     "partial eta^2 = (F df_effect) / (F df_effect + df_error)",

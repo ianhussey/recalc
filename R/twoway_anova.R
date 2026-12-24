@@ -17,7 +17,8 @@
 #' * Type III also adjusts them for the interaction. It is the default of SPSS, SAS,
 #'   Stata, jamovi, JASP and Prism.
 #'
-#' The interaction is the same in all of them.
+#' The sum of squares of the interaction, its F and its *p* are the same in all of them. Its share of
+#' all sums of squares in the ANOVA table is not, because the main effects differ.
 #'
 #' A value called eta-squared may be partial eta-squared, the share of the corrected
 #' total sum of squares, or the share of the sum of all rows in the ANOVA table. The last two
@@ -204,8 +205,9 @@ recalc_twoway_anova <- function(
   # which types of sums of squares give all values of an effect with one F
   together <- rep(TRUE, length(types))
   for (e in 1:3) {
-    # equal cells, and the interaction, do not depend on the type
-    typed <- e < 3L && length(unique(as.vector(n))) > 1L
+    # equal cells, and F of the interaction, do not depend on the type
+    unequal <- length(unique(as.vector(n))) > 1L
+    typed <- e < 3L && unequal
     ss_col <- if (typed) "ss_type"
     label <- function(what) paste0("two-way ANOVA: ", what, " (", effects[e], ")")
     f_int <- reported_interval(f[e], f_digits[e], rounding = rounding)
@@ -248,13 +250,26 @@ recalc_twoway_anova <- function(
         out
       }
       ranges <- shown <- to_eta2(by_type)
-      if (!typed) {
+      # the share of the listed effects depends on the type for the interaction too
+      typed_eta2 <- typed || unequal && "listed" %in% etas
+      if (!typed_eta2) {
         shown <- ranges[seq_along(etas)]
         names(shown) <- etas
       }
       eta2_row <- row_for(label("eta-squared"), eta2[e], eta2_int, shown,
-                          to_eta2(if_se), c(ss_col, "eta2_type"),
+                          to_eta2(if_se),
+                          c(if (typed_eta2) "ss_type", "eta2_type"),
                           c("two-way ANOVA", "two-way eta-squared"))
+      same <- if (typed_eta2 && !typed) setdiff(etas, "listed")
+      if (length(same) > 0L && eta2_row$consistent %in% TRUE) {
+        # one that is the same for all types needs no type in `matched_by`
+        no_type <- stats::setNames(ranges[paste(types[1], same, sep = "|")], same)
+        no_type <- row_for(label("eta-squared"), eta2[e], eta2_int, no_type, list(),
+                           "eta2_type", "two-way eta-squared")
+        if (no_type$verdict %in% "consistent") {
+          eta2_row$matched_by <- no_type$matched_by
+        }
+      }
       eta2_given <- partial(f[e], df1[e])
       if (from_f && "partial" %in% etas && eta2_row$consistent %in% FALSE) {
         eta2_row <- .from_reported_t(eta2_row, eta2_given, .from_f)

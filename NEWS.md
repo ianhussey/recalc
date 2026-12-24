@@ -1,3 +1,24 @@
+# recalc 0.23.0
+
+Correct results that were called inconsistent, found by comparing recalc with effectcheck (see
+`validation/effectcheck comparison/`):
+
+* `recalc_oddsratio()` and `recalc_chisq()`: an odds ratio, CI or *p* with 0.5 added to every cell of a table
+  without a 0 is now "consistent but niche choices". `or_cc_apply` is `NULL` by default. Set it to
+  `"on_zero"` for the earlier behaviour.
+* `recalc_twoway_anova()`: with unequal cells, eta-squared of the interaction as a share of the listed
+  effects is compared with every type of sums of squares. Before, only the first type was used,
+  so values from type III (jamovi, JASP) could be flagged.
+* `recalc_partial_eta2_from_f()` has `df_effect_digits` and `df_error_digits`, for df that are rounded, as
+  after a Greenhouse-Geisser correction.
+* `recalc_estimate_ci_p()` also tries a CI made with *z* beside a *p* from the *t* distribution, as a niche
+  choice. It and `recalc_ci_from_b_se()` also try *z* rounded to 2 or 3 decimals, such as
+  1.96, which matters for coefficients with many digits.
+* A value that is inconsistent if the numbers were rounded, and "not judged" if they were truncated,
+  is now "not judged". An example is phi beside a chi-squared with Yates' correction, both cut off.
+* `recalc_oddsratio()` no longer stops with an error for a table such as 1, 39, 39, 1, with an odds ratio
+  below about .001 (the Baptista-Pike CI).
+
 # recalc 0.22.1
 
 * The apps name every package that they need, so that shinyapps.io installs it. The plots of the

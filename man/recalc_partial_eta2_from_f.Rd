@@ -11,19 +11,25 @@ recalc_partial_eta2_from_f(
   partial_eta2 = NULL,
   f_digits = NULL,
   partial_eta2_digits = NULL,
+  df_effect_digits = Inf,
+  df_error_digits = Inf,
   rounding = NULL
 )
 }
 \arguments{
 \item{f}{Numeric. Reported F.}
 
-\item{df_effect, df_error}{Numeric. Effect and error degrees of freedom
-(treated as exact).}
+\item{df_effect, df_error}{Numeric. Effect and error degrees of freedom.}
 
 \item{partial_eta2, partial_eta2_digits}{Optional reported partial
 eta-squared to check, and its decimal places.}
 
 \item{f_digits}{Integer. Decimal places F was reported to. Required.}
+
+\item{df_effect_digits, df_error_digits}{Integer. Decimal places the df were
+reported to. The default, \code{Inf}, means that they are exact. Give the decimals if
+the df are not whole numbers, for example after a Greenhouse-Geisser or
+Huynh-Feldt correction.}
 
 \item{rounding}{See \code{\link{recalc_rounding}}.}
 }
@@ -41,6 +47,11 @@ sample size.
 recalc_partial_eta2_from_f(f = 117.055, df_effect = 1, df_error = 76,
                            partial_eta2 = 0.606,
                            f_digits = 3, partial_eta2_digits = 3)
+# with a Greenhouse-Geisser correction the df are rounded too
+recalc_partial_eta2_from_f(f = 2.35, df_effect = 1.83, df_error = 53.18,
+                           partial_eta2 = 0.08,
+                           f_digits = 2, partial_eta2_digits = 2,
+                           df_effect_digits = 2, df_error_digits = 2)
 }
 \seealso{
 Other pre-post designs: 

@@ -30,7 +30,7 @@ recalc_chisq(
   or_orientation = c("both", "as_is"),
   conf_level = 0.95,
   or_cc = 0.5,
-  or_cc_apply = c("on_zero", "always", "never"),
+  or_cc_apply = NULL,
   software = NULL,
   chi2 = NULL,
   chi2_digits = NULL,
@@ -71,7 +71,7 @@ is not consistent with "p < .05".}
 
 \item{p_methods}{Character vector. Subset of \code{c("pearson", "yates",
 "likelihood_ratio", "n1_chisq", "fisher", "fisher_central", "fisher_midp",
-"fisher_midp_sas", "wald_z", "wald_logor")}. NULL (default) uses all
+  "fisher_midp_sas", "wald_z", "wald_logor", "wald_logor_cc")}. NULL (default) uses all
 applicable methods.}
 
 \item{fisher_simulate}{Logical. If TRUE, Fisher's exact p-values for tables
@@ -128,8 +128,10 @@ against the other reference group is not flagged as non-reproducible.}
 \item{or_cc}{Numeric. Continuity-correction constant added to each cell
 (set to 1 for the less-common +1 variant). Default 0.5.}
 
-\item{or_cc_apply}{One of \code{"on_zero"} (default; correct only when a cell
-is 0), \code{"always"} (force correction), or \code{"never"}. Affects only
+\item{or_cc_apply}{One of \code{"on_zero"} (correct only when a cell
+is 0), \code{"always"} (force correction), or \code{"never"}. \code{NULL}
+(default) is \code{"on_zero"}, with the correction of a table without a 0 as a
+niche choice. Affects only
 the Wald estimate / CI / p; the conditional-MLE and exact (Cornfield /
 mid-p) CIs are computed on the raw integer table.}
 
@@ -272,6 +274,9 @@ options, with 2,000 draws or more).
 \item \code{"wald_logor"} - Wald test of the log odds ratio, as
 from a logistic regression. Considered only when the
 odds-ratio track is on.
+\item \code{"wald_logor_cc"} - the same with \code{or_cc} added to
+every cell, also if none is 0. Considered only if
+\code{or_cc_apply} is not set.
 }
 For tables larger than 2x2, \code{"yates"}, \code{"fisher_central"},
 \code{"fisher_midp"}, \code{"fisher_midp_sas"} and \code{"wald_z"} are

@@ -10,29 +10,8 @@ so delete the `.rds` to run the simulation again.
 | `t-test/simulation_p_recalc_vs_reappraised.qmd` | recalc against two versions of reappraised, *t*-test p-values |
 | `chi squared/simulation_p_recalc_vs_reappraised.qmd` | recalc against reappraised, 2 x 2 table p-values |
 | `t-test/simulation_p_statcheck.qmd` | statcheck on *t*-tests. It does not use recalc |
+| `effectcheck comparison/` | How often do recalc and [effectcheck](https://CRAN.R-project.org/package=effectcheck) (Gilad Feldman) flag correct results? 11 types of analysis, with common and extreme data, and common and niche choices and rounding. It does not measure missed errors |
 | `superseded/` | Earlier coverage simulations, kept as a record |
-
-## To do: compare recalc with effectcheck
-
-[effectcheck](https://CRAN.R-project.org/package=effectcheck) (Gilad Feldman) also checks reported
-effect sizes against test statistics, so it is the closest package to compare with. This has
-not been done yet. The points below come from its documentation (version 0.2.3, read in December
-2026) and have not been tested. Check them against the current version first.
-
-- **Rounding.** effectcheck compares a reported effect size with the recalculated one within a fixed
-  tolerance (`tol_effect`: 0.02 for *d*, phi and V, 0.005 for *r*). Its documentation does not describe
-  using the rounding of the reported numbers. recalc derives the limits from the decimals of every
-  input. A fixed tolerance should flag correct values when the inputs are coarse (*t* = 2.1 with a small
-  *n*), and miss errors when they are precise (*d* = 0.48 reported as 0.50).
-- **Truncation** and other forms of rounding are not described either.
-- **Inputs.** effectcheck starts from the test statistic, df and N. It does not list means and SDs as
-  inputs, so it assumes a grid of correlations for d_av and d_rm. recalc uses the means and SDs.
-- **What effectcheck does and recalc does not.** It finds the results in the text of an article,
-  covers more types of effect size, and compares confidence intervals of effect sizes from test
-  statistics.
-
-The comparison should use the design of `error detection/`: how many correct results does each flag,
-and how many planted errors does each catch, at 1, 2 and 3 decimals and at small and large N?
 
 ## Why some files are superseded
 

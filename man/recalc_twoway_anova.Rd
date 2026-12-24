@@ -84,7 +84,8 @@ first and one with the column factor first. It is the default of \code{aov()} in
 Stata, jamovi, JASP and Prism.
 }
 
-The interaction is the same in all of them.
+The sum of squares of the interaction, its F and its \emph{p} are the same in all of them. Its share of
+all sums of squares in the ANOVA table is not, because the main effects differ.
 
 A value called eta-squared may be partial eta-squared, the share of the corrected
 total sum of squares, or the share of the sum of all rows in the ANOVA table. The last two

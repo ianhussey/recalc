@@ -273,6 +273,8 @@
     .choice(p22, "p_methods", "wald_logor", "standard",
             "Wald test of the log odds ratio (logistic regression)",
             "R"),
+    .choice(p22, "p_methods", "wald_logor_cc", "niche",
+            "Wald test of the log odds ratio, 0.5 added to each cell", "R"),
 
     # odds ratio
     .choice(or, "or_estimators", "uncond_mle", "standard",
@@ -281,6 +283,11 @@
     .choice(or, "or_estimators", "cond_mle", "standard",
             "conditional maximum-likelihood odds ratio",
             c("R", "JASP"), c("Stata", "jamovi")),
+    # R: metafor with to = "all"
+    .choice(or, "or_cc_apply", "always", "niche",
+            "0.5 added to each cell although none is 0", "R"),
+    .choice(or_ci, "or_cc_apply", "always", "niche",
+            "0.5 added to each cell although none is 0", "R"),
     .choice(or_ci, "or_ci_methods", "wald_logor", "standard",
             "Wald (Woolf) CI",
             c("SAS", "Stata", "R", "jamovi", "JASP", "Prism")),
@@ -462,13 +469,14 @@ recalc_choices <- function(quantity = NULL) {
 }
 
 # Internal: which discrete choices of a results frame are in the table.
-# Others (direction, orientation, continuity correction) are settled by the
-# user or are not a difference between programs, and have no tier.
+# Others (direction, orientation) are settled by the user or are not a difference
+# between programs, and have no tier. The same goes for a continuity correction of a
+# table with a 0; without a 0 it is a niche choice.
 .choice_columns <- c(
   p_method = "p_methods", method = "p_methods", d_formula = "d_formulas",
   hedges_correction = "hedges_correction", ci_method = "ci_methods",
   se_formula = "se_formulas", sd_interpretation = "include_se_sd_confusion",
-  estimator = "or_estimators",
+  estimator = "or_estimators", cc_label = "or_cc_apply",
   ss_type = "ss_types", eta2_type = "eta2_types", v_formula = "v_formulas",
   risks_from = "percent_digits", zero_cells = "zero_cells",
   nnt_rounding = "nnt_rounding", kappa_weights = "weights"
@@ -519,7 +527,9 @@ recalc_choices <- function(quantity = NULL) {
   text <- rep("", n)
   for (col in intersect(cols, names(.choice_columns))) {
     argument <- .choice_columns[[col]]
-    if (identical(quantity, "odds ratio CI")) argument <- "or_ci_methods"
+    if (identical(quantity, "odds ratio CI") && col == "ci_method") {
+      argument <- "or_ci_methods"
+    }
     row <- match(paste(argument, parts[[col]]), key)
     known <- !is.na(row)
     show <- known & !parts[[col]] %in% c("none", "z")

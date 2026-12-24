@@ -139,8 +139,8 @@ recalc_p_from_t_df <- function(
 #' @param rounding How the reported values were rounded; see
 #'   \code{\link{recalc_rounding}}.
 #' @return Two-row tibble, one row per bound. If the t distribution does not
-#'   reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE})
-#'   gives both bounds, the rows show that range and their \code{verdict} is
+#'   reproduce the CI but \eqn{b \pm z \times SE} (such as \eqn{b \pm 1.96 SE}, with
+#'   \eqn{z} in full or rounded to 2 or 3 decimals) gives both bounds, the rows show that range and their \code{verdict} is
 #'   \code{"consistent but niche choices"}. For a CI that is known to use z, give
 #'   \code{df = Inf}.
 #' @examples
@@ -186,17 +186,20 @@ recalc_ci_from_b_se <- function(
   )
   rows <- .ci_rows(ci, ci_digits, rounding, .propagate(fn_lower, inputs),
                    .propagate(fn_upper, inputs))
-  if (any(rows$consistent %in% FALSE) && any(is.finite(inputs$df))) {
-    # b +/- 1.96 SE, a common shortcut and what large-sample methods use
-    normal <- .ci_rows(
-      ci, ci_digits, rounding,
-      .propagate(function(b, se) fn_lower(b, se, Inf), inputs[c("b", "se")]),
-      .propagate(function(b, se) fn_upper(b, se, Inf), inputs[c("b", "se")])
-    )
-    if (all(normal$consistent %in% TRUE)) {
-      normal$verdict <- .niche_verdict
-      normal$matched_by <- "normal distribution (z) instead of t"
-      return(normal)
+  if (any(rows$consistent %in% FALSE)) {
+    # b +/- 1.96 SE, a common shortcut and what large-sample methods use. The
+    # rounding of z itself matters for coefficients with many digits.
+    for (z in .z_values(conf_level)) {
+      normal <- .ci_rows(
+        ci, ci_digits, rounding,
+        .propagate(function(b, se) b - z * se, inputs[c("b", "se")]),
+        .propagate(function(b, se) b + z * se, inputs[c("b", "se")])
+      )
+      if (all(normal$consistent %in% TRUE)) {
+        normal$verdict <- .niche_verdict
+        normal$matched_by <- .z_label(z, conf_level, inputs$df)
+        return(normal)
+      }
     }
   }
   rows

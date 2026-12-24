@@ -77,6 +77,10 @@ difference is large in small samples. A centre or \emph{p} that does not fit is 
 that the paper used Wald intervals. An estimate outside its interval is
 inconsistent with any of these methods.
 
+\strong{Intervals made with z.} An interval of estimate +/- 1.96 x SE beside a \emph{p} from
+the \emph{t} distribution is common in regression tables. It is tried as a niche choice, with
+\emph{z} in full and rounded to 2 or 3 decimals.
+
 \strong{Not for bootstrapped intervals}, nor for \emph{p}-values corrected for multiple
 comparisons beside uncorrected intervals. For another kind of interval, set
 \code{ci_method = "other"}; only the first check is then made.
