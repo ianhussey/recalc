@@ -21,7 +21,7 @@
   Matrix](https://ianhussey.github.io/recalc/articles/regression-from-correlation-matrix.md):
 - [Descriptive-Statistic Consistency between Whole Sample and
   Subgroups](https://ianhussey.github.io/recalc/articles/subgroup-descriptive-checks.md):
-- [Contingency tables: chi-squared and odds
-  ratios](https://ianhussey.github.io/recalc/articles/contingency-tables.md):
+- [Contingency tables: chi-squared, odds ratios and
+  risks](https://ianhussey.github.io/recalc/articles/contingency-tables.md):
 - [Pre-post designs and
   reliability](https://ianhussey.github.io/recalc/articles/prepost-and-reliability.md):

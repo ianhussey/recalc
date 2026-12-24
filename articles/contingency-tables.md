@@ -1,4 +1,4 @@
-# Contingency tables: chi-squared and odds ratios
+# Contingency tables: chi-squared, odds ratios and risks
 
 ``` r
 
@@ -89,6 +89,59 @@ recalc_oddsratio(counts = counts, odds_ratio = 3.5,
 
 If the paper says which way round the ratio is, set
 `or_orientation = "as_is"` for a sharper check.
+
+## Percentages, risks and the number needed to treat
+
+[`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md)
+checks one percentage. If it does not fit, `matched_by` names the
+denominators that would, here because two people did not answer:
+
+``` r
+
+recalc_percentage(count = 23, n = 51, percent = 46.9, percent_digits = 1) |> as.data.frame()
+#>                    check reported reported_lower reported_upper recalculated_lower recalculated_upper consistent
+#> 1 percentage = count / n     46.9          46.85          46.95           45.09804           45.09804      FALSE
+#>        verdict   matched_by last_digits_off
+#> 1 inconsistent if n were 49              18
+```
+
+[`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md)
+checks a risk ratio, risk difference and number needed to treat:
+
+``` r
+
+recalc_risks(events1 = 15, n1 = 112, events2 = 29, n2 = 108,
+             rr = 0.50, rr_digits = 2, rd = -13.5, rd_digits = 1, unit = "percent",
+             nnt = 8, nnt_digits = 0)
+#> # A tibble: 3 × 10
+#> # recalc:   3 of 3 reported values consistent
+#>   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by
+#>   <chr>          <dbl>          <dbl>          <dbl>              <dbl>              <dbl> <lgl>      <chr>   <chr>     
+#> 1 risks: ris…      0.5          0.495          0.505              0.481              0.499 TRUE       consis… NA        
+#> 2 risks: ris…    -13.5        -13.6          -13.4              -14                -13.5   TRUE       consis… NA        
+#> 3 risks: num…      8            7              8.5                7.14               7.69  TRUE       consis… rounded up
+#> # ℹ 1 more variable: last_digits_off <dbl>
+```
+
+Authors often calculate these from the percentages they print. Here
+13.4% minus 8.6% is 4.8 points, but the paper says 4, which is 13% minus
+9%. That is a niche choice, unless you say that the paper prints whole
+percentages:
+
+``` r
+
+args <- list(events1 = 15, n1 = 112, events2 = 9, n2 = 105,
+             rd = 4, rd_digits = 0, unit = "percent")
+do.call(recalc_risks, args)$verdict
+#> [1] "consistent but niche choices"
+do.call(recalc_risks, c(args, percent_digits = 0))$verdict
+#> [1] "consistent"
+```
+
+Most errors in a number needed to treat cannot be seen, because it is
+printed as a small whole number. In a simulation, a number that was 10%
+too large was inconsistent in 29% of cases, against 74% for the risk
+difference and 88% for the risk ratio.
 
 ## Larger tables and simulated Fisher p-values
 

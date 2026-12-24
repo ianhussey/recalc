@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
     <li><a class="dropdown-item" href="../articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="../articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
-    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared, odds ratios and risks</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
   </ul>
 </li>
@@ -259,10 +259,36 @@ mid-<em>p</em>, unpooled <em>z</em>-test</td>
 <td>two estimators, five kinds of CI</td>
 <td><code><a href="../reference/recalc_oddsratio.html">recalc_oddsratio()</a></code></td>
 </tr>
+<tr class="odd">
+<td>Percentage</td>
+<td>percentage, from a count and its denominator</td>
+<td>none; names the denominators that would fit</td>
+<td><code><a href="../reference/recalc_percentage.html">recalc_percentage()</a></code></td>
+</tr>
+<tr class="even">
+<td>Risk ratio, risk difference, number needed to treat</td>
+<td>estimates; the CIs are not checked yet</td>
+<td>either order of the groups, calculated from rounded percentages, NNT
+rounded up, 0.5 added if a group has no events</td>
+<td><code><a href="../reference/recalc_risks.html">recalc_risks()</a></code></td>
+</tr>
+<tr class="odd">
+<td>Diagnostic accuracy</td>
+<td>sensitivity, specificity, positive and negative predictive
+value</td>
+<td>none</td>
+<td><code><a href="../reference/recalc_diagnostic_accuracy.html">recalc_diagnostic_accuracy()</a></code></td>
+</tr>
+<tr class="even">
+<td>Agreement of two raters</td>
+<td>Cohen’s kappa</td>
+<td>unweighted, linear and quadratic weights, Fleiss’ kappa</td>
+<td><code><a href="../reference/recalc_kappa.html">recalc_kappa()</a></code></td>
+</tr>
 </tbody>
 </table>
-<p>Both also accept two proportions and their Ns instead of a 2x2 table
-of counts.</p>
+<p>The tests of association, the odds ratio and the risks can also be
+checked from two proportions and their Ns.</p>
 </div>
 <div class="section level3">
 <h3 id="linear-regression">Linear regression<a class="anchor" aria-label="anchor" href="#linear-regression"></a>
@@ -647,7 +673,8 @@ covers only separate <em>t</em>-tests</td>
 </tr>
 <tr class="odd">
 <td>Confidence intervals of effect sizes for paired designs, of
-<em>d</em> from <em>t</em>, of Cramér’s V and of correlations</td>
+<em>d</em> from <em>t</em>, of Cramér’s V, of correlations, and of
+risks, diagnostic accuracy and kappa from counts</td>
 <td>There are many ways to calculate them. This is complicated and left
 for a later version</td>
 </tr>
@@ -657,16 +684,6 @@ for a later version</td>
 </td>
 <td>They need assumptions that the article does not test. The <a href="https://matthewbjane.quarto.pub/" class="external-link">guide by Jané et al.</a> and the
 effectsize and metaConvert packages cover them</td>
-</tr>
-<tr class="odd">
-<td>Risk ratio, risk difference and number needed to treat, from
-counts</td>
-<td>Several CI methods. An estimate, its CI and its <em>p</em> can be
-checked against each other</td>
-</tr>
-<tr class="even">
-<td>Sensitivity, specificity and Cohen’s kappa</td>
-<td>None in particular</td>
 </tr>
 <tr class="odd">
 <td>Meta-analysis: pooled effect, Q and I²</td>

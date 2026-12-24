@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +31,7 @@
     <li><a class="dropdown-item" href="../articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="../articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
-    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared, odds ratios and risks</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -54,6 +54,19 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.21.0" id="recalc-0210">recalc 0.21.0<a class="anchor" aria-label="anchor" href="#recalc-0210"></a></h2>
+<p>Four new checks for results that follow from counts:</p>
+<ul><li>
+<code><a href="../reference/recalc_percentage.html">recalc_percentage()</a></code> checks a percentage against its count and denominator. If it does not fit, the output names the denominators that would, because tables often leave out that some people did not answer.</li>
+<li>
+<code><a href="../reference/recalc_risks.html">recalc_risks()</a></code> checks a risk ratio, risk difference and number needed to treat (NNT), from the events in two groups or from percentages and group sizes. A whole NNT may be rounded up or to the nearest number. Results that authors calculated from their rounded percentages are a niche choice, or “consistent” if you give the decimals of those percentages.</li>
+<li>
+<code><a href="../reference/recalc_diagnostic_accuracy.html">recalc_diagnostic_accuracy()</a></code> checks sensitivity, specificity and the predictive values.</li>
+<li>
+<code><a href="../reference/recalc_kappa.html">recalc_kappa()</a></code> checks Cohen’s kappa. Weighted kappa and Fleiss’ kappa are niche choices unless they are named in <code>weights</code>.</li>
+</ul><p>An inconsistent value that would fit another result from the same counts, such as an odds ratio reported as a risk ratio, stays inconsistent, and <code>matched_by</code> says so. Confidence intervals are not checked from the counts; they are left for a later version.</p>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.20.0" id="recalc-0200">recalc 0.20.0<a class="anchor" aria-label="anchor" href="#recalc-0200"></a></h2>
 <ul><li>

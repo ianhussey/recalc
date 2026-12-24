@@ -95,6 +95,8 @@ The `verdict` column of every result is one of:
   [`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
   and
   [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md).
+  Also used for a risk ratio or kappa that does not exist for the
+  counts.
 
 `consistent` is `TRUE` for the first three, `NA` for "not judged" and
 `FALSE` for the others. "Inconsistent, fits if SE" does not show that
@@ -111,9 +113,9 @@ N - 1 chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions,
 and `"no"` means "not in the versions looked at". `"R"` covers base R
-and the packages car, effectsize, effsize, epitools, exact2x2, lavaan,
-metafor, MOTE, psych, TOSTER and vcd. An `"unknown"` never counts
-against a reported value.
+and the packages car, effectsize, effsize, epitools, exact2x2, irr,
+lavaan, metafor, MOTE, psych, TOSTER and vcd. An `"unknown"` never
+counts against a reported value.
 
 ## See also
 

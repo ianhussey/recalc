@@ -62,7 +62,8 @@ them all.
 - **Second tier (niche):** correct, but it does not meet that rule.
   Truncation, which cuts a number off instead of rounding it, is second
   tier. It is a form of rounding, but common reporting guidelines do not
-  recommend it.
+  recommend it. A number needed to treat is an exception: guidelines
+  advise rounding it up, so that is first tier.
 - **Readings of an input as something else:** SDs as SEs, or a
   two-tailed test as one-tailed. These never make a value consistent.
   See rule 7.
@@ -145,6 +146,19 @@ with a 2x2 table (Yates’ correction) and
 [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md)
 with Spearman’s rho (an exact *p*).
 
+The checks from counts also say if an inconsistent value would fit
+another number: another denominator
+([`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md)),
+or another result from the same table, such as the odds ratio in place
+of the risk ratio
+([`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md),
+[`recalc_diagnostic_accuracy()`](https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.md)).
+These do not clear a value either.
+[`recalc_kappa()`](https://ianhussey.github.io/recalc/reference/recalc_kappa.md)
+and
+[`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md)
+give “not judged” if the result does not exist for the counts.
+
 ### 8. Harmless differences in reporting are not errors
 
 - **Sign.** A *t* or *d* that fits with the opposite sign is consistent,
@@ -153,6 +167,12 @@ with Spearman’s rho (an exact *p*).
 - **Values calculated from a printed *t* or *F*.** A *p*, *d* or
   eta-squared that is exactly what the reported, rounded statistic gives
   is consistent.
+- **Values calculated from printed percentages.** The same holds for a
+  risk ratio, risk difference or number needed to treat that follows
+  from the percentages the user gives, or from percentages with the
+  decimals in `percent_digits`. If the user gives only counts, recalc
+  does not know how the percentages were printed, and such a value is a
+  niche choice.
 
 ### 9. Values must also fit together
 
@@ -169,6 +189,9 @@ for one type of sums of squares, and
 [`recalc_paired_t()`](https://ianhussey.github.io/recalc/reference/recalc_paired_t.md),
 for one correlation. The two limits of a confidence interval must also
 come from the same method.
+[`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md)
+asks whether one table of counts gives all its values, if percentages
+allow several.
 
 ### 10. Say how far off, not only that it is off
 
@@ -249,6 +272,8 @@ several choices does not make a source mixed by itself.
 | Odds ratio | all odds ratios | One estimator |
 | Sums of squares | main effects of two-way ANOVAs with unequal cells | One type (I with one order of the factors, II or III) |
 | Cramér’s V | all values of V | With or without bias correction |
+| Rounding of the NNT | all numbers needed to treat without decimals | Rounded up, or to the nearest number |
+| Kind of kappa | all kappas | Unweighted, one kind of weights, or Fleiss’ kappa |
 | Eta-squared | all values of eta-squared from two-way ANOVAs | One definition |
 
 - **Different kinds of value may be rounded differently.** An author may
@@ -258,6 +283,9 @@ several choices does not make a source mixed by itself.
 - **A niche choice for all rows does not replace standard ones.** If
   each value fits a standard choice, but only a niche one fits them all,
   the source is mixed, and a note names the niche choice.
+- **Risks calculated from rounded percentages** are not compared.
+  Authors can calculate the risk ratio with a program and the number
+  needed to treat by hand from the same table.
 - **Tables larger than 2x2** have no Yates’ correction. A plain
   chi-squared there does not clash with Yates’ correction in the 2x2
   tables.

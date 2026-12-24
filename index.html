@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@
     <li><a class="dropdown-item" href="articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
-    <li><a class="dropdown-item" href="articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="articles/contingency-tables.html">Contingency tables: chi-squared, odds ratios and risks</a></li>
     <li><a class="dropdown-item" href="articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
   </ul>
 </li>
@@ -273,6 +273,26 @@
 <tr>
 <td><code><a href="reference/recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code></td>
 <td>whether an estimate, its confidence interval and its <em>p</em> agree</td>
+</tr>
+<tr>
+<td><strong>Results from counts</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_percentage.html">recalc_percentage()</a></code></td>
+<td>a percentage, from its count and denominator</td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_risks.html">recalc_risks()</a></code></td>
+<td>risk ratio, risk difference and number needed to treat, from the events or percentages in two groups</td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_diagnostic_accuracy.html">recalc_diagnostic_accuracy()</a></code></td>
+<td>sensitivity, specificity, PPV and NPV</td>
+</tr>
+<tr>
+<td><code><a href="reference/recalc_kappa.html">recalc_kappa()</a></code></td>
+<td>Cohen’s kappa, unweighted or weighted, and Fleiss’ kappa, from a table of two raters</td>
 </tr>
 <tr>
 <td><strong>Test statistics</strong></td>

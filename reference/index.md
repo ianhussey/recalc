@@ -72,6 +72,20 @@ and F, see the single-coefficient and model-level checks.
 - [`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
   : Recalculate Cramer's V, or phi, from a chi-squared statistic
 
+## Results from counts
+
+Percentages, risks, diagnostic accuracy and agreement between two
+raters.
+
+- [`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md)
+  : Recalculate a percentage from a count and its denominator
+- [`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md)
+  : Recalculate a risk ratio, risk difference and number needed to treat
+- [`recalc_diagnostic_accuracy()`](https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.md)
+  : Recalculate sensitivity, specificity and predictive values
+- [`recalc_kappa()`](https://ianhussey.github.io/recalc/reference/recalc_kappa.md)
+  : Recalculate Cohen's kappa from a table of two raters
+
 ## Contingency tables
 
 - [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md)

@@ -228,6 +228,11 @@ and a result tibble with a `consistent` column); see
 | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | *F*, *p* and eta-squared of a one-way ANOVA (Fisher’s or Welch’s) from group means, SDs and Ns |
 | [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md) | *F*, *p* and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns |
 | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | whether an estimate, its confidence interval and its *p* agree |
+| **Results from counts** |  |
+| [`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md) | a percentage, from its count and denominator |
+| [`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md) | risk ratio, risk difference and number needed to treat, from the events or percentages in two groups |
+| [`recalc_diagnostic_accuracy()`](https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.md) | sensitivity, specificity, PPV and NPV |
+| [`recalc_kappa()`](https://ianhussey.github.io/recalc/reference/recalc_kappa.md) | Cohen’s kappa, unweighted or weighted, and Fleiss’ kappa, from a table of two raters |
 | **Test statistics** |  |
 | [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md), [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md) | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
 | [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md) | *p*-value from a correlation and N |
@@ -380,6 +385,20 @@ and F, see the single-coefficient and model-level checks.
   sizes
 - [`recalc_v_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_v_from_chisq.md)
   : Recalculate Cramer's V, or phi, from a chi-squared statistic
+
+## Results from counts
+
+Percentages, risks, diagnostic accuracy and agreement between two
+raters.
+
+- [`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md)
+  : Recalculate a percentage from a count and its denominator
+- [`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md)
+  : Recalculate a risk ratio, risk difference and number needed to treat
+- [`recalc_diagnostic_accuracy()`](https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.md)
+  : Recalculate sensitivity, specificity and predictive values
+- [`recalc_kappa()`](https://ianhussey.github.io/recalc/reference/recalc_kappa.md)
+  : Recalculate Cohen's kappa from a table of two raters
 
 ## Contingency tables
 
@@ -538,7 +557,7 @@ summarise the verdict.
   Matrix](https://ianhussey.github.io/recalc/articles/regression-from-correlation-matrix.md):
 - [Descriptive-Statistic Consistency between Whole Sample and
   Subgroups](https://ianhussey.github.io/recalc/articles/subgroup-descriptive-checks.md):
-- [Contingency tables: chi-squared and odds
-  ratios](https://ianhussey.github.io/recalc/articles/contingency-tables.md):
+- [Contingency tables: chi-squared, odds ratios and
+  risks](https://ianhussey.github.io/recalc/articles/contingency-tables.md):
 - [Pre-post designs and
   reliability](https://ianhussey.github.io/recalc/articles/prepost-and-reliability.md):

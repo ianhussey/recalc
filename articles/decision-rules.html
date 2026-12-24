@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
     <li><a class="dropdown-item" href="../articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="../articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
-    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared, odds ratios and risks</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
   </ul>
 </li>
@@ -190,7 +190,8 @@ rounding is first tier.</li>
 <strong>Second tier (niche):</strong> correct, but it does not meet
 that rule. Truncation, which cuts a number off instead of rounding it,
 is second tier. It is a form of rounding, but common reporting
-guidelines do not recommend it.</li>
+guidelines do not recommend it. A number needed to treat is an
+exception: guidelines advise rounding it up, so that is first tier.</li>
 <li>
 <strong>Readings of an input as something else:</strong> SDs as SEs,
 or a two-tailed test as one-tailed. These never make a value consistent.
@@ -273,6 +274,13 @@ the paper does not mention: <code><a href="../reference/recalc_d_from_t.html">re
 groups (Welch’s test), <code><a href="../reference/recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code> with a 2x2
 table (Yates’ correction) and <code><a href="../reference/recalc_p_from_r.html">recalc_p_from_r()</a></code> with
 Spearman’s rho (an exact <em>p</em>).</p>
+<p>The checks from counts also say if an inconsistent value would fit
+another number: another denominator (<code><a href="../reference/recalc_percentage.html">recalc_percentage()</a></code>),
+or another result from the same table, such as the odds ratio in place
+of the risk ratio (<code><a href="../reference/recalc_risks.html">recalc_risks()</a></code>,
+<code><a href="../reference/recalc_diagnostic_accuracy.html">recalc_diagnostic_accuracy()</a></code>). These do not clear a value
+either. <code><a href="../reference/recalc_kappa.html">recalc_kappa()</a></code> and <code><a href="../reference/recalc_risks.html">recalc_risks()</a></code> give
+“not judged” if the result does not exist for the counts.</p>
 </div>
 <div class="section level3">
 <h3 id="harmless-differences-in-reporting-are-not-errors">8. Harmless differences in reporting are not errors<a class="anchor" aria-label="anchor" href="#harmless-differences-in-reporting-are-not-errors"></a>
@@ -287,6 +295,13 @@ was subtracted. <code>matched_by</code> says so. Setting
 <strong>Values calculated from a printed <em>t</em> or
 <em>F</em>.</strong> A <em>p</em>, <em>d</em> or eta-squared that is
 exactly what the reported, rounded statistic gives is consistent.</li>
+<li>
+<strong>Values calculated from printed percentages.</strong> The
+same holds for a risk ratio, risk difference or number needed to treat
+that follows from the percentages the user gives, or from percentages
+with the decimals in <code>percent_digits</code>. If the user gives only
+counts, recalc does not know how the percentages were printed, and such
+a value is a niche choice.</li>
 </ul>
 </div>
 <div class="section level3">
@@ -299,7 +314,9 @@ do <code><a href="../reference/recalc_one_sample_t.html">recalc_one_sample_t()</
 <code><a href="../reference/recalc_oneway_anova.html">recalc_oneway_anova()</a></code>, for one <em>F</em>,
 <code><a href="../reference/recalc_twoway_anova.html">recalc_twoway_anova()</a></code>, for one type of sums of squares, and
 <code><a href="../reference/recalc_paired_t.html">recalc_paired_t()</a></code>, for one correlation. The two limits of a
-confidence interval must also come from the same method.</p>
+confidence interval must also come from the same method.
+<code><a href="../reference/recalc_risks.html">recalc_risks()</a></code> asks whether one table of counts gives all
+its values, if percentages allow several.</p>
 </div>
 <div class="section level3">
 <h3 id="say-how-far-off-not-only-that-it-is-off">10. Say how far off, not only that it is off<a class="anchor" aria-label="anchor" href="#say-how-far-off-not-only-that-it-is-off"></a>
@@ -490,6 +507,16 @@ counts</td>
 <td>With or without bias correction</td>
 </tr>
 <tr class="odd">
+<td>Rounding of the NNT</td>
+<td>all numbers needed to treat without decimals</td>
+<td>Rounded up, or to the nearest number</td>
+</tr>
+<tr class="even">
+<td>Kind of kappa</td>
+<td>all kappas</td>
+<td>Unweighted, one kind of weights, or Fleiss’ kappa</td>
+</tr>
+<tr class="odd">
 <td>Eta-squared</td>
 <td>all values of eta-squared from two-way ANOVAs</td>
 <td>One definition</td>
@@ -508,6 +535,10 @@ the source mixed.</li>
 ones.</strong> If each value fits a standard choice, but only a niche
 one fits them all, the source is mixed, and a note names the niche
 choice.</li>
+<li>
+<strong>Risks calculated from rounded percentages</strong> are not
+compared. Authors can calculate the risk ratio with a program and the
+number needed to treat by hand from the same table.</li>
 <li>
 <strong>Tables larger than 2x2</strong> have no Yates’ correction. A
 plain chi-squared there does not clash with Yates’ correction in the 2x2

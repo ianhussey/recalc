@@ -15,7 +15,7 @@ it."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@ it."><meta property="og:image" content="https://ianhussey.github.io/recalc/logo.
     <li><a class="dropdown-item" href="../articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="../articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
-    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared, odds ratios and risks</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -145,7 +145,8 @@ two-sided. If the test were one-tailed, it would be consistent. Tried by the
 <dd><p>The value does not fit, but could if the paper used a method it does
 not mention, such as a ratio with a CI that is not a Wald interval; see
 <code><a href="recalc_estimate_ci_p.html">recalc_estimate_ci_p()</a></code>, <code><a href="recalc_d_from_t.html">recalc_d_from_t()</a></code>, <code><a href="recalc_v_from_chisq.html">recalc_v_from_chisq()</a></code> and
-<code><a href="recalc_p_from_r.html">recalc_p_from_r()</a></code>.</p></dd>
+<code><a href="recalc_p_from_r.html">recalc_p_from_r()</a></code>. Also used for a risk ratio or kappa that does not exist for the
+counts.</p></dd>
 
 
 </dl><p><code>consistent</code> is <code>TRUE</code> for the first three, <code>NA</code> for "not judged" and <code>FALSE</code> for the
@@ -165,7 +166,7 @@ chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions, and
 <code>"no"</code> means "not in the versions looked at". <code>"R"</code> covers base R and the
-packages car, effectsize, effsize, epitools, exact2x2, lavaan, metafor, MOTE, psych,
+packages car, effectsize, effsize, epitools, exact2x2, irr, lavaan, metafor, MOTE, psych,
 TOSTER and vcd. An
 <code>"unknown"</code> never counts against a reported value.</p>
     </div>

@@ -19,6 +19,10 @@ not](https://ianhussey.github.io/recalc/articles/what-recalc-covers.md).
 | A mean difference, coefficient or ratio with its CI and *p* | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | [`recalc_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_chisq.md) | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | [`recalc_oddsratio()`](https://ianhussey.github.io/recalc/reference/recalc_oddsratio.md) | `counts` (or proportions) and `odds_ratio` |
+| A count and its percentage | [`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md) | `count`, `n`, `percent` |
+| Events and Ns (or percentages and Ns) of two groups, with a risk ratio, risk difference or NNT | [`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md) | `events1`, `n1`, `events2`, `n2` (or `prop1`, `prop2`), plus `rr`, `rd` or `nnt` |
+| True and false positives and negatives, with sensitivity, specificity, PPV or NPV | [`recalc_diagnostic_accuracy()`](https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.md) | `tp`, `fn`, `fp`, `tn`, plus the reported values |
+| A table of two raters with Cohen’s kappa | [`recalc_kappa()`](https://ianhussey.github.io/recalc/reference/recalc_kappa.md) | `counts`, `kappa` |
 | A *t* statistic and df with a *p* | [`recalc_p_from_t_df()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_t_df.md) | `t`, `df`, `p` |
 | A *z* statistic with a *p* (not an exact *p* from a rank test) | [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md) | `z`, `p` |
 | A χ² statistic and df with a *p*, but no table of counts | [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md) | `chi2`, `df`, `p` |

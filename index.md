@@ -228,6 +228,11 @@ and a result tibble with a `consistent` column); see
 | [`recalc_oneway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_oneway_anova.md) | *F*, *p* and eta-squared of a one-way ANOVA (Fisher’s or Welch’s) from group means, SDs and Ns |
 | [`recalc_twoway_anova()`](https://ianhussey.github.io/recalc/reference/recalc_twoway_anova.md) | *F*, *p* and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns |
 | [`recalc_estimate_ci_p()`](https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.md) | whether an estimate, its confidence interval and its *p* agree |
+| **Results from counts** |  |
+| [`recalc_percentage()`](https://ianhussey.github.io/recalc/reference/recalc_percentage.md) | a percentage, from its count and denominator |
+| [`recalc_risks()`](https://ianhussey.github.io/recalc/reference/recalc_risks.md) | risk ratio, risk difference and number needed to treat, from the events or percentages in two groups |
+| [`recalc_diagnostic_accuracy()`](https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.md) | sensitivity, specificity, PPV and NPV |
+| [`recalc_kappa()`](https://ianhussey.github.io/recalc/reference/recalc_kappa.md) | Cohen’s kappa, unweighted or weighted, and Fleiss’ kappa, from a table of two raters |
 | **Test statistics** |  |
 | [`recalc_p_from_z()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_z.md), [`recalc_p_from_chisq()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_chisq.md) | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
 | [`recalc_p_from_r()`](https://ianhussey.github.io/recalc/reference/recalc_p_from_r.md) | *p*-value from a correlation and N |

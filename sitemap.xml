@@ -40,12 +40,14 @@
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_ci_from_b_se.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_d_from_t.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_delta_f.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_diagnostic_accuracy.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_estimate_ci_p.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_f_from_betas_corrs.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_f_from_r2.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_independent_t.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_independent_t_d.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_independent_t_p.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_kappa.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_oddsratio.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_one_sample_t.html</loc></url>
@@ -59,6 +61,7 @@
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_paired_d.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_paired_t.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_partial_eta2_from_f.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_percentage.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_prepost_r.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_prepost_r_from_f.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_r12_from_betas_corrs.html</loc></url>
@@ -67,6 +70,7 @@
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_r2_from_blocks.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_r2_from_f.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_regression_from_cor_mat.html</loc></url>
+<url><loc>https://ianhussey.github.io/recalc/reference/recalc_risks.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_rounding.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_se_from_ci.html</loc></url>
 <url><loc>https://ianhussey.github.io/recalc/reference/recalc_se_from_sd.html</loc></url>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Contingency tables: chi-squared and odds ratios • recalc</title>
+<title>Contingency tables: chi-squared, odds ratios and risks • recalc</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Contingency tables: chi-squared and odds ratios">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Contingency tables: chi-squared, odds ratios and risks">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.20.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.21.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,7 +50,7 @@
     <li><a class="dropdown-item" href="../articles/ols-regression-audit.html">Recalculation Checks for OLS Regression</a></li>
     <li><a class="dropdown-item" href="../articles/regression-from-correlation-matrix.html">Refitting an OLS Regression from a Reported Correlation Matrix</a></li>
     <li><a class="dropdown-item" href="../articles/subgroup-descriptive-checks.html">Descriptive-Statistic Consistency between Whole Sample and Subgroups</a></li>
-    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared and odds ratios</a></li>
+    <li><a class="dropdown-item" href="../articles/contingency-tables.html">Contingency tables: chi-squared, odds ratios and risks</a></li>
     <li><a class="dropdown-item" href="../articles/prepost-and-reliability.html">Pre-post designs and reliability</a></li>
   </ul>
 </li>
@@ -80,7 +80,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Contingency tables: chi-squared and odds ratios</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Contingency tables: chi-squared, odds ratios and risks</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/ianhussey/recalc/blob/main/vignettes/articles/contingency-tables.Rmd" class="external-link"><code>vignettes/articles/contingency-tables.Rmd</code></a></small>
@@ -164,13 +164,55 @@ both orientations of the table:</p>
 <code>or_orientation = "as_is"</code> for a sharper check.</p>
 </div>
 <div class="section level2">
+<h2 id="percentages-risks-and-the-number-needed-to-treat">Percentages, risks and the number needed to treat<a class="anchor" aria-label="anchor" href="#percentages-risks-and-the-number-needed-to-treat"></a>
+</h2>
+<p><code><a href="../reference/recalc_percentage.html">recalc_percentage()</a></code> checks one percentage. If it does
+not fit, <code>matched_by</code> names the denominators that would, here
+because two people did not answer:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_percentage.html">recalc_percentage</a></span><span class="op">(</span>count <span class="op">=</span> <span class="fl">23</span>, n <span class="op">=</span> <span class="fl">51</span>, percent <span class="op">=</span> <span class="fl">46.9</span>, percent_digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                    check reported reported_lower reported_upper recalculated_lower recalculated_upper consistent</span></span>
+<span><span class="co">#&gt; 1 percentage = count / n     46.9          46.85          46.95           45.09804           45.09804      FALSE</span></span>
+<span><span class="co">#&gt;        verdict   matched_by last_digits_off</span></span>
+<span><span class="co">#&gt; 1 inconsistent if n were 49              18</span></span></code></pre></div>
+<p><code><a href="../reference/recalc_risks.html">recalc_risks()</a></code> checks a risk ratio, risk difference and
+number needed to treat:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/recalc_risks.html">recalc_risks</a></span><span class="op">(</span>events1 <span class="op">=</span> <span class="fl">15</span>, n1 <span class="op">=</span> <span class="fl">112</span>, events2 <span class="op">=</span> <span class="fl">29</span>, n2 <span class="op">=</span> <span class="fl">108</span>,</span>
+<span>             rr <span class="op">=</span> <span class="fl">0.50</span>, rr_digits <span class="op">=</span> <span class="fl">2</span>, rd <span class="op">=</span> <span class="op">-</span><span class="fl">13.5</span>, rd_digits <span class="op">=</span> <span class="fl">1</span>, unit <span class="op">=</span> <span class="st">"percent"</span>,</span>
+<span>             nnt <span class="op">=</span> <span class="fl">8</span>, nnt_digits <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 10</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># recalc:   3 of 3 reported values consistent</span></span></span>
+<span><span class="co">#&gt;   check       reported reported_lower reported_upper recalculated_lower recalculated_upper consistent verdict matched_by</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> risks: ris…      0.5          0.495          0.505              0.481              0.499 TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> risks: ris…    -<span style="color: #BB0000;">13.5</span>        -<span style="color: #BB0000;">13.6</span>          -<span style="color: #BB0000;">13.4</span>              -<span style="color: #BB0000;">14</span>                -<span style="color: #BB0000;">13.5</span>   TRUE       consis… <span style="color: #BB0000;">NA</span>        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> risks: num…      8            7              8.5                7.14               7.69  TRUE       consis… rounded up</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: last_digits_off &lt;dbl&gt;</span></span></span></code></pre></div>
+<p>Authors often calculate these from the percentages they print. Here
+13.4% minus 8.6% is 4.8 points, but the paper says 4, which is 13% minus
+9%. That is a niche choice, unless you say that the paper prints whole
+percentages:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">args</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>events1 <span class="op">=</span> <span class="fl">15</span>, n1 <span class="op">=</span> <span class="fl">112</span>, events2 <span class="op">=</span> <span class="fl">9</span>, n2 <span class="op">=</span> <span class="fl">105</span>,</span>
+<span>             rd <span class="op">=</span> <span class="fl">4</span>, rd_digits <span class="op">=</span> <span class="fl">0</span>, unit <span class="op">=</span> <span class="st">"percent"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_risks</span>, <span class="va">args</span><span class="op">)</span><span class="op">$</span><span class="va">verdict</span></span>
+<span><span class="co">#&gt; [1] "consistent but niche choices"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">recalc_risks</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">args</span>, percent_digits <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">verdict</span></span>
+<span><span class="co">#&gt; [1] "consistent"</span></span></code></pre></div>
+<p>Most errors in a number needed to treat cannot be seen, because it is
+printed as a small whole number. In a simulation, a number that was 10%
+too large was inconsistent in 29% of cases, against 74% for the risk
+difference and 88% for the risk ratio.</p>
+</div>
+<div class="section level2">
 <h2 id="larger-tables-and-simulated-fisher-p-values">Larger tables and simulated Fisher p-values<a class="anchor" aria-label="anchor" href="#larger-tables-and-simulated-fisher-p-values"></a>
 </h2>
 <p>For tables larger than 2x2, the 2x2-only methods are dropped.
 Fisher’s exact test can be slow on large tables;
 <code>fisher_simulate = TRUE</code> uses Monte Carlo p-values, and
 <code>fisher_seed</code> makes them reproducible:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">big</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">5</span>, <span class="fl">9</span>, <span class="fl">7</span>, <span class="fl">11</span>, <span class="fl">4</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/recalc_chisq.html">recalc_chisq</a></span><span class="op">(</span>counts <span class="op">=</span> <span class="va">big</span>, p <span class="op">=</span> <span class="fl">0.57</span>, p_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>             fisher_simulate <span class="op">=</span> <span class="cn">TRUE</span>, fisher_B <span class="op">=</span> <span class="fl">5000</span>, fisher_seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
