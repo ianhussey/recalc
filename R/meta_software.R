@@ -100,6 +100,8 @@
 
 #' Which software can make which kind of meta-analysis
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' What [recalc_meta_smd()] knows about each program: the estimators of the variance
 #' between studies, the confidence and prediction intervals and the definitions of
 #' I-squared that it offers, and which of them are its defaults.

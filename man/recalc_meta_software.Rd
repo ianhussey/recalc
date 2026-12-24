@@ -12,11 +12,13 @@ A tibble with one row per program: \code{program}, \code{family}, \code{versions
 names used by \code{\link[=recalc_meta_smd]{recalc_meta_smd()}}), \code{complete}, \code{defaults} and \code{source}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 What \code{\link[=recalc_meta_smd]{recalc_meta_smd()}} knows about each program: the estimators of the variance
 between studies, the confidence and prediction intervals and the definitions of
 I-squared that it offers, and which of them are its defaults.
-}
-\details{
+
 \code{family} is the wider program, so that \code{software = "R"} stands for metafor and
 meta, \code{"Stata"} for its \code{meta} and \code{metan} commands, and \code{"RevMan"} for both
 versions. A choice that is not listed is one that the program does not offer if its

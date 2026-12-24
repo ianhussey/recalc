@@ -83,7 +83,7 @@ reference:
     contents:
       - recalc_chisq
       - recalc_oddsratio
-  - title: Meta-analysis
+  - title: Meta-analysis (experimental)
     desc: >
       Pool the reported effect sizes again, and find the method and software that give
       all the reported results.

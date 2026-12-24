@@ -98,11 +98,13 @@ software known to make it, its tier, the recalculated range of each value, and
 whether each fits.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+}
+\details{
 Pools the effect size of each study, and asks which method, and which software, gives
 all the reported results together: the pooled effect, its confidence interval and
 \emph{p}, the heterogeneity statistics, the prediction interval and the study weights.
-}
-\details{
+
 \strong{One strategy for everything.} A meta-analysis is one model fitted to one set of
 studies. A strategy is one full set of choices: how the variance between studies
 is estimated, how the CI is made, how I-squared is defined and which distribution

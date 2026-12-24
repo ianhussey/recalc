@@ -56,6 +56,11 @@
 #' `rounding` says how values were rounded (see [recalc_rounding]). `quiet =
 #' TRUE` silences messages.
 #'
+#' **Lifecycle.** Checks whose behaviour or interpretation is still being
+#' validated carry an *Experimental* badge on their help page: currently the
+#' meta-analysis check ([recalc_meta_smd()], with [recalc_meta_software()]). Its
+#' arguments and results may change without a deprecation period.
+#'
 #' **Renamed in 0.7.0.** The 0.6 argument and function names were removed in
 #' 0.8.0; `NEWS.md` lists each old name with its replacement.
 #'

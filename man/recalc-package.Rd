@@ -62,6 +62,11 @@ confidence level of a CI (default 0.95). Method selectors such as
 \code{p_methods} or \code{ci_methods} default to \code{NULL}, meaning every method.
 \code{rounding} says how values were rounded (see \link{recalc_rounding}). \code{quiet = TRUE} silences messages.
 
+\strong{Lifecycle.} Checks whose behaviour or interpretation is still being
+validated carry an \emph{Experimental} badge on their help page: currently the
+meta-analysis check (\code{\link[=recalc_meta_smd]{recalc_meta_smd()}}, with \code{\link[=recalc_meta_software]{recalc_meta_software()}}). Its
+arguments and results may change without a deprecation period.
+
 \strong{Renamed in 0.7.0.} The 0.6 argument and function names were removed in
 0.8.0; \code{NEWS.md} lists each old name with its replacement.
 }

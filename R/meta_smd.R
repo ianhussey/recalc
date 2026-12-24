@@ -1,5 +1,7 @@
 #' Recalculate a meta-analysis of standardised mean differences
 #'
+#' \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+#'
 #' Pools the effect size of each study, and asks which method, and which software, gives
 #' all the reported results together: the pooled effect, its confidence interval and
 #' *p*, the heterogeneity statistics, the prediction interval and the study weights.

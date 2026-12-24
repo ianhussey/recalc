@@ -183,7 +183,7 @@ result tibble with a `consistent` column); see `?recalc`.
 | **Contingency tables** | |
 | `recalc_chisq()` | multiverse of chi-squared / association-test *p*-values (Pearson, Yates, likelihood-ratio, Fisher, …) |
 | `recalc_oddsratio()` | multiverse of 2x2 odds ratios, their CIs and *p*-values |
-| **Meta-analysis** | |
+| **Meta-analysis** (experimental) | |
 | `recalc_meta_smd()` | pooled effect, CI, *p*, heterogeneity and prediction interval of a meta-analysis of *d* or *g*, and which method and software give all of them |
 | `recalc_meta_software()` | which methods each meta-analysis program offers |
 | **Regression** | |

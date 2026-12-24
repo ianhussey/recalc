@@ -61,12 +61,15 @@ their Ns.
 
 | Test or quantity | Values checked | Variants considered | Function |
 |---|---|---|---|
-| Pooled *d* or *g*, from the effect size of each study and its SE, variance or CI | estimate, CI, *p*, Q and its *p*, I², τ², τ, prediction interval, study weights | common-effect model and seven estimators of τ²; four kinds of CI, two of I², five of prediction interval | `recalc_meta_smd()` |
+| Pooled *d* or *g*, from the effect size of each study and its SE, variance or CI (experimental) | estimate, CI, *p*, Q and its *p*, I², τ², τ, prediction interval, study weights | common-effect model and seven estimators of τ²; four kinds of CI, two of I², five of prediction interval | `recalc_meta_smd()` |
 
 One combination of variants has to give all the values. `recalc_meta_smd()` names the
 combinations that do, and the software known to make them. The effect sizes of the studies are taken
 as given. Multilevel and Bayesian models, robust variance estimation, meta-regression and
 corrections for publication bias are not covered.
+
+This check is experimental: it was tested on simulated meta-analyses, but not yet on published
+ones, and its arguments and results may change.
 
 ### Linear regression
 
