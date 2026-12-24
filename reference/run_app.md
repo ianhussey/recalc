@@ -50,9 +50,9 @@ names.
 ## Details
 
 The apps need packages that recalc only suggests ('shiny', plus
-'rmarkdown' and 'ggplot2' for the *t*-test app, and 'DT' and 'openxlsx'
-for the subgroups app). `run_app()` stops with the install command if
-any are missing.
+'rmarkdown', 'ggplot2' and 'scales' for the *t*-test app, and 'DT' and
+'openxlsx' for the subgroups app). `run_app()` stops with the install
+command if any are missing.
 
 ## Examples
 
