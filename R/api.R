@@ -188,7 +188,7 @@ multiverse <- function(x) {
                 "delta_r2_blocks", "partial_eta2", "eta2", "prop1", "prop2")) {
     return("prob")
   }
-  if (nm %in% c("r", "r_y", "r_y1", "r_y2", "r_12", "cor_mat", "v")) return("cor")
+  if (nm %in% c("r", "r_y", "r_y1", "r_y2", "r_12", "cor_mat", "v", "kappa")) return("cor")
   if (nm %in% c("n", "n1", "n2", "overall_n", "k", "k_full", "delta_k",
                 "fisher_B")) {
     return("positive")
@@ -199,7 +199,11 @@ multiverse <- function(x) {
   if (grepl("^(sd|se)(_|[0-9]|$)", nm) || nm %in% c("overall_sd", "chi2")) {
     return("nonneg")
   }
-  if (nm %in% c("counts", "n_rows", "n_cols")) return("count")
+  if (nm %in% c("percent", "sensitivity", "specificity", "ppv", "npv", "rr")) return("nonneg")
+  if (nm %in% c("counts", "n_rows", "n_cols", "count", "events1", "events2",
+                "tp", "fn", "fp", "tn")) {
+    return("count")
+  }
   "any"
 }
 

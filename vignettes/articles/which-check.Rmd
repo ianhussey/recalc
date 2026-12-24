@@ -25,6 +25,10 @@ N are treated as exact. If a result fits no row, see
 | A mean difference, coefficient or ratio with its CI and *p* | `recalc_estimate_ci_p()` | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | `recalc_chisq()` | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | `recalc_oddsratio()` | `counts` (or proportions) and `odds_ratio` |
+| A count and its percentage | `recalc_percentage()` | `count`, `n`, `percent` |
+| Events and Ns (or percentages and Ns) of two groups, with a risk ratio, risk difference or NNT | `recalc_risks()` | `events1`, `n1`, `events2`, `n2` (or `prop1`, `prop2`), plus `rr`, `rd` or `nnt` |
+| True and false positives and negatives, with sensitivity, specificity, PPV or NPV | `recalc_diagnostic_accuracy()` | `tp`, `fn`, `fp`, `tn`, plus the reported values |
+| A table of two raters with Cohen's kappa | `recalc_kappa()` | `counts`, `kappa` |
 | A *t* statistic and df with a *p* | `recalc_p_from_t_df()` | `t`, `df`, `p` |
 | A *z* statistic with a *p* (not an exact *p* from a rank test) | `recalc_p_from_z()` | `z`, `p` |
 | A χ² statistic and df with a *p*, but no table of counts | `recalc_p_from_chisq()` | `chi2`, `df`, `p` |

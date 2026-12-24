@@ -171,6 +171,11 @@ result tibble with a `consistent` column); see `?recalc`.
 | `recalc_oneway_anova()` | *F*, *p* and eta-squared of a one-way ANOVA (Fisher's or Welch's) from group means, SDs and Ns |
 | `recalc_twoway_anova()` | *F*, *p* and eta-squared of the main effects and interaction of a two-way between-groups ANOVA, from cell means, SDs and Ns |
 | `recalc_estimate_ci_p()` | whether an estimate, its confidence interval and its *p* agree |
+| **Results from counts** | |
+| `recalc_percentage()` | a percentage, from its count and denominator |
+| `recalc_risks()` | risk ratio, risk difference and number needed to treat, from the events or percentages in two groups |
+| `recalc_diagnostic_accuracy()` | sensitivity, specificity, PPV and NPV |
+| `recalc_kappa()` | Cohen's kappa, unweighted or weighted, and Fleiss' kappa, from a table of two raters |
 | **Test statistics** | |
 | `recalc_p_from_z()`, `recalc_p_from_chisq()` | *p*-value from a reported *z*, or from a χ² and its df (for *t* and *F*, see Regression) |
 | `recalc_p_from_r()` | *p*-value from a correlation and N |

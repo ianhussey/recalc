@@ -899,7 +899,7 @@ recalc_meta_smd <- function(
 
 # Internal: the row that asks for one strategy that gives every value.
 .meta_together <- function(strategies, ranges, reported, other_tau2) {
-  row <- .standard_row(.one_set_check[6], NA_real_, c(NA_real_, NA_real_), NA_real_,
+  row <- .standard_row(.one_set_check[7], NA_real_, c(NA_real_, NA_real_), NA_real_,
                        NA_real_, NA)
   uniform <- strategies[strategies$fits_all, ]
   if (nrow(uniform) > 0L) {

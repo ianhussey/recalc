@@ -22,7 +22,9 @@
   "odds ratio" = "estimator",
   "sums of squares" = "ss_type",
   "eta-squared" = "eta2_type",
-  "Cramer's V" = "v_formula"
+  "Cramer's V" = "v_formula",
+  "rounding of the NNT" = "nnt_rounding",
+  "kind of kappa" = "kappa_weights"
 )
 
 # Internal: the choices that fit one value, as a list with one data frame per kind
