@@ -71,10 +71,25 @@ reference:
       - recalc_p_from_r
       - recalc_d_from_t
       - recalc_v_from_chisq
+  - title: Results from counts
+    desc: >
+      Percentages, risks, diagnostic accuracy and agreement between two raters.
+    contents:
+      - recalc_percentage
+      - recalc_risks
+      - recalc_diagnostic_accuracy
+      - recalc_kappa
   - title: Contingency tables
     contents:
       - recalc_chisq
       - recalc_oddsratio
+  - title: Meta-analysis (experimental)
+    desc: >
+      Pool the reported effect sizes again, and find the method and software that give
+      all the reported results.
+    contents:
+      - recalc_meta_smd
+      - recalc_meta_software
   - title: Regression audit
     desc: >
       Run every check that a paper's reported regression quantities allow,

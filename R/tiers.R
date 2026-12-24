@@ -61,8 +61,14 @@
   d_ci <- "Cohen's d CI"
   pd <- "paired Cohen's d"
   p22 <- "chi-squared p"
+  ma <- "meta-analysis"
   or <- "odds ratio"
   or_ci <- "odds ratio CI"
+  nnt <- "number needed to treat"
+  decimals <- c("whole percentages", "percentages with 1 decimal",
+                "percentages with 2 decimals")
+  rounded_risks <- paste("calculated from", decimals)
+  rounded_rd <- paste("calculated from a risk difference in", decimals)
   rows <- list(
     # t-test p
     .choice("t-test p", "p_methods", "student_t", "standard",
@@ -181,6 +187,51 @@
     .choice("Cramer's V", "v_formulas", "bias_corrected", "niche",
             "Cramer's V with bias correction", "R"),
 
+    # Risk ratio, risk difference and NNT. R: metafor's default for empty cells. Rounding an
+    # NNT up is what guidelines advise (Cook & Sackett, 1995, and the CEBM), so authors do it.
+    .choice("risk ratio", "percent_digits", "none", "standard", "unrounded risks"),
+    .choice("risk ratio", "percent_digits", "printed", "standard",
+            "the percentages as printed"),
+    .choice("risk ratio", "percent_digits", "0", "niche", rounded_risks[1]),
+    .choice("risk ratio", "percent_digits", "1", "niche", rounded_risks[2]),
+    .choice("risk ratio", "percent_digits", "2", "niche", rounded_risks[3]),
+    .choice("risk ratio", "zero_cells", "none", "standard", "no correction"),
+    .choice("risk ratio", "zero_cells", "add_half", "standard",
+            "0.5 added to each cell", "R"),
+    .choice("risk difference", "percent_digits", "none", "standard", "unrounded risks"),
+    .choice("risk difference", "percent_digits", "printed", "standard",
+            "the percentages as printed"),
+    .choice("risk difference", "percent_digits", "0", "niche", rounded_risks[1]),
+    .choice("risk difference", "percent_digits", "1", "niche", rounded_risks[2]),
+    .choice("risk difference", "percent_digits", "2", "niche", rounded_risks[3]),
+    .choice("risk difference", "zero_cells", "none", "standard", "no correction"),
+    .choice("risk difference", "zero_cells", "add_half", "standard",
+            "0.5 added to each cell", "R"),
+    .choice(nnt, "percent_digits", "none", "standard", "unrounded risks"),
+    .choice(nnt, "percent_digits", "printed", "standard", "the percentages as printed"),
+    .choice(nnt, "percent_digits", "0", "niche", rounded_risks[1]),
+    .choice(nnt, "percent_digits", "1", "niche", rounded_risks[2]),
+    .choice(nnt, "percent_digits", "2", "niche", rounded_risks[3]),
+    .choice(nnt, "percent_digits", "rd_0", "niche", rounded_rd[1]),
+    .choice(nnt, "percent_digits", "rd_1", "niche", rounded_rd[2]),
+    .choice(nnt, "percent_digits", "rd_2", "niche", rounded_rd[3]),
+    .choice(nnt, "nnt_rounding", "nearest", "standard", "nearest number"),
+    .choice(nnt, "nnt_rounding", "up", "standard", "rounded up"),
+
+    # Cohen's kappa. SAS: AGREE prints simple and weighted kappa, by default with linear
+    # weights. Stata: kap, wgt(w) and wgt(w2), and kappa for raters who are not
+    # distinguished. SPSS: Crosstabs, Weighted Kappa and Fleiss Multiple Rater Kappa. R: irr,
+    # psych and vcd.
+    .choice("Cohen's kappa", "weights", "unweighted", "standard", "unweighted kappa",
+            c("SPSS", "SAS", "Stata", "R")),
+    .choice("Cohen's kappa", "weights", "linear", "niche", "kappa with linear weights",
+            other_name = c("SPSS", "SAS", "Stata", "R")),
+    .choice("Cohen's kappa", "weights", "quadratic", "niche",
+            "kappa with quadratic weights",
+            other_name = c("SPSS", "SAS", "Stata", "R")),
+    .choice("Cohen's kappa", "weights", "fleiss", "niche", "Fleiss' kappa",
+            other_name = c("SPSS", "Stata", "R")),
+
     # 2x2 p
     .choice(p22, "p_methods", "pearson", "standard", "Pearson chi-squared",
             setdiff(.software_names, "MedCalc")),
@@ -244,6 +295,45 @@
     .choice(or_ci, "or_ci_methods", "midp_exact", "niche", "mid-p exact CI",
             c("SAS", "R"), c("Stata", "jamovi", "Prism")),
 
+    # meta-analysis. `recalc_meta_software()` has the single packages. Most programs
+    # offer every estimator, so here first tier means the default of a program: an
+    # author who picks another one usually says so.
+    .choice(ma, "tau2_methods", "common", "standard", "common-effect model",
+            c("Stata", "R")),
+    .choice(ma, "tau2_methods", "DL", "standard", "DerSimonian-Laird",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "REML", "standard", "REML",
+            c("SPSS", "Stata", "R", "JASP")),
+    .choice(ma, "tau2_methods", "ML", "niche", "maximum likelihood",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "PM", "niche", "Paule-Mandel (empirical Bayes)",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "HE", "niche", "Hedges", c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "HS", "niche", "Hunter-Schmidt",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "tau2_methods", "SJ", "niche", "Sidik-Jonkman",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "ci_methods", "wald", "standard", "Wald CI", c("Stata", "R")),
+    .choice(ma, "ci_methods", "hk", "standard", "Hartung-Knapp CI",
+            c("SPSS", "Stata", "R", "JASP")),
+    .choice(ma, "ci_methods", "hk_trunc", "niche", "truncated Hartung-Knapp CI",
+            c("SPSS", "Stata", "R")),
+    .choice(ma, "ci_methods", "t", "niche", "t-based CI without Hartung-Knapp",
+            c("Stata", "R")),
+    .choice(ma, "i2_methods", "q", "standard", "I-squared from Q", c("Stata", "R")),
+    .choice(ma, "i2_methods", "tau2", "standard", "I-squared from tau-squared",
+            c("Stata", "R", "JASP")),
+    .choice(ma, "prediction_methods", "normal", "standard",
+            "prediction interval, normal distribution", "R"),
+    .choice(ma, "prediction_methods", "t_k1", "standard",
+            "prediction interval, k - 1 df", "R"),
+    .choice(ma, "prediction_methods", "t_k2", "standard",
+            "prediction interval, k - 2 df", c("Stata", "R")),
+    .choice(ma, "prediction_methods", "t_k1_hk", "standard",
+            "prediction interval, k - 1 df, Hartung-Knapp SE", c("R", "JASP")),
+    .choice(ma, "prediction_methods", "t_k2_hk", "niche",
+            "prediction interval, k - 2 df, Hartung-Knapp SE", "R"),
+
     # inputs read as another quantity
     .choice("t-test p", "include_se_sd_confusion", "se_converted", "relabelled",
             "if the SDs were SEs", .software_names),
@@ -306,7 +396,8 @@
 #'   \item{not judged}{The value does not fit, but could if the paper used a method it does
 #'     not mention, such as a ratio with a CI that is not a Wald interval; see
 #'     [recalc_estimate_ci_p()], [recalc_d_from_t()], [recalc_v_from_chisq()] and
-#'     [recalc_p_from_r()].}
+#'     [recalc_p_from_r()]. Also used for a risk ratio or kappa that does not exist for the
+#'     counts.}
 #' }
 #' `consistent` is `TRUE` for the first three, `NA` for "not judged" and `FALSE` for the
 #' others.
@@ -322,8 +413,8 @@
 #' in only from the program's documentation or source code, or from output
 #' recorded in the package's validation. Programs differ between versions, and
 #' `"no"` means "not in the versions looked at". `"R"` covers base R and the
-#' packages car, effectsize, effsize, epitools, exact2x2, lavaan, metafor, MOTE, psych,
-#' TOSTER and vcd. An
+#' packages car, effectsize, effsize, epitools, exact2x2, irr, lavaan, meta, metafor, MOTE,
+#' psych, TOSTER and vcd. [recalc_meta_software()] has single programs for meta-analysis. An
 #' `"unknown"` never counts against a reported value.
 #'
 #' @param quantity Optional character vector: return only these quantities, for
@@ -378,7 +469,9 @@ recalc_choices <- function(quantity = NULL) {
   hedges_correction = "hedges_correction", ci_method = "ci_methods",
   se_formula = "se_formulas", sd_interpretation = "include_se_sd_confusion",
   estimator = "or_estimators",
-  ss_type = "ss_types", eta2_type = "eta2_types", v_formula = "v_formulas"
+  ss_type = "ss_types", eta2_type = "eta2_types", v_formula = "v_formulas",
+  risks_from = "percent_digits", zero_cells = "zero_cells",
+  nnt_rounding = "nnt_rounding", kappa_weights = "weights"
 )
 
 # What a program can be said to do with a choice. A combination of choices has

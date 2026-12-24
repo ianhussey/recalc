@@ -25,6 +25,10 @@ N are treated as exact. If a result fits no row, see
 | A mean difference, coefficient or ratio with its CI and *p* | `recalc_estimate_ci_p()` | two of `estimate`, `ci` and `p` (`ci` is needed), `scale` |
 | A 2x2 or larger table of counts, or two proportions and Ns, with a *p* | `recalc_chisq()` | `counts` (or `prop1`, `prop2`, `n1`, `n2`) and `p` |
 | A 2x2 table with an odds ratio and CI | `recalc_oddsratio()` | `counts` (or proportions) and `odds_ratio` |
+| A count and its percentage | `recalc_percentage()` | `count`, `n`, `percent` |
+| Events and Ns (or percentages and Ns) of two groups, with a risk ratio, risk difference or NNT | `recalc_risks()` | `events1`, `n1`, `events2`, `n2` (or `prop1`, `prop2`), plus `rr`, `rd` or `nnt` |
+| True and false positives and negatives, with sensitivity, specificity, PPV or NPV | `recalc_diagnostic_accuracy()` | `tp`, `fn`, `fp`, `tn`, plus the reported values |
+| A table of two raters with Cohen's kappa | `recalc_kappa()` | `counts`, `kappa` |
 | A *t* statistic and df with a *p* | `recalc_p_from_t_df()` | `t`, `df`, `p` |
 | A *z* statistic with a *p* (not an exact *p* from a rank test) | `recalc_p_from_z()` | `z`, `p` |
 | A χ² statistic and df with a *p*, but no table of counts | `recalc_p_from_chisq()` | `chi2`, `df`, `p` |
@@ -39,6 +43,7 @@ N are treated as exact. If a result fits no row, see
 | A correlation matrix and SDs of scale items, with Cronbach's alpha | `recalc_alpha_from_cor_sd()` | `cor_mat`, `sd`, `alpha` |
 | Overall N, M, SD and the same by subgroup | `recalc_total_from_subgroups()` | `n`, `m` (and `sd`), `overall_n`, `overall_m` (and `overall_sd`) |
 | Overall statistics and all but one subgroup | `recalc_missing_subgroup()` | `n`, `m`, `overall_n`, `overall_m` |
+| A forest plot or table with *d* or *g* of each study, and its SE, variance or CI, with the pooled result (experimental) | `recalc_meta_smd()` | `d`, one of `se`, `variance` or `d_ci_lower` and `d_ci_upper`, plus any of `estimate`, `ci`, `p`, `q`, `i2`, `tau2`, `prediction` |
 | Pre, post and change-score SDs | `recalc_prepost_r()` | `sd_pre`, `sd_post`, `sd_change` |
 | Pre and post M, SD, N per group, with a group × time *F* | `recalc_prepost_r_from_f()` | `f`, the pre/post M and SD per group, `n1`, `n2` |
 

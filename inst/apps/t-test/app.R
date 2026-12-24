@@ -12,6 +12,10 @@ suppressPackageStartupMessages({
   library(shiny)
   library(recalc)
   library(rmarkdown)
+  # Used by recalc's plots. recalc only suggests them, so shinyapps.io installs
+  # them only if the app names them.
+  library(ggplot2)
+  library(scales)
 })
 
 ui <- fluidPage(
@@ -219,6 +223,7 @@ ui <- fluidPage(
       "{recalc} GitHub repository",
       target = "_blank"
     ),
+    paste0(" – using recalc ", packageVersion("recalc")),
     style = "text-align: center; 
              padding: 10px 0 5px 0; 
              font-size: 0.9em; 

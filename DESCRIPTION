@@ -1,6 +1,6 @@
 Package: recalc
 Title: Recalculation Checks for Reported Statistical Results
-Version: 0.20.0
+Version: 0.22.1
 Authors@R: c(
     person("Ian", "Hussey", , "ian.hussey@unibe.ch", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-8906-7559"))
@@ -19,7 +19,8 @@ Description: Forensic meta-science tools that recalculate statistical results
     of recalculated values and whether the reported result falls inside it, so a
     result that cannot be reproduced under any defensible choice is distinguished
     from one that merely depends on an unstated convention. Related checks cover
-    chi-squared tests, regression recovered from a correlation matrix,
+    chi-squared tests, meta-analyses of standardised mean differences,
+    regression recovered from a correlation matrix,
     coefficient alpha, and whole-versus-subgroup descriptive consistency. The
     approach is related to recalculation checks of reported p-values
     (Nuijten et al., 2016) <doi:10.3758/s13428-015-0664-2> and to granularity

@@ -30,7 +30,8 @@
 #' how many reported values were consistent; `summary()` lists the
 #' inconsistent ones (see [recalc_summary]). Each check takes one reported
 #' result; [recalc_batch()] runs a check on every row of a data frame. The multiverse checks
-#' ([recalc_independent_t()], [recalc_chisq()], [recalc_oddsratio()]) attach
+#' ([recalc_independent_t()], [recalc_chisq()], [recalc_oddsratio()],
+#' [recalc_meta_smd()]) attach
 #' their full multiverse, which [multiverse()] returns.
 #'
 #' **Digits.** Each value has a matching `<name>_digits` argument: the number
@@ -54,6 +55,11 @@
 #' `p_methods` or `ci_methods` default to `NULL`, meaning every method.
 #' `rounding` says how values were rounded (see [recalc_rounding]). `quiet =
 #' TRUE` silences messages.
+#'
+#' **Lifecycle.** Checks whose behaviour or interpretation is still being
+#' validated carry an *Experimental* badge on their help page: currently the
+#' meta-analysis check ([recalc_meta_smd()], with [recalc_meta_software()]). Its
+#' arguments and results may change without a deprecation period.
 #'
 #' **Renamed in 0.7.0.** The 0.6 argument and function names were removed in
 #' 0.8.0; `NEWS.md` lists each old name with its replacement.

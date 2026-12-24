@@ -1034,7 +1034,9 @@ recalc_independent_t <- function(
   "one-way ANOVA: F, p and eta-squared from one F",
   "paired t-test: t, p and SD of the change from one correlation",
   "two-way ANOVA: F, p and eta-squared from one type of sums of squares",
-  "one-sample t-test: t, p and d from one mean and SD"
+  "one-sample t-test: t, p and d from one mean and SD",
+  "risks: all values from one table of counts",
+  "meta-analysis: every value from one strategy"
 )
 
 # Each reported value can be possible on its own, through different unrounded

@@ -1,3 +1,42 @@
+# recalc 0.22.1
+
+* The apps name every package that they need, so that shinyapps.io installs it. The plots of the
+  online *t*-test app, and the scale limits of the online subgroups app, gave an error without
+  'ggplot2', 'scales' and 'strait'.
+* Both apps show which version of recalc they use.
+
+# recalc 0.22.0
+
+* New, and experimental: `recalc_meta_smd()` recalculates a meta-analysis of *d* or *g* from the effect size of
+  each study and its SE, variance or CI. It checks the pooled effect, its CI and *p*, Q and
+  its *p*, I-squared, tau-squared, tau, the prediction interval and the study weights. Unlike the other
+  checks, it does not mix choices: one strategy (the model or estimator, the CI, the definition of
+  I-squared and the prediction interval) must give every value. The result names the strategies that
+  do, and the software known to make them. `software` and `tau2_methods` narrow the search, for
+  example to R with any package, or to DL with any software.
+* New, and experimental: `recalc_meta_software()` lists which methods ten meta-analysis programs offer, their
+  defaults, and the source for each. The entries are from documentation and source code.
+* `summary()` now shows `matched_by` for the row that asks whether values fit together.
+
+# recalc 0.21.0
+
+Four new checks for results that follow from counts:
+
+* `recalc_percentage()` checks a percentage against its count and denominator. If it does not
+  fit, the output names the denominators that would, because tables often leave out that
+  some people did not answer.
+* `recalc_risks()` checks a risk ratio, risk difference and number needed to treat (NNT), from
+  the events in two groups or from percentages and group sizes. A whole NNT may be rounded up
+  or to the nearest number. Results that authors calculated from their rounded percentages
+  are a niche choice, or "consistent" if you give the decimals of those percentages.
+* `recalc_diagnostic_accuracy()` checks sensitivity, specificity and the predictive values.
+* `recalc_kappa()` checks Cohen's kappa. Weighted kappa and Fleiss' kappa are niche choices unless
+  they are named in `weights`.
+
+An inconsistent value that would fit another result from the same counts, such as an odds ratio
+reported as a risk ratio, stays inconsistent, and `matched_by` says so. Confidence intervals are not
+checked from the counts; they are left for a later version.
+
 # recalc 0.20.0
 
 * `recalc_p_from_t_df()` now says when an inconsistent two-sided *p* would fit a one-tailed

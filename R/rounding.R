@@ -274,6 +274,19 @@ reported_interval <- function(
 # `truncated` where that is consistent.
 #' @noRd
 .take_truncated <- function(rows, truncated) {
+  # A meta-analysis is one analysis with several results, so either all its numbers
+  # were truncated or none.
+  if (any(startsWith(rows$check, .meta_prefix))) {
+    if (!all(truncated$consistent %in% TRUE)) {
+      return(rows)
+    }
+    truncated$verdict[truncated$verdict %in% "consistent"] <- .niche_verdict
+    truncated$matched_by <- ifelse(
+      is.na(truncated$matched_by), .truncated,
+      paste0(.truncated, ", ", truncated$matched_by)
+    )
+    return(truncated)
+  }
   at <- match(.value_key(rows), .value_key(truncated))
   fits <- (rows$consistent %in% FALSE | rows$verdict %in% .not_judged) &
     truncated$consistent[at] %in% TRUE
