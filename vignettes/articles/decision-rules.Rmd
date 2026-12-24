@@ -70,6 +70,9 @@ Papers rarely say which formula or program they used, so recalc tries them all.
 - **Readings of an input as something else:** SDs as SEs, or a two-tailed test as
   one-tailed. These never make a value consistent. See rule 7.
 
+The seven programs above do not all pool studies. For a meta-analysis, a choice is first
+tier if it is the default of one of the programs in `recalc_meta_software()`.
+
 `recalc_choices()` lists every choice of method, its tier and which software makes it.
 
 ### 4. What the user sets is first tier, pass or fail
@@ -88,7 +91,8 @@ is still niche. If several choices are set, for example two formulas, each of th
 
 `software` works differently, because it names a program and not a choice. A choice
 that the program is known to make is first tier. If only choices that it does not
-offer fit, the verdict is "other software only".
+offer fit, the verdict is "other software only". For a meta-analysis, `software` can also
+name a group of programs: `"R"` keeps both metafor and meta open.
 
 The correlation between two measurements works like this too. By default
 `recalc_paired_t()` allows any correlation from -1 to 1, because a narrower range would
@@ -110,7 +114,8 @@ that ordinary rounding leaves inconsistent. All the numbers in one calculation, 
 as the means, the SDs and the *p* from them, then share one form of rounding. Two
 values from the same check can still need different forms: *p* only rounded, and *d*
 only truncated. Each keeps its own verdict, and `matched_by` says that the other
-value fits only if rounded. `matched_by` names the choices that were needed,
+value fits only if rounded. A meta-analysis is stricter: see rule 9.
+`matched_by` names the choices that were needed,
 including truncation or the opposite sign.
 
 Truncation has a price. A *p* that is .001 too low often looks exactly like one that
@@ -133,7 +138,8 @@ a Wald interval, `recalc_estimate_ci_p()` gives "not judged", unless the user sa
 interval is a Wald interval. Three other checks also use "not judged" for a value that does not fit but
 could come from a method the paper does not mention: `recalc_d_from_t()` with unequal groups (Welch's test),
 `recalc_v_from_chisq()` with a 2x2 table (Yates' correction) and `recalc_p_from_r()` with Spearman's rho
-(an exact *p*).
+(an exact *p*). `recalc_meta_smd()` also uses it, if no method that it tries gives the results
+but some other estimate of the variance between studies would explain them all.
 
 The checks from counts also say if an inconsistent value would fit another number: another
 denominator (`recalc_percentage()`), or another result from the same table, such as the odds
@@ -145,7 +151,8 @@ exist for the counts.
 
 - **Sign.** A *t* or *d* that fits with the opposite sign is consistent, because
   papers often leave out which mean was subtracted. `matched_by` says so. Setting
-  `direction` allows one order only.
+  `direction` allows one order only. A pooled effect must have the sign that its studies
+  give, because both are in the same table or plot.
 - **Values calculated from a printed *t* or *F*.** A *p*, *d* or eta-squared that is
   exactly what the reported, rounded statistic gives is consistent.
 - **Values calculated from printed percentages.** The same holds for a risk ratio, risk difference or
@@ -160,6 +167,14 @@ all of them. `recalc_independent_t()` checks this in a row of its own. So do
 `recalc_one_sample_t()`, for one mean and SD, `recalc_oneway_anova()`, for one *F*, `recalc_twoway_anova()`, for one type of sums of squares, and `recalc_paired_t()`, for one correlation. The two
 limits of a confidence interval must also come from the same method. `recalc_risks()` asks whether one
 table of counts gives all its values, if percentages allow several.
+
+**A meta-analysis has to come from one strategy.** It is one model fitted to one set of studies,
+and all its results are printed by one program. `recalc_meta_smd()` therefore does not let
+each value choose its own method. One set of choices (the estimator of the variance
+between studies, the CI, the definition of I² and the prediction interval) must give every value,
+and all values must be rounded or all truncated. If any strategy does, every value has the
+verdict of the best of those strategies, and `matched_by` in the last row names them. If each value is
+possible but no strategy gives all, the last row is inconsistent and names the nearest miss.
 
 ### 10. Say how far off, not only that it is off
 
@@ -305,6 +320,9 @@ recalc_batch(coefficients, recalc_t_from_b_se, source = "table") |> summary()
 
 ## For developers
 
+- A program is listed in `R/meta_software.R` as offering a method only with a source.
+  `complete` names the kinds of choice for which its list is known to be complete. Anything else
+  that is missing counts as unknown, and unknown never counts against a value.
 - Tiers of methods are in one table, in `R/tiers.R`. A new choice needs a source
   for each entry about software: documentation, source code or saved output.
 - A new check uses `rounding = NULL` as its default and starts with

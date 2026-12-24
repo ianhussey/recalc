@@ -76,8 +76,8 @@ chi-squared as "Linear-by-Linear Association"). An entry is filled
 in only from the program's documentation or source code, or from output
 recorded in the package's validation. Programs differ between versions, and
 \code{"no"} means "not in the versions looked at". \code{"R"} covers base R and the
-packages car, effectsize, effsize, epitools, exact2x2, irr, lavaan, metafor, MOTE, psych,
-TOSTER and vcd. An
+packages car, effectsize, effsize, epitools, exact2x2, irr, lavaan, meta, metafor, MOTE,
+psych, TOSTER and vcd. \code{\link[=recalc_meta_software]{recalc_meta_software()}} has single programs for meta-analysis. An
 \code{"unknown"} never counts against a reported value.
 }
 

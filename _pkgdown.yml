@@ -83,6 +83,13 @@ reference:
     contents:
       - recalc_chisq
       - recalc_oddsratio
+  - title: Meta-analysis (experimental)
+    desc: >
+      Pool the reported effect sizes again, and find the method and software that give
+      all the reported results.
+    contents:
+      - recalc_meta_smd
+      - recalc_meta_software
   - title: Regression audit
     desc: >
       Run every check that a paper's reported regression quantities allow,

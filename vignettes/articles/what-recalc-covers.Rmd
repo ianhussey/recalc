@@ -57,6 +57,20 @@ Most of the gaps below come from the first point.
 The tests of association, the odds ratio and the risks can also be checked from two proportions and
 their Ns.
 
+### Meta-analysis
+
+| Test or quantity | Values checked | Variants considered | Function |
+|---|---|---|---|
+| Pooled *d* or *g*, from the effect size of each study and its SE, variance or CI (experimental) | estimate, CI, *p*, Q and its *p*, I², τ², τ, prediction interval, study weights | common-effect model and seven estimators of τ²; four kinds of CI, two of I², five of prediction interval | `recalc_meta_smd()` |
+
+One combination of variants has to give all the values. `recalc_meta_smd()` names the
+combinations that do, and the software known to make them. The effect sizes of the studies are taken
+as given. Multilevel and Bayesian models, robust variance estimation, meta-regression and
+corrections for publication bias are not covered.
+
+This check is experimental: it was tested on simulated meta-analyses, but not yet on published
+ones, and its arguments and results may change.
+
 ### Linear regression
 
 | Test or quantity | Values checked | Function |
@@ -164,7 +178,7 @@ planned.
 | Contrasts and post hoc tests after an ANOVA | They can use the error term of the whole ANOVA and one of many corrections for multiple tests. `recalc_independent_t()` covers only separate *t*-tests |
 | Confidence intervals of effect sizes for paired designs, of *d* from *t*, of Cramér's V, of correlations, and of risks, diagnostic accuracy and kappa from counts | There are many ways to calculate them. This is complicated and left for a later version |
 | Conversions between types of effect size, such as an odds ratio to *d* | They need assumptions that the article does not test. The [guide by Jané et al.](https://matthewbjane.quarto.pub/) and the effectsize and metaConvert packages cover them |
-| Meta-analysis: pooled effect, Q and I² | Several estimators of the variance between studies |
+| Meta-analysis of odds ratios, risk ratios and correlations | Mantel-Haenszel and Peto methods need the counts, and results are pooled on a transformed scale. `recalc_meta_smd()` fits only effect sizes with a symmetric interval |
 
 ### Other kinds of check
 

@@ -40,7 +40,8 @@
 #' Detailed multiverse behind a recalculation
 #'
 #' The multiverse checks ([recalc_independent_t()], [recalc_independent_t_p()],
-#' [recalc_independent_t_d()], [recalc_chisq()] and [recalc_oddsratio()])
+#' [recalc_independent_t_d()], [recalc_chisq()], [recalc_oddsratio()] and
+#' [recalc_meta_smd()])
 #' return the same standard tibble as every other check, with one row per
 #' reported quantity. The full multiverse behind it (every combination of
 #' analytic choices and its recalculated value) is attached to that tibble,
@@ -55,6 +56,10 @@
 #'   * `method_intervals`, `p_method_intervals`, `d_method_intervals`,
 #'     `ci_method_intervals`, `or_method_intervals`: one row per combination
 #'     of discrete analytic choices, with its recalculated interval.
+#'   * `strategies`: for a meta-analysis, one row per full set of choices, with the
+#'     software known to make it, the range of each value and whether each fits.
+#'   * `other_tau2`: for a meta-analysis that no strategy fits, the range of
+#'     variances between studies that would explain every value, or `NULL`.
 #' @family helpers
 #' @examples
 #' res <- recalc_independent_t_p(
@@ -71,7 +76,8 @@ multiverse <- function(x) {
     stop(
       "`x` has no multiverse attached. multiverse() works on results of ",
       "recalc_independent_t(), recalc_independent_t_p(), ",
-      "recalc_independent_t_d(), recalc_chisq() and recalc_oddsratio(). ",
+      "recalc_independent_t_d(), recalc_chisq(), recalc_oddsratio() and ",
+      "recalc_meta_smd(). ",
       "dplyr verbs drop the attachment, so call it on the result itself.",
       call. = FALSE
     )
