@@ -138,7 +138,8 @@ a Wald interval, `recalc_estimate_ci_p()` gives "not judged", unless the user sa
 interval is a Wald interval. Three other checks also use "not judged" for a value that does not fit but
 could come from a method the paper does not mention: `recalc_d_from_t()` with unequal groups (Welch's test),
 `recalc_v_from_chisq()` with a 2x2 table (Yates' correction) and `recalc_p_from_r()` with Spearman's rho
-(an exact *p*). `recalc_meta_smd()` also uses it, if no method that it tries gives the results
+(an exact *p*). A value that is inconsistent if the numbers were rounded, and not judged if they
+were truncated, is not judged. `recalc_meta_smd()` also uses it, if no method that it tries gives the results
 but some other estimate of the variance between studies would explain them all.
 
 The checks from counts also say if an inconsistent value would fit another number: another
@@ -247,7 +248,7 @@ itself.
 | Formula for *d* and its correction | all values of *d* | One formula with one correction |
 | CI method | all intervals | One method, with one formula for the SE |
 | Odds ratio | all odds ratios | One estimator |
-| Sums of squares | main effects of two-way ANOVAs with unequal cells | One type (I with one order of the factors, II or III) |
+| Sums of squares | main effects of two-way ANOVAs with unequal cells, and eta-squared of the interaction if it is a share of the listed effects | One type (I with one order of the factors, II or III) |
 | Cramér's V | all values of V | With or without bias correction |
 | Rounding of the NNT | all numbers needed to treat without decimals | Rounded up, or to the nearest number |
 | Kind of kappa | all kappas | Unweighted, one kind of weights, or Fleiss' kappa |

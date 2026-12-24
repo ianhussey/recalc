@@ -20,7 +20,8 @@
 #     here is the Wald test on log(OR).
 #   * Continuity correction adds a constant (`or_cc`, default 0.5; set 1 for the
 #     less-common +1 variant) to every cell, applied only on zero cells
-#     (`or_cc_apply = "on_zero"`, default), always, or never. It changes the
+#     (`or_cc_apply = "on_zero"`), always, or never. By default it is applied on
+#     zero cells, and tried on other tables as a niche choice. It changes the
 #     Wald estimate / CI / p; the conditional-MLE and the exact (Cornfield /
 #     mid-p) CIs are computed on the raw integer table and ignore it.
 #   * Orientation "both" additionally carries the reciprocal (1/OR) so that a
@@ -313,15 +314,24 @@
   }
   x <- lo:hi
   base <- lchoose(r1, x) + lchoose(r2, k - x)
-  p_at <- function(log_or) {
+  probs <- function(log_or) {
     lw <- base + x * log_or
     w <- exp(lw - max(lw))
-    w <- w / sum(w)
+    w / sum(w)
+  }
+  p_at <- function(log_or) {
+    w <- probs(log_or)
     sum(w[w <= w[x == a] * (1 + 1e-7)])
   }
   # p jumps as tables enter or leave the sum, so step in from outside the
   # equal-tailed limits and then bisect the first step that is not rejected.
-  outer <- log(.or_ci_fisher_raw(tab, alpha))
+  # fisher.test() is too coarse for this: its lower limit is 0 if the odds ratio
+  # is below about .001.
+  solve_for <- function(f) stats::uniroot(f, c(-100, 100), tol = 1e-8)$root
+  outer <- c(
+    if (a == lo) -Inf else solve_for(function(l) sum(probs(l)[x >= a]) - alpha / 2),
+    if (a == hi) Inf else solve_for(function(l) sum(probs(l)[x <= a]) - alpha / 2)
+  )
   limit <- function(from, to) {
     steps <- seq(from, to, length.out = 400L)
     kept <- which(vapply(steps, p_at, numeric(1)) > alpha)[1]
@@ -336,7 +346,7 @@
     exp(inside)
   }
   # the MLE is never rejected, and is finite unless a is at an end
-  mle <- if (a == lo || a == hi) NULL else log(.or_cond(tab))
+  mle <- if (a == lo || a == hi) NULL else solve_for(function(l) sum(x * probs(l)) - a)
   margin <- 0.5
   lower <- if (a == lo) {
     0
@@ -351,21 +361,14 @@
   c(.finite_or_na(lower), .finite_or_na(upper))
 }
 
-# The exact CI from fisher.test(), keeping an infinite limit.
-.or_ci_fisher_raw <- function(tab, alpha) {
-  as.numeric(suppressWarnings(
-    fisher.test(tab, conf.level = 1 - alpha)$conf.int
-  ))
-}
-
 # Rows for the chi-squared p results: the Wald test of log(OR) on each table.
-.or_wald_p_results <- function(grid, or_cc, or_cc_apply) {
+.or_wald_p_results <- function(grid, or_cc, or_cc_apply, method = "wald_logor") {
   p <- vapply(grid$tables, function(tab) {
     .or_wald_p(.or_apply_cc(tab, or_cc, or_cc_apply)$tab)
   }, numeric(1))
   out <- data.frame(
     source = "counts",
-    method = "wald_logor",
+    method = method,
     input_adj_counts = grid$labels,
     statistic = NA_real_,
     df = NA_real_,
@@ -391,7 +394,8 @@
   or_orientation,
   or_alpha,
   or_cc,
-  or_cc_apply
+  or_cc_apply,
+  or_cc_too = FALSE
 ) {
   orientations <- if (identical(or_orientation, "both")) {
     c("as_is", "reciprocal")
@@ -401,43 +405,31 @@
 
   rows <- vector("list", 0L)
 
-  for (ti in seq_along(grid$tables)) {
-    tab <- grid$tables[[ti]]
-    lbl <- grid$labels[ti]
-
-    cc_res <- .or_apply_cc(tab, or_cc, or_cc_apply)
-    tab_cc <- cc_res$tab
-    cc_label <- cc_res$label
-
+  add_rows <- function(tab, tab_cc, cc_label, lbl, estimators, ci_methods) {
     est_vals <- list(
       uncond_mle = .or_uncond(tab_cc),
-      cond_mle = .or_cond(tab)
+      cond_mle = if ("cond_mle" %in% estimators) .or_cond(tab)
     )
-    ci_vals <- list(
-      wald_logor = .or_ci_wald(tab_cc, or_alpha),
-      cornfield_exact = .or_ci_fisher(tab, or_alpha),
-      midp_exact = .or_ci_midp(tab, or_alpha),
-      profile_likelihood = .or_ci_profile(tab, or_alpha),
-      baptista_pike = .or_ci_baptista_pike(tab, or_alpha)
+    ci_of <- list(
+      wald_logor = function() .or_ci_wald(tab_cc, or_alpha),
+      cornfield_exact = function() .or_ci_fisher(tab, or_alpha),
+      midp_exact = function() .or_ci_midp(tab, or_alpha),
+      profile_likelihood = function() .or_ci_profile(tab, or_alpha),
+      baptista_pike = function() .or_ci_baptista_pike(tab, or_alpha)
     )
+    ci_vals <- lapply(ci_of[ci_methods], function(f) f())
     p_wald <- .or_wald_p(tab_cc)
 
-    for (estimator in or_estimators) {
-      for (ci_method in or_ci_methods) {
+    for (estimator in estimators) {
+      for (ci_method in ci_methods) {
         for (orient in orientations) {
-          or_native <- est_vals[[estimator]]
-          ci_native <- ci_vals[[ci_method]]
+          or_v <- est_vals[[estimator]]
+          ci_v <- ci_vals[[ci_method]]
           if (identical(orient, "reciprocal")) {
-            or_v <- .finite_or_na(1 / or_native)
-            ci_v <- c(
-              .finite_or_na(1 / ci_native[2]),
-              .finite_or_na(1 / ci_native[1])
-            )
-          } else {
-            or_v <- or_native
-            ci_v <- ci_native
+            or_v <- .finite_or_na(1 / or_v)
+            ci_v <- .finite_or_na(1 / rev(ci_v))
           }
-          rows[[length(rows) + 1L]] <- data.frame(
+          rows[[length(rows) + 1L]] <<- data.frame(
             source = "odds_ratio",
             estimator = estimator,
             ci_method = ci_method,
@@ -452,6 +444,19 @@
           )
         }
       }
+    }
+  }
+
+  for (ti in seq_along(grid$tables)) {
+    tab <- grid$tables[[ti]]
+    cc_res <- .or_apply_cc(tab, or_cc, or_cc_apply)
+    add_rows(tab, cc_res$tab, cc_res$label, grid$labels[ti], or_estimators,
+             or_ci_methods)
+    # the correction changes only the cross-product odds ratio and its Wald CI
+    if (or_cc_too && !any(tab == 0) && "uncond_mle" %in% or_estimators &&
+          "wald_logor" %in% or_ci_methods) {
+      add_rows(tab, tab + or_cc, "always", grid$labels[ti], "uncond_mle",
+               "wald_logor")
     }
   }
 
@@ -546,6 +551,7 @@
   or_alpha,
   or_cc,
   or_cc_apply,
+  or_cc_too,
   p_num,
   p_operator,
   p_digits,
@@ -558,7 +564,8 @@
     or_orientation,
     or_alpha,
     or_cc,
-    or_cc_apply
+    or_cc_apply,
+    or_cc_too
   )
 
   or_num <- if (!is.null(odds_ratio)) as.numeric(odds_ratio) else NA_real_

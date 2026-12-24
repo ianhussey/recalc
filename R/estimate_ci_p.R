@@ -21,6 +21,10 @@
 #' that the paper used Wald intervals. An estimate outside its interval is
 #' inconsistent with any of these methods.
 #'
+#' **Intervals made with z.** An interval of estimate +/- 1.96 x SE beside a *p* from
+#' the *t* distribution is common in regression tables. It is tried as a niche choice, with
+#' *z* in full and rounded to 2 or 3 decimals.
+#'
 #' **Not for bootstrapped intervals**, nor for *p*-values corrected for multiple
 #' comparisons beside uncorrected intervals. For another kind of interval, set
 #' `ci_method = "other"`; only the first check is then made.
@@ -154,6 +158,18 @@ recalc_estimate_ci_p <- function(
     ratio <- .estimate_over_width(limits, est_int, log_scale, null)
     p_range <- function(tails) .p_from_width(ratio, df, conf_level, tails)
     row <- recalc_result("p from the estimate and its CI", p, p_int, p_range(2))
+    if (row$consistent %in% FALSE && judged) {
+      for (z in .z_values(conf_level)) {
+        by_z <- recalc_result("p from the estimate and its CI", p, p_int,
+                              .p_from_width(ratio, df, conf_level, 2, crit = z))
+        if (by_z$consistent %in% TRUE) {
+          row <- by_z
+          row$verdict <- .niche_verdict
+          row$matched_by <- .z_label(z, conf_level, df)
+          break
+        }
+      }
+    }
     if (row$consistent %in% FALSE) {
       if (!judged) {
         row <- .unless_wald(row)
@@ -230,11 +246,29 @@ recalc_estimate_ci_p <- function(
   c(lowest, max(ratio))
 }
 
-# Internal: p for a range of |estimate - null| / half-width.
-.p_from_width <- function(ratio, df, conf_level, tails) {
+# Internal: the values of z that a CI may have been made with, such as 1.959964 and 1.96.
+.z_values <- function(conf_level) {
+  z <- stats::qnorm(1 - (1 - conf_level) / 2)
+  unique(c(z, round(z, 3), round(z, 2)))
+}
+
+# Internal: what `matched_by` says about a CI made with `z`, where the check was given `df`.
+.z_label <- function(z, conf_level, df) {
+  rounded <- z != stats::qnorm(1 - (1 - conf_level) / 2)
+  if (all(is.infinite(df))) return(paste("CI made with z rounded to", z))
+  paste0("normal distribution (z", if (rounded) paste(" =", z), ") instead of t for the CI")
+}
+
+# Internal: p for a range of |estimate - null| / half-width. `crit` is the critical value
+# of the CI, if it is not that of the t distribution with `df`.
+.p_from_width <- function(ratio, df, conf_level, tails, crit = NULL) {
   # p need not be monotone in df, so some values in between are tried too
   dfs <- 1 / seq(1 / max(df), 1 / min(df), length.out = if (length(df) == 2L) 9L else 1L)
-  crit <- stats::qt(1 - (1 - conf_level) / 2, dfs)
+  crit <- if (is.null(crit)) {
+    stats::qt(1 - (1 - conf_level) / 2, dfs)
+  } else {
+    rep(crit, length(dfs))
+  }
   p <- outer(ratio, seq_along(dfs), function(x, i) {
     tails * stats::pt(-x * crit[i], dfs[i])
   })

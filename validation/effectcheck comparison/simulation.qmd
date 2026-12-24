@@ -250,6 +250,7 @@ report <- function(raw, family, s, least_m = 0) {
   }
   r$p <- print_p(raw$p, s)
   if (!is.null(raw$df_shown)) r$df_shown <- raw$df_shown(s)
+  if (!is.null(raw$df1_shown)) r$df1_shown <- raw$df1_shown(s)
 
   text <- family$sentence(r)
   from <- function(rows, input) {
@@ -301,8 +302,8 @@ flip <- function(r) { # the size of the difference, printed without its sign
 ci_or_null <- function(x) if (all(is.finite(x))) x else NULL
 
 shown <- function(df, digits = 2) function(s) {
-  list(value = half_up(df, digits), digits = digits,
-       text = formatC(half_up(df, digits), format = "f", digits = digits))
+  value <- s$round_stat(df, digits)
+  list(value = value, digits = digits, text = formatC(value, format = "f", digits = digits))
 }
 whole <- function(df) function(s) list(value = df, digits = Inf, text = format(df))
 ```
@@ -600,7 +601,7 @@ one_sample <- list(
 ```{r}
 groups <- function(n, m, sd) Map(rnorm, n, m, sd)
 f_text <- function(r) {
-  sprintf("F(%s, %s) = %s, %s%s", r$df1_text, r$df_shown$text, r$f$text, r$p$text, es_text(r))
+  sprintf("F(%s, %s) = %s, %s%s", r$df1_text %||% r$df1_shown$text, r$df_shown$text, r$f$text, r$p$text, es_text(r))
 }
 oneway <- list(
   patterns = list(
@@ -674,7 +675,8 @@ oneway <- list(
         p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
       if (!is.null(r$es) && r$name_es %in% c("eta2", "partial eta2")) {
         rc("recalc_partial_eta2_from_f", list(
-          f = r$f$value, f_digits = r$f$digits, df_effect = r$df1, df_error = r$df_shown$value,
+          f = r$f$value, f_digits = r$f$digits, df_effect = r$df1,
+          df_error = r$df_shown$value, df_error_digits = r$df_shown$digits,
           partial_eta2 = r$es$value, partial_eta2_digits = r$es$digits), "es")
       }
     )
@@ -730,8 +732,7 @@ within_anova <- list(
     g <- function(.choice, .tier, eps = 1, p = p_eps(eps), ...) {
       a <- modifyList(list(
         f = f, p = p, N = n, es = partial, name_es = "partial eta2",
-        df1 = half_up(df1 * eps, 2), df1_digits = if (eps == 1) Inf else 2,
-        df1_text = if (eps == 1) format(df1) else formatC(half_up(df1 * eps, 2), format = "f", digits = 2),
+        df1_shown = if (eps == 1) whole(df1) else shown(df1 * eps),
         df_shown = if (eps == 1) whole(df2) else shown(df2 * eps)), list(...))
       do.call(result, c(list(.choice, .tier), a))
     }
@@ -743,7 +744,7 @@ within_anova <- list(
       g("Greenhouse-Geisser p, uncorrected df", "common", p = p_eps(gg), note = gg_note, outside = "statistic:p"),
       g("generalised eta2", "niche", es = effect / (effect + person + error), name_es = "generalized eta2")
     )
-    keep(out, \(r) is.finite(r$f) && r$df1 > 0)
+    keep(out, \(r) is.finite(r$f))
   },
   sentence = function(r) {
     list(long = sprintf("A one-way repeated-measures ANOVA%s showed the effect of time, %s, N = %d.",
@@ -753,11 +754,12 @@ within_anova <- list(
   from_statistic = function(r) {
     bind_rows(
       rc("recalc_p_from_f", list(
-        f = r$f$value, f_digits = r$f$digits, df1 = r$df1, df1_digits = r$df1_digits,
+        f = r$f$value, f_digits = r$f$digits, df1 = r$df1_shown$value, df1_digits = r$df1_shown$digits,
         df2 = r$df_shown$value, df2_digits = r$df_shown$digits,
         p = r$p$value, p_digits = r$p$digits, p_op = r$p$op), "p"),
       if (r$name_es == "partial eta2") rc("recalc_partial_eta2_from_f", list(
-        f = r$f$value, f_digits = r$f$digits, df_effect = r$df1, df_error = r$df_shown$value,
+        f = r$f$value, f_digits = r$f$digits, df_effect = r$df1_shown$value, df_effect_digits = r$df1_shown$digits,
+        df_error = r$df_shown$value, df_error_digits = r$df_shown$digits,
         partial_eta2 = r$es$value, partial_eta2_digits = r$es$digits), "es")
     )
   },
@@ -1598,14 +1600,18 @@ d~av~ from a paired *t*.
 
 **With niche choices and styles, both flagged correct results**: effectcheck `r pct(of(long, tier == "niche"))` and
 `r pct(of(short, tier == "niche"))`, recalc `r pct(of(stat, tier == "niche"))` from the statistic and
-`r pct(of(desc, tier == "niche"))` from the descriptives. For recalc nearly all were choices that its documentation
-rules out. Of the values it should be able to check, it flagged something in `r pct1(inside("statistic"))` and
-`r pct1(inside("descriptives"))` of results.
+`r pct(of(desc, tier == "niche"))` from the descriptives. For recalc, all but `r sum(rc_reports$flag_inside)` were for
+choices that its documentation rules out, or forms of rounding that its rules do not allow for.
 
 **Extreme data mattered less than expected.** For neither package was the overall rate higher with extreme data than with
 common data. The pattern that mattered most was very unequal groups, for effectcheck. No call stopped with an error.
 
 ## What effectcheck flags, and why
+
+effectcheck does not calculate what rounding allows, but it has fixed margins, and at 2 decimals these are wider than the rounding. It
+also flags few *p*-values: if there is an effect size, a *p* counts only if it is on the other side of .05. For example,
+`t(58) = 2.31, p = .004, d = 0.60, n1 = 30, n2 = 30` passes, although *p* is .024. Fewer false positives from these margins
+probably mean more missed errors, which are not measured here. The flags that remain have these causes:
 
 - **Coarse rounding.** When everything was printed to 1 decimal, it flagged
   `r pct(of(long, choice %in% plain, style == "1 decimal, p to 2"))` of results that used the plainest choice. The
@@ -1634,21 +1640,33 @@ know not to run the check, and both were flagged often here.
 
 ## What recalc flags, and why
 
-The false positives in values that it should be able to check have these causes. None is fixed yet.
+The first run of this comparison, with recalc 0.20.0, flagged a value that it should be able to check in
+0.3% of results from the statistic and 0.7% from the descriptives. Version 0.23.0 fixes the causes, and the results on
+this page are from that version. There are now `r sum(inside("statistic"))` and `r sum(inside("descriptives"))` such results.
+A second run with other random datasets (recalc only, not
+shown) gave 0 as well. The causes were:
 
-1. **Odds ratio with 0.5 added to every cell, when no cell is 0.** By default 0.5 is added only if
-   there is a 0. `or_cc_apply = "always"` covers it, but it is not tried as a niche choice.
-2. **Interaction in an unbalanced two-way ANOVA, with eta-squared as the share of all effects in the table.** *F* of the interaction is the
-   same for all types of sums of squares, so only the first type is used. This eta-squared does depend on
-   the type, and type III is the default in jamovi and JASP.
-3. **Partial eta-squared with Greenhouse-Geisser or Huynh-Feldt df.** `recalc_partial_eta2_from_f()` treats the df as exact and has no
-   argument for their decimals.
-4. **CI of a coefficient made with 1.96.** `recalc_estimate_ci_p()` reads the interval as a *t* interval if `df` is given, and does not
-   try *z*. `recalc_ci_from_b_se()` does, but with 1.95996, which differs from 1.96 if the coefficient
-   is printed with many digits.
-5. **Yates' chi-squared and phi, both cut off.** The value would be "not judged" as a cut-off number, but only a cut-off
-   number that is *consistent* replaces the first verdict.
-6. **One Welch ANOVA with every number cut off**, where *F*, *p* and eta-squared each fit but not together.
+1. **Odds ratio with 0.5 added to every cell, when no cell is 0.** This was tried only if the user asked for it. It is now
+   a niche choice.
+2. **Interaction in an unbalanced two-way ANOVA, with eta-squared as the share of all effects in the table.** *F* of
+   the interaction is the same for all types of sums of squares, so only the first type was used. This eta-squared does
+   depend on the type, and type III is the default in jamovi and JASP.
+3. **Partial eta-squared with Greenhouse-Geisser or Huynh-Feldt df.** `recalc_partial_eta2_from_f()` treated the df as
+   exact. It now has arguments for their decimals.
+4. **CI of a coefficient made with 1.96.** `recalc_estimate_ci_p()` did not try *z* if `df` was given.
+   `recalc_ci_from_b_se()` did, but with 1.95996, which differs from 1.96 if the coefficient is printed with many digits.
+5. **Yates' chi-squared and phi, both cut off.** The value was "not judged" as a cut-off number, but only a cut-off
+   number that was *consistent* replaced the first verdict.
+
+A sixth flag, for one Welch ANOVA, was a mistake in the simulation: it rounded the df in a style where everything should be
+cut off. That is corrected.
+
+In the second run, recalc also stopped with an error for a table with counts of 1, 39, 39 and 1. That is fixed too.
+
+**The fixes cost some sensitivity in one check.** In 250 simulated regression coefficients (8, 28 or 97 df), a *p* that was 30%
+too high beside a correct CI was flagged 80% of the time before and 66% after, because it can now fit a CI made with
+*z*. It then gets "consistent but niche choices". For the other planted errors that were tried, in odds ratios, CIs, phi and *p*-values that were
+too low, nothing changed.
 
 The flags outside its scope are not errors in the calculations, but a user who does not read the help page would
 see "inconsistent" for a correct result. The most common are corrected *p*-values, and d~av~ or d~rm~ checked from

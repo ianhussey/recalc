@@ -48,7 +48,7 @@ Most of the gaps below come from the first point.
 | Test or quantity | Values checked | Variants considered | Function |
 |---|---|---|---|
 | Test of association in a table of counts | *p*, chi-squared | Pearson, Yates, likelihood ratio, N − 1, Fisher's exact and mid-*p*, unpooled *z*-test | `recalc_chisq()` |
-| Odds ratio of a 2x2 table | estimate, CI, *p* | two estimators, five kinds of CI | `recalc_oddsratio()` |
+| Odds ratio of a 2x2 table | estimate, CI, *p* | two estimators, five kinds of CI, 0.5 added to each cell | `recalc_oddsratio()` |
 | Percentage | percentage, from a count and its denominator | none; names the denominators that would fit | `recalc_percentage()` |
 | Risk ratio, risk difference, number needed to treat | estimates; the CIs are not checked yet | either order of the groups, calculated from rounded percentages, NNT rounded up, 0.5 added if a group has no events | `recalc_risks()` |
 | Diagnostic accuracy | sensitivity, specificity, positive and negative predictive value | none | `recalc_diagnostic_accuracy()` |
