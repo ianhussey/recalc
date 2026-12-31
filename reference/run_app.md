@@ -8,7 +8,7 @@ Opens one of the point-and-click apps that ship with recalc:
   reported means, SDs and group sizes, with the multiverse plots and a
   downloadable HTML report. Built on
   [`recalc_independent_t()`](https://ianhussey.github.io/recalc/reference/recalc_independent_t.md).
-  Online at <https://errors.shinyapps.io/recalc_independent_t_test/>.
+  Online at <https://ianhussey.github.io/recalc/app/t-test/>.
 
 - `"whole-vs-subgroups"`:
 
@@ -17,7 +17,8 @@ Opens one of the point-and-click apps that ship with recalc:
   [`recalc_total_from_subgroups()`](https://ianhussey.github.io/recalc/reference/recalc_total_from_subgroups.md)
   and
   [`recalc_missing_subgroup()`](https://ianhussey.github.io/recalc/reference/recalc_missing_subgroup.md).
-  Online at <https://errors.shinyapps.io/ANCHOR/>.
+  Online at
+  <https://ianhussey.github.io/recalc/app/whole-vs-subgroups/>.
 
 ## Usage
 

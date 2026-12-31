@@ -1,5 +1,13 @@
 # Changelog
 
+## recalc 0.22.2
+
+- The online apps now run in your browser, with no server, at
+  <https://ianhussey.github.io/recalc/app/t-test/> and
+  <https://ianhussey.github.io/recalc/app/whole-vs-subgroups/>. Your
+  data stays on your computer. The report of the online *t*-test app has
+  a plainer layout, because pandoc does not run in the browser.
+
 ## recalc 0.22.1
 
 - The apps name every package that they need, so that shinyapps.io

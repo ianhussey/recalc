@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">recalc</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.22.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,8 +39,8 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-shiny-apps" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Shiny apps</button>
-  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-shiny-apps"><li><a class="external-link dropdown-item" href="https://errors.shinyapps.io/recalc_independent_t_test/">Independent t-test</a></li>
-    <li><a class="external-link dropdown-item" href="https://errors.shinyapps.io/ANCHOR/">Whole sample versus subgroups</a></li>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-shiny-apps"><li><a class="dropdown-item" href="https://ianhussey.github.io/recalc/app/t-test/">Independent t-test</a></li>
+    <li><a class="dropdown-item" href="https://ianhussey.github.io/recalc/app/whole-vs-subgroups/">Whole sample versus subgroups</a></li>
   </ul></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ianhussey/recalc/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
@@ -54,6 +54,10 @@
       <small>Source: <a href="https://github.com/ianhussey/recalc/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.22.2" id="recalc-0222">recalc 0.22.2<a class="anchor" aria-label="anchor" href="#recalc-0222"></a></h2>
+<ul><li>The online apps now run in your browser, with no server, at <a href="https://ianhussey.github.io/recalc/app/t-test/" class="uri">https://ianhussey.github.io/recalc/app/t-test/</a> and <a href="https://ianhussey.github.io/recalc/app/whole-vs-subgroups/" class="uri">https://ianhussey.github.io/recalc/app/whole-vs-subgroups/</a>. Your data stays on your computer. The report of the online <em>t</em>-test app has a plainer layout, because pandoc does not run in the browser.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.22.1" id="recalc-0221">recalc 0.22.1<a class="anchor" aria-label="anchor" href="#recalc-0221"></a></h2>
 <ul><li>The apps name every package that they need, so that shinyapps.io installs it. The plots of the online <em>t</em>-test app, and the scale limits of the online subgroups app, gave an error without ‘ggplot2’, ‘scales’ and ‘strait’.</li>
