@@ -8,9 +8,10 @@
 # decomposition (within-SS + between-SS) instead.
 #
 # Run with recalc::run_app("whole-vs-subgroups").
-# Online: https://errors.shinyapps.io/ANCHOR/
-# Redeploy with rsconnect::deployApp("inst/apps/whole-vs-subgroups",
-#                                    appName = "ANCHOR").
+# Online: https://ianhussey.github.io/recalc/app/whole-vs-subgroups/
+# Also on shinyapps.io. Redeploy there with
+#   rsconnect::deployApp("inst/apps/whole-vs-subgroups",
+#                        appName = "ANCHOR")
 
 suppressPackageStartupMessages({
   library(shiny)
@@ -22,6 +23,15 @@ suppressPackageStartupMessages({
 # Needed only for the scale bounds. recalc only suggests it, so shinyapps.io
 # installs it only if the app names it.
 invisible(requireNamespace("strait", quietly = TRUE))
+
+# As in shiny, but also works if the app runs in the browser. There, Chrome cancels
+# downloads of links with the attribute `download`, because it does not ask the service
+# worker that has the file. Browsers save the file without it too.
+downloadButton <- function(...) {
+  button <- shiny::downloadButton(...)
+  button$attribs$download <- NULL
+  button
+}
 
 # ---------------------------------------------------------------------------
 # UI helpers

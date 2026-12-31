@@ -214,10 +214,10 @@ result tibble with a `consistent` column); see `?recalc`.
 
 ## Shiny apps
 
-Two point-and-click apps are built on the package:
+Two point-and-click apps are built on the package. Online, they run entirely in your browser, so your data stays on your computer. They take a moment to start:
 
-- Independent *t*-test: <https://errors.shinyapps.io/recalc_independent_t_test/>
-- Whole sample versus subgroups: <https://errors.shinyapps.io/ANCHOR/>
+- Independent *t*-test: <https://ianhussey.github.io/recalc/app/t-test/>
+- Whole sample versus subgroups: <https://ianhussey.github.io/recalc/app/whole-vs-subgroups/>
 
 Both also ship with the package, so you can run them on your own computer with `run_app("t-test")` or `run_app("whole-vs-subgroups")`. They need a few suggested packages (e.g. 'shiny'); `run_app()` tells you which are missing.
 
