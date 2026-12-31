@@ -3,6 +3,16 @@ url: https://ianhussey.github.io/recalc/
 template:
   bootstrap: 5
 
+home:
+  sidebar:
+    structure: [apps, links, license, community, citation, authors, dev]
+    components:
+      apps:
+        title: Web apps
+        text: >
+          [Independent t-test](https://ianhussey.github.io/recalc/app/t-test/)<br>
+          [Whole sample versus subgroups](https://ianhussey.github.io/recalc/app/whole-vs-subgroups/)
+
 navbar:
   structure:
     left: [intro, reference, articles, news]
