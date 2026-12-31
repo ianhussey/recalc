@@ -6,12 +6,12 @@
 #'     Cohen's *d* from reported means, SDs and group sizes, with the
 #'     multiverse plots and a downloadable HTML report. Built on
 #'     [recalc_independent_t()]. Online at
-#'     \url{https://errors.shinyapps.io/recalc_independent_t_test/}.}
+#'     \url{https://ianhussey.github.io/recalc/app/t-test/}.}
 #'   \item{`"whole-vs-subgroups"`}{Whether a whole sample's N, mean and SD
 #'     are consistent with its subgroups, and what a missing subgroup must
 #'     look like. Built on [recalc_total_from_subgroups()] and
 #'     [recalc_missing_subgroup()]. Online at
-#'     \url{https://errors.shinyapps.io/ANCHOR/}.}
+#'     \url{https://ianhussey.github.io/recalc/app/whole-vs-subgroups/}.}
 #' }
 #'
 #' The apps need packages that recalc only suggests ('shiny', plus

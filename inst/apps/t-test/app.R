@@ -4,9 +4,10 @@
 # - Provides a downloadable HTML report via report.Rmd
 #
 # Run with recalc::run_app("t-test").
-# Online: https://errors.shinyapps.io/recalc_independent_t_test/
-# Redeploy with rsconnect::deployApp("inst/apps/t-test",
-#                                    appName = "recalc_independent_t_test").
+# Online: https://ianhussey.github.io/recalc/app/t-test/
+# Also on shinyapps.io. Redeploy there with
+#   rsconnect::deployApp("inst/apps/t-test",
+#                        appName = "recalc_independent_t_test")
 
 suppressPackageStartupMessages({
   library(shiny)
@@ -17,6 +18,15 @@ suppressPackageStartupMessages({
   library(ggplot2)
   library(scales)
 })
+
+# As in shiny, but also works if the app runs in the browser. There, Chrome cancels
+# downloads of links with the attribute `download`, because it does not ask the service
+# worker that has the file. Browsers save the file without it too.
+downloadButton <- function(...) {
+  button <- shiny::downloadButton(...)
+  button$attribs$download <- NULL
+  button
+}
 
 ui <- fluidPage(
   titlePanel(
@@ -397,11 +407,17 @@ server <- function(input, output, session) {
         include_se_sd_confusion = if (isTRUE(input$include_se_sd_confusion)) TRUE
       )
 
-      out <- rmarkdown::render(
-        "report.Rmd",
-        params = params,
-        envir = new.env(parent = globalenv())
-      )
+      envir <- new.env(parent = globalenv())
+      if (rmarkdown::pandoc_available()) {
+        out <- rmarkdown::render("report.Rmd", params = params, envir = envir)
+      } else {
+        # There is no pandoc in the browser. knitr makes a plainer page without it,
+        # with the 'litedown' package.
+        requireNamespace("litedown")
+        envir$params <- params
+        out <- knitr::knit2html("report.Rmd", envir = envir, quiet = TRUE,
+                                force_v1 = TRUE)
+      }
 
       file.copy(out, file, overwrite = TRUE)
     }

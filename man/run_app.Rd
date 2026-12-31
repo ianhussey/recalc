@@ -26,12 +26,12 @@ Opens one of the point-and-click apps that ship with recalc:
 Cohen's \emph{d} from reported means, SDs and group sizes, with the
 multiverse plots and a downloadable HTML report. Built on
 \code{\link[=recalc_independent_t]{recalc_independent_t()}}. Online at
-\url{https://errors.shinyapps.io/recalc_independent_t_test/}.}
+\url{https://ianhussey.github.io/recalc/app/t-test/}.}
 \item{\code{"whole-vs-subgroups"}}{Whether a whole sample's N, mean and SD
 are consistent with its subgroups, and what a missing subgroup must
 look like. Built on \code{\link[=recalc_total_from_subgroups]{recalc_total_from_subgroups()}} and
 \code{\link[=recalc_missing_subgroup]{recalc_missing_subgroup()}}. Online at
-\url{https://errors.shinyapps.io/ANCHOR/}.}
+\url{https://ianhussey.github.io/recalc/app/whole-vs-subgroups/}.}
 }
 }
 \details{
